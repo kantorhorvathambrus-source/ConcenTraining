@@ -1,48 +1,95 @@
 // Focus sound: a mix of background sounds that plays during focus time (see "Focus sound" in the
-// README). Everything is generated in the browser with the Web Audio API (the browser's built-in
-// sound engine): no audio file, nothing downloaded. When and whether it plays is decided in app.js
-// (updateFocusSound); this file only makes the sound, mixes it and fades it in and out.
+// README). Built with the Web Audio API (the browser's built-in sound engine). When and whether it
+// plays is decided in app.js (updateFocusSound); this file makes the sound, mixes it and fades it in
+// and out.
 //
 // The mix: at most one noise and any number of Ambient sounds, each a layer with its own volume.
-// - Noise (brown, pink, white, green): steady, so a few seconds are generated once into an
+// - Noise (brown, pink, white, green): generated. Steady, so a few seconds are generated once into an
 //   AudioBuffer (a block of samples kept in memory) and looped. The end of the buffer is crossfaded
 //   into its start, so the loop point has no click.
-// - Ambient (rain, birds, wind, waves, crickets, fan, vacuum): generated live, sample by sample, by an
-//   AudioWorklet (js/focus-sound-worklet.js, which runs on the browser's audio thread). Every drop,
-//   chirp and bird phrase is new, so nothing ever repeats, and nothing is kept in memory.
+// - Recorded Ambient sounds (rain, thunder, birds, … airplane; FOCUS_RECORDINGS): real recordings in
+//   audio/, downloaded only when one is needed (its tile turned on, or Preview or a session starting
+//   with it on), then kept in the browser's cache by sw.js. Each is decoded once, its end crossfaded
+//   into its start, converted to 16-bit samples and handed to the worklet, which loops it without a
+//   gap. Thunder is different: separate rolls, played now and then (see the thunder part below).
+// - Fan and Vacuum: generated live, sample by sample, by an AudioWorklet (js/focus-sound-worklet.js,
+//   which runs on the browser's audio thread).
 //
-// The chain: every layer has its own gain (its volume); Ambient layers also send their "wet" part to
-// one shared reverb (a ConvolverNode with a short room generated in code), so nothing sounds bone-dry.
-// Everything meets in the master gain (the Volume slider), then a limiter (in the worklet) that keeps
-// the sum from clipping, then the fade gain (fading the whole mix in and out), then the speakers.
-// Every start, stop and change is a short gain ramp, never a jump.
+// The chain: every layer has its own gain (its volume); Fan and Vacuum also send a little to one
+// shared reverb (a ConvolverNode with a short room generated in code). The recordings have none: they
+// already carry their real space. Everything meets in the master gain (the Volume slider), then a
+// limiter (in the worklet) that keeps the sum from clipping, then the fade gain (fading the whole mix
+// in and out), then the speakers. Every start, stop and change is a short gain ramp, never a jump.
 
 const FOCUS_NOISES = ["brown", "pink", "white", "green"];
 // In the order of the setup screen's tiles and volume rows. Adding a sound: see the README.
-const FOCUS_AMBIENTS = ["rain", "birds", "wind", "waves", "crickets", "fan", "vacuum"];
-// The worklet next to this file, wherever the page that loads this file is.
+const FOCUS_AMBIENTS = [
+  "rain", "thunder", "birds", "wind", "leaves", "fire", "waves", "stream", "crickets", "cafe", "study", "purr",
+  "train", "airplane", "fan", "vacuum",
+];
+// The recordings (CC0, from freesound.org; see "Sound credits" in the README), in audio/. A new
+// version of a file gets a new name (-v2), and the same name goes into AUDIO_FILES in sw.js.
+//   loop: the loop's length in seconds. The file holds `crossfade` seconds more: what followed the
+//         loop's end in the original, blended into the loop's start when it's built (loopSamples).
+//   rolls (thunder): [start, length] of each roll in the file, in seconds.
+const FOCUS_RECORDINGS = {
+  rain: { file: "rain-v1.m4a", loop: 49.5, crossfade: 3 },
+  thunder: { file: "thunder-v1.m4a", rolls: [[0.25, 6.5], [7.25, 6]] },
+  birds: { file: "birds-v1.m4a", loop: 90, crossfade: 3 },
+  wind: { file: "wind-v1.m4a", loop: 56, crossfade: 3 },
+  leaves: { file: "leaves-v1.m4a", loop: 26, crossfade: 3 },
+  fire: { file: "fire-v1.m4a", loop: 45, crossfade: 3 },
+  waves: { file: "waves-v1.m4a", loop: 90, crossfade: 4 },
+  stream: { file: "stream-v1.m4a", loop: 60, crossfade: 3 },
+  crickets: { file: "crickets-v1.m4a", loop: 56, crossfade: 3 },
+  cafe: { file: "cafe-v1.m4a", loop: 90, crossfade: 3 },
+  study: { file: "study-v1.m4a", loop: 90, crossfade: 3 },
+  purr: { file: "purr-v1.m4a", loop: 25.8, crossfade: 2 },
+  train: { file: "train-v1.m4a", loop: 60.01, crossfade: 0.5 },
+  airplane: { file: "airplane-v1.m4a", loop: 87, crossfade: 3 },
+};
+// The worklet next to this file, and the audio folder next to the js folder, wherever the page that
+// loads this file is.
 const FOCUS_WORKLET_URL = new URL("focus-sound-worklet.js", document.currentScript.src).href;
+const FOCUS_AUDIO_URL = new URL("../audio/", document.currentScript.src).href;
 const FOCUS_VOLUME_DEFAULT = 55; // the master (Volume slider), %
 const FOCUS_LAYER_DEFAULT = 70; // a layer turned on for the first time, %
 const FOCUS_VOLUME_MIN = 5;
 const FOCUS_VOLUME_MAX = 100;
 const FOCUS_VOLUME_STEP = 5;
 const FOCUS_LAYER_FADE_S = 0.3; // a layer turned on or off, or a noise changed, while the mix plays
+const FOCUS_LATE_FADE_S = 2; // a recording that finished loading while the mix plays fades in over this
 const NOISE_SECONDS = 8; // the length of a noise's loop. Long enough that no pattern can be heard.
 const NOISE_CROSSFADE_SECONDS = 0.5; // the end blends into the start over this long
 const REVERB_SECONDS = 0.5; // the generated room's length (its tail is about 55 dB down by then)
 const REVERB_RETURN = 0.6; // how much of the reverb comes back into the mix
+// Thunder: the first roll 3–10 s after the layer starts, then one every 20–90 s. Each roll: a random
+// gain (±3 dB), place (±0.5 between left and right) and speed (0.92–1.05: a little lower or higher,
+// longer or shorter), and never the same roll twice in a row. Rolls are scheduled on the audio clock
+// THUNDER_AHEAD_S ahead (a timer tops that up; browsers slow timers down in the background, the audio
+// clock never), and every roll not yet heard is cancelled whenever the layer stops.
+const THUNDER_FIRST_S = [3, 10];
+const THUNDER_GAP_S = [20, 90];
+const THUNDER_GAIN_DB = 3;
+const THUNDER_PAN = 0.5;
+const THUNDER_RATE = [0.92, 1.05];
+const THUNDER_AHEAD_S = 600;
+const THUNDER_REFILL_MS = 60000;
 // The level of each layer at 100% (with the master at 100%): for a noise on a buffer at an RMS
-// (average level) of 1, for an ambient sound on the worklet's raw output, reverb included. Chosen so
-// every layer sounds about equally loud at the same % (measured with A-weighting, which follows how
-// ears hear, over a minute of each), and so that 100% is a comfortable background, well under the end
-// chime (CHIME_VOLUME in app.js). See the README.
+// (average level) of 1, for a recording on its file, for Fan and Vacuum on the worklet's raw output,
+// reverb included. The noises are about −22 LUFS at 100% (LUFS: loudness as ears hear it, the
+// EBU R128 measure); every recording is set to −22 LUFS there, measured over its whole loop as it's
+// played, through this player (a mono recording plays on both sides, so it counts twice), and
+// Thunder over each roll (so the silence between rolls makes it quieter on average). Fan and Vacuum
+// were matched to the noises by ear-weighted level. 100% stays a comfortable background, well under
+// the end chime (CHIME_VOLUME in app.js). Levels above 1 are fine: the recordings are stored with
+// their peaks at −1 dBFS, and the limiter catches the rare peak a loud mix would push over −3 dBFS.
+// See the README.
 const FOCUS_LEVELS = {
   brown: 0.072, pink: 0.055, white: 0.048, green: 0.047,
-  // Matched on the average, like the noises: rain, wind, fan, vacuum. Waves: on their crests (2 dB
-  // above the noises), so the troughs are quieter. Birds: on their phrases (2 dB under the noises) and
-  // Crickets 4 dB under, so they stay in the background.
-  rain: 1.69, birds: 0.42, wind: 0.174, waves: 0.383, crickets: 0.8, fan: 0.181, vacuum: 0.258,
+  rain: 0.9016, thunder: 1.2589, birds: 0.4786, wind: 0.6457, leaves: 1.6181, fire: 2.5119, waves: 1.1092,
+  stream: 1.6032, crickets: 0.4571, cafe: 0.4555, study: 2.1355, purr: 1.3662, train: 0.8035, airplane: 0.4266,
+  fan: 0.181, vacuum: 0.258,
 };
 
 // Does this browser have Web Audio at all? Without it the Focus sound setting isn't shown.
@@ -54,6 +101,11 @@ function focusSoundSupported() {
 // Firefox 76+), which only works on HTTPS (or localhost). Without it the Ambient group isn't shown.
 function focusAmbientSupported() {
   return focusSoundSupported() && typeof window.AudioWorkletNode === "function" && window.isSecureContext !== false;
+}
+
+// Is this Ambient sound a recording (downloaded) rather than generated?
+function focusIsRecording(id) {
+  return Object.prototype.hasOwnProperty.call(FOCUS_RECORDINGS, id);
 }
 
 // A saved noise from ct_prefs_v1: anything unknown is "off".
@@ -93,6 +145,10 @@ function focusLayerGain(id, volume) {
 function focusMasterGain(volume) {
   const v = cleanFocusVolume(volume) / 100;
   return v * v;
+}
+
+function focusRandom([lo, hi]) {
+  return lo + Math.random() * (hi - lo);
 }
 
 // A two-pole filter (the RBJ "audio EQ cookbook" biquad), "lowpass" or "highpass", as a function
@@ -183,9 +239,45 @@ function generateNoise(type, sampleRate, channels) {
   return data;
 }
 
+// A decoded recording (an AudioBuffer: the loop plus `crossfadeSeconds` of what followed it) as the
+// loop the worklet plays: one Int16Array per channel, `loopSeconds` long, whose first
+// `crossfadeSeconds` blend from what followed the loop's end into the loop's own start (equal power,
+// as in generateNoise). Built from the decoded samples themselves and the loop's length in seconds,
+// so it's seamless whatever the browser's decoder does with the few silent samples an AAC file
+// carries at its start and end. The files peak at −1 dBFS at most, crossfade included, so the
+// clamp to 16 bits never has anything to cut (it's only a guard).
+function loopSamples(buffer, loopSeconds, crossfadeSeconds) {
+  const sr = buffer.sampleRate;
+  const length = Math.min(buffer.length, Math.round(loopSeconds * sr));
+  const fade = Math.max(0, Math.min(Math.round(crossfadeSeconds * sr), buffer.length - length));
+  const channels = [];
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const data = buffer.getChannelData(c);
+    const out = new Int16Array(length);
+    for (let i = 0; i < length; i++) {
+      let v = data[i];
+      if (i < fade) {
+        const w = ((i + 0.5) / fade) * (Math.PI / 2);
+        v = data[i] * Math.sin(w) + data[length + i] * Math.cos(w);
+      }
+      out[i] = Math.max(-32768, Math.min(32767, Math.round(v * 32768)));
+    }
+    channels.push(out);
+  }
+  return channels;
+}
+
+// decodeAudioData as a promise, also in browsers that only have the callback form.
+function decodeAudio(ctx, bytes) {
+  return new Promise((resolve, reject) => {
+    const result = ctx.decodeAudioData(bytes, resolve, reject);
+    if (result && typeof result.then === "function") result.then(resolve, reject);
+  });
+}
+
 // The reverb's room, generated once per AudioContext: a few early reflections (5–60 ms, like nearby
-// walls, trees or the ground), then a dense tail that dies away in about 0.5 s, its highs dying
-// faster than its lows, as in a real space. Each ear gets its own random room, so it sounds wide.
+// walls), then a dense tail that dies away in about 0.5 s, its highs dying faster than its lows, as in
+// a real space. Each ear gets its own random room, so it sounds wide.
 function makeRoomImpulse(ctx) {
   const sr = ctx.sampleRate;
   const length = Math.round(sr * REVERB_SECONDS);
@@ -213,15 +305,24 @@ function makeRoomImpulse(ctx) {
 // out. While it plays, setMix() and setMaster() change it at once: a layer turned on fades in, one
 // turned off fades out, the others play on undisturbed. Stopped, every node is stopped and
 // disconnected, so nothing runs while it's silent.
+// onLoadState(id, state) tells app.js how a recording's download is going: "loading", "ready",
+// "failed" (download or decoding failed: app.js turns the tile off and says so) or "idle" (freed).
 // If the worklet module can't be loaded (an old browser, or a failed download), the noise still plays
 // (straight to the master, without the limiter: one noise alone can't clip) and Ambient layers stay
-// silent, without errors.
-function createFocusSoundPlayer(getContext) {
+// silent.
+function createFocusSoundPlayer(getContext, { onLoadState = () => {} } = {}) {
   // The noise buffer of the noise picked now, "type|sampleRate" → AudioBuffer. Only one is kept:
   // building another drops the old one (a layer that's still fading out keeps its own until it stops).
   const buffers = new Map();
   const modules = new WeakMap(); // ctx → promise: true once the worklet is loaded, false if it can't be
   const rooms = new WeakMap(); // ctx → the reverb's impulse (AudioBuffer)
+  const stores = new WeakMap(); // ctx → the "focus-store" node that fills and empties the worklet's loops
+  // The recordings that are loading or loaded: id → { ctx, state: "loading" | "ready", promise,
+  // cancelled, buffer (thunder only: its rolls stay an AudioBuffer) }. A loop's samples live in the
+  // worklet once loaded, not here.
+  const recordings = new Map();
+  const storeWaits = new Map(); // id → resolve, until the worklet confirms it has stored the loop
+  let decodeQueue = Promise.resolve(); // one decoding at a time, so memory never peaks for several
   // noise: "off" or a noise; ambients: { id: volume } of the Ambient layers that are on.
   let mix = { noise: "off", noiseVolume: FOCUS_LAYER_DEFAULT, ambients: {} };
   let master = FOCUS_VOLUME_DEFAULT;
@@ -256,6 +357,19 @@ function createFocusSoundPlayer(getContext) {
     param.linearRampToValueAtTime(target, now + Math.max(0.01, seconds));
   };
 
+  // Calls fn once the audio clock reaches `when`, by a silent one-sample source connected to `node`
+  // (the audio clock runs on in the background, where timers are slowed down).
+  const atAudioTime = (ctx, node, when, fn) => {
+    const clock = ctx.createBufferSource();
+    clock.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    clock.connect(node);
+    clock.onended = () => {
+      clock.disconnect();
+      fn();
+    };
+    clock.start(Math.max(ctx.currentTime, when));
+  };
+
   const bufferFor = (ctx, type) => {
     const key = `${type}|${ctx.sampleRate}`;
     if (!buffers.has(key)) {
@@ -268,8 +382,99 @@ function createFocusSoundPlayer(getContext) {
     return buffers.get(key);
   };
 
-  // The shared reverb, made when the first Ambient layer joins: Ambient layers' wet outputs →
-  // wetBus → convolver → master.
+  // ---------- recordings: download, decode, hand over, free ----------
+
+  const storeFor = (ctx) => {
+    if (!stores.has(ctx)) {
+      const node = new AudioWorkletNode(ctx, "focus-store", { numberOfInputs: 0, numberOfOutputs: 1 });
+      node.port.onmessage = (event) => {
+        const id = event.data && event.data.stored;
+        if (storeWaits.has(id)) {
+          storeWaits.get(id)();
+          storeWaits.delete(id);
+        }
+      };
+      stores.set(ctx, node);
+    }
+    return stores.get(ctx);
+  };
+
+  // Downloads and decodes one recording (in decodeQueue), then puts a loop into the worklet's store
+  // or keeps Thunder's rolls. Nothing is kept if it was freed meanwhile (rec.cancelled).
+  const loadRecording = async (ctx, id, rec) => {
+    const info = FOCUS_RECORDINGS[id];
+    const response = await fetch(FOCUS_AUDIO_URL + info.file);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const bytes = await response.arrayBuffer();
+    if (rec.cancelled) return;
+    const decoded = await decodeAudio(ctx, bytes);
+    if (rec.cancelled) return;
+    if (info.rolls) {
+      rec.buffer = decoded;
+      return;
+    }
+    const channels = loopSamples(decoded, info.loop, info.crossfade);
+    const stored = new Promise((resolve) => storeWaits.set(id, resolve));
+    storeFor(ctx).port.postMessage({ store: id, channels }, channels.map((c) => c.buffer));
+    await stored;
+  };
+
+  // The recording, loading it if it isn't loaded (or loading) for this context yet. Resolves true
+  // once it's ready, false if it failed or was freed meanwhile.
+  const ensureRecording = (ctx, id) => {
+    const known = recordings.get(id);
+    if (known && known.ctx === ctx) return known.promise;
+    if (known) freeRecording(id); // made for another AudioContext: start again
+    const rec = { ctx, state: "loading", cancelled: false, buffer: null };
+    recordings.set(id, rec);
+    onLoadState(id, "loading");
+    rec.promise = loadModule(ctx)
+      .then((ok) => {
+        if (!ok) throw new Error("no worklet");
+        const job = decodeQueue.then(() => (rec.cancelled ? undefined : loadRecording(ctx, id, rec)));
+        decodeQueue = job.catch(() => {});
+        return job;
+      })
+      .then(
+        () => {
+          if (rec.cancelled) return false;
+          rec.state = "ready";
+          onLoadState(id, "ready");
+          return true;
+        },
+        () => {
+          if (rec.cancelled) return false;
+          recordings.delete(id);
+          storeWaits.delete(id);
+          onLoadState(id, "failed");
+          return false;
+        },
+      );
+    return rec.promise;
+  };
+
+  // Frees a recording: the worklet drops the loop (a layer still fading out on it goes silent), and
+  // a download or decoding under way is thrown away when it finishes.
+  const freeRecording = (id) => {
+    const rec = recordings.get(id);
+    if (!rec) return;
+    rec.cancelled = true;
+    recordings.delete(id);
+    storeWaits.delete(id);
+    if (rec.state === "ready" && !rec.buffer && stores.has(rec.ctx)) stores.get(rec.ctx).port.postMessage({ free: id });
+    rec.buffer = null;
+    onLoadState(id, "idle");
+  };
+
+  const readyRecording = (ctx, id) => {
+    const rec = recordings.get(id);
+    return rec && rec.ctx === ctx && rec.state === "ready" ? rec : null;
+  };
+
+  // ---------- the chain and its layers ----------
+
+  // The shared reverb, made when Fan or Vacuum first joins: their wet outputs → wetBus → convolver →
+  // master.
   const ensureReverb = (c) => {
     if (c.wetBus) return;
     if (!rooms.has(c.ctx)) rooms.set(c.ctx, makeRoomImpulse(c.ctx));
@@ -304,10 +509,80 @@ function createFocusSoundPlayer(getContext) {
     return c;
   };
 
-  // A new layer, its gain ramping from 0 to its volume over fadeSeconds.
+  // Thunder: schedules rolls on the audio clock up to THUNDER_AHEAD_S ahead, from a first roll
+  // 3–10 s from now. layer.rolls: every roll not finished yet (source → its start time), so stopping
+  // the layer can cancel them all.
+  const startThunder = (c, layer, buffer) => {
+    const { ctx } = c;
+    const rolls = FOCUS_RECORDINGS.thunder.rolls;
+    layer.rolls = new Map();
+    let last = -1;
+    let next = ctx.currentTime + focusRandom(THUNDER_FIRST_S);
+    const scheduleRoll = (when) => {
+      let k = Math.floor(Math.random() * rolls.length);
+      if (rolls.length > 1 && k === last) k = (k + 1 + Math.floor(Math.random() * (rolls.length - 1))) % rolls.length;
+      last = k;
+      const [offset, duration] = rolls[k];
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = focusRandom(THUNDER_RATE);
+      const gain = ctx.createGain();
+      gain.gain.value = 10 ** (focusRandom([-THUNDER_GAIN_DB, THUNDER_GAIN_DB]) / 20);
+      source.connect(gain);
+      let out = gain;
+      if (typeof ctx.createStereoPanner === "function") {
+        const panner = ctx.createStereoPanner();
+        panner.pan.value = focusRandom([-THUNDER_PAN, THUNDER_PAN]);
+        gain.connect(panner);
+        out = panner;
+      }
+      out.connect(layer.gains[0]);
+      source.onended = () => {
+        layer.rolls.delete(source);
+        source.disconnect();
+        gain.disconnect();
+        if (out !== gain) out.disconnect();
+      };
+      source.start(when, offset, duration);
+      layer.rolls.set(source, when);
+    };
+    const fill = () => {
+      if (layer.stopping) return;
+      while (next < ctx.currentTime + THUNDER_AHEAD_S) {
+        scheduleRoll(next);
+        next += focusRandom(THUNDER_GAP_S);
+      }
+      layer.timer = setTimeout(fill, THUNDER_REFILL_MS);
+    };
+    fill();
+  };
+
+  // A recorded layer's sound, once its recording is ready: a loop node (or Thunder's rolls) into the
+  // layer's gain, which then ramps up to its volume over fadeSeconds.
+  const attachRecording = (c, layer, rec, fadeSeconds) => {
+    const { ctx } = c;
+    layer.pending = false;
+    try {
+      if (rec.buffer) {
+        startThunder(c, layer, rec.buffer);
+      } else {
+        layer.node = new AudioWorkletNode(ctx, "focus-loop", {
+          numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
+          processorOptions: { id: layer.id, offset: Math.random() }, // a random place in the loop
+        });
+        layer.node.connect(layer.gains[0]);
+      }
+    } catch {
+      return; // no sound for this layer: the app works the same
+    }
+    rampTo(layer.gains[0].gain, ctx, focusLayerGain(layer.id, layer.volume), fadeSeconds);
+  };
+
+  // A new layer, its gain ramping from 0 to its volume over fadeSeconds. A recording that isn't
+  // loaded yet starts silent, loads, and fades in over FOCUS_LATE_FADE_S once it's ready.
   const startLayer = (c, id, volume, fadeSeconds) => {
     const { ctx } = c;
-    const layer = { id, volume, stopping: false, gains: [] };
+    const layer = { id, volume, stopping: false, pending: false, gains: [] };
     try {
       const gain = ctx.createGain();
       gain.gain.value = 0;
@@ -320,11 +595,23 @@ function createFocusSoundPlayer(getContext) {
         source.connect(gain);
         source.start(0, Math.random() * NOISE_SECONDS); // a random place in the loop: every start sounds fresh
         layer.source = source;
-      } else {
-        if (!c.withWorklet) {
-          gain.disconnect();
-          return null; // no worklet: this layer stays silent
+      } else if (!c.withWorklet) {
+        gain.disconnect();
+        return null; // no worklet: this layer stays silent
+      } else if (focusIsRecording(id)) {
+        const rec = readyRecording(ctx, id);
+        if (rec) {
+          attachRecording(c, layer, rec, fadeSeconds);
+        } else {
+          layer.pending = true;
+          ensureRecording(ctx, id).then((ok) => {
+            const ready = ok && readyRecording(ctx, id);
+            if (!ready || layer.stopping || c.stopping || c.layers.get(id) !== layer) return;
+            attachRecording(c, layer, ready, FOCUS_LATE_FADE_S);
+          });
         }
+        return layer;
+      } else {
         ensureReverb(c);
         const node = new AudioWorkletNode(ctx, "focus-ambient", {
           numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2],
@@ -348,10 +635,12 @@ function createFocusSoundPlayer(getContext) {
   };
 
   // Stops a layer at the audio clock time `end` (its gain already fading, or the whole mix fading),
-  // then disconnects it.
+  // then disconnects it. Thunder: every roll that hasn't started yet is cancelled now (it will never
+  // play), one that's sounding stops with the fade.
   const endLayer = (c, layer, end) => {
     layer.stopping = true;
     const disconnect = () => layer.gains.forEach((g) => g.disconnect());
+    if (layer.timer) clearTimeout(layer.timer);
     if (layer.source) {
       try {
         layer.source.stop(end);
@@ -365,6 +654,18 @@ function createFocusSoundPlayer(getContext) {
         disconnect();
       };
       layer.node.port.postMessage({ stopAt: end });
+    } else if (layer.rolls) {
+      const now = c.ctx.currentTime;
+      for (const [source, when] of layer.rolls) {
+        try {
+          source.stop(when > now ? now : end);
+        } catch {
+          // already stopped
+        }
+      }
+      atAudioTime(c.ctx, layer.gains[0], end, disconnect);
+    } else {
+      disconnect(); // still loading: nothing sounds yet
     }
   };
 
@@ -392,7 +693,7 @@ function createFocusSoundPlayer(getContext) {
         if (added) c.layers.set(id, added);
       } else if (layer.volume !== volume) {
         layer.volume = volume;
-        layer.gains.forEach((g) => rampTo(g.gain, c.ctx, focusLayerGain(id, volume), 0.08));
+        if (!layer.pending) layer.gains.forEach((g) => rampTo(g.gain, c.ctx, focusLayerGain(id, volume), 0.08));
       }
     }
   };
@@ -406,21 +707,24 @@ function createFocusSoundPlayer(getContext) {
     const end = ctx.currentTime + fadeSeconds + 0.05;
     for (const layer of c.layers.values()) endLayer(c, layer, end);
     if (c.limiter) c.limiter.port.postMessage({ stopAt: end + 0.02 });
-    const clock = ctx.createBufferSource();
-    clock.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
-    clock.connect(c.fade);
-    clock.onended = () => {
-      clock.disconnect();
+    atAudioTime(ctx, c.fade, end + 0.03, () => {
       // The limiter's own "ended" comes a moment later; disconnecting it now is fine either way.
       [c.wetBus, c.convolver, c.master, c.limiter, c.fade].forEach((node) => node && node.disconnect());
-    };
-    clock.start(end + 0.03);
+    });
+  };
+
+  // A recording whose tile was turned off is freed once its fade-out is over (if it's still off).
+  const releaseLater = (id) => {
+    setTimeout(() => {
+      if (!(id in mix.ambients)) freeRecording(id);
+    }, (FOCUS_LAYER_FADE_S + 0.7) * 1000);
   };
 
   return {
     // What the mix is: { noise: "off" | a noise, noiseVolume, ambients: { id: volume } }.
-    // Applied at once if it's playing.
+    // Applied at once if it's playing. A recording that's no longer in it is freed.
     setMix(next) {
+      const before = mix.ambients;
       mix = {
         noise: cleanFocusNoise(next.noise),
         noiseVolume: cleanFocusVolume(next.noiseVolume, FOCUS_LAYER_DEFAULT),
@@ -429,7 +733,21 @@ function createFocusSoundPlayer(getContext) {
       for (const id of FOCUS_AMBIENTS) {
         if (next.ambients && id in next.ambients) mix.ambients[id] = cleanFocusVolume(next.ambients[id], FOCUS_LAYER_DEFAULT);
       }
+      for (const id of Object.keys(before)) {
+        if (focusIsRecording(id) && !(id in mix.ambients) && recordings.has(id)) releaseLater(id);
+      }
       if (chain && !chain.stopping) applyMix(chain, FOCUS_LAYER_FADE_S);
+    },
+    // Starts downloading a recording that's in the mix (its tile was just turned on), so it's ready
+    // by the time it's heard. Needs the AudioContext (the tap that turned it on makes one).
+    prepare(id) {
+      const ctx = getContext();
+      if (ctx && focusIsRecording(id) && id in mix.ambients) ensureRecording(ctx, id);
+    },
+    // "loading", "ready" or null.
+    loadState(id) {
+      const rec = recordings.get(id);
+      return rec ? rec.state : null;
     },
     // The master volume (%), followed within a moment if it's playing.
     setMaster(percent) {
@@ -437,7 +755,8 @@ function createFocusSoundPlayer(getContext) {
       if (chain && !chain.stopping) rampTo(chain.master.gain, chain.ctx, focusMasterGain(master), 0.08);
     },
     // Fades the whole mix in over fadeSeconds (or back in, if it was fading out). Already playing:
-    // nothing changes. The first start waits a moment for the worklet module to load.
+    // nothing changes. The first start waits a moment for the worklet module to load. A recording
+    // that isn't loaded yet doesn't hold anything up: it fades in once it's ready.
     start(fadeSeconds) {
       const ctx = getContext();
       if (!ctx) return;
