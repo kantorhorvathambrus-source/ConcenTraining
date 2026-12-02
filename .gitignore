@@ -1,2 +1,6 @@
 node_modules/
 .netlify/
+
+# Source recordings for the focus sounds (Freesound downloads). Never committed: only the
+# processed files in public/audio/ are. See "Focus sound" in the README.
+audio-src/

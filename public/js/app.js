@@ -144,16 +144,30 @@ function countCharacterPick(character) {
 // plans are off (PLANS_ON).
 // ragebaitAccepted: the ids of the characters whose ragebait warning was accepted on Start
 // (see confirmRagebait).
+// moodQuestion: the setup checkbox "Ask how it felt at the end" (see "inner weather"). Prefs saved
+// before it existed get true.
+// focusNoise / focusNoiseVolume / focusMix / focusVolume: the Focus sound setting (see "focus sound"
+// and cleanFocusMix in js/focus-sound.js): the noise that's on ("off" or a noise) and its volume, the
+// Ambient mixer ({ rain: { on, volume } }, a sound is in it once it has been on) and the master volume,
+// in %. Unknown sounds and bad values are dropped here.
 // Prefs saved before any of these existed get these defaults.
 const prefs = Object.assign(
   {
     characterId: null, mode: "simple", minutes: 25, endSound: true, keepScreenOn: true, leaveReminder: false,
     homeScreenTipDismissed: false, persistRequested: false, howItWorksDismissed: false, usePlan: false,
-    ragebaitAccepted: [],
+    ragebaitAccepted: [], focusNoise: "off", focusNoiseVolume: FOCUS_LAYER_DEFAULT, focusMix: {},
+    focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true,
   },
   load(PREFS_KEY, {}),
 );
 delete prefs.style; // saved before personalities came from the character; dropped on the next save
+// focusSound: the single choice of an early test version of Focus sound (only ever on Deploy
+// Previews); dropped on the next save.
+delete prefs.focusSound;
+prefs.focusNoise = cleanFocusNoise(prefs.focusNoise);
+prefs.focusNoiseVolume = cleanFocusVolume(prefs.focusNoiseVolume, FOCUS_LAYER_DEFAULT);
+prefs.focusMix = cleanFocusMix(prefs.focusMix);
+prefs.focusVolume = cleanFocusVolume(prefs.focusVolume);
 // style: the character's personality when the session ran ("kind", "firm", "strict" or "ragebait")
 // restartPending: "Completely" / "10+ min" was tapped and the continue/restart question
 // hasn't been answered yet. Saved, so a reload still asks it.
@@ -217,11 +231,13 @@ function showScreen(id) {
     refreshQuickStart();
     if (planChosen()) setupPlan.refreshTime();
   }
+  if (id !== "setupScreen") stopPreview();
   document.querySelectorAll(".screen").forEach((screen) => {
     screen.hidden = screen.id !== id;
   });
   window.scrollTo(0, 0);
   updateWakeLock();
+  updateFocusSound();
 }
 
 // Opens a <dialog> and resolves with the value of the button that closed it ("" for Esc).
@@ -436,6 +452,333 @@ function announceEnd() {
   }
 }
 
+// ---------- focus sound ----------
+
+// A mix of background sounds during focus time (at most one noise and any number of Ambient sounds,
+// each with its own volume), made in js/focus-sound.js and js/focus-sound-worklet.js: the noises, Fan
+// and Vacuum are generated, the other Ambient sounds are recordings downloaded when needed. It plays only while a block is running on the session screen: never during a break (Take a
+// break or a planned break), on the summary, after giving up, or once another tab has taken the
+// session over. It fades in when focus starts or resumes and out when it stops. Nothing plays on page
+// load: a tap must allow it first (allowed), and only these taps do: Start (and Quick start, and the
+// ragebait warning's Bring it on), Resume, Start now / "Start: 60 min", Continue here and the mute
+// button. After a reload during focus the mix waits for the mute button ("Turn sound on"), Resume or
+// Start now; other taps on the session screen don't start it.
+// muted: the mute button was tapped (the whole mix). Only for this session or plan (memory only): the
+// saved choice stays, and the next Start begins unmuted.
+// previewing: Preview on the setup screen is playing the mix, until Stop, Start, leaving the setup
+// screen, or turning everything off. No time limit.
+// loading: the recordings being downloaded (their tiles show it). loadFailed: one couldn't be loaded,
+// so its tile was turned off and a line under the tiles says so, until the next tap on a tile.
+const FOCUS_FADE_IN_S = 2;
+const FOCUS_FADE_OUT_S = 1;
+const PREVIEW_FADE_S = 0.3;
+const focusSound = {
+  player: null, supported: focusSoundSupported(), ambientSupported: focusAmbientSupported(),
+  allowed: false, muted: false, previewing: false, loading: new Set(), loadFailed: false,
+};
+
+// The noise that's on ("off" without Web Audio).
+function activeNoise() {
+  return focusSound.supported ? prefs.focusNoise : "off";
+}
+
+// The Ambient sounds that are on, in tile order. Without AudioWorklet none play (they stay saved).
+function activeAmbients() {
+  if (!focusSound.ambientSupported) return [];
+  return FOCUS_AMBIENTS.filter((id) => prefs.focusMix[id] && prefs.focusMix[id].on);
+}
+
+// At least one layer is on.
+function focusSoundOn() {
+  return activeNoise() !== "off" || activeAmbients().length > 0;
+}
+
+// The mix for the player (setMix in js/focus-sound.js).
+function currentFocusMix() {
+  const ambients = {};
+  for (const id of activeAmbients()) ambients[id] = prefs.focusMix[id].volume;
+  return { noise: activeNoise(), noiseVolume: prefs.focusNoiseVolume, ambients };
+}
+
+// A focus block is running on screen, so the mix belongs here (if it's on, allowed and unmuted).
+function focusTimeShown() {
+  return Boolean(!$("#sessionScreen").hidden && session && !session.endedAt && !session.pausedAt);
+}
+
+function focusSoundWanted() {
+  return focusSoundOn() && focusSound.allowed && !focusSound.muted && focusTimeShown();
+}
+
+// Called inside one of the taps listed above: from now on the mix may play on this page.
+function allowFocusSound() {
+  if (!focusSoundOn()) return;
+  focusSound.allowed = true;
+  unlockAudio();
+}
+
+// Starts or stops the mix to match the state. Called on every screen change and wherever focus
+// starts, pauses or ends without one (Take a break, Resume, a block's end, Start now), so nothing
+// is missed. Calling it again changes nothing: a fade that's under way goes on.
+function updateFocusSound() {
+  updateFocusSoundButton();
+  if (!focusSound.player) return;
+  focusSound.player.setMix(currentFocusMix());
+  if (focusSound.previewing) return;
+  if (focusSoundWanted()) focusSound.player.start(FOCUS_FADE_IN_S);
+  else focusSound.player.stop(FOCUS_FADE_OUT_S);
+}
+
+// The session screen's button: there for the whole session (breaks too, so nothing moves) while at
+// least one layer is on. Its label says what a tap does: "Mute sound" while the mix is on, "Turn
+// sound on" while muted or not allowed yet (after a reload).
+function updateFocusSoundButton() {
+  const button = $("#focusSoundButton");
+  const shown = focusSoundOn();
+  button.hidden = !shown;
+  $("#sessionScreen").classList.toggle("has-sound-toggle", shown);
+  const on = focusSound.allowed && !focusSound.muted;
+  button.classList.toggle("is-off", !on);
+  button.setAttribute("aria-label", t(on ? "session.muteSound" : "session.unmuteSound"));
+}
+
+function onFocusSoundButtonClick() {
+  if (focusSound.allowed && !focusSound.muted) {
+    focusSound.muted = true;
+  } else {
+    focusSound.muted = false;
+    allowFocusSound();
+  }
+  updateFocusSound();
+}
+
+// ---------- focus sound: the setup screen ----------
+
+// "Rain", "Brown": a sound's name in the current language (setup.focusSoundRain, …).
+function focusSoundName(id) {
+  return t(`setup.focusSound${id[0].toUpperCase()}${id.slice(1)}`);
+}
+
+// "40%" in the current language's way of writing it ("40 %" in German and French).
+function formatPercent(percent) {
+  try {
+    return new Intl.NumberFormat(I18N.current(), { style: "percent" }).format(percent / 100);
+  } catch {
+    return `${percent}%`;
+  }
+}
+
+// The Ambient tiles, built from FOCUS_AMBIENTS (so a new sound needs no HTML). Toggles: any number
+// can be on.
+function buildAmbientTiles() {
+  const box = $("#focusAmbientTiles");
+  box.innerHTML = "";
+  for (const id of FOCUS_AMBIENTS) {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "chip";
+    tile.dataset.sound = id;
+    tile.addEventListener("click", () => onAmbientTileClick(id));
+    box.append(tile);
+  }
+}
+
+// The chips and tiles, a volume row for every layer that's on, then Volume (the master) and
+// Preview, all only while at least one layer is on.
+function syncFocusSoundSetting() {
+  const noise = activeNoise();
+  document.querySelectorAll("#focusNoiseChips .chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed", String(chip.dataset.sound === noise));
+  });
+  const ambients = activeAmbients();
+  document.querySelectorAll("#focusAmbientTiles .chip").forEach((tile) => {
+    const id = tile.dataset.sound;
+    const loading = focusSound.loading.has(id) && ambients.includes(id);
+    tile.textContent = focusSoundName(id);
+    tile.setAttribute("aria-pressed", String(ambients.includes(id)));
+    tile.classList.toggle("is-loading", loading);
+    if (loading) tile.setAttribute("aria-busy", "true");
+    else tile.removeAttribute("aria-busy");
+  });
+  // Empty (and so not shown, :empty in the CSS) unless a recording couldn't be loaded. A live region:
+  // screen readers announce the line when it appears.
+  $("#focusLoadError").textContent = focusSound.loadFailed ? t("setup.focusSoundLoadError") : "";
+  renderLayerRows();
+  $("#focusSoundControls").hidden = !focusSoundOn();
+  const slider = $("#focusVolume");
+  slider.value = prefs.focusVolume;
+  showSliderValue(slider, $("#focusVolumeValue"), prefs.focusVolume);
+  $("#focusPreviewButton").textContent = t(focusSound.previewing ? "setup.previewStop" : "setup.preview");
+}
+
+function showSliderValue(slider, output, percent) {
+  const text = formatPercent(percent);
+  output.textContent = text;
+  slider.setAttribute("aria-valuetext", text);
+}
+
+// One row per layer that's on: the noise first (key "noise", so changing the noise keeps its row and
+// its volume), then the Ambient sounds in tile order. Rows are kept while they stay, so a slider being
+// dragged is never replaced.
+function renderLayerRows() {
+  const box = $("#focusLayers");
+  const layers = [];
+  if (activeNoise() !== "off") layers.push({ key: "noise", id: activeNoise(), volume: prefs.focusNoiseVolume });
+  for (const id of activeAmbients()) layers.push({ key: id, id, volume: prefs.focusMix[id].volume });
+  const old = new Map([...box.children].map((row) => [row.dataset.key, row]));
+  layers.forEach((layer, index) => {
+    const row = old.get(layer.key) || createLayerRow(layer.key);
+    old.delete(layer.key);
+    const name = focusSoundName(layer.id);
+    const slider = row.querySelector("input");
+    row.querySelector(".layer-name").textContent = name;
+    slider.setAttribute("aria-label", t("setup.layerVolume", { sound: name }));
+    if (Number(slider.value) !== layer.volume) slider.value = layer.volume;
+    showSliderValue(slider, row.querySelector("output"), layer.volume);
+    if (box.children[index] !== row) box.insertBefore(row, box.children[index] || null);
+  });
+  old.forEach((row) => row.remove());
+}
+
+function createLayerRow(key) {
+  const row = document.createElement("div");
+  row.className = "layer-row";
+  row.dataset.key = key;
+  const id = `focusLayer-${key}`;
+  const label = document.createElement("label");
+  label.className = "volume-label";
+  label.htmlFor = id;
+  const name = document.createElement("span");
+  name.className = "layer-name";
+  const output = document.createElement("output");
+  output.htmlFor = id;
+  label.append(name, output);
+  const slider = document.createElement("input");
+  slider.type = "range";
+  slider.id = id;
+  slider.className = "volume-slider";
+  slider.min = FOCUS_VOLUME_MIN;
+  slider.max = FOCUS_VOLUME_MAX;
+  slider.step = FOCUS_VOLUME_STEP;
+  // While dragging: the number and the sound follow at once. Saved on release.
+  slider.addEventListener("input", () => setLayerVolume(key, cleanFocusVolume(slider.value, FOCUS_LAYER_DEFAULT), false));
+  slider.addEventListener("change", () => setLayerVolume(key, cleanFocusVolume(slider.value, FOCUS_LAYER_DEFAULT), true));
+  row.append(label, slider);
+  return row;
+}
+
+// One layer's volume. Only that layer changes: the others keep theirs.
+function setLayerVolume(key, percent, saveNow) {
+  if (key === "noise") {
+    if (saveNow) savePrefs({ focusNoiseVolume: percent });
+    else prefs.focusNoiseVolume = percent;
+  } else {
+    const focusMix = { ...prefs.focusMix, [key]: { on: true, volume: percent } };
+    if (saveNow) savePrefs({ focusMix });
+    else prefs.focusMix = focusMix;
+  }
+  const row = $("#focusLayers").querySelector(`.layer-row[data-key="${key}"]`);
+  if (row) showSliderValue(row.querySelector("input"), row.querySelector("output"), percent);
+  if (focusSound.player) focusSound.player.setMix(currentFocusMix());
+}
+
+// After the noise or a tile changed: heard at once while Preview plays; with everything off,
+// Preview stops.
+function afterFocusMixChange() {
+  if (focusSound.previewing && !focusSoundOn()) stopPreview();
+  focusSound.player.setMix(currentFocusMix());
+  syncFocusSoundSetting();
+}
+
+function onNoiseChipClick(chip) {
+  savePrefs({ focusNoise: cleanFocusNoise(chip.dataset.sound) });
+  afterFocusMixChange();
+}
+
+// On or off. Turned off, a sound keeps its volume for next time; one that has never been on starts at
+// FOCUS_LAYER_DEFAULT. A recording turned on starts downloading right away (the tap also makes the
+// AudioContext, which decoding needs), so it's usually ready before it's heard; turned off, it's freed.
+function onAmbientTileClick(id) {
+  const entry = prefs.focusMix[id];
+  const on = !(entry && entry.on);
+  const focusMix = { ...prefs.focusMix, [id]: { on, volume: entry ? entry.volume : FOCUS_LAYER_DEFAULT } };
+  savePrefs({ focusMix });
+  focusSound.loadFailed = false;
+  afterFocusMixChange();
+  if (on && focusIsRecording(id) && unlockAudio()) focusSound.player.prepare(id);
+}
+
+// How a recording's download is going (onLoadState in js/focus-sound.js): its tile shows "loading"
+// until it's ready. If it fails (no connection, say), its tile is turned off and the line under the
+// tiles says so; everything else keeps playing.
+function onFocusLoadState(id, state) {
+  if (state === "loading") focusSound.loading.add(id);
+  else focusSound.loading.delete(id);
+  if (state === "failed") {
+    const entry = prefs.focusMix[id];
+    if (entry && entry.on) savePrefs({ focusMix: { ...prefs.focusMix, [id]: { ...entry, on: false } } });
+    focusSound.loadFailed = true;
+    afterFocusMixChange();
+    updateFocusSound(); // e.g. the mute button goes if that was the only sound on
+    return;
+  }
+  syncFocusSoundSetting();
+}
+
+// Preview: plays the whole mix until Stop (this button again), Start, leaving the setup screen or
+// turning everything off. Also in the background.
+function onPreviewClick() {
+  if (focusSound.previewing) {
+    stopPreview();
+    return;
+  }
+  if (!focusSoundOn() || !unlockAudio()) return;
+  focusSound.previewing = true;
+  focusSound.player.setMix(currentFocusMix());
+  focusSound.player.start(PREVIEW_FADE_S);
+  syncFocusSoundSetting();
+}
+
+// Ends a preview (if one is playing): Stop, everything turned off, Start, or the setup screen goes.
+function stopPreview() {
+  if (!focusSound.previewing) return;
+  focusSound.previewing = false;
+  if (focusSound.player) focusSound.player.stop(PREVIEW_FADE_S);
+  syncFocusSoundSetting();
+}
+
+function initFocusSound() {
+  if (!focusSound.supported) return; // the setting stays hidden, and the mute button too
+  focusSound.player = createFocusSoundPlayer(() => audioContext, { onLoadState: onFocusLoadState });
+  focusSound.player.setMaster(prefs.focusVolume); // from then on the slider keeps it up to date
+  focusSound.player.setMix(currentFocusMix());
+  $("#focusSoundSetting").hidden = false;
+  $("#focusAmbientGroup").hidden = !focusSound.ambientSupported;
+  buildAmbientTiles();
+  document.querySelectorAll("#focusNoiseChips .chip").forEach((chip) => {
+    chip.addEventListener("click", () => onNoiseChipClick(chip));
+  });
+  const slider = $("#focusVolume");
+  // The master. While dragging: the number and the sound follow at once. Saved on release.
+  slider.addEventListener("input", () => {
+    const percent = cleanFocusVolume(slider.value);
+    prefs.focusVolume = percent;
+    showSliderValue(slider, $("#focusVolumeValue"), percent);
+    focusSound.player.setMaster(percent);
+  });
+  slider.addEventListener("change", () => savePrefs({ focusVolume: cleanFocusVolume(slider.value) }));
+  $("#focusPreviewButton").addEventListener("click", onPreviewClick);
+  $("#focusSoundButton").addEventListener("click", onFocusSoundButtonClick);
+  syncFocusSoundSetting();
+}
+
+// Back on the page during focus: if the browser suspended the sound while the page was hidden
+// (iPhone does, when the screen locks), it's resumed here. If the browser refuses without a tap,
+// the next tap on the session screen resumes it (onSessionInput). No tricks beyond that.
+function resumeFocusSoundIfNeeded() {
+  if (document.hidden || !audioContext || !focusSoundWanted()) return;
+  if (audioContext.state !== "running") audioContext.resume().catch(() => {});
+}
+
 // ---------- keep the screen on (Screen Wake Lock API) ----------
 
 const wakeLock = { sentinel: null, pending: false };
@@ -533,7 +876,9 @@ function releaseWakeLock() {
 // Every tap or key press while a session (or a planned break) is running.
 function onSessionInput() {
   if ($("#sessionScreen").hidden || !((session && !session.endedAt) || planBreakShown())) return;
-  if (prefs.endSound) unlockAudio();
+  // The focus sound too, once a tap allowed it: after a phone call or another app took the audio
+  // over, any tap brings it back. Before that, other taps never start it (see "focus sound").
+  if (prefs.endSound || (focusSoundOn() && focusSound.allowed)) unlockAudio();
   updateWakeLock();
 }
 
@@ -786,6 +1131,7 @@ function savePrefs(changes) {
   Object.assign(prefs, changes);
   const next = Object.assign({}, prefs, load(PREFS_KEY, {}), changes);
   delete next.style; // see prefs above
+  delete next.focusSound; // see prefs above
   save(PREFS_KEY, next);
 }
 
@@ -1192,6 +1538,9 @@ async function onStartClick(fromQuickStart) {
     savePrefs({ minutes });
   }
   if (prefs.endSound) unlockAudio(); // this tap is what allows the chime later
+  stopPreview();
+  focusSound.muted = false; // a new start is unmuted, whatever the last session did
+  allowFocusSound(); // and the focus sound, which fades in once the session is on screen
   if (resumeSavedElsewhere()) return;
   // After every check that can stop the start, so nobody accepts and then gets an error. While the
   // warning is open nothing else can be tapped (a modal dialog), and another tab may start a
@@ -1258,6 +1607,7 @@ async function confirmRagebait(character) {
 function bindRagebaitDialog() {
   $("#ragebaitDialog").querySelector('button[value="ok"]').addEventListener("click", () => {
     if (prefs.endSound) unlockAudio();
+    allowFocusSound();
   });
 }
 
@@ -1319,6 +1669,11 @@ function buildDistractionButtons(mode) {
     button.className = `btn level level-${option.level}`;
     button.textContent = t(option.key);
     button.addEventListener("click", () => logDistraction(option, button));
+    // A held-down Enter repeats its key press many times a second, and each would click the button
+    // (keyboard clicks pass the tap guard on purpose). Only the first press counts.
+    button.addEventListener("keydown", (event) => {
+      if (event.repeat) event.preventDefault();
+    });
     buttons.append(button);
   }
 }
@@ -1396,13 +1751,17 @@ function tick() {
 function logDistraction(option, button) {
   if (!session || session.endedAt) return;
   const distraction = { at: Date.now(), level: option.level, ms: option.ms || 0, category: null };
-  addDistraction(distraction, Boolean(option.askRestart));
-  schedulePicker(distraction, button);
+  if (addDistraction(distraction, Boolean(option.askRestart))) schedulePicker(distraction, button);
 }
 
 // Saves a distraction and plays its reaction, with Undo. askRestart: level 5, which asks
 // continue or restart once the picker (if any) and the Undo window are over.
+// A distraction beyond distractionLimit() (history-store.js: 5 per second of session time so far,
+// at least 100) is ignored, so the app never saves a session its own import would reject.
+// Session time only grows, so a session within the limit now is within it at the end too.
+// Returns false when it was ignored.
 function addDistraction(distraction, askRestart) {
+  if (session.distractions.length >= distractionLimit(activeElapsed(session))) return false;
   const setRestart = askRestart && !session.restartPending;
   session.distractions.push(distraction);
   if (askRestart) session.restartPending = true;
@@ -1413,6 +1772,7 @@ function addDistraction(distraction, askRestart) {
   react(`level${distraction.level}`, distraction.level);
   announce(describePose(stage.character, `level${distraction.level}`));
   updateLengthButtons();
+  return true;
 }
 
 // Advanced mode: a length longer than the free time (time so far minus the distraction
@@ -1804,6 +2164,7 @@ function takeBreak() {
   $("#resumeButton").focus({ preventScroll: true });
   announce(t("announce.paused"));
   updateWakeLock(); // released: the screen may turn off now
+  updateFocusSound(); // fades out
 }
 
 // Resume: the break is saved, the clock runs again from where it stopped and the character shows
@@ -1826,6 +2187,8 @@ function resumeFromBreak() {
   $("#distractionPrompt").focus({ preventScroll: true });
   announce(t("announce.resumed"));
   updateWakeLock(); // this tap lets the browser keep the screen on again
+  allowFocusSound(); // also after a reload during the break: this tap allows the sound
+  updateFocusSound(); // fades back in
   askPendingAway();
   askPendingRestart();
 }
@@ -1934,6 +2297,7 @@ function afterPlanBlock(status, endPlan) {
   const ranOut = ended.endedAt >= effectiveEnd(ended);
   recordPart(ended, status);
   session = null;
+  updateFocusSound(); // the planned break (or the plan's summary): fades out
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   document.title = PAGE_TITLE;
   if (endPlan || plan.index >= plan.blocks.length - 1) {
@@ -2113,6 +2477,7 @@ function breakTick() {
 function startNextBlock() {
   if (!planBreakShown()) return;
   if (prefs.endSound) unlockAudio(); // this tap allows the chime at the block's end
+  allowFocusSound(); // and the focus sound, which fades in with the block
   clearInterval(tickTimer);
   startSession(sessionCharacter(plan), plan.mode, plan.blocks[plan.index].minutes);
   announceBlockStart();
@@ -2262,6 +2627,74 @@ function renderPlanSummary(p) {
     count: top.length,
     list: top.map((category) => t("summary.categoryCount", { label: category.label, count: category.count })).join(t("common.listSeparator")),
   });
+
+  // The time capsule line. Never allowed to break the summary (a capsule bug, or capsules.js
+  // missing from a mixed-version cache).
+  try {
+    renderCapsuleNote();
+  } catch (error) {
+    console.error(error);
+    $("#summaryCapsule").hidden = true;
+  }
+  safeRenderHistoryBadges(); // after the note, which may have saved readyAt
+
+  // How it felt: one question for the whole plan, saved for every block that's in the history.
+  safeRenderMoodRow(p.parts.filter((part) => part.status === "saved" || part.status === "exists").map((part) => part.startedAt));
+}
+
+// The amber circle on "Your history →" (setup) and "See your history" (summary): how many time
+// capsules are ready and not opened yet (readyUnopenedCount in js/capsules.js, read-only). Screen
+// readers get the count in the link's name ("Your history, 1 message ready to open"); the circle is
+// aria-hidden. Drawn on load, when the page is shown again, on storage changes, with every summary
+// and on a language switch. A capsule problem only hides the circles: the screens keep working.
+function renderHistoryBadges() {
+  const links = [
+    [$("#historyLink"), "capsule.badgeSetupLabel"],
+    [$("#summaryHistoryLink"), "capsule.badgeSummaryLabel"],
+  ];
+  let count = 0;
+  try {
+    count = CAPSULES_ON ? readyUnopenedCount() : 0;
+  } catch (error) {
+    console.error(error);
+    count = 0;
+  }
+  for (const [link, key] of links) {
+    if (!link) continue;
+    const badge = link.querySelector(".capsule-badge");
+    badge.textContent = count > 0 ? String(count) : "";
+    badge.hidden = count === 0;
+    if (count > 0) link.setAttribute("aria-label", t(key, { count }));
+    else link.removeAttribute("aria-label");
+  }
+}
+
+// The storage event for the badge: a capsule sealed, opened or deleted in another tab, a session
+// saved there (it can make a time capsule ready), or all site data cleared (key null).
+function onCapsuleStorage(event) {
+  if (event.key === null || event.key === HISTORY_KEY || (typeof CAPSULES_KEY === "string" && event.key === CAPSULES_KEY)) {
+    safeRenderHistoryBadges();
+  }
+}
+
+// Never lets a badge problem reach the caller (setup screen, summary, events).
+function safeRenderHistoryBadges() {
+  try {
+    renderHistoryBadges();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// "A time capsule is ready to open in your history." when a capsule is ready, unopened and not yet
+// announced. announceReadyCapsules (js/capsules.js) marks those announced (a failed write is
+// silent), so it shows once per capsule. On a single session's summary and on a plan's, both
+// times inside try/catch.
+function renderCapsuleNote() {
+  const note = $("#summaryCapsule");
+  const show = announceReadyCapsules();
+  note.textContent = show ? t("capsule.summaryReady") : "";
+  note.hidden = !show;
 }
 
 // ---------- one tab at a time (Web Locks API) ----------
@@ -2377,6 +2810,10 @@ function resumeSavedSession() {
     return true;
   }
   session = saved;
+  // A length outside MIN_MINUTES–MAX_MINUTES (or not in whole minutes) becomes the nearest whole
+  // minute inside the limits, once (it's saved right below), so the session goes on as usual.
+  const minutes = Number.isFinite(session.durationMs) ? Math.round(session.durationMs / MIN) : DEFAULT_MINUTES;
+  session.durationMs = Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, minutes)) * MIN;
   // A session saved before personalities came from the character can hold any
   // style: it continues (and goes into the history) with the character's own.
   // A custom character that still exists keeps its current name.
@@ -2413,6 +2850,7 @@ async function continueSavedSession(steal) {
 function onContinueHereClick() {
   setupView.saved = null; // the setup screen comes back after this session, as after any other
   if (prefs.endSound) unlockAudio(); // this tap is what allows the chime later, as on Start
+  allowFocusSound(); // and the focus sound, as on Start
   continueSavedSession(true);
 }
 
@@ -2541,7 +2979,9 @@ function noteLeave() {
 // Also runs right after a reload, with the leftAt saved before it.
 function noteReturn() {
   if (!session.leftAt) return;
-  tick(); // the timer check comes first: if the session ran out while away, the end logic wins
+  // The timer check comes first: if the session ran out while away, the end logic wins (and
+  // askAwayAtEnd asks about the time away before saving).
+  tick();
   if (!session || session.endedAt) return;
   const now = Date.now();
   const from = session.leftAt;
@@ -2797,7 +3237,7 @@ function finishSession(endedAt, keep = true, endPlan = false) {
     showScreen("setupScreen");
     return;
   }
-  renderSummary(saved === "failed");
+  renderSummary(saved);
   showScreen("summaryScreen");
   // Focus was on the session (now hidden): the title gets it, so a screen reader reads the result.
   $("#summaryTitle").focus({ preventScroll: true });
@@ -2805,8 +3245,11 @@ function finishSession(endedAt, keep = true, endPlan = false) {
 
 // Back soon after the end (or watching it end): saved as a full session, as always.
 // Back much later: the app can't tell whether the user kept focusing, so it asks.
+// Either way, if the page was left 15 s or more before the end, the time away card asks about that
+// part first (askAwayAtEnd; after "Welcome back" only once Save is tapped).
 // running: called by the running timer (not on start-up after a reload or reopen).
-// The chime only plays if the end is happening right now, not when someone comes back later.
+// The chime only plays if the end is happening right now, not when someone comes back later. It
+// comes before the card, so it's never delayed.
 function onTimerRanOut(running) {
   const endedAt = effectiveEnd(session);
   const late = Date.now() - endedAt;
@@ -2815,21 +3258,26 @@ function onTimerRanOut(running) {
     return;
   }
   if (running && late <= (document.hidden ? END_SOUND_HIDDEN_MS : END_SOUND_VISIBLE_MS)) announceEnd();
-  finishSession(endedAt);
+  askAwayAtEnd(endedAt, false);
 }
 
-async function askSaveLateSession(endedAt) {
+// The session stops before a question about its end ("Welcome back", the time away card at the end).
+// Only in memory: session.endedAt stops it, and a dialog closed below (continue/restart, End
+// session, a time away card that was open) sees it as ended. ct_session_v1 stays as it was until
+// the answer, so closing or reloading the page now asks again next time.
+function stopAtEnd(endedAt) {
   clearInterval(tickTimer);
   cancelLeaveReminder();
   stopStage();
   closePicker(false);
   closeUndo(false);
-  // Only in memory: stops the session, and a dialog closed below (continue/restart,
-  // End session) sees it as ended. ct_session_v1 stays as it was until the answer,
-  // so closing the page now asks again next time.
   session.endedAt = endedAt;
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   document.title = PAGE_TITLE;
+}
+
+async function askSaveLateSession(endedAt) {
+  stopAtEnd(endedAt);
   showScreen("setupScreen");
 
   const character = sessionCharacter(session);
@@ -2848,7 +3296,7 @@ async function askSaveLateSession(endedAt) {
   }
 
   if (answer === "save") {
-    finishSession(endedAt);
+    askAwayAtEnd(endedAt, true);
   } else if (plan) {
     afterPlanBlock("discarded", false); // the plan goes on: its break started when the block ended
   } else {
@@ -2857,6 +3305,80 @@ async function askSaveLateSession(endedAt) {
     session = null;
     renderCharacterList();
   }
+}
+
+// ---------- time away at the end ----------
+
+// The session ran out while the page was hidden: leftAt is still set (the return is handled after
+// the timer check, see noteReturn), or the page was closed and opened again. The session time
+// between leaving and the end, in whole seconds, or 0 if it's under AWAY_MIN_MS (or leftAt makes no
+// sense). A break that started after leftAt isn't counted: leftAt keeps the first leave while a
+// card waits, and a break can come before the card is answered. So the length always fits the
+// session (never longer than its time, and at is never inside a break), as imports check.
+function awayAtEndMs(s, endedAt) {
+  const from = s.leftAt;
+  if (!Number.isFinite(from) || from < s.startedAt || from >= endedAt) return 0;
+  const pauses = Array.isArray(s.pauses) ? s.pauses : [];
+  const breaks = pauses.filter((p) => p.at >= from).reduce((sum, p) => sum + p.ms, 0);
+  const sessionMs = endedAt - s.startedAt - pausedTotal(pauses);
+  const ms = Math.floor(Math.min(endedAt - from - breaks, sessionMs) / 1000) * 1000;
+  return ms >= AWAY_MIN_MS ? ms : 0;
+}
+
+// Before the session that ran out is saved: if the page was left 15 s or more before the end, the
+// time away card asks about that part ("You were away for the last 24 min of the session."). "Yes"
+// adds the usual away distraction (as logAwayDistraction: at the moment the page was left, level
+// from awayLevel, ms only in Advanced mode, "phone", source "away"), but straight into the session:
+// no reaction, no Undo and no continue/restart question (also at level 5: the session is over).
+// "No" or Esc saves it as it was. Then finishSession saves it and shows the summary (in a plan:
+// the block's break, the answer belongs to this block only). No card: saved at once, as before.
+// afterLate: Save in "Welcome back", which already stopped the session and shows the setup screen:
+// the card comes right over it. Otherwise the card is shown over the session screen at its end
+// (0:00, full bar, the character's level1 pose held still, as for the card during a session),
+// also when the app was opened again after the end.
+async function askAwayAtEnd(endedAt, afterLate) {
+  const ms = awayAtEndMs(session, endedAt);
+  if (!ms) {
+    finishSession(endedAt);
+    return;
+  }
+  const ended = session;
+  const from = session.leftAt;
+  const card = $("#awayDialog");
+  if (!afterLate) {
+    const cardOpen = card.open; // the card of an earlier return, left open when the page was left again
+    stopAtEnd(endedAt);
+    showEndedSession();
+    // Its close event comes later: it must not answer the new card.
+    if (cardOpen) await new Promise((resolve) => card.addEventListener("close", resolve, { once: true }));
+    if (session !== ended) return; // another tab took it over meanwhile: it asks there
+  }
+  $("#awayTitle").textContent = t("away.titleEnded", { duration: formatDuration(ms) });
+  const answer = await ask(card);
+  if (session !== ended) return; // another tab took it over: this one stops asking
+  if (answer === "yes") {
+    session.distractions.push({
+      at: from, level: awayLevel(ms), ms: session.mode === "advanced" ? ms : 0, category: "phone", source: "away",
+    });
+  }
+  finishSession(endedAt);
+}
+
+// The session screen at the end of a session that ran out (stopAtEnd has already stopped it). Built
+// by enterSession if the app was just opened (its tick does nothing: the session counts as ended).
+function showEndedSession() {
+  if ($("#sessionScreen").hidden) {
+    enterSession();
+    clearInterval(tickTimer);
+    stopStage();
+  }
+  $("#timer").textContent = formatClock(0);
+  $("#endClock").textContent = formatClock(0);
+  $("#progressBar").style.width = "100%";
+  if (plan) updatePlanTimeline(1);
+  document.title = PAGE_TITLE;
+  stage.reacting = true; // held still: no blinking while the card is open
+  setPose("level1");
 }
 
 // ---------- motivation ----------
@@ -2949,8 +3471,10 @@ function showMotivation() {
 // The pose, title and message all follow the session result (great / okay / rough / early / short).
 // Both modes show a factual line (time and distractions); Simple mode also shows a sentence above it.
 // A short session only shows the title and the "not saved" note, in both modes.
-// saveFailed: the browser refused to store the session, so the summary says so.
-function renderSummary(saveFailed) {
+// saved: what saveFinishedSession returned ("saved", "exists", "short" or "failed"). "failed": the
+// browser refused to store the session, so the summary says so.
+function renderSummary(saved) {
+  const saveFailed = saved === "failed";
   $("#summaryBlocks").hidden = true; // a plan's lines (renderPlanSummary)
   $("#summaryBlockList").hidden = true;
   const character = sessionCharacter(session);
@@ -3012,6 +3536,141 @@ function renderSummary(saveFailed) {
     count: top.length,
     list: top.map((category) => t("summary.categoryCount", { label: category.label, count: category.count })).join(t("common.listSeparator")),
   });
+
+  // The time capsule line. Never allowed to break the summary (a capsule bug, or capsules.js
+  // missing from a mixed-version cache).
+  try {
+    renderCapsuleNote();
+  } catch (error) {
+    console.error(error);
+    $("#summaryCapsule").hidden = true;
+  }
+  safeRenderHistoryBadges(); // after the note, which may have saved readyAt
+
+  // How it felt: only for a session that is in the history (not a short one, not a failed save).
+  safeRenderMoodRow(saved === "saved" || saved === "exists" ? [session.startedAt] : []);
+}
+
+// ---------- inner weather (js/mood.js; "Inner weather" in the README) ----------
+
+// The summary's optional question "What was the weather like inside?": six weather icon buttons in
+// one row, six steps of one scale from sunny (easy) to stormy (hard), at most one picked. Each
+// button's name is "Rainy: it was hard going" (moodText in js/mood.js); the line under the row shows
+// the picked one the same way. It records a feeling, not performance: nothing else on any screen
+// changes with the pick (no pose, no message). Shown only for sessions that are in the history, while MOOD_ON
+// and the setup checkbox (prefs.moodQuestion) are on. A tap saves at once; tapping the picked one
+// again removes it; picking another replaces it. A plan asks once and saves the mood for each of
+// its saved blocks (startedAts). The mood is keyed by startedAt in ct_moods_v1, never in the
+// history entry.
+// startedAts: the sessions the question is about. picked: the mood shown as picked (only changed
+// after a write worked, so a failed one keeps the previous state).
+const moodRow = { startedAts: [], picked: null, errorTimer: null };
+
+// Whether Inner weather is on in this page. typeof: js/mood.js can be missing from a mixed-version
+// cache; the summary then simply has no question.
+function moodOn() {
+  return typeof MOOD_ON === "boolean" && MOOD_ON;
+}
+
+// The saved mood of the question's sessions: the first one that has one (a plan's blocks normally
+// all have the same).
+function savedMoodOfRow() {
+  const moods = loadMoods();
+  for (const startedAt of moodRow.startedAts) {
+    if (moods.has(startedAt)) return moods.get(startedAt);
+  }
+  return null;
+}
+
+function renderMoodRow(startedAts) {
+  const row = $("#summaryMood");
+  clearMoodError();
+  moodRow.startedAts = moodOn() && prefs.moodQuestion ? startedAts : [];
+  row.hidden = moodRow.startedAts.length === 0;
+  if (row.hidden) return;
+  moodRow.picked = savedMoodOfRow();
+  const options = $("#summaryMoodOptions");
+  options.textContent = "";
+  for (const id of MOOD_IDS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mood-option";
+    button.dataset.mood = id;
+    button.setAttribute("aria-label", moodText(id));
+    button.innerHTML = moodArt(id);
+    options.append(button);
+  }
+  syncMoodButtons();
+}
+
+// Never lets a mood problem break the summary: the question is then just not there.
+function safeRenderMoodRow(startedAts) {
+  try {
+    renderMoodRow(startedAts);
+  } catch (error) {
+    console.error(error);
+    $("#summaryMood").hidden = true;
+    moodRow.startedAts = [];
+  }
+}
+
+// The buttons' pressed state and the line under them ("Rainy: it was hard going", empty when none
+// is picked; the line keeps its height either way, so nothing jumps).
+function syncMoodButtons() {
+  for (const button of $("#summaryMoodOptions").children) {
+    button.setAttribute("aria-pressed", String(button.dataset.mood === moodRow.picked));
+  }
+  $("#summaryMoodPicked").textContent = moodRow.picked ? moodText(moodRow.picked) : "";
+}
+
+function clearMoodError() {
+  clearTimeout(moodRow.errorTimer);
+  const error = $("#summaryMoodError");
+  error.textContent = "";
+  error.hidden = true;
+}
+
+// The text is set a moment after the line appears, so a screen reader reads it out again on a
+// second failure in a row.
+function showMoodError() {
+  clearMoodError();
+  $("#summaryMoodError").hidden = false;
+  moodRow.errorTimer = setTimeout(() => {
+    $("#summaryMoodError").textContent = t("mood.error");
+  }, 100);
+}
+
+function onMoodClick(event) {
+  const button = event.target.closest(".mood-option");
+  if (!button || !moodRow.startedAts.length) return;
+  const id = button.dataset.mood;
+  const next = moodRow.picked === id ? null : id;
+  let ok = false;
+  try {
+    ok = setMood(moodRow.startedAts, next);
+  } catch (error) {
+    console.error(error);
+  }
+  if (!ok) {
+    showMoodError();
+    return;
+  }
+  clearMoodError();
+  moodRow.picked = next;
+  syncMoodButtons();
+}
+
+// A mood changed in another tab (a session deleted on the history page removes its mood), or all
+// site data was cleared: the open question shows what is saved now.
+function onMoodStorage(event) {
+  if (!moodOn() || !moodRow.startedAts.length || $("#summaryMood").hidden) return;
+  if (event.key !== null && event.key !== MOOD_KEY) return;
+  try {
+    moodRow.picked = savedMoodOfRow();
+    syncMoodButtons();
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 // ---------- formatting ----------
@@ -3072,6 +3731,9 @@ function onLanguageChange() {
   if (!characterError.hidden) characterError.textContent = t("setup.pickFirst");
   const hint = $("#leaveReminderHint");
   if (!hint.hidden) hint.textContent = t("setup.leaveReminderBlocked");
+  if (focusSound.supported) syncFocusSoundSetting(); // tiles, rows, "Preview" / "Stop", "40 %"; the sound plays on
+  updateFocusSoundButton();
+  safeRenderHistoryBadges(); // the links' names for screen readers
 }
 
 // ---------- start-up ----------
@@ -3082,6 +3744,7 @@ function init() {
   renderCharacterList();
   bindChoiceGroups();
   bindSettingChecks();
+  initFocusSound();
   initLeaveReminder();
   cancelLeaveReminder(); // e.g. its tap reopened the app after the browser discarded the page
   buildCategoryButtons();
@@ -3125,6 +3788,7 @@ function init() {
   document.addEventListener("visibilitychange", updateWakeLock);
   document.addEventListener("visibilitychange", onVisibilityChange);
   document.addEventListener("visibilitychange", checkSessionElsewhere);
+  document.addEventListener("visibilitychange", resumeFocusSoundIfNeeded);
   // Back from the browser's site settings: the setup note follows what's allowed now.
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) checkStorage();
@@ -3132,13 +3796,22 @@ function init() {
   $("#awayNoButton").addEventListener("click", () => $("#awayDialog").close());
   $("#awayYesButton").addEventListener("click", () => {
     away.yes = true;
-    $("#awayDialog").close();
+    $("#awayDialog").close("yes"); // the value answers the card at a session's end (askAwayAtEnd)
   });
   $("#awayDialog").addEventListener("close", onAwayClosed);
   $("#continueHereButton").addEventListener("click", onContinueHereClick);
   window.addEventListener("storage", onStorage);
   window.addEventListener("storage", onHistoryStorage);
   window.addEventListener("storage", onCustomStorage);
+  window.addEventListener("storage", onCapsuleStorage);
+  window.addEventListener("storage", onMoodStorage);
+  $("#summaryMoodOptions").addEventListener("click", onMoodClick);
+  $("#moodQuestionRow").hidden = !moodOn(); // the setup checkbox, only while Inner weather is on
+  // The time capsule badge: shown again (a capsule may have become ready meanwhile).
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) safeRenderHistoryBadges();
+  });
+  window.addEventListener("pageshow", safeRenderHistoryBadges);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) tickCustomCountdowns(); // a sleeping tab's countdowns catch up at once
   });
@@ -3150,6 +3823,7 @@ function init() {
 
   checkStorage();
   migrateRagebaitAccepted();
+  safeRenderHistoryBadges();
   // Real images for custom characters' layers (AVATAR_PNG_FILES), once they're loaded.
   loadAvatarPngs(() => {
     renderCustomList();

@@ -98,6 +98,8 @@ const SECTIONS = [
   ["dialogs", "Dialogs"],
   ["summary", "Summary"],
   ["history", "History page"],
+  ["capsule", "Time capsule (history page, its date and time sheets, its line on the summary and the ready badge)"],
+  ["mood", "Inner weather (the summary's question, the setup checkbox and the history page's 7-day strip)"],
   ["import", "Export and import messages"],
   ["editor", "Character editor"],
   ["editor-base", "Editor options: base (gender, skin, hair, face)"],
@@ -121,7 +123,7 @@ function sectionOf(key, notes) {
   if (["language", "darkMode"].includes(area)) return "buttons";
   if (area === "storage") return { setupNote: "setup", sessionNote: "session", historyNote: "history" }[second] || "other";
   if (EDITOR_MESSAGES.includes(key)) return "editor";
-  if (["setup", "quickStart", "how", "tip", "duration", "custom", "plan"].includes(area)) return "setup";
+  if (["setup", "quickStart", "how", "tip", "duration", "durationSheet", "custom", "plan"].includes(area)) return "setup";
   if (key === "group.ragebait.warning") return "dialogs";
   if (area === "group") return "characters";
   if (area === "pose" || key === "character.poseAlt") return "poses";
@@ -134,6 +136,8 @@ function sectionOf(key, notes) {
   if (["restart", "end", "away", "late", "elsewhere"].includes(area)) return "dialogs";
   if (["summary", "pauses"].includes(area)) return "summary";
   if (["history", "dayPart"].includes(area)) return "history";
+  if (["capsule", "dateSheet", "timeSheet"].includes(area)) return "capsule";
+  if (area === "mood") return "mood";
   if (area === "import") return "import";
   if (area === "avatar") {
     if (BASE_FIELDS.includes(second)) return "editor-base";

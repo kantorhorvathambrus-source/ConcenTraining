@@ -112,7 +112,9 @@
         <p class="header-link">
           <button id="howItWorksLink" type="button" class="text-btn" aria-controls="howItWorks" data-i18n="setup.howItWorks">How it works</button>
           <span class="header-sep" aria-hidden="true">·</span>
-          <a href="history.html" data-i18n="setup.historyLink">Your history →</a>
+          <!-- The amber circle: time capsules ready to open (renderHistoryBadges in app.js). The text has
+               its own data-i18n span, so translating it never removes the circle. -->
+          <a id="historyLink" href="history.html"><span data-i18n="setup.historyLink">Your history →</span><span class="capsule-badge" aria-hidden="true" hidden></span></a>
         </p>
       </header>
 
@@ -223,6 +225,47 @@
         </label>
         <!-- Only after a tick was refused. Text is set when shown, so screen readers announce it. -->
         <p id="leaveReminderHint" class="setting-hint muted" role="status" hidden></p>
+        <!-- Inner weather (js/mood.js): the question on the summary. Hidden while MOOD_ON is false
+             (init in app.js). -->
+        <label id="moodQuestionRow" class="check-row" hidden>
+          <input id="moodQuestionCheck" type="checkbox" data-pref="moodQuestion">
+          <span data-i18n="mood.setupQuestion">Ask how it felt at the end</span>
+        </label>
+        <!-- Focus sound (js/focus-sound.js, "focus sound" in app.js): a mix of background sounds during
+             focus time (generated noises, recordings, Fan and Vacuum). Noise: one choice. Ambient: toggle tiles (built from FOCUS_AMBIENTS), any number
+             on. Hidden where the browser has no Web Audio, and the Ambient group where it has no
+             AudioWorklet. A volume row per layer that's on, the master Volume and Preview only show
+             while at least one layer is on. -->
+        <div id="focusSoundSetting" class="focus-sound-setting" hidden>
+          <p id="focusSoundLabel" class="setting-label" data-i18n="setup.focusSound">Focus sound</p>
+          <p id="focusNoiseLabel" class="chip-group-label muted" data-i18n="setup.focusSoundNoise">Noise</p>
+          <div id="focusNoiseChips" class="sound-chips" role="group" aria-labelledby="focusSoundLabel focusNoiseLabel" aria-describedby="focusSoundHint">
+            <button type="button" class="chip" data-sound="off" data-i18n="setup.focusSoundOff">Off</button>
+            <button type="button" class="chip" data-sound="brown" data-i18n="setup.focusSoundBrown">Brown</button>
+            <button type="button" class="chip" data-sound="pink" data-i18n="setup.focusSoundPink">Pink</button>
+            <button type="button" class="chip" data-sound="white" data-i18n="setup.focusSoundWhite">White</button>
+            <button type="button" class="chip" data-sound="green" data-i18n="setup.focusSoundGreen">Green</button>
+          </div>
+          <div id="focusAmbientGroup">
+            <p id="focusAmbientLabel" class="chip-group-label muted" data-i18n="setup.focusSoundAmbient">Ambient</p>
+            <div id="focusAmbientTiles" class="sound-chips" role="group" aria-labelledby="focusSoundLabel focusAmbientLabel" aria-describedby="focusMixHint"></div>
+            <!-- Empty unless a recording couldn't be loaded (onFocusLoadState in app.js); hidden while empty. -->
+            <p id="focusLoadError" class="setting-hint sound-hint load-error" role="status" aria-live="polite"></p>
+            <p id="focusMixHint" class="setting-hint sound-hint muted" data-i18n="setup.focusSoundMixHint">You can mix these: turn on several and set each one's volume.</p>
+          </div>
+          <p id="focusSoundHint" class="setting-hint sound-hint muted" data-i18n="setup.focusSoundHint">Steady background sound that covers distracting noises. Tap Preview to listen.</p>
+          <div id="focusSoundControls" class="focus-sound-controls" hidden>
+            <div id="focusLayers" class="focus-layers"></div>
+            <label class="volume-label master-label" for="focusVolume">
+              <span data-i18n="setup.volume">Volume</span>
+              <output id="focusVolumeValue" for="focusVolume"></output>
+            </label>
+            <div class="volume-row">
+              <input id="focusVolume" class="volume-slider" type="range" min="5" max="100" step="5">
+              <button id="focusPreviewButton" type="button" class="btn test-sound" data-i18n="setup.preview">Preview</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <button id="startButton" type="button" class="btn primary big" data-i18n="setup.start">Start session</button>
@@ -241,7 +284,22 @@
            screen lays out exactly as without them ("Layout" in the README). -->
       <div class="session-side">
         <!-- Gets focus when a session starts, so a screen reader reads it (focusScreenStart in app.js). -->
-        <p id="sessionInfo" class="session-info muted" tabindex="-1"></p>
+        <!-- The info line, with the focus sound's mute button at its end (only while a noise is
+             picked, updateFocusSoundButton in app.js). An empty cell on the left keeps the text
+             centred. -->
+        <div class="session-top">
+          <p id="sessionInfo" class="session-info muted" tabindex="-1"></p>
+          <button id="focusSoundButton" type="button" class="icon-btn sound-toggle" hidden>
+            <svg class="sound-icon sound-icon-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>
+              <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <svg class="sound-icon sound-icon-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>
+              <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
         <!-- Shown while the chime is on but the screen isn't being kept on (updateScreenNote in app.js). -->
         <p id="screenNote" class="screen-note muted" role="status" hidden data-i18n="session.screenNote">Your screen may turn off. If it does, you won't hear the sound.</p>
         <!-- Shown when a session starts while the browser doesn't let the site save anything, or when
@@ -343,9 +401,29 @@
         <!-- Shown when the browser refused to store the session (renderSummary in app.js). -->
         <p id="summarySaveError" class="summary-text error" role="status" hidden></p>
         <p id="summaryCategories" class="summary-text" hidden></p>
+        <!-- "A time capsule is ready to open in your history.": once per capsule (renderCapsuleNote in
+             app.js, js/capsules.js). -->
+        <p id="summaryCapsule" class="summary-text" hidden></p>
+      </div>
+      <!-- Inner weather (js/mood.js; renderMoodRow in app.js): "What was the weather like inside?"
+           and six icon toggle buttons in one row, from sunny (easy) to stormy (hard), so the row
+           reads as the scale; "Easy" and "Hard" under its ends (aria-hidden: every button's name
+           already says "Rainy: it was hard going"). The line under it shows the picked mood and keeps
+           its space when none is picked. Only for a session (or a plan's blocks) in the history,
+           while MOOD_ON and the setup checkbox are on. Skippable: nothing happens without a tap, and
+           a pick changes nothing else on the screen. -->
+      <div id="summaryMood" class="mood-ask" role="group" aria-labelledby="summaryMoodTitle" hidden>
+        <p id="summaryMoodTitle" class="mood-ask-title" data-i18n="mood.question">What was the weather like inside?</p>
+        <div class="mood-scale">
+          <span class="mood-end mood-end-easy" aria-hidden="true" data-i18n="mood.easy">Easy</span>
+          <div id="summaryMoodOptions" class="mood-options"></div>
+          <span class="mood-end mood-end-hard" aria-hidden="true" data-i18n="mood.hard">Hard</span>
+        </div>
+        <p id="summaryMoodPicked" class="mood-picked"></p>
+        <p id="summaryMoodError" class="summary-text error" role="status" hidden></p>
       </div>
       <button id="newSessionButton" type="button" class="btn primary big" data-i18n="summary.again">Start another session</button>
-      <a href="history.html" class="btn big link-btn" data-i18n="summary.history">See your history</a>
+      <a id="summaryHistoryLink" href="history.html" class="btn big link-btn"><span data-i18n="summary.history">See your history</span><span class="capsule-badge" aria-hidden="true" hidden></span></a>
     </section>
 
     <!-- ========== OPEN IN ANOTHER TAB ========== -->
@@ -441,7 +519,8 @@
     </form>
   </dialog>
 
-  <!-- Opens when the page was hidden for 15 s or more during a session (time away in app.js).
+  <!-- Opens when the page was hidden for 15 s or more during a session (time away in app.js),
+       also before a session that ran out meanwhile is saved (askAwayAtEnd, with its own title).
        "Yes" logs the measured time away at once. -->
   <dialog id="awayDialog" class="away-dialog" aria-labelledby="awayTitle" aria-describedby="awayQuestion">
     <h2 id="awayTitle"></h2>
@@ -473,7 +552,11 @@
   <script src="js/custom-characters.js"></script>
   <script src="js/history-store.js"></script>
   <script src="js/plans.js"></script>
+  <script src="js/duration-sheet.js"></script>
+  <script src="js/capsules.js"></script>
+  <script src="js/mood.js"></script>
   <script src="js/language-picker.js"></script>
+  <script src="js/focus-sound.js"></script>
   <script src="js/app.js"></script>
   <script src="js/sw-register.js"></script>
 </body>

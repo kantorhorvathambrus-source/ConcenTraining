@@ -5,6 +5,7 @@
 // newest version) and a copy is saved in the cache. Offline, or when the network hasn't answered
 // within NETWORK_TIMEOUT_MS, the saved copy is used instead.
 // Never touched: api/* and .netlify/* (backend), non-GET requests, other sites, Range requests.
+// The Focus sound recordings (audio/*.m4a) are the one exception to network first: see AUDIO_FILES.
 // Also handles taps on the leave reminder notification (see "notifications" at the end).
 //
 // Netlify's Pretty URLs can serve history.html as /history (redirecting /history.html there and
@@ -14,10 +15,35 @@
 // both at the domain root (Netlify) and under a subpath (GitHub Pages, /ConcenTraining/).
 
 // Bump CACHE_VERSION whenever PRECACHE changes (a startup file added, removed or renamed).
-// On activate every older "concentraining-" cache is deleted.
-const CACHE_VERSION = 11;
+// On activate every older "concentraining-" cache is deleted (not the audio cache, below).
+const CACHE_VERSION = 19;
 const CACHE_PREFIX = "concentraining-";
 const CACHE_NAME = `${CACHE_PREFIX}v${CACHE_VERSION}`;
+
+// The Focus sound recordings (FOCUS_RECORDINGS in js/focus-sound.js): cache first, in a cache of
+// their own that app updates leave alone. A recording is downloaded the first time it's needed (its
+// tile turned on), saved here, and from then on always played from here: never downloaded again, and
+// it plays offline. Not in PRECACHE: nobody downloads a sound they never turn on. A changed recording
+// gets a new file name (rain-v2.m4a): put the new names here (and in FOCUS_RECORDINGS); on activate,
+// every saved file whose name isn't in this list (an old version) is deleted. At most about 10 MB.
+const AUDIO_CACHE = `${CACHE_PREFIX}audio`;
+const AUDIO_PATH = "audio/";
+const AUDIO_FILES = [
+  "rain-v1.m4a",
+  "thunder-v1.m4a",
+  "birds-v1.m4a",
+  "wind-v1.m4a",
+  "leaves-v1.m4a",
+  "fire-v1.m4a",
+  "waves-v1.m4a",
+  "stream-v1.m4a",
+  "crickets-v1.m4a",
+  "cafe-v1.m4a",
+  "study-v1.m4a",
+  "purr-v1.m4a",
+  "train-v1.m4a",
+  "airplane-v1.m4a",
+];
 
 // Everything needed to open index.html, run a session to the summary, and open history.html and the
 // character editor (avatar.html) offline. Every language's texts are here (js/i18n/*.js), not only
@@ -50,6 +76,8 @@ const PRECACHE = [
   "js/i18n/pl.js",
   "js/i18n.js",
   "js/language-picker.js",
+  "js/focus-sound.js",
+  "js/focus-sound-worklet.js",
   "js/data/characters.js",
   "js/data/messages.js",
   "js/placeholder-art.js",
@@ -60,6 +88,11 @@ const PRECACHE = [
   "js/avatar.js",
   "js/history-store.js",
   "js/plans.js",
+  "js/duration-sheet.js",
+  "js/capsules.js",
+  "js/mood.js",
+  "js/date-sheet.js",
+  "js/time-sheet.js",
   "js/app.js",
   "js/history.js",
   "js/sw-register.js",
@@ -122,14 +155,35 @@ self.addEventListener("activate", (event) => {
       const names = await caches.keys();
       await Promise.all(
         names
-          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME && name !== AUDIO_CACHE)
           .map((name) => caches.delete(name))
       );
+      await deleteOldAudio();
       // Handle requests from pages that are already open (e.g. the very first visit), without reloading them.
       await self.clients.claim();
     })()
   );
 });
+
+// Deletes every saved recording that isn't in AUDIO_FILES (an old version, or a sound that's gone).
+async function deleteOldAudio() {
+  try {
+    const cache = await caches.open(AUDIO_CACHE);
+    const requests = await cache.keys();
+    await Promise.all(requests.filter((request) => !audioFileName(request.url)).map((request) => cache.delete(request)));
+  } catch {
+    // no cache storage: nothing to clean
+  }
+}
+
+// The file name if this address is one of AUDIO_FILES (inside the scope's audio folder), else null.
+function audioFileName(url) {
+  const { pathname } = new URL(url, self.location.href);
+  const prefix = `${SCOPE_PATH}${AUDIO_PATH}`;
+  if (!pathname.startsWith(prefix)) return null;
+  const name = pathname.slice(prefix.length);
+  return AUDIO_FILES.includes(name) ? name : null;
+}
 
 // Chrome refuses to show a page from a response that was redirected (e.g. history.html → /history),
 // so save a plain copy.
@@ -173,8 +227,28 @@ self.addEventListener("fetch", (event) => {
   }
   if (request.headers.has("range")) return;
 
+  if (audioFileName(request.url)) {
+    event.respondWith(handleAudio(event));
+    return;
+  }
   event.respondWith(request.mode === "navigate" ? handlePage(event) : handleFile(event));
 });
+
+// A recording: the saved copy if there is one, otherwise from the network, saved for next time.
+// A network error with nothing saved fails the request (the app then says the sound couldn't load).
+async function handleAudio(event) {
+  const request = event.request;
+  const key = cacheKey(request.url);
+  const cache = await caches.open(AUDIO_CACHE);
+  const cached = await cache.match(key, { ignoreVary: true });
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok && response.type === "basic") {
+    const copy = response.clone(); // before the page reads the body
+    event.waitUntil(cache.put(key, await withoutRedirect(copy)).catch(() => {}));
+  }
+  return response;
+}
 
 // A page (index.html, history.html, ...). Remembers where it came from for its files.
 async function handlePage(event) {
