@@ -231,8 +231,8 @@
           <input id="moodQuestionCheck" type="checkbox" data-pref="moodQuestion">
           <span data-i18n="mood.setupQuestion">Ask how it felt at the end</span>
         </label>
-        <!-- Focus sound (js/focus-sound.js, "focus sound" in app.js): a mix of generated sounds during
-             focus time. Noise: one choice. Ambient: toggle tiles (built from FOCUS_AMBIENTS), any number
+        <!-- Focus sound (js/focus-sound.js, "focus sound" in app.js): a mix of background sounds during
+             focus time (generated noises, recordings, Fan and Vacuum). Noise: one choice. Ambient: toggle tiles (built from FOCUS_AMBIENTS), any number
              on. Hidden where the browser has no Web Audio, and the Ambient group where it has no
              AudioWorklet. A volume row per layer that's on, the master Volume and Preview only show
              while at least one layer is on. -->
@@ -249,6 +249,8 @@
           <div id="focusAmbientGroup">
             <p id="focusAmbientLabel" class="chip-group-label muted" data-i18n="setup.focusSoundAmbient">Ambient</p>
             <div id="focusAmbientTiles" class="sound-chips" role="group" aria-labelledby="focusSoundLabel focusAmbientLabel" aria-describedby="focusMixHint"></div>
+            <!-- Empty unless a recording couldn't be loaded (onFocusLoadState in app.js); hidden while empty. -->
+            <p id="focusLoadError" class="setting-hint sound-hint load-error" role="status" aria-live="polite"></p>
             <p id="focusMixHint" class="setting-hint sound-hint muted" data-i18n="setup.focusSoundMixHint">You can mix these: turn on several and set each one's volume.</p>
           </div>
           <p id="focusSoundHint" class="setting-hint sound-hint muted" data-i18n="setup.focusSoundHint">Steady background sound that covers distracting noises. Tap Preview to listen.</p>

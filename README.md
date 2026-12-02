@@ -88,8 +88,8 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   tab); see [Leave reminder](#leave-reminder). A fourth one, **Ask how it felt at the end**, on by
   default, turns the summary's optional mood question on or off (see [Inner weather](#inner-weather)).
   Below them, **Focus sound**: **Noise** (one choice: Off · Brown · Pink · White · Green) and
-  **Ambient** (a mixer of toggle tiles: Rain · Birds · Wind · Waves · Crickets · Fan · Vacuum, any number
-  on).
+  **Ambient** (a mixer of toggle tiles: Rain · Thunder · Birds · Wind · Leaves · Fire · Waves · Stream ·
+  Crickets · Café · Study hall · Purring · Train · Airplane · Fan · Vacuum, any number on).
   While at least one is on: a volume row per layer, **Volume** (the master) and **Preview**. See
   [Focus sound](#focus-sound).
 - **Ragebait warning:** a ragebait character (built-in or custom) shows "Heads up!" with its
@@ -542,24 +542,36 @@ are in `public/js/data/messages.js`.
 
 A mix of background sounds that plays during focus time to cover distracting noises, set up in the
 setup screen's **Focus sound** row, like Noisli: at most one noise plus any number of Ambient sounds,
-each with its own volume. Everything is generated in the browser with the Web Audio API, like the
-chime: no audio file, nothing downloaded, no libraries, no Netlify bandwidth. The code:
-`public/js/focus-sound.js` (the noises, the mixer, the reverb and the player),
-`public/js/focus-sound-worklet.js` (the Ambient sounds and the limiter) and the "focus sound" part of
-`public/js/app.js` (the setup screen, and when the mix plays).
+each with its own volume. Built with the Web Audio API, no libraries. The noises, Fan and Vacuum are
+generated in the browser; the other 14 Ambient sounds are real recordings (CC0, from freesound.org,
+see [Sound credits](#sound-credits)) in `public/audio/`, downloaded only when one is turned on and then
+kept in the browser's cache. The code: `public/js/focus-sound.js` (the noises, the recordings'
+loading, the mixer, the reverb and the player), `public/js/focus-sound-worklet.js` (Fan, Vacuum, the
+recordings' loop player and the limiter) and the "focus sound" part of `public/js/app.js` (the setup
+screen, and when the mix plays).
 
 **Setup screen**
 
 - **Noise** (one choice): Off · Brown · Pink · White · Green.
-- **Ambient** (a mixer): Rain · Birds · Wind · Waves · Crickets · Fan · Vacuum, as toggle tiles: a tap turns
-  a sound on or off, and any number can be on at once, also together with a noise. Under them: "You
-  can mix these: turn on several and set each one's volume." Under both groups: "Steady background
-  sound that covers distracting noises. Tap Preview to listen."
+- **Ambient** (a mixer): Rain · Thunder · Birds · Wind · Leaves · Fire · Waves · Stream · Crickets ·
+  Café · Study hall · Purring · Train · Airplane · Fan · Vacuum, as toggle tiles: a tap turns a sound on
+  or off, and any number can be on at once, also together with a noise. Under them: "You can mix
+  these: turn on several and set each one's volume." Under both groups: "Steady background sound that
+  covers distracting noises. Tap Preview to listen."
+- **Loading:** turning on a recorded sound starts its download at once (the tap also makes the page's
+  AudioContext, which decoding needs). Until it's ready the tile shows it quietly: `aria-busy="true"`
+  and a soft breathing (a little faint instead, with reduced motion). If the mix is playing, the sound
+  fades in over 2 s once it's ready. A sound saved as on from an earlier visit downloads only when
+  **Preview** or a session needs it. Once downloaded, it comes from the browser's cache (see
+  [Offline use](#offline-use)) and is ready in a moment.
+- **Load error:** if the download or decoding fails (no connection, say), the tile turns itself off and a
+  line under the tiles says "Couldn't load this sound. Check your connection." (a live region, so
+  screen readers read it out). Everything else keeps playing. The line goes at the next tap on a tile.
 - All chips and tiles are exactly the same size: both groups are the same grid, as wide as each
   other, so their columns line up; a column is at least 7em (the longest single word of any language,
   Italian "Aspirapolvere", is 6.3em, so no word is ever split), and every tile has room for two lines.
   Larger text gives fewer columns. Checked in all 9 languages at 320 px, 390 px and desktop, at normal
-  and 200% text.
+  and 200% text (with the 16 Ambient tiles too).
 - While at least one layer is on: a **volume row per layer** (its name, its value, a slider; the noise
   first, then the Ambient sounds in tile order; the slider's accessible name is "Rain volume" and so
   on), then **Volume** (the master volume of the whole mix) and **Preview**. With nothing on, none of
@@ -573,11 +585,10 @@ chime: no audio file, nothing downloaded, no libraries, no Netlify bandwidth. Th
 
 **The mixer** (`createFocusSoundPlayer` in `focus-sound.js`)
 
-- Every layer has its own gain. Ambient layers have a second, "wet" output that goes to one shared
-  reverb: a ConvolverNode with a short room (about 0.5 s, early reflections then a tail whose highs die
-  faster) generated in code once (`makeRoomImpulse`). A single drop or bird can be more or less
-  distant this way: far ones are quieter, duller and wetter. Noises have no reverb; Fan and Vacuum
-  only a touch.
+- Every layer has its own gain. Fan and Vacuum have a second, "wet" output that sends a touch of
+  them to one shared reverb: a ConvolverNode with a short room (about 0.5 s, early reflections then a
+  tail whose highs die faster) generated in code once (`makeRoomImpulse`). Noises and recordings have
+  no reverb (the recordings carry their real space).
 - Everything meets in the master gain (the Volume slider), then a **limiter** (`focus-limiter` in the
   worklet: it looks 3 ms ahead and turns the volume down just enough so the output never goes over
   about −3 dBFS; below that it changes nothing), then the fade gain, then the speakers. The end chime
@@ -589,7 +600,8 @@ chime: no audio file, nothing downloaded, no libraries, no Netlify bandwidth. Th
   a layer turned on or off, or a noise changed, fades over 0.3 s while the others play on undisturbed;
   a volume change follows within 0.08 s. Never a click.
 - Nothing runs while silent: a layer that's turned off, and the whole mix once it's faded out (muted,
-  paused, ended), is stopped and disconnected, the worklet processors included.
+  paused, ended), is stopped and disconnected, the worklet processors included. A session or Preview
+  that starts while a recording is still loading starts normally; that layer fades in once it's ready.
 - If the worklet module can't be loaded (an old browser, a failed download), the noise still plays
   (straight to the master, without the limiter: one noise alone can't clip) and Ambient layers stay
   silent, without errors. Browsers without AudioWorklet (Safari before 14.1) don't show the Ambient
@@ -602,46 +614,60 @@ chime: no audio file, nothing downloaded, no libraries, no Netlify bandwidth. Th
   middle frequencies around 500 Hz, like a forest). Steady, so about 8 s of the picked one is
   generated in stereo and looped, with its end crossfaded into its start. Only the picked noise's
   buffer is kept (about 3 MB).
-- **Ambient (generated live in the worklet):** events such as drops, chirps and birdsong would
-  audibly repeat in any loop short enough to keep in memory, so they're rolled from random numbers
-  while they play, sample by sample, on the browser's audio thread. Nothing ever repeats, nothing is
-  kept in memory, and no timers are involved (which browsers pause in the background).
-  - **Rain:** drops over a steady hiss shaped like rain (about 1–8 kHz, which never swells); no
-    wind-like bed and no tones. Each drop is a tiny noise burst rung through its own band-pass filter
-    (random centre and Q: a hard surface rings, a soft one taps), with its own attack, decay and
-    place, at three distances: far (quiet, duller, wetter), mid, and a few near ones (louder,
-    brighter, drier). Its strength drifts only ±10% over about a minute: no gusts.
-  - **Birds:** 3 birds at different sides and distances (one far away), nothing else. Each has its own
-    song (a phrase of a few syllables: fast pitch sweeps between about 2 and 7 kHz, whistles with a
-    little vibrato, trills), sung with small changes in pitch and timing, with pauses of 3–12 s. Far
-    birds are quieter, duller and wetter; a soft cap keeps every syllable in the background.
-  - **Wind:** pink noise through a slowly moving band-pass with a low Q (so it never whistles), gusts
-    of 5–15 s, and a faint rustle of leaves at the gusts' peaks.
-  - **Waves:** two kinds of wave played together, each with its own independent timing: a smooth
-    swell, and waves with a shape (a short build, a fast break with bright foam, a fading wash, a soft
-    steady surf in between). Mostly both play; when only one plays, it's mostly the break and wash,
-    rarely only the swell; never neither.
-  - **Crickets:** 3–5 crickets at different distances and sides, each with its own pitch (about
-    4–5 kHz), chirp (2–5 short pulses) and pace, slightly irregular; far ones quieter and duller.
-  - **Fan** (airy noise with a soft 100 Hz hum), **Vacuum** (air noise and a 140 Hz motor tone with
-    harmonics and a slight wobble).
-- **Planned as recordings:** Fire, Thunder, Train, Airplane and Stream. Three rounds of generated
-  versions (with listening tests on a phone) didn't sound real enough, so they'll come back as short
-  recorded loops in a separate change. Saved settings for them from the test versions are simply
-  dropped (`cleanFocusMix` ignores unknown sounds).
-- **Loudness:** every layer at the same % sounds about equally loud (`FOCUS_LEVELS`, measured with
-  A-weighting, which follows how ears hear, over 1–3 minutes of each, reverb included). Rain, Wind, Fan
-  and Vacuum are matched on their average like the noises; Waves on their crests (2 dB above the
-  noises); Birds on their phrases (2 dB under the noises) and Crickets 4 dB under, so they stay in the
-  background.
-- **How they were checked:** rendered offline through the real player (OfflineAudioContext in
-  headless Chromium) and measured: spectrum per octave and narrow tonal peaks (Rain has none above the
-  measuring noise), peaks, A-weighted loudness, event rates, and the autocorrelation of the loudness
-  over 10 minutes (no repeating pattern). With every layer and the master at 100% the limiter holds
-  the peaks at −3 dBFS; at the default settings it never acts. All 7 Ambient sounds plus a noise take
-  about 7% of the audio thread's time budget in the worklet, about 8% with the reverb, on the test
-  machine. To keep that low the worklet uses a sine table instead of `Math.sin`, a cheap rational soft
-  limit instead of `Math.tanh`, and works out slow envelopes every 16 samples.
+- **Recordings** (`FOCUS_RECORDINGS` in `focus-sound.js`, files in `public/audio/`): Rain, Thunder,
+  Birds, Wind, Leaves, Fire, Waves, Stream, Crickets, Café, Study hall, Purring, Train, Airplane. Each
+  file is AAC-LC in `.m4a` (which `decodeAudioData` decodes in Chrome, Safari and Firefox), 48 kHz, stereo at 96 kb/s or
+  mono at 64 kb/s (Leaves, Café, Purring and Thunder, whose sources are mono or nearly so). Each holds
+  the loop plus a few seconds of what followed its end in the original. File names carry a version
+  (`rain-v1.m4a`): a changed recording gets a new name, so no cache can keep the old one.
+  - **Loading** (`ensureRecording`): download (`fetch`), decode (`decodeAudioData`, at the page's
+    sample rate), then `loopSamples` builds the loop: its first seconds blend from what followed the
+    end into the loop's own start (an equal-power crossfade, as for the noises), so it loops with no
+    click. This is done on the decoded samples, from the loop's length in seconds, so it doesn't
+    depend on how a browser's decoder handles the few silent samples AAC files carry at their start
+    and end (a common cause of loop clicks). The loop is converted to 16-bit samples and handed over
+    (not copied) to the worklet's store; the decoded 32-bit copy is dropped. One recording is decoded
+    at a time (`decodeQueue`), so the short memory peak while decoding never stacks up.
+  - **Playing:** a `focus-loop` node in the worklet plays a loop sample by sample from a random place,
+    round and round with no gap. Its layer gain, the master, the limiter and the fades work exactly as
+    for every other layer.
+  - **Memory:** a recording stays in memory while its tile is on (also through pauses, Preview's
+    Stop and breaks, so it's back at once), and is freed about a second after its tile is turned
+    off (after its fade). 16-bit samples take half the memory of the browser's own 32-bit buffers: at
+    48 kHz, 5.8 MB per minute mono and 11.5 MB per minute stereo. Every sound on at once: about
+    147 MB (135 MB at 44.1 kHz); 2–3 sounds, the usual, about 20–45 MB. Each tab holds its own copy.
+  - **Thunder** isn't a loop: two separate rolls (its file has them with silence around them, at the
+    times in `FOCUS_RECORDINGS.thunder.rolls`), played as one-shots. The first comes 3–10 s after the
+    layer starts, then one every 20–90 s, each with a random gain (±3 dB), place (±0.5 between left
+    and right) and speed (`playbackRate` 0.92–1.05), never the same roll twice in a row; silence in
+    between. Rolls are scheduled on the audio clock 10 minutes ahead (a timer tops that up every
+    minute; browsers slow timers down in the background, the audio clock never). Whenever the layer
+    stops (its tile turned off, Preview's Stop, a pause or break, the session's end), every roll not
+    yet heard is cancelled (`stop()` on each), and one that's sounding stops with the fade. Turned on
+    again or resumed, it schedules fresh rolls, the first again 3–10 s later. Thunder's rolls stay a
+    32-bit AudioBuffer (about 2.6 MB), which `playbackRate` and the stereo panner need.
+  - **How they were made** (scripts outside the repository, ffmpeg): the best continuous section of
+    each source (no handling noise, clipping, standout voices, bells or announcements), found by
+    measuring short-term loudness, transients, low thumps, narrow tones and the voice band; a gentle
+    high-pass (2-pole: 30 Hz, 20 Hz for Thunder, Train and Airplane to keep their low end, 150 Hz for
+    Leaves against wind on the microphone), which also removes any DC offset; a gentle 4 kHz low-pass
+    for Purring (above that its contact microphone only adds hiss); no EQ beyond that, no compression,
+    no noise reduction. Joins: Purring leaves out licking and rubbing, Wind the wildest gusts (both
+    joined in quiet moments with short equal-power crossfades). Train has no regular clack rhythm to
+    cut on, so its loop ends sit in the quietest half second between thumps, with a 0.5 s crossfade.
+    Each file has one gain so that its decoded samples and its built loop peak at −1 dBFS at most
+    (checked after AAC encoding), so the 16-bit conversion never clips.
+- **Fan and Vacuum (generated live in the worklet):** **Fan** (airy noise with a soft 100 Hz hum),
+  **Vacuum** (air noise and a 140 Hz motor tone with harmonics and a slight wobble), rolled from random
+  numbers sample by sample on the browser's audio thread. Nothing repeats and nothing is kept in
+  memory.
+- **Loudness:** every layer at the same % sounds about equally loud (`FOCUS_LEVELS`). The noises are
+  −20 to −24 LUFS at 100% (layer and Volume; LUFS is the EBU R128 loudness measure, which follows how
+  ears hear); every recording is set to −22 LUFS there, measured over its whole loop as it's played
+  through the real player (rendered offline in headless Chromium; a mono recording plays on both
+  sides), and Thunder over each roll (so the silence between rolls makes it quieter on average). Fan and Vacuum were matched
+  to the noises with A-weighting. At 100%, a few crackles (Fire, Leaves, Stream, Study hall, Purring)
+  would peak over −3 dBFS; the limiter catches them. At the default volumes nothing is limited.
 
 **When it plays** (`updateFocusSound` in `app.js`)
 
@@ -673,18 +699,47 @@ a sound is in it once it has been on, and keeps its volume when turned off) and 
 master). Unknown sounds and bad values are dropped when the app starts. `focusSound` (the single
 choice of an early test version, only ever on Deploy Previews) is deleted.
 
-**Adding an Ambient sound** (for example Café):
+**Adding an Ambient sound:**
 
-1. In `focus-sound-worklet.js`: a class with `next(out)` that writes dry left, dry right, wet left and
-   wet right into `out[0..3]` (the helpers there: `Pink`, `Brown`, `Biquad`, `OnePole`, `Drift`,
-   `fastSin`, `softClip`, `Bursts` for drops and clicks), and an entry in `SOUNDS`.
-2. In `focus-sound.js`: the id in `FOCUS_AMBIENTS` (its place there is its place on screen) and a
-   level in `FOCUS_LEVELS` (render a minute of it offline and match its A-weighted loudness to the
-   noises).
-3. The name: `setup.focusSound<Id>` (for example `setup.focusSoundCafe`) in all 9 language files,
-   then `node tools/export-texts.mjs`.
-4. Nothing else: the tile and its volume row are built from the list, and `PRECACHE` doesn't change.
-   Update this section and `about.html`.
+- **A recording:**
+  1. The file: a CC0 (or otherwise free to use) recording; a seamless section of 25–90 s plus 2–4 s
+     of what follows it, processed as above, AAC-LC `.m4a` at 48 kHz (96 kb/s stereo, 64 kb/s mono),
+     peaks at −1 dBFS at most after decoding, as `public/audio/<id>-v1.m4a`.
+  2. In `focus-sound.js`: the id in `FOCUS_AMBIENTS` (its place there is its place on screen), an entry
+     in `FOCUS_RECORDINGS` (file, loop length, crossfade) and a level in `FOCUS_LEVELS` (match its loop
+     to −22 LUFS at 100%).
+  3. In `sw.js`: the file name in `AUDIO_FILES` (not in `PRECACHE`).
+  4. The name: `setup.focusSound<Id>` in all 9 language files, then `node tools/export-texts.mjs`.
+  5. A line in [Sound credits](#sound-credits), and update this section and `about.html`.
+- **A generated sound:** a class with `next(out)` in `focus-sound-worklet.js` that writes dry left,
+  dry right, wet left and wet right into `out[0..3]` (helpers there: `Pink`, `Brown`, `Biquad`,
+  `Drift`, `fastSin`), an entry in `SOUNDS`, then steps 2 (without `FOCUS_RECORDINGS`; match its level
+  to the noises), 4 and 5.
+- **Changing a recording:** a new file name (`rain-v2.m4a`) in both `FOCUS_RECORDINGS` and
+  `AUDIO_FILES`; the service worker deletes the old one from every browser's cache on its next update.
+
+#### Sound credits
+
+All 14 recordings are CC0 (public domain: no attribution required, commercial use allowed), from
+[freesound.org](https://freesound.org). Credited here and in `about.html` anyway. Times are in the
+original files, except where the file was trimmed first (noted).
+
+| Sound | Freesound title | Author | Link | License | Part used |
+|---|---|---|---|---|---|
+| Rain | Rain | idomusics | [518863](https://freesound.org/people/idomusics/sounds/518863/) | CC0 | 0:00.5–0:53.0 |
+| Thunder | Distant Thunder | sarson | [195522](https://freesound.org/people/sarson/sounds/195522/) | CC0 | Two rolls: 0:04.7–0:11.2 and 0:11.2–0:17.2 (the first, sub-bass roll left out) |
+| Birds | dawn chorus | squashy555 | [269244](https://freesound.org/people/squashy555/sounds/269244/) | CC0 | 0:00.3–1:33.3 |
+| Wind | Howling winter storm ambient sounds | DBlover | [505999](https://freesound.org/people/DBlover/sounds/505999/) | CC0 | From a 2-minute trim: 0:24–1:03 joined with 1:12–1:33 (the calmest parts, without the wildest gusts) |
+| Leaves | Leaves Rustling in Wind | lunchmoney | [378725](https://freesound.org/people/lunchmoney/sounds/378725/) | CC0 | 0:02.5–0:31.5 |
+| Fire | Fireplace burning | giddster | [414482](https://freesound.org/people/giddster/sounds/414482/) | CC0 | 0:15.8–1:03.8 |
+| Waves | Gentle Waves - Quiet Beach | amholma | [376795](https://freesound.org/people/amholma/sounds/376795/) | CC0 | 0:01.3–1:35.3 |
+| Stream | Calm Stream In Forest | BurghRecords | [578068](https://freesound.org/people/BurghRecords/sounds/578068/) | CC0 | From a 2-minute trim: 0:08.8–1:11.8 |
+| Crickets | Night crickets | o_ciz | [475652](https://freesound.org/people/o_ciz/sounds/475652/) | CC0 | From a 2-minute trim: 0:07.8–1:06.8 |
+| Café | coffee shop ambience | waweee | [370973](https://freesound.org/people/waweee/sounds/370973/) | CC0 | From a 2-minute trim: 0:16.3–1:49.3 |
+| Study hall | Highschoolers Writing Test in Classroom ambience | Group39 | [708407](https://freesound.org/s/708407/) | CC0 | From a 2-minute trim: 0:12.8–1:45.8, as recorded |
+| Purring | Cat purring | cubilon | [130968](https://freesound.org/people/cubilon/sounds/130968/) | CC0 | 0:00.8–0:04.5, 0:05.6–0:18.6 and 0:23.6–0:35.3, joined (licking and rubbing left out) |
+| Train | Train Ambience 3 | Fission9 | [491919](https://freesound.org/people/Fission9/sounds/491919/) | CC0 | 2:30.1–3:30.6 (no crossing bells) |
+| Airplane | Plane takeoff | BonnyOrbit | [334039](https://freesound.org/people/BonnyOrbit/sounds/334039/) | CC0 | 5:20–6:50 (the steady climb roar) |
 
 ### Leave reminder
 
@@ -2715,6 +2770,15 @@ works online exactly as before.
   `?query` is ignored. So the history page opens offline whichever address is used, even if it was
   never opened online. Redirect responses themselves are never saved; a page reached through one is
   saved without the redirect, because Chrome won't show a redirected response as a page.
+- **Focus sound recordings** (`public/audio/*.m4a`, see [Focus sound](#focus-sound)): **cache
+  first**, in a cache of their own, `concentraining-audio`, which app updates leave alone. A recording
+  is downloaded the first time its tile is turned on (or Preview or a session needs it), saved there,
+  and from then on always played from there: never downloaded again, and it plays offline. They're
+  not in `PRECACHE`: nobody downloads a sound they never turn on. **At most about 10 MB per user**
+  (all 14, once; the files are 0.1–1.2 MB each). Only the file names in `AUDIO_FILES` in `sw.js` are
+  saved; on activate, every saved recording whose name isn't in that list (an old version) is
+  deleted. They're fetched with `fetch()` from the same site, which the CSP's `connect-src 'self'`
+  already allows.
 - **Notification taps:** the service worker also handles taps on the
   [leave reminder](#leave-reminder) (`notificationclick`): it focuses the open app page or opens the
   app at its scope. This needed no new file, so `PRECACHE` and `CACHE_VERSION` didn't change: any
@@ -2729,7 +2793,8 @@ works online exactly as before.
   in `public/` is relative (no leading `/`), including the `api/picks` and `api/stats` calls.
 - **Updates:** the browser checks `sw.js` on every visit (`netlify.toml` sends it with
   `Cache-Control: no-cache`). A changed `sw.js` installs in the background, then takes over at once
-  (`skipWaiting` + `clients.claim`) and deletes the older `concentraining-` caches. **It never
+  (`skipWaiting` + `clients.claim`) and deletes the older `concentraining-` caches (not
+  `concentraining-audio`, see above). **It never
   reloads or interrupts an open page:** a running session keeps the code it started with, and the
   new version shows up the next time the app is opened or reloaded. A reload during a session
   still resumes it from `ct_session_v1`. No localStorage key changed for offline use.
@@ -3132,8 +3197,9 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/date-sheet.js` | The day and time sheet: the bottom sheet behind the time capsule's "Pick a day and time" field (month grid starting on Monday, ‹ › months, dimmed days without an allowed minute, the Time row in 15-minute steps, Set; see [The day and time sheet](#the-day-and-time-sheet)). Loaded by `history.html` |
 | `public/js/time-sheet.js` | The custom time sheet: the bottom sheet behind the time capsule's **Custom** chip (Hours and Minutes with − / + and typing, the 15 min – 999 h range, Set; see [The custom time sheet](#the-custom-time-sheet)). Loaded by `history.html` |
 | `public/js/duration-sheet.js` | The duration sheet: the bottom sheet a plan row's length and break buttons open (presets, Custom with −/+ and Set; see [The duration sheet](#the-duration-sheet)) |
-| `public/js/focus-sound.js` | The focus sound: the list of sounds, generating the noise loops, every sound's level and the volume curve, the generated reverb, and the mixer/player that fades layers and the whole mix in and out (see [Focus sound](#focus-sound)) |
-| `public/js/focus-sound-worklet.js` | The 7 Ambient focus sounds, generated live on the browser's audio thread, and the limiter on the mix (an AudioWorklet module, loaded by `focus-sound.js`) |
+| `public/js/focus-sound.js` | The focus sound: the list of sounds and recordings, generating the noise loops, loading the recordings (download, decode, loop, 16-bit), Thunder's rolls, every sound's level and the volume curve, the generated reverb, and the mixer/player that fades layers and the whole mix in and out (see [Focus sound](#focus-sound)) |
+| `public/js/focus-sound-worklet.js` | The audio-thread part of the focus sound (an AudioWorklet module, loaded by `focus-sound.js`): Fan and Vacuum generated live, the recordings' 16-bit loop store and gapless loop player, and the limiter on the mix |
+| `public/audio/` | The focus sound recordings (`<id>-v1.m4a`, AAC-LC, CC0 from freesound.org; see [Sound credits](#sound-credits)), downloaded only when needed and cached by `sw.js` |
 | `public/js/app.js` | Running a plan (blocks, planned breaks, the plan's summary), timer, reaction engine, distraction category picker, Undo, Stop and breaks (Take a break / Resume), disabled Advanced lengths, time away card, leave reminder notification, motivation rotation, the picker and card in the distraction buttons' place on landscape phones, end chime, when the focus sound plays (its setup row, Preview and the mute button), screen wake lock and the "screen may turn off" note, summary, How it works card, iPhone Home Screen tip, persistent storage request, one tab at a time (Web Locks), the time capsule summary line and ready badge (`renderCapsuleNote`, `renderHistoryBadges`), the summary's "What was the weather like inside?" question (`renderMoodRow`) |
 | `public/js/history-store.js` | Saving/loading history, focus % and summary result (with their thresholds; `resultOf` also judges a plan's totals), break totals and the "Paused …" line, distraction categories, export/import checks, iPhone/iPad and iPhone Safari checks, the "can this browser save?" test (`storageWorks`) (used by both pages) |
 | `public/js/history.js` | Streaks, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), and Inner weather's 7-day strip and list icons (`renderMoods`) |

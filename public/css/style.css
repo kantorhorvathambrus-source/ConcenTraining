@@ -1966,6 +1966,27 @@ dialog .check-row {
   margin-left: 0;
 }
 
+/* A recording still downloading (aria-busy too): its tile breathes softly until the sound is ready.
+   With reduced motion it's simply a little faint instead (see the end of the file). */
+.sound-chips .chip.is-loading {
+  animation: chip-loading 1.6s ease-in-out infinite;
+}
+
+@keyframes chip-loading {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* "Couldn't load this sound…": only there while it has text. */
+.load-error {
+  color: var(--color-danger);
+}
+
+.load-error:empty {
+  display: none;
+}
+
 .focus-sound-controls {
   margin-top: 4px;
 }
@@ -4859,6 +4880,11 @@ dialog {
   .char-img,
   .stage {
     animation: none !important;
+  }
+
+  .sound-chips .chip.is-loading {
+    animation: none;
+    opacity: 0.7;
   }
 
   .editor-group > summary::after,

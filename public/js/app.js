@@ -455,8 +455,8 @@ function announceEnd() {
 // ---------- focus sound ----------
 
 // A mix of background sounds during focus time (at most one noise and any number of Ambient sounds,
-// each with its own volume), generated in js/focus-sound.js and js/focus-sound-worklet.js (no audio
-// file). It plays only while a block is running on the session screen: never during a break (Take a
+// each with its own volume), made in js/focus-sound.js and js/focus-sound-worklet.js: the noises, Fan
+// and Vacuum are generated, the other Ambient sounds are recordings downloaded when needed. It plays only while a block is running on the session screen: never during a break (Take a
 // break or a planned break), on the summary, after giving up, or once another tab has taken the
 // session over. It fades in when focus starts or resumes and out when it stops. Nothing plays on page
 // load: a tap must allow it first (allowed), and only these taps do: Start (and Quick start, and the
@@ -467,12 +467,14 @@ function announceEnd() {
 // saved choice stays, and the next Start begins unmuted.
 // previewing: Preview on the setup screen is playing the mix, until Stop, Start, leaving the setup
 // screen, or turning everything off. No time limit.
+// loading: the recordings being downloaded (their tiles show it). loadFailed: one couldn't be loaded,
+// so its tile was turned off and a line under the tiles says so, until the next tap on a tile.
 const FOCUS_FADE_IN_S = 2;
 const FOCUS_FADE_OUT_S = 1;
 const PREVIEW_FADE_S = 0.3;
 const focusSound = {
   player: null, supported: focusSoundSupported(), ambientSupported: focusAmbientSupported(),
-  allowed: false, muted: false, previewing: false,
+  allowed: false, muted: false, previewing: false, loading: new Set(), loadFailed: false,
 };
 
 // The noise that's on ("off" without Web Audio).
@@ -589,9 +591,17 @@ function syncFocusSoundSetting() {
   });
   const ambients = activeAmbients();
   document.querySelectorAll("#focusAmbientTiles .chip").forEach((tile) => {
-    tile.textContent = focusSoundName(tile.dataset.sound);
-    tile.setAttribute("aria-pressed", String(ambients.includes(tile.dataset.sound)));
+    const id = tile.dataset.sound;
+    const loading = focusSound.loading.has(id) && ambients.includes(id);
+    tile.textContent = focusSoundName(id);
+    tile.setAttribute("aria-pressed", String(ambients.includes(id)));
+    tile.classList.toggle("is-loading", loading);
+    if (loading) tile.setAttribute("aria-busy", "true");
+    else tile.removeAttribute("aria-busy");
   });
+  // Empty (and so not shown, :empty in the CSS) unless a recording couldn't be loaded. A live region:
+  // screen readers announce the line when it appears.
+  $("#focusLoadError").textContent = focusSound.loadFailed ? t("setup.focusSoundLoadError") : "";
   renderLayerRows();
   $("#focusSoundControls").hidden = !focusSoundOn();
   const slider = $("#focusVolume");
@@ -685,12 +695,33 @@ function onNoiseChipClick(chip) {
 }
 
 // On or off. Turned off, a sound keeps its volume for next time; one that has never been on starts at
-// FOCUS_LAYER_DEFAULT.
+// FOCUS_LAYER_DEFAULT. A recording turned on starts downloading right away (the tap also makes the
+// AudioContext, which decoding needs), so it's usually ready before it's heard; turned off, it's freed.
 function onAmbientTileClick(id) {
   const entry = prefs.focusMix[id];
-  const focusMix = { ...prefs.focusMix, [id]: { on: !(entry && entry.on), volume: entry ? entry.volume : FOCUS_LAYER_DEFAULT } };
+  const on = !(entry && entry.on);
+  const focusMix = { ...prefs.focusMix, [id]: { on, volume: entry ? entry.volume : FOCUS_LAYER_DEFAULT } };
   savePrefs({ focusMix });
+  focusSound.loadFailed = false;
   afterFocusMixChange();
+  if (on && focusIsRecording(id) && unlockAudio()) focusSound.player.prepare(id);
+}
+
+// How a recording's download is going (onLoadState in js/focus-sound.js): its tile shows "loading"
+// until it's ready. If it fails (no connection, say), its tile is turned off and the line under the
+// tiles says so; everything else keeps playing.
+function onFocusLoadState(id, state) {
+  if (state === "loading") focusSound.loading.add(id);
+  else focusSound.loading.delete(id);
+  if (state === "failed") {
+    const entry = prefs.focusMix[id];
+    if (entry && entry.on) savePrefs({ focusMix: { ...prefs.focusMix, [id]: { ...entry, on: false } } });
+    focusSound.loadFailed = true;
+    afterFocusMixChange();
+    updateFocusSound(); // e.g. the mute button goes if that was the only sound on
+    return;
+  }
+  syncFocusSoundSetting();
 }
 
 // Preview: plays the whole mix until Stop (this button again), Start, leaving the setup screen or
@@ -717,7 +748,7 @@ function stopPreview() {
 
 function initFocusSound() {
   if (!focusSound.supported) return; // the setting stays hidden, and the mute button too
-  focusSound.player = createFocusSoundPlayer(() => audioContext);
+  focusSound.player = createFocusSoundPlayer(() => audioContext, { onLoadState: onFocusLoadState });
   focusSound.player.setMaster(prefs.focusVolume); // from then on the slider keeps it up to date
   focusSound.player.setMix(currentFocusMix());
   $("#focusSoundSetting").hidden = false;
