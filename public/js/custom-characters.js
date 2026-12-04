@@ -8,7 +8,10 @@
 //   CUSTOM_EDIT_WINDOW_MS after that (customEditMsLeft), the name always.
 //   look: see LOOK_FIELDS and GENDER_OPTIONS in avatar-parts.js (the lists differ per gender).
 // Reading never throws: a broken entry is skipped (not the whole list), unknown look values get
-// the default (cleanLook).
+// the default (cleanLook). Writing never loses anything (careful loading, see js/saved-data.js): an
+// entry that fails cleanCustomCharacter (e.g. a personality a later version doesn't know) is written
+// back exactly as it was, in its place, and text that can't be read at all is copied to
+// ct_custom_characters_v1_unreadable before anything is written over it.
 
 const CUSTOM_KEY = "ct_custom_characters_v1";
 const CUSTOM_LIMIT = 10;
@@ -72,6 +75,8 @@ const CUSTOM_TEXTS = {
   get nameTooLong() { return customText("custom.nameTooLong", { max: CUSTOM_NAME_MAX }); },
   get nameTaken() { return customText("custom.nameTaken"); },
   get saveFailed() { return customText("custom.saveFailed"); },
+  // The strict case (see unreadableCopyInTheWay in js/saved-data.js): why, and what to do.
+  get copyInTheWay() { return customText("custom.copyInTheWay"); },
   get deletedElsewhere() { return customText("custom.deletedElsewhere"); },
   timeLeft: (time) => customText("custom.timeLeft", { time }),
 };
@@ -194,18 +199,40 @@ function loadCustomCharacters() {
   return list;
 }
 
-// Writes the whole list. Returns false if the browser refused (storage full or blocked).
+// The saved data's top-level shape: { characters: [ … ] }.
+const isCustomShape = (data) => isPlainObject(data) && Array.isArray(data.characters);
+const isUsableCustom = (entry) => cleanCustomCharacter(entry) !== null;
+
+// The saved characters as they're stored: { state, raw, list, damaged } (see readSavedHistory in
+// history-store.js). damaged: the entries that fail cleanCustomCharacter, with their position.
+function readSavedCustom() {
+  const saved = readSaved(CUSTOM_KEY, isCustomShape);
+  const list = saved.state === "ok" ? saved.data.characters : [];
+  return { ...saved, list, damaged: damagedEntries(list, isUsableCustom) };
+}
+
+// Writes the whole list (the usable characters, in order). The saved list is read again right here:
+// its entries that fail cleanCustomCharacter stay as they were, in their place (mergeKeepingDamaged).
+// Returns false if the browser refused (storage full or blocked), or if the saved text can't be read
+// and couldn't be copied to ct_custom_characters_v1_unreadable first (then nothing is written).
 function saveCustomCharacters(list) {
-  const data = {
-    v: 1,
-    characters: list.map(({ id, name, personality, createdAt, look }) => ({ id, name, personality, createdAt, look })),
-  };
+  const saved = readSaved(CUSTOM_KEY, isCustomShape);
+  if (!mayWriteOver(CUSTOM_KEY, saved)) return false;
+  const stored = saved.state === "ok" ? saved.data.characters : [];
+  const fresh = list.map(({ id, name, personality, createdAt, look }) => ({ id, name, personality, createdAt, look }));
+  const data = { v: 1, characters: mergeKeepingDamaged(stored, isUsableCustom, fresh) };
   try {
     localStorage.setItem(CUSTOM_KEY, JSON.stringify(data));
     return true;
   } catch {
     return false;
   }
+}
+
+// The editor's "Couldn't save" line: in the strict case it also says why and what to do.
+function customSaveFailedText() {
+  const blocked = typeof unreadableCopyInTheWay === "function" && unreadableCopyInTheWay(CUSTOM_KEY, isCustomShape);
+  return blocked ? CUSTOM_TEXTS.copyInTheWay : CUSTOM_TEXTS.saveFailed;
 }
 
 function customCharacterById(id) {

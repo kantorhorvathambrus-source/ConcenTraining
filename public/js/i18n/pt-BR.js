@@ -148,6 +148,7 @@ I18N_TEXTS["pt-BR"] = {
   "custom.nameTooLong": "O nome pode ter até {max} caracteres.",
   "custom.nameTaken": "Você já tem um personagem com esse nome.",
   "custom.saveFailed": "Não foi possível salvar seu personagem. Seu navegador não está deixando este site armazenar dados.",
+  "custom.copyInTheWay": "Não foi possível salvar seu personagem: dados de personagens anteriores que não puderam ser lidos estão bloqueando o salvamento. Na página do histórico, baixe os dados ilegíveis e remova a cópia antiga; depois, salve de novo.",
   "custom.deletedElsewhere": "Este personagem foi excluído em outra aba, então não dá para salvá-lo.",
   "custom.ghostName": "Personagem personalizado",
   "custom.timeLeft": "Tempo para fazer mudanças: {time}",
@@ -275,6 +276,8 @@ I18N_TEXTS["pt-BR"] = {
   "summary.downloaded":
     "Baixada. Para adicioná-la ao seu histórico, use “Importar histórico” na página do histórico.",
   "summary.retrySaved": "Salva no seu histórico.",
+  "save.copyInTheWay": "Não foi possível salvar no seu histórico: dados salvos anteriores que não puderam ser lidos estão bloqueando o salvamento. Nada foi perdido. Na página do histórico, baixe os dados ilegíveis e remova a cópia antiga; depois, volte aqui e toque em “Tentar de novo”.",
+  "save.openHistory": "Abrir a página do histórico em uma nova aba",
   "summary.blocksSaveError": {
     one: "O bloco {n} não foi salvo no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-o para importar depois na página do histórico.",
     many: "{count} blocos não foram salvos no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-os para importar depois na página do histórico.",
@@ -607,6 +610,7 @@ I18N_TEXTS["pt-BR"] = {
   "import.exportedCapsules": { one: " Inclui {count} cápsula do tempo.", many: " Inclui {count} cápsulas do tempo.", other: " Inclui {count} cápsulas do tempo." },
   "import.exportBadMoods": { one: " {count} marcação de clima interior do arquivo não poderia ser importada.", many: " {count} marcações de clima interior do arquivo não poderiam ser importadas.", other: " {count} marcações de clima interior do arquivo não poderiam ser importadas." },
   "import.exportBadCapsules": { one: " {count} cápsula do tempo do arquivo não poderia ser importada.", many: " {count} cápsulas do tempo do arquivo não poderiam ser importadas.", other: " {count} cápsulas do tempo do arquivo não poderiam ser importadas." },
+  "import.exportDamaged": { one: " {count} sessão danificada ficou de fora (ela continua salva neste dispositivo).", many: " {count} sessões danificadas ficaram de fora (elas continuam salvas neste dispositivo).", other: " {count} sessões danificadas ficaram de fora (elas continuam salvas neste dispositivo)." },
   "import.fullNoSessions": "Nenhuma sessão foi importada: seu histórico está cheio ({max} sessões).",
   "import.noNewSessions": "Nenhuma sessão nova.",
   "import.nothingNewEmpty": "Nada novo para importar.",
@@ -649,6 +653,19 @@ I18N_TEXTS["pt-BR"] = {
   "import.reason.awayLength": "duração de distração por ausência fora do intervalo permitido",
   "import.reason.awayLevel": "o nível de distração por ausência não bate com a duração",
   "import.reason.advancedLength": "duração de distração do modo Detalhado fora do intervalo permitido",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Alguns dados salvos não puderam ser lidos. Eles continuam neste dispositivo do jeito que estavam, então nada foi perdido.",
+  "savedData.damagedSessions": { one: "{count} sessão salva não pôde ser lida, por isso não aparece nem é contada. Ela continua salva neste dispositivo.", many: "{count} sessões salvas não puderam ser lidas, por isso não aparecem nem são contadas. Elas continuam salvas neste dispositivo.", other: "{count} sessões salvas não puderam ser lidas, por isso não aparecem nem são contadas. Elas continuam salvas neste dispositivo." },
+  "savedData.damagedOther": "Alguns personagens, cápsulas do tempo ou marcações de clima interior salvos não puderam ser lidos. Eles continuam salvos neste dispositivo.",
+  "savedData.download": "Baixar os dados ilegíveis",
+  "savedData.remove": "Remover",
+  "savedData.removeTitle": "Remover os dados ilegíveis?",
+  "savedData.removeText": "A cópia dos dados que não puderam ser lidos é apagada deste dispositivo. Baixe antes se achar que pode precisar dela.",
+  "savedData.removeConfirm": "Remover",
+  "savedData.removed": "Removidos.",
+  "savedData.removeFailed": "Não foi possível remover: seu navegador não permitiu.",
+  "savedData.downloaded": "Baixado. O arquivo tem os dados exatamente como foram salvos.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Seu personagem · ConcenTraining",

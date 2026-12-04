@@ -146,6 +146,7 @@ I18N_TEXTS.id = {
   "custom.nameTooLong": "Panjang nama maksimal {max} karakter.",
   "custom.nameTaken": "Kamu sudah punya karakter dengan nama ini.",
   "custom.saveFailed": "Karaktermu tidak bisa disimpan. Browser-mu tidak mengizinkan situs ini menyimpan data.",
+  "custom.copyInTheWay": "Karaktermu tidak bisa disimpan: ada data karakter lama yang tidak bisa dibaca dan menghalangi. Di halaman Riwayat, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian simpan lagi.",
   "custom.deletedElsewhere": "Karakter ini sudah dihapus di tab lain, jadi tidak bisa disimpan.",
   "custom.ghostName": "Karakter buatanmu",
   "custom.timeLeft": "Masih bisa diubah: {time}",
@@ -274,6 +275,8 @@ I18N_TEXTS.id = {
   "summary.downloaded":
     "Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Riwayat.",
   "summary.retrySaved": "Tersimpan di riwayatmu.",
+  "save.copyInTheWay": "Tidak bisa menyimpan ke riwayatmu: ada data tersimpan lama yang tidak bisa dibaca dan menghalangi. Tidak ada yang hilang. Di halaman Riwayat, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian kembali ke sini dan ketuk Coba lagi.",
+  "save.openHistory": "Buka halaman Riwayat di tab baru",
   "summary.blocksSaveError": {
     other: "{count} blok belum tersimpan di riwayatmu: browser-mu tidak mengizinkannya. Coba lagi, atau unduh lalu impor nanti di halaman Riwayat.",
   },
@@ -572,6 +575,7 @@ I18N_TEXTS.id = {
   "import.exportedCapsules": { other: " Termasuk {count} kapsul waktu." },
   "import.exportBadMoods": { other: " {count} tanda cuaca batin di file ini tidak akan bisa diimpor." },
   "import.exportBadCapsules": { other: " {count} kapsul waktu di file ini tidak akan bisa diimpor." },
+  "import.exportDamaged": { other: " {count} sesi yang rusak tidak disertakan (masih tersimpan di perangkat ini)." },
   "import.fullNoSessions": "Tidak ada sesi yang diimpor: riwayatmu sudah penuh ({max} sesi).",
   "import.noNewSessions": "Tidak ada sesi baru.",
   "import.nothingNewEmpty": "Tidak ada yang baru untuk diimpor.",
@@ -611,6 +615,19 @@ I18N_TEXTS.id = {
   "import.reason.awayLength": "durasi distraksi saat pergi di luar rentang",
   "import.reason.awayLevel": "tingkat distraksi saat pergi tidak cocok dengan durasinya",
   "import.reason.advancedLength": "durasi distraksi mode Rinci di luar rentang",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Sebagian data tersimpan tidak bisa dibaca. Data itu tetap disimpan di perangkat ini apa adanya, jadi tidak ada yang hilang.",
+  "savedData.damagedSessions": { other: "{count} sesi tersimpan tidak bisa dibaca, jadi tidak ditampilkan atau dihitung. Sesi itu tetap tersimpan di perangkat ini." },
+  "savedData.damagedOther": "Sebagian karakter, kapsul waktu, atau tanda cuaca batin yang tersimpan tidak bisa dibaca. Semuanya tetap tersimpan di perangkat ini.",
+  "savedData.download": "Unduh data yang tidak terbaca",
+  "savedData.remove": "Hapus",
+  "savedData.removeTitle": "Hapus data yang tidak terbaca?",
+  "savedData.removeText": "Salinan data yang tidak bisa dibaca akan dihapus dari perangkat ini. Unduh dulu kalau mungkin kamu membutuhkannya.",
+  "savedData.removeConfirm": "Hapus",
+  "savedData.removed": "Sudah dihapus.",
+  "savedData.removeFailed": "Tidak bisa dihapus: browser-mu tidak mengizinkannya.",
+  "savedData.downloaded": "Sudah diunduh. File ini berisi data persis seperti saat disimpan.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Karaktermu · ConcenTraining",

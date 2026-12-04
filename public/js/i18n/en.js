@@ -157,6 +157,7 @@ I18N_TEXTS.en = {
   "custom.nameTooLong": "Names can be up to {max} characters.",
   "custom.nameTaken": "You already have a character with this name.",
   "custom.saveFailed": "Couldn't save your character. Your browser isn't letting this site save data.",
+  "custom.copyInTheWay": "Couldn't save your character: older character data that couldn't be read is in the way. On the History page, download the unreadable data and remove the old copy, then save again.",
   "custom.deletedElsewhere": "This character was deleted in another tab, so it can't be saved.",
   "custom.ghostName": "Custom character",
   "custom.timeLeft": "Time left to make changes: {time}",
@@ -287,6 +288,11 @@ I18N_TEXTS.en = {
   "summary.download": "Download this session",
   "summary.downloaded": "Downloaded. To add it to your history, use Import history on the History page.",
   "summary.retrySaved": "Saved to your history.",
+  // Every "Couldn't save" line (summary, a plan's break and summary, Start over's first part) when an
+  // older copy of unreadable history is in the way (see "Saved data that can't be read" in the README),
+  // with save.openHistory as a link.
+  "save.copyInTheWay": "Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the History page, download the unreadable data and remove the old copy, then come back here and tap Try again.",
+  "save.openHistory": "Open the History page in a new tab",
   // A plan's blocks the browser couldn't save (break screen and the plan's summary). n: the block's
   // number, only in the one-block form.
   "summary.blocksSaveError": {
@@ -626,6 +632,7 @@ I18N_TEXTS.en = {
   "import.exportedCapsules": { one: " Included {count} time capsule.", other: " Included {count} time capsules." },
   "import.exportBadMoods": { one: " {count} inner weather mark in the file wouldn't import.", other: " {count} inner weather marks in the file wouldn't import." },
   "import.exportBadCapsules": { one: " {count} time capsule in the file wouldn't import.", other: " {count} time capsules in the file wouldn't import." },
+  "import.exportDamaged": { one: " {count} damaged session was left out (it's still saved on this device).", other: " {count} damaged sessions were left out (they're still saved on this device)." },
   "import.fullNoSessions": "No sessions were imported: your history is full ({max} sessions).",
   "import.noNewSessions": "No new sessions.",
   "import.nothingNewEmpty": "Nothing new to import.",
@@ -669,6 +676,19 @@ I18N_TEXTS.en = {
   "import.reason.awayLength": "away distraction length out of range",
   "import.reason.awayLevel": "away distraction level doesn't match its length",
   "import.reason.advancedLength": "Advanced distraction length out of range",
+
+  // ---------- saved data that couldn't be read (the note at the top of the History page) ----------
+  "savedData.unreadable": "Some saved data couldn't be read. It's kept on this device as it was, so nothing is lost.",
+  "savedData.damagedSessions": { one: "{count} saved session couldn't be read, so it isn't shown or counted. It stays saved on this device.", other: "{count} saved sessions couldn't be read, so they aren't shown or counted. They stay saved on this device." },
+  "savedData.damagedOther": "Some saved characters, time capsules or inner weather marks couldn't be read. They stay saved on this device.",
+  "savedData.download": "Download the unreadable data",
+  "savedData.remove": "Remove it",
+  "savedData.removeTitle": "Remove the unreadable data?",
+  "savedData.removeText": "The copy of the data that couldn't be read is deleted from this device. Download it first if you might need it.",
+  "savedData.removeConfirm": "Remove",
+  "savedData.removed": "Removed.",
+  "savedData.removeFailed": "Couldn't remove it: your browser didn't allow it.",
+  "savedData.downloaded": "Downloaded. The file holds the data exactly as it was saved.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Your Character · ConcenTraining",

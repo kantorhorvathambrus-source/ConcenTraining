@@ -143,6 +143,7 @@ I18N_TEXTS.hu = {
   "custom.nameTooLong": "A név legfeljebb {max} karakter lehet.",
   "custom.nameTaken": "Már van ilyen nevű karaktered.",
   "custom.saveFailed": "Nem sikerült menteni a karakteredet. A böngésződ nem engedi, hogy ez az oldal adatokat tároljon.",
+  "custom.copyInTheWay": "Nem sikerült menteni a karakteredet: egy korábbi, olvashatatlan karakteradat van útban. Az Előzmények oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán mentsd újra.",
   "custom.deletedElsewhere": "Ezt a karaktert egy másik lapon törölted, ezért nem menthető.",
   "custom.ghostName": "Saját karakter",
   "custom.timeLeft": "Módosításra hátra: {time}",
@@ -270,6 +271,8 @@ I18N_TEXTS.hu = {
   "summary.downloaded":
     "Letöltve. Ha hozzá akarod adni az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
   "summary.retrySaved": "Elmentve az előzményeidbe.",
+  "save.copyInTheWay": "Nem sikerült menteni az előzményeidbe: egy korábbi, olvashatatlan mentett adat van útban. Semmi sem veszett el. Az Előzmények oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán gyere vissza ide, és koppints az Újrapróbálás gombra.",
+  "save.openHistory": "Az Előzmények oldal megnyitása új lapon",
   "summary.blocksSaveError": {
     one: "Egy blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon.",
     other: "{count} blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le őket, és később importáld az Előzmények oldalon.",
@@ -582,6 +585,7 @@ I18N_TEXTS.hu = {
   "import.exportedCapsules": { one: " {count} időkapszula is bekerült.", other: " {count} időkapszula is bekerült." },
   "import.exportBadMoods": { one: " A fájlban {count} belső időjárás-jelölés nem lenne importálható.", other: " A fájlban {count} belső időjárás-jelölés nem lenne importálható." },
   "import.exportBadCapsules": { one: " A fájlban {count} időkapszula nem lenne importálható.", other: " A fájlban {count} időkapszula nem lenne importálható." },
+  "import.exportDamaged": { one: " {count} sérült munkamenet kimaradt (továbbra is megvan ezen az eszközön).", other: " {count} sérült munkamenet kimaradt (továbbra is megvannak ezen az eszközön)." },
   "import.fullNoSessions": "Munkamenet nem került be: az előzményeid megteltek ({max} munkamenet).",
   "import.noNewSessions": "Nincs új munkamenet.",
   "import.nothingNewEmpty": "Nincs új importálnivaló.",
@@ -623,6 +627,19 @@ I18N_TEXTS.hu = {
   "import.reason.awayLength": "a távollét hossza a megengedett tartományon kívül esik",
   "import.reason.awayLevel": "a távollét szintje nem egyezik a hosszával",
   "import.reason.advancedLength": "a Részletes módú elkalandozás hossza a megengedett tartományon kívül esik",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Néhány mentett adatot nem sikerült beolvasni. Változatlanul megmaradt ezen az eszközön, így semmi sem veszett el.",
+  "savedData.damagedSessions": { one: "{count} mentett munkamenetet nem sikerült beolvasni, ezért nem jelenik meg, és nem számít bele semmibe. Továbbra is el van mentve ezen az eszközön.", other: "{count} mentett munkamenetet nem sikerült beolvasni, ezért nem jelennek meg, és nem számítanak bele semmibe. Továbbra is el vannak mentve ezen az eszközön." },
+  "savedData.damagedOther": "Néhány mentett karaktert, időkapszulát vagy belső időjárás-jelölést nem sikerült beolvasni. Továbbra is el vannak mentve ezen az eszközön.",
+  "savedData.download": "Az olvashatatlan adatok letöltése",
+  "savedData.remove": "Eltávolítás",
+  "savedData.removeTitle": "Eltávolítod az olvashatatlan adatokat?",
+  "savedData.removeText": "Az olvashatatlan adatok másolata törlődik erről az eszközről. Ha szükséged lehet rá, előbb töltsd le.",
+  "savedData.removeConfirm": "Eltávolítás",
+  "savedData.removed": "Eltávolítva.",
+  "savedData.removeFailed": "Nem sikerült eltávolítani: a böngésződ nem engedte.",
+  "savedData.downloaded": "Letöltve. A fájlban pontosan úgy vannak az adatok, ahogy el lettek mentve.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Saját karakter · ConcenTraining",

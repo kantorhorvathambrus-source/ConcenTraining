@@ -2354,6 +2354,27 @@ a {
   border-radius: var(--radius-tile);
 }
 
+/* Saved data that couldn't be read (history.html): the storage note's box, its lines, then Download
+   and Remove it side by side (wrapping under each other when they don't fit). */
+.saved-data-note p {
+  margin: 0 0 8px;
+}
+
+.saved-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.saved-data-status:not(:empty) {
+  margin: -12px 0 24px;
+}
+
+.saved-data-status:focus,
+.saved-data-note:focus {
+  outline: none;
+}
+
 .backup-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;

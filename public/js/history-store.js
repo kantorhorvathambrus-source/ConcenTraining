@@ -255,14 +255,69 @@ function sessionHour(entry) {
   return timeZone ? date.getUTCHours() : date.getHours();
 }
 
-function loadHistory() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY));
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+// ---------- reading the saved history (careful loading, see js/saved-data.js) ----------
+
+// The usable-entry check: whether a saved history entry can be shown and counted. Every shape the app
+// has ever saved passes (entries from before categories, breaks or utcOffsetMin too); it is looser
+// than the import's check (cleanImportedSession), so a real old session is never hidden. Readers
+// (loadHistory: the History page, streaks, charts, the ease map, Export, capsule time counting, ...)
+// skip entries that fail it. Writers keep them in the saved list untouched, in their place
+// (mergeKeepingDamaged), and never drop them. Never throws.
+function isUsableEntry(entry) {
+  if (!isPlainObject(entry)) return false;
+  const { startedAt, endedAt } = entry;
+  if (!isTime(startedAt) || !isTime(endedAt) || endedAt < startedAt) return false;
+  if (!isLength(entry.elapsedMs) || !isLength(entry.plannedMs) || !isLength(entry.distractedMs)) return false;
+  if (entry.focusPercent !== null && !Number.isFinite(entry.focusPercent)) return false;
+  if (entry.mode !== "simple" && entry.mode !== "advanced") return false;
+  if (typeof entry.characterId !== "string" || typeof entry.style !== "string") return false;
+  if (!Array.isArray(entry.distractions) || !entry.distractions.every(isUsableDistraction)) return false;
+  return isUsablePauses(entry.pauses);
 }
+
+// A saved distraction (history entry or running session): a level from 1 to 5, and a length and a
+// time that are numbers when they're there.
+function isUsableDistraction(d) {
+  return isPlainObject(d) && Number.isInteger(d.level) && d.level >= 1 && d.level <= 5 &&
+    (d.ms === undefined || isLength(d.ms)) && (d.at === undefined || isLength(d.at));
+}
+
+// Breaks: missing (never paused), or a list of { at, ms } numbers.
+function isUsablePauses(pauses) {
+  return pauses === undefined || (Array.isArray(pauses) && pauses.every((p) => isPlainObject(p) && isLength(p.at) && isLength(p.ms)));
+}
+
+// The saved history as it's stored: { state, raw, list, damaged } (state: see readSaved). list: every
+// saved entry ([] unless "ok"), damaged: [{ position, entry }] of the entries that fail isUsableEntry.
+function readSavedHistory() {
+  const saved = readSaved(HISTORY_KEY, Array.isArray);
+  const list = saved.state === "ok" ? saved.data : [];
+  return { ...saved, list, damaged: damagedEntries(list, isUsableEntry) };
+}
+
+// The usable sessions, as saved (newest first). [] when nothing is saved, storage is blocked or the
+// text can't be read.
+function loadHistory() {
+  return readSavedHistory().list.filter(isUsableEntry);
+}
+
+// The whole saved list (damaged entries included) for a writer, or null when it mustn't be written:
+// storage blocked, or unreadable text that couldn't be copied to ct_history_v1_unreadable (storage
+// full, or a different earlier copy is still kept). Unreadable text that was copied counts as an
+// empty history: the copy holds it.
+function historyForWrite() {
+  const saved = readSaved(HISTORY_KEY, Array.isArray);
+  if (!mayWriteOver(HISTORY_KEY, saved)) return null;
+  return saved.state === "ok" ? saved.data : [];
+}
+
+// The strict case (see unreadableCopyInTheWay in js/saved-data.js): a different unreadable copy is
+// still kept, so no session can be saved until it's removed on the History page.
+function historyCopyInTheWay() {
+  return unreadableCopyInTheWay(HISTORY_KEY, Array.isArray);
+}
+
+const byNewest = (a, b) => b.startedAt - a.startedAt;
 
 // Whether this browser lets the site save anything right now: a tiny test write, removed at once.
 // Site data blocked (e.g. Chrome's "Don't allow sites to save data on your device") throws when
@@ -335,34 +390,57 @@ function historyEntry(session, endedBy) {
 // "short" (under HISTORY_MIN_MS: not saved on purpose) or "failed" (the browser refused to store it).
 // Calling it again for the same session after "failed" (the summary's Try again) can never add it
 // twice: once it's in, the answer is "exists".
+// Never throws: an unexpected error (e.g. a damaged session) is "failed", so the end of a session
+// always reaches its summary.
 function saveFinishedSession(session, endedBy) {
-  const entry = historyEntry(session, endedBy);
+  let entry;
+  try {
+    entry = historyEntry(session, endedBy);
+  } catch (error) {
+    console.error(error);
+    return "failed";
+  }
   return entry ? saveHistoryEntry(entry) : "short";
 }
 
 // Adds one history entry (historyEntry) as saveFinishedSession does: "saved", "exists" or "failed".
 // Also used on its own by a plan's Try again, which holds the entries of the blocks the browser
 // refused to store (see "a plan's blocks whose save failed" in app.js).
+// Damaged entries stay in the saved list, in their place; "exists" only looks at usable ones. The limit
+// counts every saved entry (damaged ones take room on the device too), but only the oldest usable
+// sessions are ever removed. Never throws: an unexpected error is "failed".
 function saveHistoryEntry(entry) {
-  const history = loadHistory();
-  if (history.some((saved) => saved.startedAt === entry.startedAt)) return "exists";
+  try {
+    const saved = historyForWrite();
+    if (!saved) return "failed";
+    const usable = saved.filter(isUsableEntry);
+    if (usable.some((item) => item.startedAt === entry.startedAt)) return "exists";
 
-  history.push(entry);
-  history.sort((a, b) => b.startedAt - a.startedAt);
-  history.length = Math.min(history.length, HISTORY_LIMIT);
-  // If it fails the app keeps working, the session just isn't remembered (and the user is told).
-  return writeHistory(history) ? "saved" : "failed";
+    usable.push(entry);
+    usable.sort(byNewest);
+    const over = saved.length + 1 - HISTORY_LIMIT;
+    if (over > 0) usable.length = Math.max(0, usable.length - over);
+    // If it fails the app keeps working, the session just isn't remembered (and the user is told).
+    return writeHistory(mergeKeepingDamaged(saved, isUsableEntry, usable)) ? "saved" : "failed";
+  } catch (error) {
+    console.error(error);
+    return "failed";
+  }
 }
 
 // Removes the session with this start time (Delete on the history page). The saved history is
 // read again right here, never taken from the page, so a session saved meanwhile in another tab
 // is kept. Returns "deleted", "missing" (it isn't in the saved history any more, e.g. deleted in
 // another tab: nothing is written) or "failed" (the browser refused to store it: nothing changed).
+// Only usable entries are deleted: a damaged entry with the same start time stays.
 function deleteFromHistory(startedAt) {
-  const history = loadHistory();
-  const kept = history.filter((entry) => entry.startedAt !== startedAt);
-  if (kept.length === history.length) return "missing";
-  return writeHistory(kept) ? "deleted" : "failed";
+  const saved = readSaved(HISTORY_KEY, Array.isArray);
+  if (saved.state === "blocked") return "failed";
+  if (saved.state !== "ok") return "missing"; // nothing listed that could be deleted
+  const usable = saved.data.filter(isUsableEntry);
+  const kept = usable.filter((entry) => entry.startedAt !== startedAt);
+  if (kept.length === usable.length) return "missing";
+  return writeHistory(mergeKeepingDamaged(saved.data, isUsableEntry, kept)) ? "deleted" : "failed";
 }
 
 // ---------- iPhone storage ----------
@@ -398,6 +476,8 @@ function iosSafariNotInstalled() {
 // when js/mood.js or js/capsules.js is missing, or their code switch is off), so this file needs
 // neither. entries: the sessions to write, the saved history unless given (the summary's "Download
 // this session" passes its one entry, built from memory, so it works while site data is blocked).
+// The saved history's damaged entries (isUsableEntry) are left out: History's Export says how many
+// (they stay on the device, and "Download the unreadable data" on the History page has them).
 function buildHistoryExport(moods = new Map(), capsules = [], entries = loadHistory()) {
   const sessions = entries.map((entry) => ({ ...entry, distractions: entry.distractions.map(withCategory) }));
   return {
@@ -626,8 +706,13 @@ function parseHistoryExport(text, now = Date.now()) {
 // another tab is never lost. Returns { added, skipped, didNotFit, full, saved }: full is true when
 // there were new sessions but no room for any; saved is false if the browser refused to store the
 // result (then nothing changed).
+// Damaged entries in the saved history stay as they are, in their place: they count towards
+// HISTORY_LIMIT (room = HISTORY_LIMIT minus every saved entry), and "already there" only compares with
+// usable sessions, so a good copy of a damaged session can still be imported.
 function mergeIntoHistory(sessions) {
-  const history = loadHistory();
+  const saved = historyForWrite();
+  if (!saved) return { added: 0, skipped: 0, didNotFit: 0, full: false, saved: false };
+  const history = saved.filter(isUsableEntry);
   const known = new Set(history.map((entry) => entry.startedAt));
   const fresh = [];
   let skipped = 0;
@@ -641,13 +726,13 @@ function mergeIntoHistory(sessions) {
   }
 
   fresh.sort((a, b) => b.startedAt - a.startedAt);
-  const room = Math.max(0, HISTORY_LIMIT - history.length);
+  const room = Math.max(0, HISTORY_LIMIT - saved.length);
   const toAdd = fresh.slice(0, room);
   const didNotFit = fresh.length - toAdd.length;
   const full = fresh.length > 0 && toAdd.length === 0;
   if (toAdd.length === 0) return { added: 0, skipped, didNotFit, full, saved: true };
 
-  const merged = history.concat(toAdd).sort((a, b) => b.startedAt - a.startedAt);
-  const saved = writeHistory(merged);
-  return { added: saved ? toAdd.length : 0, skipped, didNotFit, full, saved };
+  const merged = history.concat(toAdd).sort(byNewest);
+  const written = writeHistory(mergeKeepingDamaged(saved, isUsableEntry, merged));
+  return { added: written ? toAdd.length : 0, skipped, didNotFit, full, saved: written };
 }

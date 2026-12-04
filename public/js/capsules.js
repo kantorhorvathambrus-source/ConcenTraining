@@ -18,7 +18,10 @@
 //   seen ready; from then on it stays ready, even if sessions are deleted. announced: true once the
 //   summary said "A time capsule is ready". openedAt: Date.now() at Open (the first one wins).
 // Reading never throws: a broken entry is skipped (not the whole list) and unknown fields are
-// dropped. Every change reads the saved list fresh, so another tab's change is never lost.
+// dropped. Every change reads the saved list fresh, so another tab's change is never lost. Writing
+// never loses anything (careful loading, see js/saved-data.js): a broken entry is written back
+// exactly as it was, in its place, and text that can't be read at all is copied to
+// ct_capsules_v1_unreadable before anything is written over it.
 // In the history export from version 9 (every capsule in this saved shape, see importCapsules).
 
 const CAPSULES_KEY = "ct_capsules_v1";
@@ -182,10 +185,29 @@ function loadCapsules() {
   return list.sort((a, b) => a.createdAt - b.createdAt);
 }
 
-// Returns false if the browser refused to store it (storage full or blocked).
+// The saved data's top-level shape: { capsules: [ … ] }.
+const isCapsulesShape = (data) => isPlainObject(data) && Array.isArray(data.capsules);
+const isUsableCapsule = (entry) => cleanCapsule(entry) !== null;
+
+// The saved capsules as they're stored: { state, raw, list, damaged } (see readSavedHistory in
+// history-store.js). damaged: the entries that fail cleanCapsule, with their position.
+function readSavedCapsules() {
+  const saved = readSaved(CAPSULES_KEY, isCapsulesShape);
+  const list = saved.state === "ok" ? saved.data.capsules : [];
+  return { ...saved, list, damaged: damagedEntries(list, isUsableCapsule) };
+}
+
+// Writes the usable capsules (list), with the saved list's broken entries kept as they were, in
+// their place (mergeKeepingDamaged). Returns false if the browser refused to store it (storage full
+// or blocked), or if the saved text can't be read and couldn't be copied to
+// ct_capsules_v1_unreadable first (then nothing is written).
 function writeCapsules(list) {
+  const saved = readSaved(CAPSULES_KEY, isCapsulesShape);
+  if (!mayWriteOver(CAPSULES_KEY, saved)) return false;
+  const stored = saved.state === "ok" ? saved.data.capsules : [];
+  const capsules = mergeKeepingDamaged(stored, isUsableCapsule, list.map(cleanCapsule).filter(Boolean));
   try {
-    localStorage.setItem(CAPSULES_KEY, JSON.stringify({ v: 1, capsules: list.map(cleanCapsule).filter(Boolean) }));
+    localStorage.setItem(CAPSULES_KEY, JSON.stringify({ v: 1, capsules }));
     return true;
   } catch {
     return false;

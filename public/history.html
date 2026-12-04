@@ -90,6 +90,22 @@
          like the empty state. -->
     <p id="historyStorageNote" class="error storage-warning" role="status" tabindex="-1" hidden></p>
 
+    <!-- Saved data that couldn't be read (js/saved-data.js, renderSavedDataNote in history.js): one
+         factual line for unreadable text (kept as a copy, or where it is), one for damaged sessions
+         in the history (not shown or counted), one for other damaged entries. Download saves all of
+         it as a .json file; Remove it asks first, then deletes the copies. Outside #historyContent,
+         so it also shows with no usable sessions. The texts are set by history.js. -->
+    <div id="savedDataNote" class="storage-note saved-data-note" tabindex="-1" hidden>
+      <p id="savedDataUnreadable" hidden></p>
+      <p id="savedDataDamaged" hidden></p>
+      <p id="savedDataOther" hidden></p>
+      <div class="saved-data-actions">
+        <button id="savedDataDownload" type="button" class="btn compact" data-i18n="savedData.download">Download the unreadable data</button>
+        <button id="savedDataRemove" type="button" class="btn compact" data-i18n="savedData.remove">Remove it</button>
+      </div>
+    </div>
+    <p id="savedDataStatus" class="delete-status saved-data-status" role="status" tabindex="-1"></p>
+
     <!-- Time capsule (js/capsules.js, drawn by history.js): messages whose day or session time has
          come, oldest first, each with an Open button. Outside #historyContent, so they also show
          with no sessions. A sealed message's text is never put on the page, only after Open. -->
@@ -293,6 +309,19 @@
     </form>
   </dialog>
 
+  <!-- Opened by "Remove it" in the saved data note. Cancel first, so it has the focus; Esc and Back
+       close it like Cancel. -->
+  <dialog id="savedDataDialog" aria-labelledby="savedDataDialogTitle" aria-describedby="savedDataDialogText">
+    <form method="dialog">
+      <h2 id="savedDataDialogTitle" data-i18n="savedData.removeTitle">Remove the unreadable data?</h2>
+      <p id="savedDataDialogText" data-i18n="savedData.removeText">The copy of the data that couldn't be read is deleted from this device. Download it first if you might need it.</p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn" data-i18n="common.cancel">Cancel</button>
+        <button value="remove" class="btn danger" data-i18n="savedData.removeConfirm">Remove</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Opened by a time capsule's Delete button (sealed or opened). Like the session dialog: Cancel
        first, so it has the focus; Esc and Back close it like Cancel. The text is set by history.js. -->
   <dialog id="capsuleDeleteDialog" aria-labelledby="capsuleDeleteTitle" aria-describedby="capsuleDeleteText">
@@ -310,6 +339,7 @@
   <script src="js/data/messages.js"></script>
   <script src="js/avatar-parts.js"></script>
   <script src="js/avatar-costumes.js"></script>
+  <script src="js/saved-data.js"></script>
   <script src="js/custom-characters.js"></script>
   <script src="js/history-store.js"></script>
   <script src="js/capsules.js"></script>

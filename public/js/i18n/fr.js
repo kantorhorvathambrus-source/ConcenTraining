@@ -150,6 +150,7 @@ I18N_TEXTS.fr = {
   "custom.nameTooLong": "Le nom peut contenir jusqu'à {max} caractères.",
   "custom.nameTaken": "Tu as déjà un personnage avec ce nom.",
   "custom.saveFailed": "Impossible d'enregistrer ton personnage. Ton navigateur ne permet pas à ce site de stocker des données.",
+  "custom.copyInTheWay": "Impossible d'enregistrer ton personnage\u202f: d'anciennes données de personnages illisibles bloquent l'enregistrement. Sur la page de l'historique, télécharge les données illisibles et supprime l'ancienne copie, puis enregistre à nouveau.",
   "custom.deletedElsewhere": "Ce personnage a été supprimé dans un autre onglet, il ne peut donc pas être enregistré.",
   "custom.ghostName": "Personnage personnalisé",
   "custom.timeLeft": "Temps restant pour modifier\u202f: {time}",
@@ -278,6 +279,8 @@ I18N_TEXTS.fr = {
   "summary.downloaded":
     "Téléchargée. Pour l'ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
   "summary.retrySaved": "Enregistrée dans ton historique.",
+  "save.copyInTheWay": "Impossible d'enregistrer dans ton historique\u202f: d'anciennes données enregistrées illisibles bloquent l'enregistrement. Rien n'est perdu. Sur la page de l'historique, télécharge les données illisibles et supprime l'ancienne copie, puis reviens ici et touche «\u202fRéessayer\u202f».",
+  "save.openHistory": "Ouvrir la page de l'historique dans un nouvel onglet",
   "summary.blocksSaveError": {
     one: "Le bloc {n} n'est pas enregistré dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-le pour l'importer plus tard sur la page de l'historique.",
     many: "{count} blocs ne sont pas enregistrés dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-les pour les importer plus tard sur la page de l'historique.",
@@ -608,6 +611,7 @@ I18N_TEXTS.fr = {
   "import.exportedCapsules": { one: " Avec {count} capsule temporelle.", many: " Avec {count} capsules temporelles.", other: " Avec {count} capsules temporelles." },
   "import.exportBadMoods": { one: " {count} note de météo intérieure du fichier ne pourrait pas être importée.", many: " {count} notes de météo intérieure du fichier ne pourraient pas être importées.", other: " {count} notes de météo intérieure du fichier ne pourraient pas être importées." },
   "import.exportBadCapsules": { one: " {count} capsule temporelle du fichier ne pourrait pas être importée.", many: " {count} capsules temporelles du fichier ne pourraient pas être importées.", other: " {count} capsules temporelles du fichier ne pourraient pas être importées." },
+  "import.exportDamaged": { one: " {count} séance endommagée a été laissée de côté (elle reste enregistrée sur cet appareil).", many: " {count} séances endommagées ont été laissées de côté (elles restent enregistrées sur cet appareil).", other: " {count} séances endommagées ont été laissées de côté (elles restent enregistrées sur cet appareil)." },
   "import.fullNoSessions": "Aucune séance importée\u202f: ton historique est plein ({max} séances).",
   "import.noNewSessions": "Aucune nouvelle séance.",
   "import.nothingNewEmpty": "Rien de nouveau à importer.",
@@ -651,6 +655,19 @@ I18N_TEXTS.fr = {
   "import.reason.awayLength": "durée de distraction pendant une absence hors limites",
   "import.reason.awayLevel": "niveau de distraction pendant une absence incohérent avec sa durée",
   "import.reason.advancedLength": "durée de distraction en mode Détaillé hors limites",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Certaines données enregistrées n'ont pas pu être lues. Elles sont gardées telles quelles sur cet appareil, donc rien n'est perdu.",
+  "savedData.damagedSessions": { one: "{count} séance enregistrée n'a pas pu être lue, elle n'est donc ni affichée ni comptée. Elle reste enregistrée sur cet appareil.", many: "{count} séances enregistrées n'ont pas pu être lues, elles ne sont donc ni affichées ni comptées. Elles restent enregistrées sur cet appareil.", other: "{count} séances enregistrées n'ont pas pu être lues, elles ne sont donc ni affichées ni comptées. Elles restent enregistrées sur cet appareil." },
+  "savedData.damagedOther": "Certains personnages, capsules temporelles ou notes de météo intérieure enregistrés n'ont pas pu être lus. Ils restent enregistrés sur cet appareil.",
+  "savedData.download": "Télécharger les données illisibles",
+  "savedData.remove": "Les supprimer",
+  "savedData.removeTitle": "Supprimer les données illisibles\u202f?",
+  "savedData.removeText": "La copie des données qui n'ont pas pu être lues est effacée de cet appareil. Télécharge-la d'abord si tu risques d'en avoir besoin.",
+  "savedData.removeConfirm": "Supprimer",
+  "savedData.removed": "Supprimées.",
+  "savedData.removeFailed": "Impossible de les supprimer\u202f: ton navigateur ne l'a pas permis.",
+  "savedData.downloaded": "Téléchargé. Le fichier contient les données exactement telles qu'elles étaient enregistrées.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Ton personnage · ConcenTraining",
