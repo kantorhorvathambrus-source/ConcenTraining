@@ -1,7 +1,8 @@
 "use strict";
 
-// History page: streaks, time per week, weekly focus trend, best time of day,
-// distraction categories, recent sessions, and the time capsule (data and rules in js/capsules.js).
+// History page: streaks, when it goes easiest (the ease map from Inner weather marks), time per week,
+// weekly focus trend, best time of day, Inner weather, distraction categories, recent sessions, and
+// the time capsule (data and rules in js/capsules.js).
 // Each session counts on the day it started, by the device's clock then (sessionDay, sessionHour and
 // sessionClock in history-store.js), and every date and time shown comes from the same place.
 // "Today" and "this week" are the device's current local date.
@@ -10,6 +11,11 @@ const TREND_WEEKS = 12;
 const LIST_SIZE = 30;
 // A time-of-day slot can only be "best" once it has this many sessions with a focus %.
 const MIN_SESSIONS_FOR_BEST_TIME = 3;
+// A square of the ease map ("When it goes easiest") only gets a colour, and an hour can only be the
+// headline's, once it has this many sessions with a mood.
+const MIN_SESSIONS_FOR_EASE = 3;
+// The app's prefs (written by app.js): the history page only reads moodQuestion from them.
+const HISTORY_PREFS_KEY = "ct_prefs_v1";
 
 // Edit mode (the Edit / Done button above the list): each listed session gets a Delete button.
 // Stays on across redraws, so several sessions can be deleted in a row, and turns off when the
@@ -581,6 +587,13 @@ function render() {
 
   const now = Date.now();
   renderStreaks(history, now);
+  // An ease map problem only leaves that section out: the rest of the page is drawn as always.
+  try {
+    renderEase(history, now);
+  } catch (error) {
+    console.error(error);
+    document.getElementById("easeSection").hidden = true;
+  }
   renderWeeklyTime(history, now);
   renderTrend(history, now);
   renderDayParts(history);
@@ -688,6 +701,265 @@ function onMoodDayClick(event) {
   showMoodDay(moodDayPicked ? button : null);
 }
 
+// ---------- when it goes easiest (data: moodTimes in js/mood.js; "When it goes easiest" in the README) ----------
+
+// Whether the ease map is on in this page. typeof: an older js/mood.js from a mixed-version cache
+// has no MOOD_TIMES_ON; the page then simply has no ease map.
+function easeOn() {
+  return moodOn() && typeof MOOD_TIMES_ON === "boolean" && MOOD_TIMES_ON && typeof moodTimes === "function";
+}
+
+// The setup checkbox "Ask how it felt at the end" (moodQuestion in ct_prefs_v1, written by app.js;
+// missing or unreadable counts as on, as in app.js).
+function moodQuestionOn() {
+  try {
+    const prefs = JSON.parse(localStorage.getItem(HISTORY_PREFS_KEY));
+    return !(prefs && typeof prefs === "object" && prefs.moodQuestion === false);
+  } catch {
+    return true;
+  }
+}
+
+// The square tapped last: { part: "hour" | "grid", key } (key "9" or "1-21" for Tuesday 21:00), or
+// null. Only one detail line shows at a time, and it stays through redraws.
+let easePicked = null;
+
+// A fixed Monday (1 Jan 2024) read in UTC, so weekday and hour names come from Intl in the current
+// language and no timezone or daylight saving change can shift them.
+const easeDate = (weekday, hour) => new Date(Date.UTC(2024, 0, 1 + weekday, hour));
+
+// "4.3": one decimal, with the language's decimal mark ("4,3" in Hungarian).
+// The ease map's two Intl formatters, made once per language (a draw formats about 200 numbers).
+const easeFormatters = new Map();
+function easeFormatter(kind) {
+  const locale = I18N.language().intlLocale;
+  const id = `${locale}|${kind}`;
+  if (!easeFormatters.has(id)) {
+    easeFormatters.set(id, kind === "score"
+      ? new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+      : new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }));
+  }
+  return easeFormatters.get(id);
+}
+
+function formatEaseScore(value) {
+  return easeFormatter("score").format(value);
+}
+
+// "9:00" / "09:00": the start of an hour in the language's own time format.
+function easeClock(hour) {
+  return I18N.formatDate(easeDate(0, hour), { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+}
+
+// The hour alone ("9") for the squares and the grid's labels: the hour part of easeClock's format,
+// so it matches the headline and is never "09 Uhr".
+function easeHourNumber(hour) {
+  const parts = easeFormatter("clock").formatToParts(easeDate(0, hour));
+  const part = parts.find((p) => p.type === "hour");
+  return part ? part.value : String(hour);
+}
+
+// A weekday's name from Intl. capital: with its first letter in upper case, for the start of a line
+// ("Kedd 21:00: …"; Intl writes "kedd").
+function easeWeekday(weekday, style, capital) {
+  const name = I18N.formatDate(easeDate(weekday, 12), { weekday: style, timeZone: "UTC" });
+  return capital ? name.charAt(0).toLocaleUpperCase(I18N.language().intlLocale) + name.slice(1) : name;
+}
+
+// A slot's { count, score, level }: score is the average rounded to one decimal, and the level is
+// worked out from that rounded number, so the colour always matches the number shown. Fewer than
+// MIN_SESSIONS_FOR_EASE sessions: no score, level 0 ("no data").
+// Levels: 1 under 1.5 (hardest), 2 from 1.5, 3 from 2.5, 4 from 3.5, 5 from 4.5 (easiest).
+function easeSlot({ count, sum }) {
+  if (count < MIN_SESSIONS_FOR_EASE) return { count, score: null, level: 0 };
+  const score = Math.round((sum / count) * 10) / 10;
+  const level = score < 1.5 ? 1 : score < 2.5 ? 2 : score < 3.5 ? 3 : score < 4.5 ? 4 : 5;
+  return { count, score, level };
+}
+
+// The detail line (and the square's name): "Tuesday 21:00: 4 sessions, 1.8 / 5", "…: 2 sessions,
+// needs 3 to count" or "…: no data yet".
+function easeSlotText(when, slot) {
+  if (slot.count === 0) return t("ease.slotNone", { when });
+  if (slot.score === null) return t("ease.slotNeeds", { when, count: slot.count, need: MIN_SESSIONS_FOR_EASE });
+  return t("ease.slot", { when, count: slot.count, score: formatEaseScore(slot.score) });
+}
+
+// Short text for a cell of the hidden tables: "1.8 / 5, 4 sessions", "2 sessions, needs 3" or "No data".
+function easeCellText(slot) {
+  if (slot.count === 0) return t("ease.noData");
+  if (slot.score === null) return t("ease.cellNeeds", { count: slot.count, need: MIN_SESSIONS_FOR_EASE });
+  return t("ease.cell", { count: slot.count, score: formatEaseScore(slot.score) });
+}
+
+function easeButton(part, key, slot, text) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ease-cell";
+  button.dataset.part = part;
+  button.dataset.key = key;
+  button.dataset.level = String(slot.level);
+  button.dataset.text = text;
+  button.setAttribute("aria-label", text);
+  button.setAttribute("aria-pressed", String(Boolean(easePicked && easePicked.part === part && easePicked.key === key)));
+  return button;
+}
+
+// A label of the weekday x hour grid (aria-hidden: the buttons carry the names). Its place in each
+// layout is set with --pr/--pc (phone: 7 weekday columns x 24 hour rows) and --lr/--lc (wide: 24 hour
+// columns x 7 weekday rows); see .ease-grid in css/style.css.
+function easeGridLabel(className, place, content) {
+  const label = document.createElement("span");
+  label.className = `ease-label ${className}`;
+  label.setAttribute("aria-hidden", "true");
+  label.style.cssText = place;
+  if (typeof content === "string") label.textContent = content;
+  else label.append(...content);
+  return label;
+}
+
+// The "When it goes easiest" section. Shown while the ease map is on (easeOn) and either the setup
+// checkbox "Ask how it felt at the end" is on or a session of the last 12 weeks has a mood, so old
+// marks stay visible but nobody is told to mark moods while they can't.
+function renderEase(history, now) {
+  const section = document.getElementById("easeSection");
+  if (!easeOn()) {
+    section.hidden = true;
+    return;
+  }
+  // The same 12 weeks as "Time per week" and "Weekly focus": from the Monday 11 weeks before this one.
+  const fromDay = addDays(startOfWeek(now), -7 * (TREND_WEEKS - 1));
+  const data = moodTimes(history, loadMoods(), fromDay);
+  section.hidden = data.total === 0 && !moodQuestionOn();
+  if (section.hidden) return;
+
+  // A redraw replaces the buttons: the focused one gets its replacement's focus back.
+  const focused = section.contains(document.activeElement) && document.activeElement.classList.contains("ease-cell")
+    ? `${document.activeElement.dataset.part}|${document.activeElement.dataset.key}`
+    : null;
+
+  const hours = data.hours.map(easeSlot);
+  const cells = data.cells.map((row) => row.map(easeSlot));
+
+  // The headline: the easiest hour with enough sessions; a tie goes to the hour with more sessions,
+  // then the earlier one. None yet: the line that says how the map fills in.
+  let best = null;
+  hours.forEach((slot, hour) => {
+    if (slot.score === null) return;
+    if (!best || slot.score > best.score || (slot.score === best.score && slot.count > best.count)) best = { ...slot, hour };
+  });
+  const headline = document.getElementById("easeHeadline");
+  headline.textContent = best
+    ? t("ease.best", { time: easeClock(best.hour), score: formatEaseScore(best.score), count: best.count })
+    : t("ease.empty");
+  headline.classList.toggle("muted", !best);
+
+  // Part A: 24 hour squares, 6 per row.
+  const hourBox = document.getElementById("easeHours");
+  hourBox.textContent = "";
+  hours.forEach((slot, hour) => {
+    const button = easeButton("hour", String(hour), slot, easeSlotText(easeClock(hour), slot));
+    const number = document.createElement("span");
+    number.className = "ease-cell-hour";
+    number.setAttribute("aria-hidden", "true");
+    number.textContent = easeHourNumber(hour);
+    button.append(number);
+    hourBox.append(button);
+  });
+
+  // Part B: weekday x hour. One set of elements for both layouts: each has its row and column for
+  // the phone layout (--pr, --pc) and for the wide one (--lr, --lc). Row/column 1 holds the labels.
+  const grid = document.getElementById("easeGrid");
+  grid.textContent = "";
+  for (let weekday = 0; weekday < 7; weekday++) {
+    const short = document.createElement("span");
+    short.className = "ease-day-short";
+    short.textContent = easeWeekday(weekday, "short");
+    const narrow = document.createElement("span");
+    narrow.className = "ease-day-narrow";
+    narrow.textContent = easeWeekday(weekday, "narrow");
+    grid.append(easeGridLabel("ease-label-day", `--pr:1;--pc:${weekday + 2};--lr:${weekday + 2};--lc:1`, [short, narrow]));
+  }
+  for (let hour = 0; hour < 24; hour += 3) {
+    grid.append(easeGridLabel("ease-label-hour", `--pr:${hour + 2};--pc:1;--lr:1;--lc:${hour + 2}`, easeHourNumber(hour)));
+  }
+  for (let weekday = 0; weekday < 7; weekday++) {
+    const dayName = easeWeekday(weekday, "long", true);
+    for (let hour = 0; hour < 24; hour++) {
+      const slot = cells[weekday][hour];
+      const when = t("ease.dayHour", { day: dayName, time: easeClock(hour) });
+      const button = easeButton("grid", `${weekday}-${hour}`, slot, easeSlotText(when, slot));
+      button.style.cssText = `--pr:${hour + 2};--pc:${weekday + 2};--lr:${weekday + 2};--lc:${hour + 2}`;
+      grid.append(button);
+    }
+  }
+
+  renderEaseTables(hours, cells);
+  showEaseLine();
+  if (focused) {
+    const [part, key] = focused.split("|");
+    const again = section.querySelector(`.ease-cell[data-part="${part}"][data-key="${key}"]`);
+    if (again) again.focus();
+  }
+}
+
+// The same numbers for screen readers, as two tables (the section's .visually-hidden box).
+function renderEaseTables(hours, cells) {
+  const box = document.getElementById("easeTables");
+  box.textContent = "";
+  const cell = (tag, text, scope) => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (scope) element.scope = scope;
+    return element;
+  };
+  const table = (caption, head, rows) => {
+    const element = document.createElement("table");
+    element.append(cell("caption", caption));
+    const headRow = document.createElement("tr");
+    headRow.append(...head.map((text) => cell("th", text, "col")));
+    const thead = document.createElement("thead");
+    thead.append(headRow);
+    const tbody = document.createElement("tbody");
+    for (const [label, values] of rows) {
+      const row = document.createElement("tr");
+      row.append(cell("th", label, "row"), ...values.map((text) => cell("td", text)));
+      tbody.append(row);
+    }
+    element.append(thead, tbody);
+    return element;
+  };
+  box.append(
+    table(t("ease.tableHours"), [t("ease.tableHour"), t("ease.tableEase")], hours.map((slot, hour) => [easeClock(hour), [easeCellText(slot)]])),
+    table(
+      t("ease.tableGrid"),
+      [t("ease.tableDay"), ...hours.map((slot, hour) => easeClock(hour))],
+      cells.map((row, weekday) => [easeWeekday(weekday, "long", true), row.map(easeCellText)])
+    )
+  );
+}
+
+// The detail lines: the picked square's text under its own part, the other line empty (both keep
+// their height, so nothing moves).
+function showEaseLine() {
+  const picked = easePicked && document.querySelector(`#easeSection .ease-cell[data-part="${easePicked.part}"][data-key="${easePicked.key}"]`);
+  if (!picked) easePicked = null;
+  document.getElementById("easeHoursLine").textContent = picked && easePicked.part === "hour" ? picked.dataset.text : "";
+  document.getElementById("easeGridLine").textContent = picked && easePicked.part === "grid" ? picked.dataset.text : "";
+}
+
+// A tap (or Enter / Space) on a square: shows its line; tapping the picked one again clears it.
+function onEaseClick(event) {
+  const button = event.target.closest(".ease-cell");
+  if (!button) return;
+  const same = easePicked && easePicked.part === button.dataset.part && easePicked.key === button.dataset.key;
+  easePicked = same ? null : { part: button.dataset.part, key: button.dataset.key };
+  for (const other of document.querySelectorAll("#easeSection .ease-cell")) {
+    other.setAttribute("aria-pressed", String(Boolean(easePicked && other === button)));
+  }
+  showEaseLine();
+}
+
 // "Your browser isn't letting this site save data": in place of the empty state, or above the
 // sessions if some can still be read (e.g. storage that is full, not blocked). Only changes when
 // canSave changed, and the text is set when it appears, so a screen reader reads it once.
@@ -722,7 +994,9 @@ function historySource() {
   const capsules = CAPSULES_ON ? `${readCapsulesRaw()}|${dueCapsuleCount()}` : "";
   // And the moods: one picked or removed on a summary in another tab shows up.
   const moods = moodOn() ? readMoodsRaw() : "";
-  return `${dayKey(new Date())}|${canSave}|${saved}|${readCustomRaw()}|${capsules}|${moods}`;
+  // And the setup checkbox "Ask how it felt at the end": it decides whether an empty ease map shows.
+  const ask = easeOn() ? moodQuestionOn() : "";
+  return `${dayKey(new Date())}|${canSave}|${saved}|${readCustomRaw()}|${capsules}|${moods}|${ask}`;
 }
 
 // "Today" changes at midnight, and with it the current streak and "this week". A page that stays
@@ -1585,6 +1859,7 @@ function init() {
   });
   document.getElementById("editButton").addEventListener("click", toggleEditing);
   document.getElementById("moodWeek").addEventListener("click", onMoodDayClick);
+  document.getElementById("easeSection").addEventListener("click", onEaseClick);
   document.getElementById("sessionList").addEventListener("click", (event) => {
     const button = event.target.closest(".session-delete");
     if (button) confirmDelete(button);
@@ -1593,8 +1868,10 @@ function init() {
     // null: all storage was cleared. CUSTOM_KEY: a custom character renamed or deleted elsewhere.
     // CAPSULES_KEY: a time capsule sealed, opened or deleted elsewhere. MOOD_KEY: a mood picked,
     // changed or removed on a summary in another tab.
+    // HISTORY_PREFS_KEY: "Ask how it felt at the end" ticked or unticked in another tab (ease map).
     const moodKey = moodOn() ? MOOD_KEY : "";
-    if (event.key === HISTORY_KEY || event.key === CUSTOM_KEY || event.key === CAPSULES_KEY || event.key === moodKey || event.key === null) {
+    const prefsKey = easeOn() ? HISTORY_PREFS_KEY : "";
+    if (event.key === HISTORY_KEY || event.key === CUSTOM_KEY || event.key === CAPSULES_KEY || event.key === moodKey || event.key === prefsKey || event.key === null) {
       refreshInBackground();
     }
   });

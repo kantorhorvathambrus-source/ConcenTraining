@@ -120,6 +120,36 @@
         <p class="muted small" data-i18n="history.streakNote">A streak counts days with at least one finished session.</p>
       </section>
 
+      <!-- When it goes easiest (moodTimes in js/mood.js, drawn by renderEase in history.js; "When it
+           goes easiest" in the README): the average of the user's own Inner weather marks per hour
+           of the day (part A, 6 x 4 squares) and per weekday and hour (part B, 7 x 24 on a phone,
+           24 x 7 on a wide screen). Never focus %. Each square is a button: tapping it shows its
+           numbers in the line under its part. The hidden tables give the same numbers to screen
+           readers. Shown while MOOD_TIMES_ON and either "Ask how it felt at the end" is on or a
+           session of the last 12 weeks has a mood. -->
+      <section id="easeSection" class="history-section ease-section" aria-labelledby="easeTitle" hidden>
+        <h2 id="easeTitle" data-i18n="ease.title">When it goes easiest</h2>
+        <p id="easeHeadline"></p>
+        <div id="easeHours" class="ease-hours" role="group" aria-label="Hours of the day" data-i18n-attr="aria-label:ease.hoursLabel"></div>
+        <p id="easeHoursLine" class="ease-line"></p>
+        <div id="easeGrid" class="ease-grid" role="group" aria-label="Weekday and hour" data-i18n-attr="aria-label:ease.gridLabel"></div>
+        <p id="easeGridLine" class="ease-line"></p>
+        <!-- The legend: aria-hidden, the squares' names and the tables carry the numbers. -->
+        <div class="ease-legend" aria-hidden="true">
+          <span class="ease-legend-scale">
+            <span data-i18n="ease.harder">Harder</span>
+            <span class="ease-swatch" data-level="1"></span><span class="ease-swatch" data-level="2"></span><span class="ease-swatch" data-level="3"></span><span class="ease-swatch" data-level="4"></span><span class="ease-swatch" data-level="5"></span>
+            <span data-i18n="ease.easier">Easier</span>
+          </span>
+          <span class="ease-legend-none">
+            <span class="ease-swatch" data-level="0"></span>
+            <span data-i18n="ease.noData">No data</span>
+          </span>
+        </div>
+        <p class="muted small" data-i18n="ease.note">From how you marked your sessions, not a measurement.</p>
+        <div id="easeTables" class="visually-hidden"></div>
+      </section>
+
       <section class="history-section">
         <h2 data-i18n="history.timeTitle">Time per week</h2>
         <p class="muted small" data-i18n="history.timeNote">All sessions over the last 12 weeks, Simple and Advanced.</p>

@@ -482,6 +482,28 @@ I18N_TEXTS.hu = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Az elmúlt 7 nap",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Mikor megy könnyebben",
+  "ease.hoursLabel": "A nap órái",
+  "ease.gridLabel": "A hét napjai és az órák",
+  "ease.best": { one: "{time} körül megy a legkönnyebben: {score}\u00a0/\u00a05, {count} munkamenet alapján.", other: "{time} körül megy a legkönnyebben: {score}\u00a0/\u00a05, {count} munkamenet alapján." },
+  "ease.empty": "Jelöld meg a hangulatod pár munkamenet végén, és itt kirajzolódik, mikor megy könnyebben.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} munkamenet, {score}\u00a0/\u00a05", other: "{when}: {count} munkamenet, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} munkamenet, legalább {need} kell", other: "{when}: {count} munkamenet, legalább {need} kell" },
+  "ease.slotNone": "{when}: még nincs adat",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} munkamenet", other: "{score}\u00a0/\u00a05, {count} munkamenet" },
+  "ease.cellNeeds": { one: "{count} munkamenet, {need} kell", other: "{count} munkamenet, {need} kell" },
+  "ease.noData": "Nincs adat",
+  "ease.harder": "Nehezebb",
+  "ease.easier": "Könnyebb",
+  "ease.note": "A saját jelöléseid alapján, nem mérés.",
+  "ease.tableHours": "Könnyűség a nap órái szerint (5 = a legkönnyebb)",
+  "ease.tableGrid": "Könnyűség napok és órák szerint (5 = a legkönnyebb)",
+  "ease.tableHour": "Óra",
+  "ease.tableDay": "Nap",
+  "ease.tableEase": "Könnyűség",
+
   // ---------- export / import ----------
   "import.exported": { one: "{count} munkamenet exportálva.", other: "{count} munkamenet exportálva." },
   "import.exportInvalid": {

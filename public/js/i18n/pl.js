@@ -523,6 +523,28 @@ I18N_TEXTS.pl = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Ostatnie 7 dni",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Kiedy idzie najłatwiej",
+  "ease.hoursLabel": "Godziny dnia",
+  "ease.gridLabel": "Dzień tygodnia i godzina",
+  "ease.best": { one: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", few: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", many: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", other: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji." },
+  "ease.empty": "Zaznacz, jak się czujesz, na koniec kilku sesji, a ta mapa się wypełni i pokaże, kiedy idzie ci łatwiej.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} sesja, {score}\u00a0/\u00a05", few: "{when}: {count} sesje, {score}\u00a0/\u00a05", many: "{when}: {count} sesji, {score}\u00a0/\u00a05", other: "{when}: {count} sesji, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} sesja, liczy się od {need}", few: "{when}: {count} sesje, liczy się od {need}", many: "{when}: {count} sesji, liczy się od {need}", other: "{when}: {count} sesji, liczy się od {need}" },
+  "ease.slotNone": "{when}: jeszcze brak danych",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} sesja", few: "{score}\u00a0/\u00a05, {count} sesje", many: "{score}\u00a0/\u00a05, {count} sesji", other: "{score}\u00a0/\u00a05, {count} sesji" },
+  "ease.cellNeeds": { one: "{count} sesja, liczy się od {need}", few: "{count} sesje, liczy się od {need}", many: "{count} sesji, liczy się od {need}", other: "{count} sesji, liczy się od {need}" },
+  "ease.noData": "Brak danych",
+  "ease.harder": "Trudniej",
+  "ease.easier": "Łatwiej",
+  "ease.note": "Na podstawie twoich oznaczeń, to nie jest pomiar.",
+  "ease.tableHours": "Łatwość według godziny (5 = najłatwiej)",
+  "ease.tableGrid": "Łatwość według dnia tygodnia i godziny (5 = najłatwiej)",
+  "ease.tableHour": "Godzina",
+  "ease.tableDay": "Dzień",
+  "ease.tableEase": "Łatwość",
+
   // ---------- export / import ----------
   "import.exported": {
     one: "Wyeksportowano {count} sesję.",

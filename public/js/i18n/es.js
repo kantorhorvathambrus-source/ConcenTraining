@@ -499,6 +499,28 @@ I18N_TEXTS.es = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Últimos 7 días",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Cuándo te resulta más fácil",
+  "ease.hoursLabel": "Horas del día",
+  "ease.gridLabel": "Día de la semana y hora",
+  "ease.best": { one: "Hacia las {time} te resulta más fácil: {score}\u00a0/\u00a05 en {count} sesión.", many: "Hacia las {time} te resulta más fácil: {score}\u00a0/\u00a05 en {count} sesiones.", other: "Hacia las {time} te resulta más fácil: {score}\u00a0/\u00a05 en {count} sesiones." },
+  "ease.empty": "Marca cómo te sentiste al final de algunas sesiones y este mapa se irá llenando, mostrando cuándo te resulta más fácil.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} sesión, {score}\u00a0/\u00a05", many: "{when}: {count} sesiones, {score}\u00a0/\u00a05", other: "{when}: {count} sesiones, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} sesión, cuenta a partir de {need}", many: "{when}: {count} sesiones, cuenta a partir de {need}", other: "{when}: {count} sesiones, cuenta a partir de {need}" },
+  "ease.slotNone": "{when}: aún sin datos",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} sesión", many: "{score}\u00a0/\u00a05, {count} sesiones", other: "{score}\u00a0/\u00a05, {count} sesiones" },
+  "ease.cellNeeds": { one: "{count} sesión, cuenta desde {need}", many: "{count} sesiones, cuenta desde {need}", other: "{count} sesiones, cuenta desde {need}" },
+  "ease.noData": "Sin datos",
+  "ease.harder": "Más difícil",
+  "ease.easier": "Más fácil",
+  "ease.note": "Según cómo marcaste tus sesiones, no es una medición.",
+  "ease.tableHours": "Facilidad por hora del día (5 = lo más fácil)",
+  "ease.tableGrid": "Facilidad por día de la semana y hora (5 = lo más fácil)",
+  "ease.tableHour": "Hora",
+  "ease.tableDay": "Día",
+  "ease.tableEase": "Facilidad",
+
   // ---------- export / import ----------
   "import.exported": {
     one: "Se exportó {count} sesión.",

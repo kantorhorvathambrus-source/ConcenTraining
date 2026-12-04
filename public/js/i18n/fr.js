@@ -499,6 +499,28 @@ I18N_TEXTS.fr = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "7 derniers jours",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Quand c'est le plus facile",
+  "ease.hoursLabel": "Heures de la journée",
+  "ease.gridLabel": "Jour de la semaine et heure",
+  "ease.best": { one: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séance.", many: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séances.", other: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séances." },
+  "ease.empty": "Note ton ressenti à la fin de quelques séances et cette carte se remplira, pour montrer quand c'est plus facile.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}\u202f: {count} séance, {score}\u00a0/\u00a05", many: "{when}\u202f: {count} séances, {score}\u00a0/\u00a05", other: "{when}\u202f: {count} séances, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}\u202f: {count} séance, il en faut {need}", many: "{when}\u202f: {count} séances, il en faut {need}", other: "{when}\u202f: {count} séances, il en faut {need}" },
+  "ease.slotNone": "{when}\u202f: pas encore de données",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} séance", many: "{score}\u00a0/\u00a05, {count} séances", other: "{score}\u00a0/\u00a05, {count} séances" },
+  "ease.cellNeeds": { one: "{count} séance, il en faut {need}", many: "{count} séances, il en faut {need}", other: "{count} séances, il en faut {need}" },
+  "ease.noData": "Pas de données",
+  "ease.harder": "Plus dur",
+  "ease.easier": "Plus facile",
+  "ease.note": "D'après la façon dont tu as noté tes séances, pas une mesure.",
+  "ease.tableHours": "Facilité par heure de la journée (5 = le plus facile)",
+  "ease.tableGrid": "Facilité par jour de la semaine et heure (5 = le plus facile)",
+  "ease.tableHour": "Heure",
+  "ease.tableDay": "Jour",
+  "ease.tableEase": "Facilité",
+
   // ---------- export / import ----------
   "import.exported": { one: "{count} séance exportée.", many: "{count} séances exportées.", other: "{count} séances exportées." },
   "import.exportInvalid": {

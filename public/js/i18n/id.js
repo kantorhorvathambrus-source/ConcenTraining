@@ -485,6 +485,28 @@ I18N_TEXTS.id = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "7 hari terakhir",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Kapan terasa paling mudah",
+  "ease.hoursLabel": "Jam dalam sehari",
+  "ease.gridLabel": "Hari dan jam",
+  "ease.best": { other: "Sekitar pukul {time} terasa paling mudah bagimu: {score}\u00a0/\u00a05 dari {count} sesi." },
+  "ease.empty": "Tandai suasana hatimu di akhir beberapa sesi, dan peta ini akan terisi, menunjukkan kapan semuanya terasa lebih mudah.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { other: "{when}: {count} sesi, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { other: "{when}: {count} sesi, perlu {need} agar dihitung" },
+  "ease.slotNone": "{when}: belum ada data",
+  "ease.cell": { other: "{score}\u00a0/\u00a05, {count} sesi" },
+  "ease.cellNeeds": { other: "{count} sesi, perlu {need}" },
+  "ease.noData": "Tidak ada data",
+  "ease.harder": "Lebih sulit",
+  "ease.easier": "Lebih mudah",
+  "ease.note": "Dari tandamu sendiri, bukan hasil pengukuran.",
+  "ease.tableHours": "Kemudahan per jam (5 = paling mudah)",
+  "ease.tableGrid": "Kemudahan per hari dan jam (5 = paling mudah)",
+  "ease.tableHour": "Jam",
+  "ease.tableDay": "Hari",
+  "ease.tableEase": "Kemudahan",
+
   // ---------- export / import ----------
   "import.exported": { other: "{count} sesi diekspor." },
   "import.exportInvalid": { other: " {count} sesi di file ini tidak akan bisa diimpor ({why})." },

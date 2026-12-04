@@ -488,6 +488,28 @@ I18N_TEXTS.de = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Letzte 7 Tage",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Wann es am leichtesten geht",
+  "ease.hoursLabel": "Stunden des Tages",
+  "ease.gridLabel": "Wochentag und Stunde",
+  "ease.best": { one: "Gegen {time} geht es dir am leichtesten: {score}\u00a0/\u00a05 aus {count} Runde.", other: "Gegen {time} geht es dir am leichtesten: {score}\u00a0/\u00a05 aus {count} Runden." },
+  "ease.empty": "Markiere am Ende einiger Runden, wie es sich angefühlt hat. Dann füllt sich diese Karte und zeigt, wann es leichter geht.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} Runde, {score}\u00a0/\u00a05", other: "{when}: {count} Runden, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} Runde, zählt ab {need}", other: "{when}: {count} Runden, zählt ab {need}" },
+  "ease.slotNone": "{when}: noch keine Daten",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} Runde", other: "{score}\u00a0/\u00a05, {count} Runden" },
+  "ease.cellNeeds": { one: "{count} Runde, zählt ab {need}", other: "{count} Runden, zählt ab {need}" },
+  "ease.noData": "Keine Daten",
+  "ease.harder": "Schwerer",
+  "ease.easier": "Leichter",
+  "ease.note": "Nach deinen eigenen Markierungen, keine Messung.",
+  "ease.tableHours": "Leichtigkeit nach Stunde (5 = am leichtesten)",
+  "ease.tableGrid": "Leichtigkeit nach Wochentag und Stunde (5 = am leichtesten)",
+  "ease.tableHour": "Stunde",
+  "ease.tableDay": "Tag",
+  "ease.tableEase": "Leichtigkeit",
+
   // ---------- export / import ----------
   "import.exported": { one: "{count} Runde exportiert.", other: "{count} Runden exportiert." },
   "import.exportInvalid": {
