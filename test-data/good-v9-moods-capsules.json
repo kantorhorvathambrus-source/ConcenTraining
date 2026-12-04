@@ -1,0 +1,103 @@
+{
+  "app": "ConcenTraining",
+  "type": "session-history",
+  "version": 9,
+  "exportedAt": "2026-12-04T09:00:00.000Z",
+  "sessions": [
+    {
+      "startedAt": 1789486200000,
+      "utcOffsetMin": 120,
+      "endedAt": 1789487400000,
+      "endedBy": "manual",
+      "characterId": "grandma",
+      "style": "kind",
+      "mode": "simple",
+      "plannedMs": 1500000,
+      "elapsedMs": 1200000,
+      "distractedMs": 0,
+      "focusPercent": null,
+      "distractions": [
+        {
+          "at": 1789486500000,
+          "level": 2,
+          "ms": 0,
+          "category": "thoughts"
+        }
+      ]
+    },
+    {
+      "startedAt": 1789373400000,
+      "utcOffsetMin": 120,
+      "endedAt": 1789374900000,
+      "endedBy": "timer",
+      "characterId": "professor",
+      "style": "firm",
+      "mode": "advanced",
+      "plannedMs": 1500000,
+      "elapsedMs": 1500000,
+      "distractedMs": 60000,
+      "focusPercent": 96,
+      "distractions": [
+        {
+          "at": 1789374000000,
+          "level": 2,
+          "ms": 60000,
+          "category": "noise"
+        }
+      ]
+    }
+  ],
+  "moods": [
+    {
+      "startedAt": 1789486200000,
+      "mood": "rain"
+    },
+    {
+      "startedAt": 1789373400000,
+      "mood": "sunny"
+    },
+    {
+      "startedAt": 1789027200000,
+      "mood": "cloudy"
+    },
+    {
+      "startedAt": 1789373401000,
+      "mood": "fog"
+    }
+  ],
+  "capsules": [
+    {
+      "id": "cap-v9sealed01",
+      "createdAt": 1789374600000,
+      "text": "Hello from September! This one opens in June 2027.",
+      "opensAt": 1811833200000
+    },
+    {
+      "id": "cap-v9ready002",
+      "createdAt": 1789374900000,
+      "text": "This one opened on 1 October 2026, so it is ready now.",
+      "opensAt": 1790838000000
+    },
+    {
+      "id": "cap-v9opened03",
+      "createdAt": 1789488000000,
+      "text": "Already opened before the export.",
+      "opensAfterMs": 18000000,
+      "readyAt": 1795197600000,
+      "announced": true,
+      "openedAt": 1795248000000
+    },
+    {
+      "id": "cap-v9hours004",
+      "createdAt": 1796032800000,
+      "text": "Opens after 10 more hours in sessions.",
+      "opensAfterMs": 36000000
+    },
+    {
+      "id": "cap-v9broken05",
+      "createdAt": 1789488300000,
+      "text": "",
+      "opensAt": 1798790400000
+    }
+  ]
+}

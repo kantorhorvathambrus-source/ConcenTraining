@@ -572,7 +572,8 @@ function render() {
   // "No finished sessions yet … Start one →" would be a promise this browser can't keep.
   document.getElementById("historyEmpty").hidden = !empty || !canSave;
   document.getElementById("historyContent").hidden = empty;
-  document.getElementById("exportButton").disabled = empty;
+  // Export also works without sessions while there are time capsules to back up.
+  document.getElementById("exportButton").disabled = empty && exportedCapsules().length === 0;
   if (empty) {
     editing = false;
     return;
@@ -1409,8 +1410,35 @@ function showBackupStatus(message, isError) {
   status.hidden = false;
 }
 
+// What Export writes besides the sessions (version 9). Only the code switches (MOOD_ON,
+// CAPSULES_ON) leave them out; the setup checkbox "Ask how it felt at the end" doesn't: it only hides
+// the question, and the marks are still yours to back up. typeof: an older js/mood.js or
+// js/capsules.js from a mixed-version cache then simply adds nothing.
+function exportedMoods() {
+  return moodOn() && typeof loadMoods === "function" ? loadMoods() : new Map();
+}
+
+function exportedCapsules() {
+  return CAPSULES_ON ? loadCapsules() : [];
+}
+
+// The export's self-test for the moods and capsules lists: how many entries a restore from this file
+// would skip. A mood must pass the import's check (cleanFileMood) and belong to a session in the
+// file; a capsule must pass cleanCapsule. Those entries are still in the file.
+function extrasProblems(data) {
+  const startedAts = new Set(data.sessions.map((entry) => entry.startedAt));
+  const badMoods = typeof cleanFileMood === "function"
+    ? data.moods.filter((raw) => {
+      const mood = cleanFileMood(raw);
+      return !mood || !startedAts.has(mood.startedAt);
+    }).length
+    : 0;
+  const badCapsules = data.capsules.filter((raw) => !cleanCapsule(raw)).length;
+  return { badMoods, badCapsules };
+}
+
 function exportHistory() {
-  const data = buildHistoryExport();
+  const data = buildHistoryExport(exportedMoods(), exportedCapsules());
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -1423,9 +1451,14 @@ function exportHistory() {
   // Self-test: the sessions a restore from this file would skip are still in it, but the user hears
   // about them now, not at restore time.
   const problems = exportProblems(data, Date.now());
+  const { badMoods, badCapsules } = extrasProblems(data);
   let message = t("import.exported", { count: data.sessions.length });
+  if (data.moods.length > 0) message += t("import.exportedMoods", { count: data.moods.length });
+  if (data.capsules.length > 0) message += t("import.exportedCapsules", { count: data.capsules.length });
   if (problems.length > 0) message += t("import.exportInvalid", { count: problems.length, why: reasonsText(problems) });
-  showBackupStatus(message, problems.length > 0);
+  if (badMoods > 0) message += t("import.exportBadMoods", { count: badMoods });
+  if (badCapsules > 0) message += t("import.exportBadCapsules", { count: badCapsules });
+  showBackupStatus(message, problems.length > 0 || badMoods > 0 || badCapsules > 0);
 }
 
 async function importHistory(file) {
@@ -1434,9 +1467,9 @@ async function importHistory(file) {
     return;
   }
 
-  let sessions, invalidReasons;
+  let sessions, invalidReasons, fileMoods, fileCapsules;
   try {
-    ({ sessions, invalidReasons } = parseHistoryExport(await file.text(), Date.now()));
+    ({ sessions, invalidReasons, moods: fileMoods, capsules: fileCapsules } = parseHistoryExport(await file.text(), Date.now()));
   } catch (error) {
     // A problem with the file (a code from parseHistoryExport), or the browser couldn't read it.
     const key = `import.file.${error.message}`;
@@ -1450,8 +1483,20 @@ async function importHistory(file) {
     return;
   }
 
+  // Version 9: the moods and capsules, after the sessions, so a mood can only go to a session that is
+  // in the history now (sessions that didn't fit get none). Both lists are empty for older files.
+  // Only the code switches leave them out (see exportedMoods), never the setup checkbox.
+  const moodResult = moodOn() && typeof importMoods === "function" ? importMoods(fileMoods) : { added: 0, saved: true };
+  const capsuleResult = CAPSULES_ON && typeof importCapsules === "function"
+    ? importCapsules(fileCapsules)
+    : { added: 0, broken: 0, saved: true };
+  const extrasAdded = moodResult.added + capsuleResult.added;
+  const extrasFailed = !moodResult.saved || !capsuleResult.saved;
+
   // The added parts start with their own space (in the language files). An import never removes a
   // session you have: what doesn't fit under HISTORY_LIMIT is left out (see mergeIntoHistory).
+  // Without new sessions but with new marks or capsules, the first sentence can't say "Nothing was
+  // imported", so it only says there were no new sessions.
   const max = historyLimitText();
   let message;
   if (added > 0) {
@@ -1459,15 +1504,25 @@ async function importHistory(file) {
     if (skipped > 0) message += t("import.skipped", { count: skipped });
     if (didNotFit > 0) message += t("import.didNotFit", { count: didNotFit, max });
   } else if (full) {
-    message = t("import.full", { max });
+    message = t(extrasAdded > 0 ? "import.fullNoSessions" : "import.full", { max });
+    if (skipped > 0) message += t("import.skipped", { count: skipped });
+  } else if (extrasAdded > 0) {
+    message = t("import.noNewSessions");
     if (skipped > 0) message += t("import.skipped", { count: skipped });
   } else if (sessions.length === 0 && invalidReasons.length > 0) {
     message = t("import.nothing");
+  } else if (sessions.length === 0) {
+    message = t("import.nothingNewEmpty"); // a file with no sessions (e.g. only time capsules)
   } else {
     message = t(invalidReasons.length > 0 ? "import.nothingNewValid" : "import.nothingNew", { count: sessions.length });
   }
   if (invalidReasons.length > 0) message += invalidSummary(invalidReasons);
-  showBackupStatus(message, added === 0 && (invalidReasons.length > 0 || full));
+  if (moodResult.added > 0) message += t("import.moodsAdded", { count: moodResult.added });
+  if (capsuleResult.added > 0) message += t("import.capsulesAdded", { count: capsuleResult.added });
+  if (capsuleResult.broken > 0) message += t("import.capsulesBroken", { count: capsuleResult.broken });
+  if (extrasFailed) message += t("import.extrasSaveFailed");
+  const problem = invalidReasons.length > 0 || full || capsuleResult.broken > 0;
+  showBackupStatus(message, extrasFailed || (added === 0 && extrasAdded === 0 && problem));
   render();
 }
 

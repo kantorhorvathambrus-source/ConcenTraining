@@ -13,8 +13,9 @@
 //   The key is a history entry's startedAt (the session's id), the value one of MOOD_IDS.
 // Reading never throws: unknown ids and broken entries are skipped, not the whole list. Every write
 // reads the saved moods fresh first, so another tab's pick is never lost, and drops the moods whose
-// session is no longer in the history, so the key can't grow forever.
-// Not in the history export yet: imported sessions have no mood.
+// session is no longer in the history, so the key can't grow forever; never when the history
+// couldn't be read (see writeMoods).
+// In the history export from version 9 ("moods": [{ startedAt, mood }], see importMoods).
 
 const MOOD_KEY = "ct_moods_v1";
 
@@ -86,8 +87,9 @@ function loadMoods() {
 }
 
 // The startedAt of every session in the history, or null if the history couldn't be read (broken
-// JSON, storage blocked). null means "don't know": then no mood is dropped, so one bad read can't
-// wipe them all. No history saved at all is an empty history: every mood is dropped then.
+// JSON, storage blocked, not a list, or a non-empty list without one readable start time). null
+// means "don't know": then no mood is dropped, so one bad read can't wipe them all. Only no history
+// saved at all (the key is missing) or an empty list is an empty history: every mood is dropped then.
 function historyStartTimes() {
   let raw;
   try {
@@ -99,7 +101,10 @@ function historyStartTimes() {
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return null;
-    return new Set(parsed.filter((entry) => entry && Number.isFinite(entry.startedAt)).map((entry) => entry.startedAt));
+    const times = new Set(parsed.filter((entry) => entry && Number.isFinite(entry.startedAt)).map((entry) => entry.startedAt));
+    // Saved sessions, but not one readable start time: damaged data, not an empty history.
+    if (times.size === 0 && parsed.length > 0) return null;
+    return times;
   } catch {
     return null;
   }
@@ -107,24 +112,16 @@ function historyStartTimes() {
 
 // ---------- writing ----------
 
-// The one way moods are written. Reads the saved moods fresh, gives each startedAt in startedAts
-// the mood id (or removes its mood when id is null), drops the moods whose session is no longer in
-// the history, and writes. Returns false when the write failed (storage blocked or full), or when
-// a mood was to be set and none of its sessions is in the history any more (deleted in another
-// tab): the caller then keeps showing what was there before.
-function setMood(startedAts, id) {
-  if (id !== null && !isMoodId(id)) return false;
-  const moods = loadMoods();
-  for (const startedAt of startedAts) {
-    if (id === null) moods.delete(startedAt);
-    else moods.set(startedAt, id);
-  }
-  const inHistory = historyStartTimes();
+// The one place moods are written (setMood and importMoods both end here). moods: the Map to save.
+// inHistory: historyStartTimes(), read by the caller. Moods whose session isn't in it are dropped
+// first, so the key can't grow forever. When inHistory is null (the history couldn't be read)
+// nothing is dropped: a failed read never deletes a mood. Returns false when the browser refused to
+// store it (storage blocked or full): then nothing changed.
+function writeMoods(moods, inHistory) {
   if (inHistory) {
     for (const startedAt of [...moods.keys()]) {
       if (!inHistory.has(startedAt)) moods.delete(startedAt);
     }
-    if (id !== null && !startedAts.some((startedAt) => inHistory.has(startedAt))) return false;
   }
   const saved = {};
   for (const [startedAt, moodId] of moods) saved[String(startedAt)] = moodId;
@@ -136,9 +133,61 @@ function setMood(startedAts, id) {
   }
 }
 
+// Reads the saved moods fresh, gives each startedAt in startedAts the mood id (or removes its mood
+// when id is null), and writes (writeMoods). Returns false when the write failed (storage blocked
+// or full), or when a mood was to be set and none of its sessions is in the history any more
+// (deleted in another tab): the caller then keeps showing what was there before.
+function setMood(startedAts, id) {
+  if (id !== null && !isMoodId(id)) return false;
+  const moods = loadMoods();
+  for (const startedAt of startedAts) {
+    if (id === null) moods.delete(startedAt);
+    else moods.set(startedAt, id);
+  }
+  const inHistory = historyStartTimes();
+  if (inHistory && id !== null && !startedAts.some((startedAt) => inHistory.has(startedAt))) return false;
+  return writeMoods(moods, inHistory);
+}
+
 // A session deleted on the history page: its mood goes too. Returns what setMood returns.
 function removeMood(startedAt) {
   return setMood([startedAt], null);
+}
+
+// ---------- export and import (version 9 files, see "Export and import" in the README) ----------
+
+// One entry of an export file's "moods" list as { startedAt, mood }, or null if it's broken (not an
+// object, a startedAt that isn't a whole positive number, an unknown mood id). Used by the import
+// and by the export's self-test, so both check the same way.
+function cleanFileMood(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const { startedAt, mood } = raw;
+  if (!Number.isSafeInteger(startedAt) || !isMoodKey(String(startedAt)) || !isMoodId(mood)) return null;
+  return { startedAt, mood };
+}
+
+// Adds the moods of an import file (its "moods" list, as it is in the file), after its sessions were
+// merged into the history. A mood is added only when its session is in the history now and this
+// device has no mood for it yet: a mood you have is never overwritten. Broken entries and unknown
+// ids are skipped (not counted); a startedAt that appears twice keeps the first. The moods and the
+// history are read fresh here. If the history can't be read, nothing is added (and nothing is
+// dropped, see writeMoods). Works whatever the setup checkbox "Ask how it felt at the end" says
+// (it only hides the question). Returns { added, saved }: saved is false if the browser refused to
+// store them (then nothing changed and added is 0).
+function importMoods(list) {
+  const inHistory = historyStartTimes();
+  if (!inHistory || !Array.isArray(list) || list.length === 0) return { added: 0, saved: true };
+  const moods = loadMoods();
+  let added = 0;
+  for (const raw of list) {
+    const entry = cleanFileMood(raw);
+    if (!entry || moods.has(entry.startedAt) || !inHistory.has(entry.startedAt)) continue;
+    moods.set(entry.startedAt, entry.mood);
+    added++;
+  }
+  if (added === 0) return { added: 0, saved: true };
+  const saved = writeMoods(moods, inHistory);
+  return { added: saved ? added : 0, saved };
 }
 
 // ---------- the 7-day strip ----------
