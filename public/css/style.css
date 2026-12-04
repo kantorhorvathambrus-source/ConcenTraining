@@ -1407,6 +1407,22 @@ a:focus-visible {
   color: var(--color-danger); /* "Couldn't save this session" */
 }
 
+/* Try again / Download this session under "Couldn't save this session" (a failed save only). */
+.summary-rescue {
+  margin-top: 14px;
+}
+
+/* "Downloaded…" under the buttons of the first part dialog. These status lines take no space while
+   empty, but stay in the page (not display: none), so screen readers still read them when they fill. */
+.dialog-status {
+  margin: 10px 0 0;
+}
+
+.dialog-status:empty,
+#summaryRescueStatus:empty {
+  margin: 0;
+}
+
 /* ---------- plans (js/plans.js; "Plans" in the README) ---------- */
 
 /* Step 3's "Single block | Plan": a pill on the control colour, the picked half raised on the

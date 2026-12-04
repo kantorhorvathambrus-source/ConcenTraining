@@ -229,14 +229,11 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   history stats like any other session. Unticked, the abandoned part is thrown away. **Continue**
   (also after going Back from step 2) ignores the checkbox. Under 1 minute there's no checkbox and nothing is saved, as before.
   If the box was ticked but the browser refused to store the part (storage full or site data
-  blocked), the new session starts as usual and a red line under the session info says "Couldn't save
-  the first part to your history: your browser didn't allow it." (`role="status"`, so a screen reader
-  reads it once). After 10 s (`SAVE_ERROR_NOTE_MS` in `public/js/app.js`) it turns invisible but
-  keeps its space, so nothing on the screen moves while a distraction button may be tapped; the next
-  session removes it completely. If the browser doesn't let the site save anything at all, the new
-  session's own note ("This session won't be saved…", see
-  [When the browser won't save](#when-the-browser-wont-save)) shows in that spot instead: only one
-  line fits, and it covers the lost first part too.
+  blocked), a dialog comes before the new session starts: "Couldn't save the first part", with
+  **Try again**, **Download the first part** and **Start new session** (see
+  [When a save fails](#when-a-save-fails)). If the browser doesn't let the site save anything at all,
+  the new session then shows its own note ("This session won't be saved…", see
+  [When the browser won't save](#when-the-browser-wont-save)).
 - **Stop** (the right button of the bottom bar, where End session used to be: same place, style and
   size) asks "Stop for now?". Because the dialog covers the timer, a line right under the title shows
   that the clock keeps running: a small static amber dot (`--color-accent-text`), muted "Timer still running · "
@@ -403,14 +400,68 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
 - **Couldn't save:** if the browser refused to store a finished session (storage full or site data
   blocked; usually the setup and session screens already said so, see
   [When the browser won't save](#when-the-browser-wont-save)), the summary adds one red line under the details: "Couldn't save this session to your
-  history: your browser didn't allow it. Full storage or blocked site data can cause this."
-  (`role="status"`, read once by a screen reader; the title still gets focus). Everything else on the
-  summary stays the same. It's never shown for a session under 1 minute (not saved on purpose), for a
+  history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still
+  here: try again, or download it and import it later on the History page." (`role="status"`, read
+  once by a screen reader; the title still gets focus), with **Try again** and **Download this
+  session** under it. The session isn't lost: see [When a save fails](#when-a-save-fails).
+  Everything else on the summary stays the same. It's never shown for a session under 1 minute (not saved on purpose), for a
   session that was already in the history (same start time, e.g. finished again after a reload), or
   when "Save this session to your history" was unticked (no summary then). Every summary starts
   without it, so an old error never shows after a later successful save.
   `saveFinishedSession` in `public/js/history-store.js` returns `"saved"`, `"exists"`, `"short"` or
   `"failed"`; persistent storage is only requested after `"saved"` or `"exists"`, as before.
+
+### When a save fails
+
+When `saveFinishedSession` returns `"failed"` (storage full, or site data blocked during the session),
+the session is never dropped without a choice (`app.js`, "a finished session whose save failed").
+No new stored data and no new storage key: the session is held in the tab's memory, and the copy in
+`ct_session_v1` is kept, marked finished.
+
+- **On the summary** (a single session): the "Couldn't save" line, then two buttons:
+  - **Try again** calls `saveFinishedSession` again for the same session (you may have freed space or
+    allowed site data meanwhile). `"saved"` or `"exists"`: the line and the buttons go, the summary
+    turns into the normal saved one (the Inner weather question appears), "Saved to your history."
+    shows under it, and the copy in `ct_session_v1` is removed (only if it still holds this session:
+    another tab may have started a new one). `"failed"`: nothing changes, the line is read out again.
+    It can never be saved twice: a session with the same start time already in the history is
+    `"exists"`, which counts as saved (also when its downloaded file was imported meanwhile).
+  - **Download this session** writes a normal export file (same format and version as **Export**,
+    built by the same `buildHistoryExport`) with exactly this one session, as the history would have
+    stored it (`historyEntry` in `history-store.js`: distractions with categories, breaks, a custom
+    character's name), and empty `moods` and `capsules` lists:
+    `concentraining-session-YYYY-MM-DD-HHMM.json` (the session's start). It's built from memory, so it
+    works while site data is blocked. Then: "Downloaded. To add it to your history, use Import
+    history on the History page." **Import** adds it like any export ("Imported 1 session").
+- **Start over's first part:** a dialog before the new session starts, "Couldn't save the first
+  part", with **Try again** (it worked: the dialog closes and the new session starts, the part is in
+  the history; it didn't: the dialog stays and its text is read out again), **Download the first
+  part** (the same file, `endedBy: "startOver"`; the dialog stays) and **Start new session** (starts
+  without it). Only a button answers: Esc and Android Back do nothing, so the part is never dropped
+  by an accidental Back (if the browser closes the dialog anyway, it opens again). The old session
+  stops while the dialog is open, so its timer can't run out behind it; `ct_session_v1` keeps it as
+  it was until the new session starts, so a reload brings the old session back, as during the
+  continue/restart question.
+- **Starting again while it's held:** **Start another session** goes to the setup screen as usual,
+  but the session stays held in the tab. **Start** (also Quick start and a plan's Start) then asks
+  first: "Your last session isn't saved yet. Starting a new session drops it. Go back to try again or
+  download it." **Back to it** (also Esc) shows its summary again with both buttons; **Start anyway**
+  drops it, and the new session overwrites its copy in `ct_session_v1`.
+- **The copy in `ct_session_v1`:** written with `endedAt` set and without `pausedAt`, `leftAt` and
+  `restartPending`. If even that doesn't fit (storage full to the last byte: `endedAt` makes the
+  copy a few characters longer), the copy that was already stored is marked finished the same way,
+  which makes it shorter than before, so it fits (distractions logged after storage filled up are
+  then only in the tab's memory and in the download). `savedRunningSession` ignores a copy with
+  `endedAt`, so the start-up restore, another tab's Start and "open in another tab" notice
+  (`onStorage`, `canShowElsewhere`) all see no running session: a reload never brings it back as a
+  running session, and another tab never starts it again. While site data is blocked nothing can be
+  written; if the browser kept the running copy from before the block, it can come back as a
+  running session after site data is allowed again and the page is reloaded without Try again.
+- **Leaving or reloading without choosing:** the session held in memory and its buttons are gone.
+  The finished copy stays in `ct_session_v1` until the next Start overwrites it; nothing reads it
+  until then (an automatic retry at start-up may come later, audit C7 part 3).
+- **Not covered yet:** a plan's block that couldn't be saved. The plan's summary only says
+  "Couldn't save every block to your history…", as before.
 
 ### Summary result
 
@@ -1698,7 +1749,8 @@ never requests hundreds of files that don't exist.
 
 Every finished session (timer ran out, or **Stop** → **End session**) that ran at least 1 minute is saved
 on the device, except one ended with "Save this session to your history" unticked, and one you chose to **Discard** after coming back long after it ended (see above). A session abandoned with **Start over** is saved too, unless its "Save the first …
-to history" checkbox was unticked (see above). The page shows:
+to history" checkbox was unticked (see above). If the browser refuses to store a session, the summary
+offers **Try again** and **Download this session** (see [When a save fails](#when-a-save-fails)). The page shows:
 
 - **Current and longest streak:** days with at least one finished session, by the day each session
   started (see [Which day a session counts on](#which-day-a-session-counts-on)).
@@ -1841,7 +1893,7 @@ page again after nothing happened draws nothing, and an Import only draws once (
 
 | Key | What's in it |
 |---|---|
-| `ct_session_v1` | The session that's running right now (removed when it ends). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it |
+| `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save it to the history, kept marked finished with `endedAt` until the next Start, see [When a save fails](#when-a-save-fails)). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it |
 | `ct_history_v1` | Finished sessions, sorted by start time (newest first), max. 5000: a new session over the limit removes the oldest one, an import never removes any |
 | `ct_custom_characters_v1` | Characters made in the editor: `{ v: 1, characters: [ { id, name, personality, createdAt, look: { gender, skin, hairColor, hairStyle, face, outfit, eyewear, earrings, necklace, facialHair, headwear, mask, earsHorns, costumeBeard, costumeOutfit, back, held, pet } } ] }`. The 8 costume fields are optional: characters saved before costumes don't have them, which means None. `id` is `custom-` plus 10 random letters/digits, never reused (a new id also avoids every id in the history). `personality` is the style its sessions run in. `createdAt`: `Date.now()` at the first Save, never changed by an edit; the look and personality can be changed for 10 minutes after it (see [The 10-minute rule](#the-10-minute-rule)), and 0 or a missing value means final. Reading never fails: a broken entry is skipped (not the whole list), an unknown look value gets the default. See [Custom characters](#custom-characters) |
 | `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 3; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
@@ -1894,7 +1946,7 @@ the app says so before a session, not only on the summary:
   before. If the page is scrolled down when the line appears or goes, the page is scrolled by its
   height, so what's on screen stays put.
 - **Session screen:** when a session starts and the check fails, the red line under the session info
-  says "This session won't be saved: your browser isn't letting this site save data." Like the "Couldn't save the first part" line it turns invisible after 10 s
+  says "This session won't be saved: your browser isn't letting this site save data." It turns invisible after 10 s
   (`SAVE_ERROR_NOTE_MS`), keeping its space, and the next session removes it. A session resumed after
   a reload doesn't check again.
 - **History page:** while the check fails, "Your browser isn't letting this site save data, so no
@@ -1974,7 +2026,9 @@ doesn't do this.
 
 ### Export and import
 
-- **Export** downloads `concentraining-history-YYYY-MM-DD.json`:
+- **Export** downloads `concentraining-history-YYYY-MM-DD.json` (and the summary's **Download this
+  session**, after a save that failed, downloads the same kind of file with that one session:
+  `concentraining-session-YYYY-MM-DD-HHMM.json`, see [When a save fails](#when-a-save-fails)):
 
   ```json
   {

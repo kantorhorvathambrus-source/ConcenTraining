@@ -1713,15 +1713,7 @@ function extrasProblems(data) {
 
 function exportHistory() {
   const data = buildHistoryExport(exportedMoods(), exportedCapsules());
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `concentraining-history-${dayKey(new Date())}.json`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadJson(data, `concentraining-history-${dayKey(new Date())}.json`);
   // Self-test: the sessions a restore from this file would skip are still in it, but the user hears
   // about them now, not at restore time.
   const problems = exportProblems(data, Date.now());

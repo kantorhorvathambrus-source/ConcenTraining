@@ -175,7 +175,6 @@ I18N_TEXTS.fr = {
   "session.stop": "Stop",
   "session.endSession": "Terminer la séance",
   "session.pausedTitle": "En pause · ConcenTraining",
-  "session.saveFirstPartFailed": "Impossible d'enregistrer la première partie dans ton historique\u202f: ton navigateur ne l'a pas permis.",
 
   "distraction.simple.1": "À peine",
   "distraction.simple.2": "Un peu",
@@ -214,6 +213,15 @@ I18N_TEXTS.fr = {
   "restart.lengthTitle": "Combien de temps doit durer la nouvelle séance\u202f?",
   "restart.save": "Enregistrer la première partie ({duration}) dans l'historique",
   "restart.startNew": "Lancer une nouvelle séance",
+  "firstPart.title": "Impossible d'enregistrer la première partie",
+  "firstPart.text":
+    "Ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées. Réessaie, ou télécharge-la pour l'importer plus tard sur la page de l'historique. Si tu lances la nouvelle séance sans elle, elle n'est pas conservée.",
+  "firstPart.download": "Télécharger la première partie",
+  "unsaved.title": "Ta dernière séance n'est pas encore enregistrée",
+  "unsaved.text":
+    "Si tu lances une nouvelle séance, elle sera perdue. Reviens pour réessayer ou la télécharger.",
+  "unsaved.start": "Lancer quand même",
+  "unsaved.back": "Y revenir",
 
   "end.titleRunning": "Tu t'arrêtes un moment\u202f?",
   "end.titlePaused": "Terminer cette séance maintenant\u202f?",
@@ -245,7 +253,12 @@ I18N_TEXTS.fr = {
   "summary.title.short": "C'était rapide",
   "summary.shortNote": "Les séances de moins d'une minute ne sont pas enregistrées dans ton historique.",
   "summary.saveError":
-    "Impossible d'enregistrer cette séance dans ton historique\u202f: ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées.",
+    "Impossible d'enregistrer cette séance dans ton historique\u202f: ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées. Elle est toujours là\u202f: réessaie, ou télécharge-la pour l'importer plus tard sur la page de l'historique.",
+  "summary.retry": "Réessayer",
+  "summary.download": "Télécharger cette séance",
+  "summary.downloaded":
+    "Téléchargée. Pour l'ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
+  "summary.retrySaved": "Enregistrée dans ton historique.",
   "summary.percent": "{percent}\u202f% de concen\u00adtration",
   // French "one" also covers 0 ("0 distraction notée"); "many" (1 000 000) is the same as "other".
   "summary.logged": {

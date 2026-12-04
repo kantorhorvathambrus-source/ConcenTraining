@@ -173,7 +173,6 @@ I18N_TEXTS["pt-BR"] = {
   "session.stop": "Parar",
   "session.endSession": "Encerrar sessão",
   "session.pausedTitle": "Em pausa · ConcenTraining",
-  "session.saveFirstPartFailed": "Não foi possível salvar a primeira parte no seu histórico: seu navegador não permitiu.",
 
   "distraction.simple.1": "Quase nada",
   "distraction.simple.2": "Um pouco",
@@ -212,6 +211,14 @@ I18N_TEXTS["pt-BR"] = {
   "restart.lengthTitle": "Quanto tempo deve durar a nova sessão?",
   "restart.save": "Salvar no histórico a primeira parte ({duration})",
   "restart.startNew": "Começar nova sessão",
+  "firstPart.title": "Não foi possível salvar a primeira parte",
+  "firstPart.text":
+    "Seu navegador não permitiu. Isso pode acontecer quando o armazenamento está cheio ou os dados do site estão bloqueados. Tente de novo ou baixe para importar depois na página do histórico. Se você começar a nova sessão sem ela, ela não é guardada.",
+  "firstPart.download": "Baixar a primeira parte",
+  "unsaved.title": "Sua última sessão ainda não foi salva",
+  "unsaved.text": "Se você começar uma nova sessão, ela se perde. Volte para tentar de novo ou baixá-la.",
+  "unsaved.start": "Começar mesmo assim",
+  "unsaved.back": "Voltar para ela",
 
   "end.titleRunning": "Vai parar um pouco?",
   "end.titlePaused": "Encerrar esta sessão agora?",
@@ -243,7 +250,12 @@ I18N_TEXTS["pt-BR"] = {
   "summary.title.short": "Essa foi rápida",
   "summary.shortNote": "Sessões com menos de 1 minuto não são salvas no histórico.",
   "summary.saveError":
-    "Não foi possível salvar esta sessão no seu histórico: seu navegador não permitiu. Isso pode acontecer quando o armazenamento está cheio ou os dados do site estão bloqueados.",
+    "Não foi possível salvar esta sessão no seu histórico: seu navegador não permitiu. Isso pode acontecer quando o armazenamento está cheio ou os dados do site estão bloqueados. Ela ainda está aqui: tente de novo ou baixe e importe depois na página do histórico.",
+  "summary.retry": "Tentar de novo",
+  "summary.download": "Baixar esta sessão",
+  "summary.downloaded":
+    "Baixada. Para adicioná-la ao seu histórico, use “Importar histórico” na página do histórico.",
+  "summary.retrySaved": "Salva no seu histórico.",
   "summary.percent": "{percent}% de foco",
   "summary.logged": {
     zero: "com {count} distrações registradas.",

@@ -174,7 +174,6 @@ I18N_TEXTS.de = {
   "session.stop": "Stopp",
   "session.endSession": "Beenden",
   "session.pausedTitle": "Pausiert · ConcenTraining",
-  "session.saveFirstPartFailed": "Der erste Teil konnte nicht in deinem Verlauf gespeichert werden: Dein Browser hat es nicht erlaubt.",
 
   "distraction.simple.1": "Kaum",
   "distraction.simple.2": "Etwas",
@@ -213,6 +212,15 @@ I18N_TEXTS.de = {
   "restart.lengthTitle": "Wie lange soll die neue Runde dauern?",
   "restart.save": "Die ersten {duration} im Verlauf speichern",
   "restart.startNew": "Neue Runde starten",
+  "firstPart.title": "Der erste Teil konnte nicht gespeichert werden",
+  "firstPart.text":
+    "Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen. Versuch es noch einmal oder lade ihn herunter, um ihn später auf der Verlaufsseite zu importieren. Wenn du die neue Runde ohne ihn startest, wird er nicht behalten.",
+  "firstPart.download": "Ersten Teil herunterladen",
+  "unsaved.title": "Deine letzte Runde ist noch nicht gespeichert",
+  "unsaved.text":
+    "Wenn du eine neue Runde startest, geht sie verloren. Geh zurück, um es noch einmal zu versuchen oder sie herunterzuladen.",
+  "unsaved.start": "Trotzdem starten",
+  "unsaved.back": "Zurück zur Runde",
 
   "end.titleRunning": "Kurz anhalten?",
   "end.titlePaused": "Runde jetzt beenden?",
@@ -244,7 +252,12 @@ I18N_TEXTS.de = {
   "summary.title.short": "Das ging schnell",
   "summary.shortNote": "Runden unter 1\u00a0Minute werden nicht in deinem Verlauf gespeichert.",
   "summary.saveError":
-    "Diese Runde konnte nicht in deinem Verlauf gespeichert werden: Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen.",
+    "Diese Runde konnte nicht in deinem Verlauf gespeichert werden: Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen. Sie ist noch da: Versuch es noch einmal oder lade sie herunter und importiere sie später auf der Verlaufsseite.",
+  "summary.retry": "Noch einmal versuchen",
+  "summary.download": "Diese Runde herunterladen",
+  "summary.downloaded":
+    "Heruntergeladen. Um sie deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
+  "summary.retrySaved": "In deinem Verlauf gespeichert.",
   "summary.percent": "{percent}\u00a0% Fokus",
   "summary.logged": { one: "mit einer erfassten Ablenkung.", other: "mit {count} erfassten Ablenkungen." },
   "summary.planned": " ({duration} geplant)",

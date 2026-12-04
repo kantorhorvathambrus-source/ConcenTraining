@@ -165,7 +165,6 @@ I18N_TEXTS.it = {
   "session.stop": "Stop",
   "session.endSession": "Termina la sessione",
   "session.pausedTitle": "In pausa · ConcenTraining",
-  "session.saveFirstPartFailed": "Impossibile salvare la prima parte nella cronologia: il browser non l'ha permesso.",
 
   "distraction.simple.1": "Pochis\u00adsimo",
   "distraction.simple.2": "Un po'",
@@ -204,6 +203,14 @@ I18N_TEXTS.it = {
   "restart.lengthTitle": "Quanto deve durare la nuova sessione?",
   "restart.save": "Salva nella cronologia la parte già fatta ({duration})",
   "restart.startNew": "Inizia la nuova sessione",
+  "firstPart.title": "Impossibile salvare la prima parte",
+  "firstPart.text":
+    "Il browser non l'ha permesso. Può succedere se lo spazio di archiviazione è pieno o se i dati del sito sono bloccati. Riprova, oppure scaricala per importarla più tardi nella pagina della cronologia. Se inizi la nuova sessione senza, non viene conservata.",
+  "firstPart.download": "Scarica la prima parte",
+  "unsaved.title": "La tua ultima sessione non è ancora salvata",
+  "unsaved.text": "Se inizi una nuova sessione, va persa. Torna indietro per riprovare o scaricarla.",
+  "unsaved.start": "Inizia comunque",
+  "unsaved.back": "Torna alla sessione",
 
   "end.titleRunning": "Ti fermi un attimo?",
   "end.titlePaused": "Vuoi terminare la sessione ora?",
@@ -234,7 +241,13 @@ I18N_TEXTS.it = {
   "summary.title.early": "Conclusa in anticipo",
   "summary.title.short": "Sessione lampo",
   "summary.shortNote": "Le sessioni più brevi di 1 minuto non vengono salvate nella cronologia.",
-  "summary.saveError": "Impossibile salvare questa sessione nella cronologia: il browser non l'ha permesso. Può succedere se lo spazio di archiviazione è pieno o se i dati del sito sono bloccati.",
+  "summary.saveError":
+    "Impossibile salvare questa sessione nella cronologia: il browser non l'ha permesso. Può succedere se lo spazio di archiviazione è pieno o se i dati del sito sono bloccati. È ancora qui: riprova, oppure scaricala e importala più tardi nella pagina della cronologia.",
+  "summary.retry": "Riprova",
+  "summary.download": "Scarica questa sessione",
+  "summary.downloaded":
+    "Scaricata. Per aggiungerla alla cronologia, usa «Importa cronologia» nella pagina della cronologia.",
+  "summary.retrySaved": "Salvata nella cronologia.",
   "summary.percent": "{percent}% di concen\u00adtrazione",
   "summary.logged": { one: "con {count} distrazione registrata.", many: "con {count} distrazioni registrate.", other: "con {count} distrazioni registrate." },
   "summary.planned": " (durata prevista: {duration})",

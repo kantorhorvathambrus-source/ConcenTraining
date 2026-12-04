@@ -48,9 +48,8 @@ const CHIME_GAP_S = 0.18; // between note starts
 const CHIME_NOTE_S = 0.75; // each note fades out over this long
 const CHIME_VOLUME = 0.25; // 1 = full scale
 const END_VIBRATION = [150, 80, 150]; // ms on, off, on (Android; iOS ignores it)
-// Red note on a new session's screen ("This session won't be saved…" or "Couldn't save the first
-// part…"): long enough to read it once the screen (or the dialog) has changed, then it turns
-// invisible (keeping its space, so nothing moves).
+// Red note on a new session's screen ("This session won't be saved…"): long enough to read it once
+// the screen (or the dialog) has changed, then it turns invisible (keeping its space, so nothing moves).
 const SAVE_ERROR_NOTE_MS = 10 * 1000;
 
 // Summary screen pose for each session result (see sessionResult in history-store.js).
@@ -99,11 +98,14 @@ function load(key, fallback) {
   }
 }
 
+// Returns false if the browser refused to store it (only keepFinishedCopy looks at that).
 function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
     // Not critical: the app still works, it just won't remember.
+    return false;
   }
 }
 
@@ -844,10 +846,10 @@ function updateScreenNote() {
 }
 
 // Red note on the new session's screen: storage.sessionNote when the session starts while the
-// browser doesn't let the site save anything (startSession), or session.saveFirstPartFailed when Start new
-// session couldn't save the abandoned part. After SAVE_ERROR_NOTE_MS it turns invisible but keeps
-// its space, so nothing on the screen moves while a distraction button may be tapped. The next
-// session (enterSession) removes it completely.
+// browser doesn't let the site save anything (startSession). (A first part that Start over couldn't
+// save gets its own dialog before the new session: rescueFirstPart.) After SAVE_ERROR_NOTE_MS it
+// turns invisible but keeps its space, so nothing on the screen moves while a distraction button may
+// be tapped. The next session (enterSession) removes it completely.
 function showSaveErrorNote(text) {
   const note = $("#saveErrorNote");
   clearTimeout(saveErrorNoteTimer);
@@ -1541,6 +1543,8 @@ async function onStartClick(fromQuickStart) {
   stopPreview();
   focusSound.muted = false; // a new start is unmuted, whatever the last session did
   allowFocusSound(); // and the focus sound, which fades in once the session is on screen
+  // A finished session whose save failed is still held here: never dropped without a choice.
+  if (stillUnsaved() && !(await confirmDropUnsaved())) return;
   if (resumeSavedElsewhere()) return;
   // After every check that can stop the start, so nobody accepts and then gets an error. While the
   // warning is open nothing else can be tapped (a modal dialog), and another tab may start a
@@ -2041,7 +2045,12 @@ async function askContinueOrRestart() {
     const { mode } = session;
     const character = sessionCharacter(session); // also if it was deleted in another tab meanwhile
     // The checkbox only matters here: "Continue" keeps the session running.
-    const saved = canSave && $("#restartSave").checked ? saveFinishedSession({ ...session, endedAt: cutAt }, "startOver") : "";
+    let saved = canSave && $("#restartSave").checked ? saveFinishedSession({ ...session, endedAt: cutAt }, "startOver") : "";
+    // The browser refused to store the first part: Try again / Download / Start new session first.
+    if (saved === "failed") {
+      saved = await rescueFirstPart({ ...session, endedAt: cutAt });
+      if (session !== asked) return; // another tab took the session over meanwhile (loseControl)
+    }
     if (saved === "saved" || saved === "exists") requestPersistentStorage();
     // In a plan, Start over restarts this block with the new length; the rest of the plan stays.
     // A first part that went into the history counts in the plan's summary ("started over").
@@ -2051,10 +2060,7 @@ async function askContinueOrRestart() {
     }
     // value(), not read(): Start new session's click already let it through, so it must never block here.
     // a waiting time away card is dropped with the old session
-    const canSaveNow = startSession(character, mode, restartPicker.value());
-    // Only one line fits: if nothing can be saved at all, the new session's note (already shown by
-    // startSession) also covers the lost first part.
-    if (saved === "failed" && canSaveNow) showSaveErrorNote(t("session.saveFirstPartFailed"));
+    startSession(character, mode, restartPicker.value());
   } else {
     askPendingAway();
   }
@@ -2563,6 +2569,8 @@ function renderPlanSummary(p) {
   noteEl.textContent = t("summary.shortNote");
   noteEl.hidden = !short;
   const failed = counted.some((part) => part.status === "failed");
+  $("#summaryRescue").hidden = true; // Try again / Download: single sessions only
+  $("#summaryRescueStatus").textContent = "";
   const saveErrorEl = $("#summarySaveError");
   saveErrorEl.textContent = failed ? t("summary.planSaveError") : "";
   saveErrorEl.hidden = !failed;
@@ -3227,7 +3235,11 @@ function finishSession(endedAt, keep = true, endPlan = false) {
     return;
   }
   remove(PLAN_KEY); // a leftover plan this session wasn't part of (e.g. while plans were off)
-  remove(SESSION_KEY);
+  // The browser refused to store it: it stays here (Try again / Download on the summary) and its copy
+  // in ct_session_v1 is kept, marked finished (see "a finished session whose save failed").
+  unsaved = saved === "failed" ? { session, endedBy: undefined } : null;
+  if (unsaved) keepFinishedCopy(session);
+  else remove(SESSION_KEY);
   releaseControl();
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   document.title = PAGE_TITLE;
@@ -3466,6 +3478,179 @@ function showMotivation() {
   fitMotivationCard();
 }
 
+// ---------- a finished session whose save failed ----------
+
+// saveFinishedSession said "failed" (storage full, or site data blocked during the session). Nothing
+// is dropped without a choice: a single session's summary offers Try again and Download this session
+// (onSummaryRetry, onSummaryDownload), Start over's first part gets the same choice in a dialog before
+// the new session starts (rescueFirstPart). No new stored state and no new key: the held session is in
+// memory, and ct_session_v1 keeps a copy marked finished (keepFinishedCopy). A plan's block that
+// couldn't be saved isn't covered (yet): its plan summary only says so.
+
+// The finished single session the browser refused to store, while this tab shows its summary, or the
+// setup screen after it: { session, endedBy }. In memory only: a reload or leaving the page drops it
+// (its finished copy stays in ct_session_v1 until the next Start overwrites it). Cleared once it's
+// saved (Try again) or dropped on purpose ("Start anyway").
+let unsaved = null;
+
+// A finished session's copy without the fields that only mean something while it runs.
+function compactFinished(s, endedAt) {
+  const { pausedAt, leftAt, restartPending, ...rest } = s;
+  return { ...rest, endedAt };
+}
+
+// Keeps the session's copy in ct_session_v1, marked finished with endedAt (the field that already
+// exists): savedRunningSession ignores a finished copy, so the start-up restore, another tab's Start,
+// onStorage and canShowElsewhere all see no running session, and a reload never starts it again.
+// First the copy from memory. If that doesn't fit (storage full: endedAt makes it a few characters
+// longer), the copy already stored, marked finished: without pausedAt it's always shorter than what's
+// there, so it fits even at the limit (distractions logged after storage filled up are then only in
+// memory and in the download). Site data blocked: nothing can be written, it stays as it was.
+function keepFinishedCopy(s) {
+  if (save(SESSION_KEY, compactFinished(s, s.endedAt))) return;
+  const stored = load(SESSION_KEY, null);
+  if (stored && stored.startedAt === s.startedAt) save(SESSION_KEY, compactFinished(stored, s.endedAt));
+}
+
+// Once the session is in the history, its copy goes, but only if ct_session_v1 still holds this
+// session: another tab may have started a new one meanwhile.
+function removeSessionCopy(s) {
+  const stored = load(SESSION_KEY, null);
+  if (stored && stored.startedAt === s.startedAt) remove(SESSION_KEY);
+}
+
+// "concentraining-session-2026-12-04-1432.json": the session's start, by this device's clock.
+function sessionFileName(s) {
+  const date = new Date(s.startedAt);
+  const pad = (n) => String(n).padStart(2, "0");
+  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `concentraining-session-${day}-${pad(date.getHours())}${pad(date.getMinutes())}.json`;
+}
+
+// A normal export file (same format and version as History's Export, built by buildHistoryExport)
+// with exactly this one session, built from memory, so it also works while site data is blocked.
+// Import on the History page adds it (its own check skips it if it's already there).
+function downloadSession(s, endedBy) {
+  const entry = historyEntry(s, endedBy);
+  if (entry) downloadJson(buildHistoryExport(new Map(), [], [entry]), sessionFileName(s));
+}
+
+// A status line's text set again even when it's the same, so a screen reader reads it again.
+function setStatus(el, text) {
+  el.textContent = "";
+  el.textContent = text;
+}
+
+// Try again on the summary: "saved" or "exists" (it's in the history now, e.g. imported meanwhile:
+// never twice) turns the summary into the normal saved one. "failed": it stays as it is, the line is
+// read out again.
+function onSummaryRetry() {
+  if (!unsaved || unsaved.session !== session) return;
+  const saved = saveFinishedSession(session, unsaved.endedBy);
+  if (saved === "failed") {
+    setStatus($("#summarySaveError"), t("summary.saveError"));
+    return;
+  }
+  unsaved = null;
+  removeSessionCopy(session);
+  requestPersistentStorage();
+  showSummarySaveState(saved);
+  setStatus($("#summaryRescueStatus"), t("summary.retrySaved"));
+  // The tapped button is gone: focus goes to the next thing to do, without scrolling.
+  $("#newSessionButton").focus({ preventScroll: true });
+}
+
+function onSummaryDownload() {
+  if (!unsaved) return;
+  downloadSession(unsaved.session, unsaved.endedBy);
+  setStatus($("#summaryRescueStatus"), t("summary.downloaded"));
+}
+
+// Whether a session is still held unsaved. One that got into the history meanwhile (its downloaded
+// file imported in another tab) no longer is.
+function stillUnsaved() {
+  if (unsaved && loadHistory().some((entry) => entry.startedAt === unsaved.session.startedAt)) {
+    removeSessionCopy(unsaved.session);
+    unsaved = null;
+  }
+  return Boolean(unsaved);
+}
+
+// Start (or Quick start, or a plan's Start) while a session is held unsaved: "Your last session isn't
+// saved yet". "Start anyway" drops it (the new session overwrites its copy in ct_session_v1) and
+// resolves true. "Back to it" (or Esc): its summary again, with Try again and Download.
+async function confirmDropUnsaved() {
+  const dialog = $("#unsavedDialog");
+  if (dialog.open) return false;
+  if ((await ask(dialog)) === "start") {
+    unsaved = null;
+    return true;
+  }
+  if (!unsaved || session || plan) return false; // e.g. another tab's session took this one over meanwhile
+  session = unsaved.session;
+  renderSummary("failed");
+  showScreen("summaryScreen");
+  $("#summaryTitle").focus({ preventScroll: true });
+  return false;
+}
+
+// Start over's first part couldn't be saved: a dialog before the new session starts, "Couldn't save
+// the first part", with Try again, Download the first part and Start new session. Only a button
+// answers: Esc / Android Back would drop the part by accident, so the dialog's cancel is prevented
+// (bound once in init), and if the browser closes it anyway (Chrome lets only one cancel per tap be
+// stopped) it opens again. The old session stops now, so its timer can't run out behind the dialog;
+// ct_session_v1 keeps it as it was until the new session starts (a reload brings the old session
+// back, as during the continue/restart question). Resolves with "saved" or "exists" (Try again
+// worked) or "failed" (Start new session without it). If another tab takes the session over
+// (loseControl closes the dialog) it resolves "failed" and the caller stops.
+function rescueFirstPart(part) {
+  const owner = session;
+  clearInterval(tickTimer);
+  cancelLeaveReminder();
+  stopStage();
+  closePicker(false);
+  closeUndo(false);
+  owner.endedAt = part.endedAt; // in memory only: tick and the time away handling leave it alone
+
+  const dialog = $("#firstPartDialog");
+  const textEl = $("#firstPartText");
+  const statusEl = $("#firstPartStatus");
+  textEl.textContent = t("firstPart.text");
+  statusEl.textContent = "";
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (result) => {
+      done = true;
+      dialog.removeEventListener("click", onClick);
+      dialog.removeEventListener("close", onClose);
+      if (dialog.open) dialog.close();
+      resolve(result);
+    };
+    const onClick = (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.value === "retry") {
+        const saved = saveFinishedSession(part, "startOver");
+        if (saved === "failed") setStatus(textEl, t("firstPart.text"));
+        else finish(saved);
+      } else if (button.value === "download") {
+        downloadSession(part, "startOver");
+        setStatus(statusEl, t("summary.downloaded"));
+      } else if (button.value === "start") {
+        finish("failed");
+      }
+    };
+    const onClose = () => {
+      if (done) return;
+      if (session === owner) dialog.showModal();
+      else finish("failed");
+    };
+    dialog.addEventListener("click", onClick);
+    dialog.addEventListener("close", onClose);
+    dialog.showModal();
+  });
+}
+
 // ---------- summary ----------
 
 // The pose, title and message all follow the session result (great / okay / rough / early / short).
@@ -3474,7 +3659,6 @@ function showMotivation() {
 // saved: what saveFinishedSession returned ("saved", "exists", "short" or "failed"). "failed": the
 // browser refused to store the session, so the summary says so.
 function renderSummary(saved) {
-  const saveFailed = saved === "failed";
   $("#summaryBlocks").hidden = true; // a plan's lines (renderPlanSummary)
   $("#summaryBlockList").hidden = true;
   const character = sessionCharacter(session);
@@ -3492,11 +3676,6 @@ function renderSummary(saved) {
   const noteEl = $("#summaryNote");
   noteEl.textContent = t("summary.shortNote");
   noteEl.hidden = !short;
-  // Reset every time, so the next summary never shows an old error. The text is only set when it's
-  // shown, so a screen reader reads it once.
-  const saveErrorEl = $("#summarySaveError");
-  saveErrorEl.textContent = saveFailed ? t("summary.saveError") : "";
-  saveErrorEl.hidden = !saveFailed;
 
   const { elapsedMs: elapsed, distractedMs: distracted, focusPercent: percent } = sessionFocus(session);
   const count = session.distractions.length;
@@ -3546,8 +3725,21 @@ function renderSummary(saved) {
     $("#summaryCapsule").hidden = true;
   }
   safeRenderHistoryBadges(); // after the note, which may have saved readyAt
+  showSummarySaveState(saved);
+}
 
-  // How it felt: only for a session that is in the history (not a short one, not a failed save).
+// The parts of a single session's summary that follow the save: the "Couldn't save" line with Try
+// again and Download this session (only after "failed"), and the mood question (only for a session
+// that is in the history: not a short one, not a failed save). Reset every time, so the next summary
+// never shows an old error. The texts are only set when they're shown, so a screen reader reads them
+// once. Also after a Try again that worked: the summary turns into the normal saved one.
+function showSummarySaveState(saved) {
+  const failed = saved === "failed";
+  const saveErrorEl = $("#summarySaveError");
+  saveErrorEl.textContent = failed ? t("summary.saveError") : "";
+  saveErrorEl.hidden = !failed;
+  $("#summaryRescue").hidden = !failed;
+  $("#summaryRescueStatus").textContent = "";
   safeRenderMoodRow(saved === "saved" || saved === "exists" ? [session.startedAt] : []);
 }
 
@@ -3776,6 +3968,7 @@ function init() {
   $("#resumeButton").addEventListener("click", resumeFromBreak);
   $("#startNextButton").addEventListener("click", startNextBlock);
   $("#skipCategoryButton").addEventListener("click", () => closePicker(true));
+  // A finished session whose save failed stays held (unsaved): the next Start asks about it.
   $("#newSessionButton").addEventListener("click", () => {
     session = null;
     plan = null;
@@ -3806,6 +3999,9 @@ function init() {
   window.addEventListener("storage", onCapsuleStorage);
   window.addEventListener("storage", onMoodStorage);
   $("#summaryMoodOptions").addEventListener("click", onMoodClick);
+  $("#summaryRetryButton").addEventListener("click", onSummaryRetry);
+  $("#summaryDownloadButton").addEventListener("click", onSummaryDownload);
+  $("#firstPartDialog").addEventListener("cancel", (event) => event.preventDefault()); // see rescueFirstPart
   $("#moodQuestionRow").hidden = !moodOn(); // the setup checkbox, only while Inner weather is on
   // The time capsule badge: shown again (a capsule may have become ready meanwhile).
   document.addEventListener("visibilitychange", () => {
