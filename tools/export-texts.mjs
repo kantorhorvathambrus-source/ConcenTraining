@@ -114,7 +114,7 @@ const BASE_FIELDS = ["gender", "skin", "hairColor", "hairStyle", "headShape", "n
 const CLOTHES_FIELDS = ["outfit"];
 const ACCESSORY_FIELDS = ["eyewear", "earrings", "necklace", "facialHair"];
 const COSTUME_FIELDS = ["theme", "preset", "presetDescription", "headwear", "mask", "earsHorns", "costumeBeard", "costumeOutfit", "back", "held", "pet"];
-const EDITOR_MESSAGES = ["custom.nameMissing", "custom.nameTooLong", "custom.nameTaken", "custom.saveFailed", "custom.deletedElsewhere"];
+const EDITOR_MESSAGES = ["custom.nameMissing", "custom.nameTooLong", "custom.nameTaken", "custom.saveFailed", "custom.copyInTheWay", "custom.deletedElsewhere"];
 
 // The section of a key. The more specific rules come first.
 function sectionOf(key, notes) {
@@ -135,8 +135,8 @@ function sectionOf(key, notes) {
   }
   if (["session", "distraction", "category", "announce", "motivation", "notification"].includes(area)) return "session";
   if (["restart", "firstPart", "unsaved", "end", "away", "late", "elsewhere", "older"].includes(area)) return "dialogs";
-  if (["summary", "pauses"].includes(area)) return "summary";
-  if (["history", "dayPart"].includes(area)) return "history";
+  if (["summary", "pauses", "save"].includes(area)) return "summary"; // save.*: the "Couldn't save" lines
+  if (["history", "dayPart", "savedData"].includes(area)) return "history";
   if (["capsule", "dateSheet", "timeSheet"].includes(area)) return "capsule";
   if (area === "mood") return "mood";
   if (area === "ease") return "ease";

@@ -15,7 +15,9 @@
 // Reading never throws: unknown ids and broken entries are skipped, not the whole list. Every write
 // reads the saved moods fresh first, so another tab's pick is never lost, and drops the moods whose
 // session is no longer in the history, so the key can't grow forever; never when the history
-// couldn't be read (see writeMoods).
+// couldn't be read (see writeMoods). Writing never loses anything else (careful loading, see
+// js/saved-data.js): an entry with an unknown id or an odd name is written back exactly as it was, and
+// text that can't be read at all is copied to ct_moods_v1_unreadable before anything is written over it.
 // In the history export from version 9 ("moods": [{ startedAt, mood }], see importMoods).
 
 const MOOD_KEY = "ct_moods_v1";
@@ -77,6 +79,23 @@ function readMoodsRaw() {
   }
 }
 
+// The saved data's top-level shape: { moods: { … } }.
+const isMoodsShape = (data) => isPlainObject(data) && isPlainObject(data.moods);
+
+// The saved entries that aren't used: [{ position, entry }] (position: the entry's name in "moods").
+function damagedMoods(data) {
+  return Object.entries(data.moods)
+    .filter(([key, id]) => !(isMoodKey(key) && isMoodId(id)))
+    .map(([key, id]) => ({ position: key, entry: id }));
+}
+
+// The saved moods as they're stored: { state, raw, damaged } (for the History page's notice and its
+// "Download the unreadable data").
+function readSavedMoods() {
+  const saved = readSaved(MOOD_KEY, isMoodsShape);
+  return { ...saved, damaged: saved.state === "ok" ? damagedMoods(saved.data) : [] };
+}
+
 // The saved moods as a Map of startedAt (a number) → mood id. Never throws: anything broken is
 // skipped.
 function loadMoods() {
@@ -98,7 +117,10 @@ function loadMoods() {
 // JSON, storage blocked, not a list, or a non-empty list without one readable start time). null
 // means "don't know": then no mood is dropped, so one bad read can't wipe them all. Only no history
 // saved at all (the key is missing) or an empty list is an empty history: every mood is dropped then.
+// While a copy of unreadable history is kept (ct_history_v1_unreadable, see js/saved-data.js) it's
+// "don't know" too: the sessions in that copy may still come back, with their moods.
 function historyStartTimes() {
+  if (readUnreadableCopy(HISTORY_KEY) !== null) return null;
   let raw;
   try {
     raw = localStorage.getItem(HISTORY_KEY);
@@ -125,13 +147,21 @@ function historyStartTimes() {
 // first, so the key can't grow forever. When inHistory is null (the history couldn't be read)
 // nothing is dropped: a failed read never deletes a mood. Returns false when the browser refused to
 // store it (storage blocked or full): then nothing changed.
+// The saved entries that aren't used (an unknown id or an odd name) are written back exactly as they
+// were. Text that can't be read at all is copied to ct_moods_v1_unreadable first; if that isn't
+// possible nothing is written (false).
 function writeMoods(moods, inHistory) {
+  const stored = readSaved(MOOD_KEY, isMoodsShape);
+  if (!mayWriteOver(MOOD_KEY, stored)) return false;
   if (inHistory) {
     for (const startedAt of [...moods.keys()]) {
       if (!inHistory.has(startedAt)) moods.delete(startedAt);
     }
   }
   const saved = {};
+  if (stored.state === "ok") {
+    for (const { position, entry } of damagedMoods(stored.data)) saved[position] = entry;
+  }
   for (const [startedAt, moodId] of moods) saved[String(startedAt)] = moodId;
   try {
     localStorage.setItem(MOOD_KEY, JSON.stringify({ v: 1, moods: saved }));

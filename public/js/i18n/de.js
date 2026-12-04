@@ -149,6 +149,7 @@ I18N_TEXTS.de = {
   "custom.nameTooLong": "Namen dürfen höchstens {max} Zeichen lang sein.",
   "custom.nameTaken": "Du hast schon eine Figur mit diesem Namen.",
   "custom.saveFailed": "Deine Figur konnte nicht gespeichert werden. Dein Browser erlaubt dieser Website nicht, Daten zu speichern.",
+  "custom.copyInTheWay": "Deine Figur konnte nicht gespeichert werden: Ältere Figurendaten, die nicht gelesen werden konnten, sind im Weg. Lade auf der Verlaufsseite die unlesbaren Daten herunter und entferne die alte Kopie. Speichere danach noch einmal.",
   "custom.deletedElsewhere": "Diese Figur wurde in einem anderen Tab gelöscht und kann deshalb nicht gespeichert werden.",
   "custom.ghostName": "Eigene Figur",
   "custom.timeLeft": "Noch änderbar: {time}",
@@ -277,6 +278,8 @@ I18N_TEXTS.de = {
   "summary.downloaded":
     "Heruntergeladen. Um sie deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
   "summary.retrySaved": "In deinem Verlauf gespeichert.",
+  "save.copyInTheWay": "Konnte nicht in deinem Verlauf gespeichert werden: Ältere gespeicherte Daten, die nicht gelesen werden konnten, sind im Weg. Es ist nichts verloren. Lade auf der Verlaufsseite die unlesbaren Daten herunter und entferne die alte Kopie. Komm dann hierher zurück und tippe auf „Noch einmal versuchen“.",
+  "save.openHistory": "Verlaufsseite in einem neuen Tab öffnen",
   "summary.blocksSaveError": {
     one: "Block {n} ist nicht in deinem Verlauf gespeichert: Dein Browser hat es nicht erlaubt. Versuch es noch einmal oder lade ihn herunter, um ihn später auf der Verlaufsseite zu importieren.",
     other: "{count} Blöcke sind nicht in deinem Verlauf gespeichert: Dein Browser hat es nicht erlaubt. Versuch es noch einmal oder lade sie herunter, um sie später auf der Verlaufsseite zu importieren.",
@@ -589,6 +592,7 @@ I18N_TEXTS.de = {
   "import.exportedCapsules": { one: " Auch enthalten: {count} Zeitkapsel.", other: " Auch enthalten: {count} Zeitkapseln." },
   "import.exportBadMoods": { one: " {count} Markierung für das innere Wetter in der Datei ließe sich nicht importieren.", other: " {count} Markierungen für das innere Wetter in der Datei ließen sich nicht importieren." },
   "import.exportBadCapsules": { one: " {count} Zeitkapsel in der Datei ließe sich nicht importieren.", other: " {count} Zeitkapseln in der Datei ließen sich nicht importieren." },
+  "import.exportDamaged": { one: " {count} beschädigte Runde wurde weggelassen (sie bleibt auf diesem Gerät gespeichert).", other: " {count} beschädigte Runden wurden weggelassen (sie bleiben auf diesem Gerät gespeichert)." },
   "import.fullNoSessions": "Keine Runden importiert: Dein Verlauf ist voll ({max} Runden).",
   "import.noNewSessions": "Keine neuen Runden.",
   "import.nothingNewEmpty": "Nichts Neues zum Importieren.",
@@ -630,6 +634,19 @@ I18N_TEXTS.de = {
   "import.reason.awayLength": "Dauer einer Abwesenheit außerhalb des gültigen Bereichs",
   "import.reason.awayLevel": "Stufe einer Abwesenheit passt nicht zu ihrer Dauer",
   "import.reason.advancedLength": "Dauer einer Ablenkung im Modus „Detailliert“ außerhalb des gültigen Bereichs",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Einige gespeicherte Daten konnten nicht gelesen werden. Sie bleiben unverändert auf diesem Gerät, es ist also nichts verloren.",
+  "savedData.damagedSessions": { one: "{count} gespeicherte Runde konnte nicht gelesen werden und wird deshalb weder angezeigt noch gezählt. Sie bleibt auf diesem Gerät gespeichert.", other: "{count} gespeicherte Runden konnten nicht gelesen werden und werden deshalb weder angezeigt noch gezählt. Sie bleiben auf diesem Gerät gespeichert." },
+  "savedData.damagedOther": "Einige gespeicherte Figuren, Zeitkapseln oder Markierungen für das innere Wetter konnten nicht gelesen werden. Sie bleiben auf diesem Gerät gespeichert.",
+  "savedData.download": "Unlesbare Daten herunterladen",
+  "savedData.remove": "Entfernen",
+  "savedData.removeTitle": "Unlesbare Daten entfernen?",
+  "savedData.removeText": "Die Kopie der Daten, die nicht gelesen werden konnten, wird von diesem Gerät gelöscht. Lade sie vorher herunter, falls du sie brauchen könntest.",
+  "savedData.removeConfirm": "Entfernen",
+  "savedData.removed": "Entfernt.",
+  "savedData.removeFailed": "Konnte nicht entfernt werden: Dein Browser hat es nicht erlaubt.",
+  "savedData.downloaded": "Heruntergeladen. Die Datei enthält die Daten genau so, wie sie gespeichert waren.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Deine Figur · ConcenTraining",

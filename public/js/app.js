@@ -98,8 +98,10 @@ function load(key, fallback) {
   }
 }
 
-// Returns false if the browser refused to store it (only keepFinishedCopy looks at that).
+// Returns false if the browser refused to store it (only keepFinishedCopy looks at that), or if
+// the key holds unreadable text that couldn't be copied aside first (see mayReplace).
 function save(key, value) {
+  if (!mayReplace(key)) return false;
   try {
     localStorage.setItem(key, JSON.stringify(value));
     return true;
@@ -110,10 +112,53 @@ function save(key, value) {
 }
 
 function remove(key) {
+  if (!mayReplace(key)) return;
   try {
     localStorage.removeItem(key);
   } catch {
     // ignore
+  }
+}
+
+// ---------- careful loading of the running session and plan (js/saved-data.js) ----------
+
+// The usable-shape check of a saved session in ct_session_v1 (running, or #91's finished copy with
+// endedAt): a whole-number startedAt, a finite durationMs, a known mode, a distractions list of
+// well-formed items, breaks missing or a list, pausedAt / leftAt / endedAt missing, null or numbers,
+// and a character the app knows (built-in, or any custom id: a deleted one runs as its ghost). Every
+// session an earlier version saved passes. Never throws.
+function isSavedSessionShape(s) {
+  if (!isPlainObject(s) || !isTime(s.startedAt) || !Number.isFinite(s.durationMs)) return false;
+  if (s.mode !== "simple" && s.mode !== "advanced") return false;
+  if (!Array.isArray(s.distractions) || !s.distractions.every(isUsableDistraction)) return false;
+  if (!isUsablePauses(s.pauses)) return false;
+  const stamp = (value) => value === undefined || value === null || isLength(value);
+  if (!stamp(s.pausedAt) || !stamp(s.leftAt) || !stamp(s.endedAt)) return false;
+  return typeof s.characterId === "string" && Boolean(sessionCharacter(s));
+}
+
+// The same for ct_plan_v1: cleanStoredPlan (js/plans.js) accepts it, and its character is known.
+function isSavedPlanShape(raw) {
+  const p = cleanStoredPlan(raw);
+  return Boolean(p && sessionCharacter(p));
+}
+
+// ct_session_v1 and ct_plan_v1 are never written over or removed while they hold unreadable text
+// that isn't safe in its copy (<key>_unreadable): mayWriteOver copies it first, and says no when it
+// can't (storage full, or a different earlier copy is still kept). Other keys: always yes.
+function mayReplace(key) {
+  const check = key === SESSION_KEY ? isSavedSessionShape : key === PLAN_KEY ? isSavedPlanShape : null;
+  return !check || mayWriteOver(key, readSaved(key, check));
+}
+
+// Moves the text raw of key aside: copied to <key>_unreadable, then removed, but only if the copy is
+// safe and key still holds exactly that text. Otherwise it stays where it is (and is ignored).
+function moveAside(key, raw) {
+  if (!keepUnreadableCopy(key, raw)) return;
+  try {
+    if (localStorage.getItem(key) === raw) localStorage.removeItem(key);
+  } catch {
+    // blocked meanwhile: it stays
   }
 }
 
@@ -153,20 +198,56 @@ function countCharacterPick(character) {
 // Ambient mixer ({ rain: { on, volume } }, a sound is in it once it has been on) and the master volume,
 // in %. Unknown sounds and bad values are dropped here.
 // Prefs saved before any of these existed get these defaults.
-const prefs = Object.assign(
-  {
-    characterId: null, mode: "simple", minutes: 25, endSound: true, keepScreenOn: true, leaveReminder: false,
-    homeScreenTipDismissed: false, persistRequested: false, howItWorksDismissed: false, usePlan: false,
-    ragebaitAccepted: [], focusNoise: "off", focusNoiseVolume: FOCUS_LAYER_DEFAULT, focusMix: {},
-    focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true,
-  },
-  load(PREFS_KEY, {}),
-);
+const PREFS_DEFAULTS = {
+  characterId: null, mode: "simple", minutes: 25, endSound: true, keepScreenOn: true, leaveReminder: false,
+  homeScreenTipDismissed: false, persistRequested: false, howItWorksDismissed: false, usePlan: false,
+  ragebaitAccepted: [], focusNoise: "off", focusNoiseVolume: FOCUS_LAYER_DEFAULT, focusMix: {},
+  focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true,
+};
+// The true/false settings: anything else saved under them gets the default.
+const PREFS_FLAGS = [
+  "endSound", "keepScreenOn", "leaveReminder", "homeScreenTipDismissed", "persistRequested",
+  "howItWorksDismissed", "usePlan", "moodQuestion",
+];
+
+// The saved prefs, or {} if what's saved isn't an object (a damaged value is never spread in).
+function savedPrefs() {
+  const saved = load(PREFS_KEY, {});
+  return isPlainObject(saved) ? saved : {};
+}
+
+// Checks each field this file owns (careful loading, audit C12): mode, minutes (a number, through
+// clampMinutes), the true/false settings, characterId, ragebaitAccepted (a list of ids; other items are
+// dropped) and the plan built in step 3 ({ rows: [...] }). A field with the wrong type or an unknown
+// value is put back to its default, or, with drop, removed (savePrefs: then this page's clean value
+// takes its place). The plan is always removed then, so it counts as never saved. Missing fields stay
+// missing. Fields owned by other files (theme, language, and the focus sound fields, which have their
+// own cleaning below) and unknown fields stay untouched. Changes the object it's given and returns it.
+function cleanPrefs(p, drop = false) {
+  const fix = (field, ok, value = PREFS_DEFAULTS[field]) => {
+    if (!Object.hasOwn(p, field) || ok(p[field])) return;
+    if (drop) delete p[field];
+    else p[field] = value;
+  };
+  fix("mode", (v) => v === "simple" || v === "advanced");
+  // A number outside 1–240 (or not whole) is moved to the nearest whole minute inside; anything else is 25.
+  fix("minutes", (v) => typeof v === "number" && v === clampMinutes(v), typeof p.minutes === "number" ? clampMinutes(p.minutes) : DEFAULT_MINUTES);
+  for (const field of PREFS_FLAGS) fix(field, (v) => typeof v === "boolean");
+  fix("characterId", (v) => v === null || typeof v === "string");
+  if (Array.isArray(p.ragebaitAccepted)) p.ragebaitAccepted = p.ragebaitAccepted.filter((id) => typeof id === "string");
+  fix("ragebaitAccepted", Array.isArray, []);
+  if (Object.hasOwn(p, "plan") && !(isPlainObject(p.plan) && Array.isArray(p.plan.rows))) delete p.plan;
+  return p;
+}
+
+// A copy of the defaults, so their list and object (ragebaitAccepted, focusMix) are never shared.
+const prefs = Object.assign(JSON.parse(JSON.stringify(PREFS_DEFAULTS)), savedPrefs());
 delete prefs.style; // saved before personalities came from the character; dropped on the next save
 // focusSound: the single choice of an early test version of Focus sound (only ever on Deploy
 // Previews); dropped on the next save.
 delete prefs.focusSound;
 prefs.focusNoise = cleanFocusNoise(prefs.focusNoise);
+cleanPrefs(prefs);
 prefs.focusNoiseVolume = cleanFocusVolume(prefs.focusNoiseVolume, FOCUS_LAYER_DEFAULT);
 prefs.focusMix = cleanFocusMix(prefs.focusMix);
 prefs.focusVolume = cleanFocusVolume(prefs.focusVolume);
@@ -1131,7 +1212,8 @@ function syncDurationKind() {
 // as this page shows them.
 function savePrefs(changes) {
   Object.assign(prefs, changes);
-  const next = Object.assign({}, prefs, load(PREFS_KEY, {}), changes);
+  // A damaged saved field (cleanPrefs) isn't written back: this page's clean copy takes its place.
+  const next = Object.assign({}, prefs, cleanPrefs(savedPrefs(), true), changes);
   delete next.style; // see prefs above
   delete next.focusSound; // see prefs above
   save(PREFS_KEY, next);
@@ -2900,20 +2982,29 @@ const locks = (() => {
 // that was open then can tell its answer no longer counts.
 const control = { hold: null, pending: null, takeovers: 0 };
 
-// The session saved in ct_session_v1, if one is running (or ran out without being saved yet).
+// The session saved in ct_session_v1, if one is running (or ran out without being saved yet). A saved
+// session that fails isSavedSessionShape (careful loading, audit C11) is moved aside to
+// ct_session_v1_unreadable (moveAside): it's never resumed, and the setup screen shows.
 function savedRunningSession() {
-  const saved = load(SESSION_KEY, null);
-  return saved && !saved.endedAt && sessionCharacter(saved) ? saved : null;
+  const saved = readSaved(SESSION_KEY, isSavedSessionShape);
+  if (saved.state === "unreadable") {
+    moveAside(SESSION_KEY, saved.raw);
+    return null;
+  }
+  return saved.state === "ok" && !saved.data.endedAt ? saved.data : null;
 }
 
 // The plan saved in ct_plan_v1, if it's running: its block is the saved session (same startedAt),
 // or it's in a break and no session is saved. Anything else (plans off, a block that isn't the
 // saved session) is no plan: the saved session then runs as a single block. A session left saved
 // after its block was already finished (a reload between the two writes) is removed here.
+// A saved plan that fails isSavedPlanShape is moved aside to ct_plan_v1_unreadable, like a session.
 function savedActivePlan(saved = savedRunningSession()) {
   if (!PLANS_ON) return null;
-  const p = cleanStoredPlan(load(PLAN_KEY, null));
-  if (!p || !sessionCharacter(p)) return null;
+  const stored = readSaved(PLAN_KEY, isSavedPlanShape);
+  if (stored.state === "unreadable") moveAside(PLAN_KEY, stored.raw);
+  if (stored.state !== "ok") return null;
+  const p = cleanStoredPlan(stored.data);
   if (p.phase === "block") return saved && saved.startedAt === p.blockStartedAt ? p : null;
   if (!saved) return p;
   if (p.parts.some((part) => part.startedAt === saved.startedAt)) {
@@ -3440,6 +3531,8 @@ function finishSession(endedAt, keep = true, endPlan = false) {
   // Ended during a break: endedAt is when it started, and that open break isn't kept.
   session.endedAt = Math.min(endedAt, effectiveEnd(session));
   session.pausedAt = null;
+  // saveFinishedSession never throws: an unexpected error is "failed", so the summary still shows,
+  // with Try again and Download (careful loading, audit C10).
   const saved = keep ? saveFinishedSession(session) : "";
   if (saved === "saved" || saved === "exists") requestPersistentStorage();
   if (plan) {
@@ -3467,7 +3560,12 @@ function finishSession(endedAt, keep = true, endPlan = false) {
     showScreen("setupScreen");
     return;
   }
-  renderSummary(saved);
+  // A problem drawing the summary never leaves the page on the stopped session screen.
+  try {
+    renderSummary(saved);
+  } catch (error) {
+    console.error(error);
+  }
   showScreen("summaryScreen");
   // Focus was on the session (now hidden): the title gets it, so a screen reader reads the result.
   $("#summaryTitle").focus({ preventScroll: true });
@@ -3761,6 +3859,15 @@ function setStatus(el, text) {
   el.textContent = text;
 }
 
+// A "Couldn't save" line (summary, plan's break and summary, Start over's first part): text, or, in
+// the strict case where an earlier copy of unreadable history is in the way (historyCopyInTheWay in
+// history-store.js), why it keeps failing and what to do, with a link that opens the History page in
+// a new tab (so what's held here isn't lost). Read out again like setStatus.
+function setSaveLine(el, text) {
+  if (historyCopyInTheWay()) showWithHistoryLink(el, t("save.copyInTheWay"), t("save.openHistory"));
+  else setStatus(el, text);
+}
+
 // Try again on the summary: "saved" or "exists" (it's in the history now, e.g. imported meanwhile:
 // never twice) turns the summary into the normal saved one. "failed": it stays as it is, the line is
 // read out again.
@@ -3772,7 +3879,7 @@ function onSummaryRetry() {
   if (!unsaved || unsaved.session !== session) return;
   const saved = saveFinishedSession(session, unsaved.endedBy);
   if (saved === "failed") {
-    setStatus($("#summarySaveError"), t("summary.saveError"));
+    setSaveLine($("#summarySaveError"), t("summary.saveError"));
     return;
   }
   unsaved = null;
@@ -3938,7 +4045,7 @@ function showBreakRescue() {
   if (held.length) {
     const textEl = $("#breakRescueText");
     textEl.classList.add("error");
-    textEl.textContent = rescueLineText(held);
+    setSaveLine(textEl, rescueLineText(held));
     $("#breakRescueActions").classList.remove("is-done");
   }
   if (breakRescueOn !== wasOn) fitBreakRescue();
@@ -4019,7 +4126,7 @@ function onBreakRetry() {
   showBreakRescue();
   const textEl = $("#breakRescueText");
   if (heldBlocks(plan).length) {
-    setStatus(textEl, rescueLineText(heldBlocks(plan))); // read out again
+    setSaveLine(textEl, rescueLineText(heldBlocks(plan))); // read out again
     return;
   }
   textEl.classList.remove("error");
@@ -4048,7 +4155,7 @@ function onPlanSummaryRetry() {
   retryUnsavedBlocks();
   showPlanSaveState(p);
   if (heldBlocks(p).length) {
-    setStatus($("#summarySaveError"), blocksLineText(p, heldBlocks(p)));
+    setSaveLine($("#summarySaveError"), blocksLineText(p, heldBlocks(p)));
     return;
   }
   setStatus($("#summaryRescueStatus"), t("summary.blocksSaved", { count }));
@@ -4063,7 +4170,8 @@ function showPlanSaveState(p) {
   const held = heldBlocks(p);
   const lost = p.parts.some((part) => part.status === "failed" && !held.some((entry) => entry.startedAt === part.startedAt));
   const saveErrorEl = $("#summarySaveError");
-  saveErrorEl.textContent = held.length ? blocksLineText(p, held) : lost ? t("summary.planSaveError") : "";
+  if (held.length) setSaveLine(saveErrorEl, blocksLineText(p, held));
+  else saveErrorEl.textContent = lost ? t("summary.planSaveError") : "";
   saveErrorEl.hidden = !held.length && !lost;
   $("#summaryRescue").hidden = !held.length;
   $("#summaryDownloadButton").textContent = t("summary.downloadBlocks", { count: Math.max(1, held.length) });
@@ -4093,7 +4201,7 @@ function rescueFirstPart(part) {
   const dialog = $("#firstPartDialog");
   const textEl = $("#firstPartText");
   const statusEl = $("#firstPartStatus");
-  textEl.textContent = t("firstPart.text");
+  setSaveLine(textEl, t("firstPart.text"));
   statusEl.textContent = "";
   return new Promise((resolve) => {
     let done = false;
@@ -4109,7 +4217,7 @@ function rescueFirstPart(part) {
       if (!button) return;
       if (button.value === "retry") {
         const saved = saveFinishedSession(part, "startOver");
-        if (saved === "failed") setStatus(textEl, t("firstPart.text"));
+        if (saved === "failed") setSaveLine(textEl, t("firstPart.text"));
         else finish(saved);
       } else if (button.value === "download") {
         downloadSession(part, "startOver");
@@ -4215,7 +4323,8 @@ function renderSummary(saved) {
 function showSummarySaveState(saved) {
   const failed = saved === "failed";
   const saveErrorEl = $("#summarySaveError");
-  saveErrorEl.textContent = failed ? t("summary.saveError") : "";
+  if (failed) setSaveLine(saveErrorEl, t("summary.saveError"));
+  else saveErrorEl.textContent = "";
   saveErrorEl.hidden = !failed;
   $("#summaryRescue").hidden = !failed;
   $("#summaryDownloadButton").textContent = t("summary.download"); // a plan's summary has its own label
@@ -4513,13 +4622,46 @@ function init() {
   // Resume a session (or a plan, also in its break) that was running when the page was closed or
   // reloaded, unless another tab runs it (see "one tab at a time"). A plan that isn't running any
   // more (see savedActivePlan) is cleared.
-  if (savedRunningSession() || savedActivePlan()) {
-    continueSavedSession(false);
+  // Any error during the resume (careful loading, audit C11) still ends on the setup screen: never a
+  // blank page (onResumeError).
+  try {
+    if (savedRunningSession() || savedActivePlan()) {
+      continueSavedSession(false).catch(onResumeError);
+      return;
+    }
+  } catch (error) {
+    onResumeError(error);
     return;
   }
   remove(PLAN_KEY);
   showScreen("setupScreen");
   pickNewCharacter();
+}
+
+// The resume at start-up failed with an error. Whatever is saved in ct_session_v1 and ct_plan_v1 is
+// moved aside to their copies (<key>_unreadable, offered on the History page), so the next load doesn't
+// fail again and nothing is lost, and the setup screen shows. A copy that can't be written leaves the
+// key as it was.
+function onResumeError(error) {
+  console.error(error);
+  clearInterval(tickTimer);
+  session = null;
+  plan = null;
+  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+  document.title = PAGE_TITLE;
+  for (const key of [SESSION_KEY, PLAN_KEY]) {
+    const saved = readSaved(key, () => true);
+    if (saved.raw !== null) moveAside(key, saved.raw);
+  }
+  releaseControl();
+  try {
+    renderCharacterList();
+    showScreen("setupScreen");
+    pickNewCharacter();
+  } catch (drawError) {
+    console.error(drawError);
+    showScreen("setupScreen");
+  }
 }
 
 init();

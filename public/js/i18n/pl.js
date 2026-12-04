@@ -149,6 +149,7 @@ I18N_TEXTS.pl = {
   "custom.nameTooLong": "Imię może mieć maksymalnie {max} znaków.",
   "custom.nameTaken": "Masz już postać o tym imieniu.",
   "custom.saveFailed": "Nie udało się zapisać postaci. Twoja przeglądarka nie pozwala tej witrynie przechowywać danych.",
+  "custom.copyInTheWay": "Nie udało się zapisać postaci: przeszkadzają starsze dane postaci, których nie dało się odczytać. Na stronie historii pobierz nieczytelne dane i usuń starą kopię, a potem zapisz ponownie.",
   "custom.deletedElsewhere": "Ta postać została usunięta w innej karcie, więc nie można jej zapisać.",
   "custom.ghostName": "Własna postać",
   "custom.timeLeft": "Czas na zmiany: {time}",
@@ -279,6 +280,8 @@ I18N_TEXTS.pl = {
   "summary.download": "Pobierz tę sesję",
   "summary.downloaded": "Pobrano. Aby dodać ją do historii, użyj „Importuj historię” na stronie historii.",
   "summary.retrySaved": "Zapisano w historii.",
+  "save.copyInTheWay": "Nie udało się zapisać w historii: przeszkadzają starsze zapisane dane, których nie dało się odczytać. Nic nie zginęło. Na stronie historii pobierz nieczytelne dane i usuń starą kopię, a potem wróć tutaj i stuknij „Spróbuj ponownie”.",
+  "save.openHistory": "Otwórz stronę historii w nowej karcie",
   "summary.blocksSaveError": {
     one: "Nie udało się zapisać bloku {n} w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz go i zaimportuj później na stronie historii.",
     few: "Nie udało się zapisać {count} bloki w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie historii.",
@@ -648,6 +651,7 @@ I18N_TEXTS.pl = {
   "import.exportedCapsules": { one: " Dołączono {count} kapsułę czasu.", few: " Dołączono {count} kapsuły czasu.", many: " Dołączono {count} kapsuł czasu.", other: " Dołączono {count} kapsuł czasu." },
   "import.exportBadMoods": { one: " Nie dałoby się zaimportować {count} oznaczenia wewnętrznej pogody z pliku.", few: " Nie dałoby się zaimportować {count} oznaczeń wewnętrznej pogody z pliku.", many: " Nie dałoby się zaimportować {count} oznaczeń wewnętrznej pogody z pliku.", other: " Nie dałoby się zaimportować {count} oznaczeń wewnętrznej pogody z pliku." },
   "import.exportBadCapsules": { one: " Nie dałoby się zaimportować {count} kapsuły czasu z pliku.", few: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku.", many: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku.", other: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku." },
+  "import.exportDamaged": { one: " Pominięto {count} uszkodzoną sesję (nadal jest zapisana na tym urządzeniu).", few: " Pominięto {count} uszkodzone sesje (nadal są zapisane na tym urządzeniu).", many: " Pominięto {count} uszkodzonych sesji (nadal są zapisane na tym urządzeniu).", other: " Pominięto {count} uszkodzonych sesji (nadal są zapisane na tym urządzeniu)." },
   "import.fullNoSessions": "Nie zaimportowano żadnych sesji: twoja historia jest pełna ({max} sesji).",
   "import.noNewSessions": "Brak nowych sesji.",
   "import.nothingNewEmpty": "Nic nowego do zaimportowania.",
@@ -694,6 +698,19 @@ I18N_TEXTS.pl = {
   "import.reason.awayLength": "długość nieobecności poza zakresem",
   "import.reason.awayLevel": "poziom nieobecności nie pasuje do jej długości",
   "import.reason.advancedLength": "długość rozproszenia z trybu Szczegółowego poza zakresem",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Nie udało się odczytać części zapisanych danych. Zostają na tym urządzeniu w niezmienionej postaci, więc nic nie zginęło.",
+  "savedData.damagedSessions": { one: "Nie udało się odczytać {count} zapisanej sesji, więc nie jest pokazywana ani liczona. Nadal jest zapisana na tym urządzeniu.", few: "Nie udało się odczytać {count} zapisanych sesji, więc nie są pokazywane ani liczone. Nadal są zapisane na tym urządzeniu.", many: "Nie udało się odczytać {count} zapisanych sesji, więc nie są pokazywane ani liczone. Nadal są zapisane na tym urządzeniu.", other: "Nie udało się odczytać {count} zapisanych sesji, więc nie są pokazywane ani liczone. Nadal są zapisane na tym urządzeniu." },
+  "savedData.damagedOther": "Nie udało się odczytać części zapisanych postaci, kapsuł czasu lub oznaczeń wewnętrznej pogody. Nadal są zapisane na tym urządzeniu.",
+  "savedData.download": "Pobierz nieczytelne dane",
+  "savedData.remove": "Usuń je",
+  "savedData.removeTitle": "Usunąć nieczytelne dane?",
+  "savedData.removeText": "Kopia danych, których nie dało się odczytać, zostanie usunięta z tego urządzenia. Jeśli może ci się przydać, najpierw ją pobierz.",
+  "savedData.removeConfirm": "Usuń",
+  "savedData.removed": "Usunięto.",
+  "savedData.removeFailed": "Nie udało się ich usunąć: przeglądarka na to nie pozwoliła.",
+  "savedData.downloaded": "Pobrano. Plik zawiera dane dokładnie w takiej postaci, w jakiej zostały zapisane.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Twoja postać · ConcenTraining",

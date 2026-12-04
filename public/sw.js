@@ -16,7 +16,7 @@
 
 // Bump CACHE_VERSION whenever PRECACHE changes (a startup file added, removed or renamed).
 // On activate every older "concentraining-" cache is deleted (not the audio cache, below).
-const CACHE_VERSION = 19;
+const CACHE_VERSION = 20;
 const CACHE_PREFIX = "concentraining-";
 const CACHE_NAME = `${CACHE_PREFIX}v${CACHE_VERSION}`;
 
@@ -84,6 +84,7 @@ const PRECACHE = [
   "js/avatar-parts.js",
   "js/avatar-costumes.js",
   "js/avatar-art.js",
+  "js/saved-data.js",
   "js/custom-characters.js",
   "js/avatar.js",
   "js/history-store.js",

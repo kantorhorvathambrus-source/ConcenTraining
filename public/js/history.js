@@ -575,6 +575,12 @@ function render() {
   scheduleCapsuleRedraw();
   const empty = history.length === 0;
   renderStorageNote();
+  // Saved data that couldn't be read: never stops the rest of the page from being drawn.
+  try {
+    renderSavedDataNote();
+  } catch (error) {
+    console.error(error);
+  }
   // "No finished sessions yet … Start one →" would be a promise this browser can't keep.
   document.getElementById("historyEmpty").hidden = !empty || !canSave;
   document.getElementById("historyContent").hidden = empty;
@@ -970,6 +976,94 @@ function renderStorageNote() {
   note.hidden = canSave;
 }
 
+// ---------- saved data that couldn't be read (js/saved-data.js; see the README) ----------
+
+// Everything the saved data note is about, read fresh: { texts, damaged, damagedSessions, copies }.
+// texts: the unreadable texts ([{ key, storedAs, text }]): every rescue copy (<key>_unreadable), plus
+// the lists whose own text can't be read and has no copy yet (storage full, or a different earlier
+// copy in the way). damaged: the damaged entries of lists that are otherwise readable
+// ([{ key, position, entry }]): the history's sessions that fail isUsableEntry, the characters that
+// fail cleanCustomCharacter, the capsules that fail cleanCapsule and the Inner weather entries with an
+// unknown id or an odd name. damagedSessions: how many of those are sessions. copies: whether there's
+// a rescue copy that "Remove it" can delete. typeof: js/mood.js or js/capsules.js from a mixed-version
+// cache then simply adds nothing.
+function savedDataReport() {
+  const texts = unreadableCopies().map(({ key, text }) => ({ key, storedAs: unreadableKey(key), text }));
+  const copies = texts.length > 0;
+  const stores = [[HISTORY_KEY, readSavedHistory()], [CUSTOM_KEY, readSavedCustom()]];
+  if (typeof readSavedMoods === "function") stores.push([MOOD_KEY, readSavedMoods()]);
+  if (typeof readSavedCapsules === "function") stores.push([CAPSULES_KEY, readSavedCapsules()]);
+  const damaged = [];
+  let damagedSessions = 0;
+  for (const [key, saved] of stores) {
+    if (saved.state === "unreadable" && !texts.some((item) => item.key === key && item.text === saved.raw)) {
+      texts.push({ key, storedAs: key, text: saved.raw });
+    }
+    for (const { position, entry } of saved.damaged) damaged.push({ key, position, entry });
+    if (key === HISTORY_KEY) damagedSessions = saved.damaged.length;
+  }
+  return { texts, damaged, damagedSessions, copies };
+}
+
+// The note above the sessions: shown while there's anything in savedDataReport. One line for
+// unreadable text, one for damaged sessions, one for other damaged entries. Download whenever it
+// shows, Remove it only while there's a copy to remove.
+function renderSavedDataNote() {
+  const report = savedDataReport();
+  const other = report.damaged.length - report.damagedSessions;
+  const line = (id, text) => {
+    const element = byId(id);
+    element.textContent = text;
+    element.hidden = !text;
+  };
+  line("savedDataUnreadable", report.texts.length ? t("savedData.unreadable") : "");
+  line("savedDataDamaged", report.damagedSessions ? t("savedData.damagedSessions", { count: report.damagedSessions }) : "");
+  line("savedDataOther", other > 0 ? t("savedData.damagedOther") : "");
+  byId("savedDataRemove").hidden = !report.copies;
+  byId("savedDataNote").hidden = report.texts.length === 0 && report.damaged.length === 0;
+}
+
+// The text is cleared first and set a moment later, so screen readers read it out again.
+let savedDataStatusTimer = null;
+
+function showSavedDataStatus(message, isError) {
+  const status = byId("savedDataStatus");
+  clearTimeout(savedDataStatusTimer);
+  status.textContent = "";
+  status.classList.toggle("error", isError);
+  savedDataStatusTimer = setTimeout(() => {
+    status.textContent = message;
+  }, 100);
+}
+
+// "Download the unreadable data": one .json file with the raw texts exactly as they were saved and the
+// damaged entries, each with its key and position (buildUnreadableExport in js/saved-data.js). Made
+// right here: nothing is stored or sent. Import refuses this file (it isn't an export).
+function downloadUnreadableData() {
+  const report = savedDataReport();
+  if (report.texts.length === 0 && report.damaged.length === 0) return;
+  downloadJson(buildUnreadableExport(report.texts, report.damaged), `concentraining-unreadable-data-${dayKey(new Date())}.json`);
+  showSavedDataStatus(t("savedData.downloaded"), false);
+}
+
+// "Remove it": asks first; only "Remove" deletes the copies (removeUnreadableCopies). The data that is
+// still saved (damaged entries, unreadable text without a copy) stays. Focus: back on the button, or,
+// if it's gone, on the note (or the status line when the note is gone too).
+async function confirmRemoveUnreadable() {
+  const answer = await ask(byId("savedDataDialog"));
+  if (answer !== "remove") {
+    if (renderPending) render();
+    if (!byId("savedDataRemove").hidden) byId("savedDataRemove").focus();
+    return;
+  }
+  const removed = removeUnreadableCopies();
+  render();
+  showSavedDataStatus(t(removed ? "savedData.removed" : "savedData.removeFailed"), !removed);
+  if (!byId("savedDataRemove").hidden) byId("savedDataRemove").focus();
+  else if (!byId("savedDataNote").hidden) byId("savedDataNote").focus();
+  else byId("savedDataStatus").focus();
+}
+
 // What shows when there are no sessions: the empty state, or the storage note in its place.
 function emptyPlace() {
   const empty = document.getElementById("historyEmpty");
@@ -996,7 +1090,8 @@ function historySource() {
   const moods = moodOn() ? readMoodsRaw() : "";
   // And the setup checkbox "Ask how it felt at the end": it decides whether an empty ease map shows.
   const ask = easeOn() ? moodQuestionOn() : "";
-  return `${dayKey(new Date())}|${canSave}|${saved}|${readCustomRaw()}|${capsules}|${moods}|${ask}`;
+  // And the copies of unreadable data (js/saved-data.js): one made or removed in another tab.
+  return `${dayKey(new Date())}|${canSave}|${saved}|${readCustomRaw()}|${capsules}|${moods}|${ask}|${unreadableCopiesRaw()}`;
 }
 
 // "Today" changes at midnight, and with it the current streak and "this week". A page that stays
@@ -1042,7 +1137,8 @@ function scheduleMidnightRedraw() {
 // page being shown again (Android can freeze a background tab, so it may miss the storage event).
 // Edit mode stays as it is, and so do the "Session deleted." and Backup lines.
 function refreshInBackground() {
-  if (document.getElementById("deleteDialog").open || document.getElementById("capsuleDeleteDialog").open) {
+  if (document.getElementById("deleteDialog").open || document.getElementById("capsuleDeleteDialog").open ||
+      document.getElementById("savedDataDialog").open) {
     renderPending = true; // drawn when the dialog closes (confirmDelete, confirmCapsuleDelete)
     return;
   }
@@ -1722,9 +1818,13 @@ function exportHistory() {
   if (data.moods.length > 0) message += t("import.exportedMoods", { count: data.moods.length });
   if (data.capsules.length > 0) message += t("import.exportedCapsules", { count: data.capsules.length });
   if (problems.length > 0) message += t("import.exportInvalid", { count: problems.length, why: reasonsText(problems) });
+  // Damaged sessions in the saved history (isUsableEntry) aren't in the file: they stay on this device,
+  // and "Download the unreadable data" at the top of the page has them.
+  const damaged = readSavedHistory().damaged.length;
+  if (damaged > 0) message += t("import.exportDamaged", { count: damaged });
   if (badMoods > 0) message += t("import.exportBadMoods", { count: badMoods });
   if (badCapsules > 0) message += t("import.exportBadCapsules", { count: badCapsules });
-  showBackupStatus(message, problems.length > 0 || badMoods > 0 || badCapsules > 0);
+  showBackupStatus(message, problems.length > 0 || badMoods > 0 || badCapsules > 0 || damaged > 0);
 }
 
 async function importHistory(file) {
@@ -1850,6 +1950,8 @@ function init() {
     if (file) importHistory(file);
   });
   document.getElementById("editButton").addEventListener("click", toggleEditing);
+  document.getElementById("savedDataDownload").addEventListener("click", downloadUnreadableData);
+  document.getElementById("savedDataRemove").addEventListener("click", confirmRemoveUnreadable);
   document.getElementById("moodWeek").addEventListener("click", onMoodDayClick);
   document.getElementById("easeSection").addEventListener("click", onEaseClick);
   document.getElementById("sessionList").addEventListener("click", (event) => {
@@ -1863,7 +1965,9 @@ function init() {
     // HISTORY_PREFS_KEY: "Ask how it felt at the end" ticked or unticked in another tab (ease map).
     const moodKey = moodOn() ? MOOD_KEY : "";
     const prefsKey = easeOn() ? HISTORY_PREFS_KEY : "";
-    if (event.key === HISTORY_KEY || event.key === CUSTOM_KEY || event.key === CAPSULES_KEY || event.key === moodKey || event.key === prefsKey || event.key === null) {
+    // A key ending in "_unreadable": a copy of unreadable data made or removed elsewhere.
+    if (event.key === HISTORY_KEY || event.key === CUSTOM_KEY || event.key === CAPSULES_KEY || event.key === moodKey || event.key === prefsKey || event.key === null ||
+        event.key.endsWith(UNREADABLE_SUFFIX)) {
       refreshInBackground();
     }
   });

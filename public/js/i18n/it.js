@@ -142,6 +142,7 @@ I18N_TEXTS.it = {
   "custom.nameTooLong": "Il nome può avere al massimo {max} caratteri.",
   "custom.nameTaken": "Hai già un personaggio con questo nome.",
   "custom.saveFailed": "Impossibile salvare il personaggio. Il browser non permette a questo sito di salvare dati.",
+  "custom.copyInTheWay": "Impossibile salvare il personaggio: dei vecchi dati dei personaggi illeggibili bloccano il salvataggio. Nella pagina della cronologia scarica i dati illeggibili e rimuovi la vecchia copia, poi salva di nuovo.",
   "custom.deletedElsewhere": "Questo personaggio è stato eliminato in un'altra scheda, quindi non si può salvare.",
   "custom.ghostName": "Personaggio personalizzato",
   "custom.timeLeft": "Tempo rimasto per le modifiche: {time}",
@@ -267,6 +268,8 @@ I18N_TEXTS.it = {
   "summary.downloaded":
     "Scaricata. Per aggiungerla alla cronologia, usa «Importa cronologia» nella pagina della cronologia.",
   "summary.retrySaved": "Salvata nella cronologia.",
+  "save.copyInTheWay": "Impossibile salvare nella cronologia: dei vecchi dati salvati illeggibili bloccano il salvataggio. Non è andato perso nulla. Nella pagina della cronologia scarica i dati illeggibili e rimuovi la vecchia copia, poi torna qui e tocca «Riprova».",
+  "save.openHistory": "Apri la pagina della cronologia in una nuova scheda",
   "summary.blocksSaveError": {
     one: "Il blocco {n} non è salvato nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricalo e importalo più tardi nella pagina della cronologia.",
     many: "{count} blocchi non sono salvati nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricali e importali più tardi nella pagina della cronologia.",
@@ -574,6 +577,7 @@ I18N_TEXTS.it = {
   "import.exportedCapsules": { one: " Inclusa {count} capsula del tempo.", many: " Incluse {count} capsule del tempo.", other: " Incluse {count} capsule del tempo." },
   "import.exportBadMoods": { one: " {count} segno di meteo interiore del file non si potrebbe importare.", many: " {count} segni di meteo interiore del file non si potrebbero importare.", other: " {count} segni di meteo interiore del file non si potrebbero importare." },
   "import.exportBadCapsules": { one: " {count} capsula del tempo del file non si potrebbe importare.", many: " {count} capsule del tempo del file non si potrebbero importare.", other: " {count} capsule del tempo del file non si potrebbero importare." },
+  "import.exportDamaged": { one: " {count} sessione danneggiata è stata esclusa (resta salvata su questo dispositivo).", many: " {count} sessioni danneggiate sono state escluse (restano salvate su questo dispositivo).", other: " {count} sessioni danneggiate sono state escluse (restano salvate su questo dispositivo)." },
   "import.fullNoSessions": "Nessuna sessione importata: la tua cronologia è piena ({max} sessioni).",
   "import.noNewSessions": "Nessuna sessione nuova.",
   "import.nothingNewEmpty": "Niente di nuovo da importare.",
@@ -612,6 +616,19 @@ I18N_TEXTS.it = {
   "import.reason.awayLength": "durata della distrazione per assenza fuori intervallo",
   "import.reason.awayLevel": "il livello della distrazione per assenza non corrisponde alla durata",
   "import.reason.advancedLength": "durata della distrazione Dettagliata fuori intervallo",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Non è stato possibile leggere alcuni dati salvati. Restano su questo dispositivo così come erano, quindi non è andato perso nulla.",
+  "savedData.damagedSessions": { one: "Non è stato possibile leggere {count} sessione salvata, quindi non viene mostrata né conteggiata. Resta salvata su questo dispositivo.", many: "Non è stato possibile leggere {count} sessioni salvate, quindi non vengono mostrate né conteggiate. Restano salvate su questo dispositivo.", other: "Non è stato possibile leggere {count} sessioni salvate, quindi non vengono mostrate né conteggiate. Restano salvate su questo dispositivo." },
+  "savedData.damagedOther": "Non è stato possibile leggere alcuni personaggi, capsule del tempo o segni di meteo interiore salvati. Restano salvati su questo dispositivo.",
+  "savedData.download": "Scarica i dati illeggibili",
+  "savedData.remove": "Rimuovili",
+  "savedData.removeTitle": "Rimuovere i dati illeggibili?",
+  "savedData.removeText": "La copia dei dati che non è stato possibile leggere viene cancellata da questo dispositivo. Scaricala prima se potrebbe servirti.",
+  "savedData.removeConfirm": "Rimuovi",
+  "savedData.removed": "Rimossi.",
+  "savedData.removeFailed": "Impossibile rimuoverli: il browser non l'ha permesso.",
+  "savedData.downloaded": "Scaricato. Il file contiene i dati esattamente come erano stati salvati.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Il tuo personaggio · ConcenTraining",
