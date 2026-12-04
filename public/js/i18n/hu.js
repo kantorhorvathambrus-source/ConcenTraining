@@ -214,6 +214,9 @@ I18N_TEXTS.hu = {
   "unsaved.text": "Ha újat kezdesz, elvész. Menj vissza, és próbáld újra, vagy töltsd le.",
   "unsaved.start": "Kezdés így is",
   "unsaved.back": "Vissza hozzá",
+  "unsaved.planTitle": "Az előző terved még nincs teljesen mentve",
+  "unsaved.planText":
+    "Ha újat kezdesz, a nem mentett blokkok elvesznek. Menj vissza, és próbáld újra, vagy töltsd le őket.",
 
   "end.titleRunning": "Megállsz egy kicsit?",
   "end.titlePaused": "Befejezed most?",
@@ -251,6 +254,22 @@ I18N_TEXTS.hu = {
   "summary.downloaded":
     "Letöltve. Ha hozzá akarod adni az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
   "summary.retrySaved": "Elmentve az előzményeidbe.",
+  "summary.blocksSaveError": {
+    one: "Egy blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon.",
+    other: "{count} blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le őket, és később importáld az Előzmények oldalon.",
+  },
+  "summary.downloadBlocks": {
+    one: "Blokk letöltése",
+    other: "Blokkok letöltése",
+  },
+  "summary.blocksDownloaded": {
+    one: "Letöltve. Ha hozzá akarod adni az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
+    other: "Letöltve. Ha hozzá akarod adni őket az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
+  },
+  "summary.blocksSaved": {
+    one: "Elmentve az előzményeidbe.",
+    other: "Elmentve az előzményeidbe.",
+  },
   "summary.percent": "{percent}% fókusz",
   "summary.logged": { one: "{count} rögzített elkalandozással.", other: "{count} rögzített elkalandozással." },
   "summary.planned": " ({duration} volt a terv)",
@@ -307,6 +326,12 @@ I18N_TEXTS.hu = {
   "session.nextBlock": "Következő: {n}/{total}. blokk",
   "session.focusChip": "{minutes} perc fókusz",
   "session.startNow": "Kezdés most",
+  "session.rescueLine": {
+    one: "Egy blokkot nem sikerült menteni.",
+    other: "{count} blokkot nem sikerült menteni.",
+  },
+  "session.rescueDownload": "Letöltés",
+  "session.rescueDownloaded": "Letöltve",
   "session.breakOverTitle": "Lejárt a szünet",
   "session.breakOverText": "Ha visszaértél, indíthatod a következő blokkot.",
   "session.readyText": "Ha készen állsz, indíthatod a következő blokkot.",

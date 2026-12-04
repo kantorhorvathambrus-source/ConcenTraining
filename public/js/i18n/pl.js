@@ -223,6 +223,9 @@ I18N_TEXTS.pl = {
   "unsaved.text": "Jeśli zaczniesz nową sesję, przepadnie. Wróć, aby spróbować ponownie lub ją pobrać.",
   "unsaved.start": "Zacznij mimo to",
   "unsaved.back": "Wróć do niej",
+  "unsaved.planTitle": "Twój ostatni plan nie jest jeszcze w pełni zapisany",
+  "unsaved.planText":
+    "Jeśli zaczniesz nową sesję, niezapisane bloki przepadną. Wróć, aby spróbować ponownie lub je pobrać.",
 
   "end.titleRunning": "Zatrzymać na chwilę?",
   "end.titlePaused": "Zakończyć sesję teraz?",
@@ -260,6 +263,30 @@ I18N_TEXTS.pl = {
   "summary.download": "Pobierz tę sesję",
   "summary.downloaded": "Pobrano. Aby dodać ją do historii, użyj „Importuj historię” na stronie historii.",
   "summary.retrySaved": "Zapisano w historii.",
+  "summary.blocksSaveError": {
+    one: "Nie udało się zapisać bloku {n} w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz go i zaimportuj później na stronie historii.",
+    few: "Nie udało się zapisać {count} bloki w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie historii.",
+    many: "Nie udało się zapisać {count} bloków w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie historii.",
+    other: "Nie udało się zapisać {count} bloku w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie historii.",
+  },
+  "summary.downloadBlocks": {
+    one: "Pobierz ten blok",
+    few: "Pobierz te bloki",
+    many: "Pobierz te bloki",
+    other: "Pobierz te bloki",
+  },
+  "summary.blocksDownloaded": {
+    one: "Pobrano. Aby dodać go do historii, użyj „Importuj historię” na stronie historii.",
+    few: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie historii.",
+    many: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie historii.",
+    other: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie historii.",
+  },
+  "summary.blocksSaved": {
+    one: "Zapisano w historii.",
+    few: "Zapisano w historii.",
+    many: "Zapisano w historii.",
+    other: "Zapisano w historii.",
+  },
   "summary.percent": "{percent}% skupienia",
   // The end of summary.advancedLine / summary.simpleLine.
   "summary.logged": {
@@ -333,6 +360,14 @@ I18N_TEXTS.pl = {
   "session.nextBlock": "Następny: blok {n}/{total}",
   "session.focusChip": "{minutes} min skupienia",
   "session.startNow": "Zacznij teraz",
+  "session.rescueLine": {
+    one: "Nie udało się zapisać bloku {n}.",
+    few: "Nie udało się zapisać {count} bloki.",
+    many: "Nie udało się zapisać {count} bloków.",
+    other: "Nie udało się zapisać {count} bloku.",
+  },
+  "session.rescueDownload": "Pobierz",
+  "session.rescueDownloaded": "Pobrano",
   "session.breakOverTitle": "Przerwa się skończyła",
   "session.breakOverText": "Po powrocie zacznij następny blok.",
   "session.readyText": "Zacznij następny blok, kiedy zechcesz.",

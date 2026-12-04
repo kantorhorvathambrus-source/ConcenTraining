@@ -1747,6 +1747,75 @@ a:focus-visible {
   margin-top: 10px;
 }
 
+/* A planned break while blocks of the plan couldn't be saved (showBreakRescue in app.js): one short
+   line and Try again / Download in one row, under the break card, so nothing above them moves.
+   Compact, so the character gives up as little height as possible (fitBreakRescue: only what's
+   missing for both buttons to sit above the bar). The buttons keep the 44px tap height. */
+/* Positioned and above: fitBreakRescue moves it up over the distraction block, where the break card
+   (absolute, over the whole block) would otherwise sit on top of the buttons and take their taps. */
+.break-rescue {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+}
+
+.break-rescue-text {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-14);
+  text-wrap: balance;
+}
+
+.break-rescue-text.error {
+  margin: 0;
+}
+
+.break-rescue-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.break-rescue-actions > .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: var(--fs-14);
+}
+
+/* Try again worked: the buttons go, their space stays until the break ends (nothing jumps). */
+.break-rescue-actions.is-done {
+  visibility: hidden;
+}
+
+/* Portrait, while the line shows (fitBreakRescue): the break card at the top of the distraction block,
+   with "Next: block 2/2" and the chip on one row (two again if they don't fit), so the line and its
+   buttons fit in the block's free space under it. */
+.rescue-compact .plan-break-card {
+  padding: 2px 0 0; /* tight, and the whole width for the row (French "1 min de concentration") */
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 4px;
+}
+
+.rescue-compact .plan-break-card .paused-title {
+  flex-basis: 100%;
+}
+
+.rescue-compact .plan-chip {
+  margin-top: 0;
+}
+
+/* The character's smaller height, only if fitBreakRescue needs it, keeps its whole artwork. */
+.plan-rescue #sessionImg {
+  object-fit: contain;
+}
+
 /* "Start now" / "Start: 120 min" stays on one line, so the bar never grows taller when the break
    ends. Only when the text doesn't fit (narrow phones, long languages) app.js (fitStartButton)
    steps it down: a little smaller text and tighter side padding. Stop next to it keeps its size,
@@ -4346,6 +4415,13 @@ a {
 
   #endButton {
     grid-area: right;
+  }
+
+  /* Under the bar's buttons, the whole width: the rare case of blocks that couldn't be saved may
+     make the page scroll, but the timer, the block and the bar stay where they are. */
+  .break-rescue {
+    grid-column: 1 / -1;
+    grid-row: 4;
   }
 
   /* Over the block, exactly its size (absolute, so they never make it taller). The picker wins

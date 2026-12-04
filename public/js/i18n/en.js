@@ -232,6 +232,9 @@ I18N_TEXTS.en = {
   "unsaved.text": "Starting a new session drops it. Go back to try again or download it.",
   "unsaved.start": "Start anyway",
   "unsaved.back": "Back to it",
+  "unsaved.planTitle": "Your last plan isn't fully saved yet",
+  "unsaved.planText":
+    "Starting a new session drops the blocks that aren't saved. Go back to try again or download them.",
 
   "end.titleRunning": "Stop for now?",
   "end.titlePaused": "End this session now?",
@@ -268,6 +271,24 @@ I18N_TEXTS.en = {
   "summary.download": "Download this session",
   "summary.downloaded": "Downloaded. To add it to your history, use Import history on the History page.",
   "summary.retrySaved": "Saved to your history.",
+  // A plan's blocks the browser couldn't save (break screen and the plan's summary). n: the block's
+  // number, only in the one-block form.
+  "summary.blocksSaveError": {
+    one: "Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the History page.",
+    other: "{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the History page.",
+  },
+  "summary.downloadBlocks": {
+    one: "Download this block",
+    other: "Download these blocks",
+  },
+  "summary.blocksDownloaded": {
+    one: "Downloaded. To add it to your history, use Import history on the History page.",
+    other: "Downloaded. To add them to your history, use Import history on the History page.",
+  },
+  "summary.blocksSaved": {
+    one: "Saved to your history.",
+    other: "Saved to your history.",
+  },
   "summary.percent": "{percent}% focused",
   "summary.logged": { one: "with {count} distraction logged.", other: "with {count} distractions logged." },
   "summary.planned": " ({duration} planned)",
@@ -332,6 +353,14 @@ I18N_TEXTS.en = {
   "session.nextBlock": "Next: block {n}/{total}",
   "session.focusChip": "{minutes} min focus",
   "session.startNow": "Start now",
+  // A plan's break while blocks couldn't be saved: the short line and the Download button (the plan's
+  // summary uses summary.blocksSaveError and summary.downloadBlocks). n: only in the one-block form.
+  "session.rescueLine": {
+    one: "Block {n} couldn't be saved.",
+    other: "{count} blocks couldn't be saved.",
+  },
+  "session.rescueDownload": "Download",
+  "session.rescueDownloaded": "Downloaded",
   "session.breakOverTitle": "Break's over",
   "session.breakOverText": "When you're back, start the next block.",
   "session.readyText": "Start the next block when you're ready.",

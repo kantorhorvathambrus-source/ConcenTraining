@@ -222,6 +222,9 @@ I18N_TEXTS.fr = {
     "Si tu lances une nouvelle séance, elle sera perdue. Reviens pour réessayer ou la télécharger.",
   "unsaved.start": "Lancer quand même",
   "unsaved.back": "Y revenir",
+  "unsaved.planTitle": "Ton dernier plan n'est pas encore entièrement enregistré",
+  "unsaved.planText":
+    "Si tu lances une nouvelle séance, les blocs non enregistrés seront perdus. Reviens pour réessayer ou les télécharger.",
 
   "end.titleRunning": "Tu t'arrêtes un moment\u202f?",
   "end.titlePaused": "Terminer cette séance maintenant\u202f?",
@@ -259,6 +262,26 @@ I18N_TEXTS.fr = {
   "summary.downloaded":
     "Téléchargée. Pour l'ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
   "summary.retrySaved": "Enregistrée dans ton historique.",
+  "summary.blocksSaveError": {
+    one: "Le bloc {n} n'est pas enregistré dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-le pour l'importer plus tard sur la page de l'historique.",
+    many: "{count} blocs ne sont pas enregistrés dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-les pour les importer plus tard sur la page de l'historique.",
+    other: "{count} blocs ne sont pas enregistrés dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-les pour les importer plus tard sur la page de l'historique.",
+  },
+  "summary.downloadBlocks": {
+    one: "Télécharger ce bloc",
+    many: "Télécharger ces blocs",
+    other: "Télécharger ces blocs",
+  },
+  "summary.blocksDownloaded": {
+    one: "Téléchargé. Pour l'ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
+    many: "Téléchargés. Pour les ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
+    other: "Téléchargés. Pour les ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
+  },
+  "summary.blocksSaved": {
+    one: "Enregistré dans ton historique.",
+    many: "Enregistrés dans ton historique.",
+    other: "Enregistrés dans ton historique.",
+  },
   "summary.percent": "{percent}\u202f% de concen\u00adtration",
   // French "one" also covers 0 ("0 distraction notée"); "many" (1 000 000) is the same as "other".
   "summary.logged": {
@@ -324,6 +347,13 @@ I18N_TEXTS.fr = {
   "session.nextBlock": "Ensuite\u202f: bloc {n}/{total}",
   "session.focusChip": "{minutes}\u00a0min de concentration",
   "session.startNow": "Lancer maintenant",
+  "session.rescueLine": {
+    one: "Le bloc {n} n'a pas pu être enregistré.",
+    many: "{count} blocs n'ont pas pu être enregistrés.",
+    other: "{count} blocs n'ont pas pu être enregistrés.",
+  },
+  "session.rescueDownload": "Télécharger",
+  "session.rescueDownloaded": "Téléchargé",
   "session.breakOverTitle": "La pause est finie",
   "session.breakOverText": "Quand tu es de retour, lance le bloc suivant.",
   "session.readyText": "Lance le bloc suivant quand tu veux.",

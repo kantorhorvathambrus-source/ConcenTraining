@@ -342,6 +342,20 @@
           </div>
         </div>
 
+        <!-- During a planned break, while blocks of this plan couldn't be saved (showBreakRescue in
+             app.js): one short line, then Try again and Download in one row. Compact, and the character
+             gives up only the height that's missing (fitBreakRescue), so both buttons sit above the bar
+             without scrolling on common phones. Its place is kept until the break ends: after a Try
+             again that worked, the line says "Saved to your history." and the buttons keep their space,
+             invisible, so nothing jumps. -->
+        <div id="breakRescue" class="break-rescue" hidden>
+          <p id="breakRescueText" class="break-rescue-text" role="status"></p>
+          <div id="breakRescueActions" class="break-rescue-actions">
+            <button id="breakRetryButton" type="button" class="btn" data-i18n="summary.retry">Try again</button>
+            <button id="breakDownloadButton" type="button" class="btn" data-i18n="session.rescueDownload">Download</button>
+          </div>
+        </div>
+
         <div id="motivationCard" class="motivation-card" aria-live="polite" hidden>
           <span id="motivationBadge" class="motivation-badge"></span>
           <p id="motivationText"></p>
@@ -399,8 +413,9 @@
         <p id="summaryPauses" class="summary-text" hidden></p>
         <p id="summaryNote" class="summary-text" hidden></p>
         <!-- Shown when the browser refused to store the session (showSummarySaveState in app.js), with
-             Try again and Download this session under it (a single session only, not a plan). The
-             status line under them says "Downloaded…" or, after a Try again that worked, "Saved…". -->
+             Try again and Download this session under it; for a plan, the blocks it couldn't save, with
+             Try again and Download these blocks (showPlanSaveState). The status line under them says
+             "Downloaded…" or, after a Try again that worked, "Saved…". -->
         <p id="summarySaveError" class="summary-text error" role="status" hidden></p>
         <div id="summaryRescue" class="summary-rescue dialog-stack" hidden>
           <button id="summaryRetryButton" type="button" class="btn wide" data-i18n="summary.retry">Try again</button>

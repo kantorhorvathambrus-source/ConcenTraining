@@ -211,6 +211,9 @@ I18N_TEXTS.it = {
   "unsaved.text": "Se inizi una nuova sessione, va persa. Torna indietro per riprovare o scaricarla.",
   "unsaved.start": "Inizia comunque",
   "unsaved.back": "Torna alla sessione",
+  "unsaved.planTitle": "Il tuo ultimo piano non è ancora salvato del tutto",
+  "unsaved.planText":
+    "Se inizi una nuova sessione, i blocchi non salvati vanno persi. Torna indietro per riprovare o scaricarli.",
 
   "end.titleRunning": "Ti fermi un attimo?",
   "end.titlePaused": "Vuoi terminare la sessione ora?",
@@ -248,6 +251,26 @@ I18N_TEXTS.it = {
   "summary.downloaded":
     "Scaricata. Per aggiungerla alla cronologia, usa «Importa cronologia» nella pagina della cronologia.",
   "summary.retrySaved": "Salvata nella cronologia.",
+  "summary.blocksSaveError": {
+    one: "Il blocco {n} non è salvato nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricalo e importalo più tardi nella pagina della cronologia.",
+    many: "{count} blocchi non sono salvati nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricali e importali più tardi nella pagina della cronologia.",
+    other: "{count} blocchi non sono salvati nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricali e importali più tardi nella pagina della cronologia.",
+  },
+  "summary.downloadBlocks": {
+    one: "Scarica questo blocco",
+    many: "Scarica questi blocchi",
+    other: "Scarica questi blocchi",
+  },
+  "summary.blocksDownloaded": {
+    one: "Scaricato. Per aggiungerlo alla cronologia, usa «Importa cronologia» nella pagina della cronologia.",
+    many: "Scaricati. Per aggiungerli alla cronologia, usa «Importa cronologia» nella pagina della cronologia.",
+    other: "Scaricati. Per aggiungerli alla cronologia, usa «Importa cronologia» nella pagina della cronologia.",
+  },
+  "summary.blocksSaved": {
+    one: "Salvato nella cronologia.",
+    many: "Salvati nella cronologia.",
+    other: "Salvati nella cronologia.",
+  },
   "summary.percent": "{percent}% di concen\u00adtrazione",
   "summary.logged": { one: "con {count} distrazione registrata.", many: "con {count} distrazioni registrate.", other: "con {count} distrazioni registrate." },
   "summary.planned": " (durata prevista: {duration})",
@@ -304,6 +327,13 @@ I18N_TEXTS.it = {
   "session.nextBlock": "Prossimo: blocco {n}/{total}",
   "session.focusChip": "{minutes}\u00a0min di concentrazione",
   "session.startNow": "Inizia ora",
+  "session.rescueLine": {
+    one: "Impossibile salvare il blocco {n}.",
+    many: "Impossibile salvare {count} blocchi.",
+    other: "Impossibile salvare {count} blocchi.",
+  },
+  "session.rescueDownload": "Scarica",
+  "session.rescueDownloaded": "Scaricato",
   "session.breakOverTitle": "La pausa è finita",
   "session.breakOverText": "Quando sei di nuovo qui, avvia il prossimo blocco.",
   "session.readyText": "Avvia il prossimo blocco quando vuoi.",

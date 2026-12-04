@@ -219,6 +219,9 @@ I18N_TEXTS["pt-BR"] = {
   "unsaved.text": "Se você começar uma nova sessão, ela se perde. Volte para tentar de novo ou baixá-la.",
   "unsaved.start": "Começar mesmo assim",
   "unsaved.back": "Voltar para ela",
+  "unsaved.planTitle": "Seu último plano ainda não foi salvo por completo",
+  "unsaved.planText":
+    "Se você começar uma nova sessão, os blocos não salvos se perdem. Volte para tentar de novo ou baixá-los.",
 
   "end.titleRunning": "Vai parar um pouco?",
   "end.titlePaused": "Encerrar esta sessão agora?",
@@ -256,6 +259,26 @@ I18N_TEXTS["pt-BR"] = {
   "summary.downloaded":
     "Baixada. Para adicioná-la ao seu histórico, use “Importar histórico” na página do histórico.",
   "summary.retrySaved": "Salva no seu histórico.",
+  "summary.blocksSaveError": {
+    one: "O bloco {n} não foi salvo no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-o para importar depois na página do histórico.",
+    many: "{count} blocos não foram salvos no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-os para importar depois na página do histórico.",
+    other: "{count} blocos não foram salvos no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-os para importar depois na página do histórico.",
+  },
+  "summary.downloadBlocks": {
+    one: "Baixar este bloco",
+    many: "Baixar estes blocos",
+    other: "Baixar estes blocos",
+  },
+  "summary.blocksDownloaded": {
+    one: "Baixado. Para adicioná-lo ao seu histórico, use “Importar histórico” na página do histórico.",
+    many: "Baixados. Para adicioná-los ao seu histórico, use “Importar histórico” na página do histórico.",
+    other: "Baixados. Para adicioná-los ao seu histórico, use “Importar histórico” na página do histórico.",
+  },
+  "summary.blocksSaved": {
+    one: "Salvo no seu histórico.",
+    many: "Salvos no seu histórico.",
+    other: "Salvos no seu histórico.",
+  },
   "summary.percent": "{percent}% de foco",
   "summary.logged": {
     zero: "com {count} distrações registradas.",
@@ -321,6 +344,13 @@ I18N_TEXTS["pt-BR"] = {
   "session.nextBlock": "Próximo: bloco {n}/{total}",
   "session.focusChip": "{minutes} min de foco",
   "session.startNow": "Começar agora",
+  "session.rescueLine": {
+    one: "Não foi possível salvar o bloco {n}.",
+    many: "Não foi possível salvar {count} blocos.",
+    other: "Não foi possível salvar {count} blocos.",
+  },
+  "session.rescueDownload": "Baixar",
+  "session.rescueDownloaded": "Baixado",
   "session.breakOverTitle": "A pausa acabou",
   "session.breakOverText": "Quando você voltar, comece o próximo bloco.",
   "session.readyText": "Comece o próximo bloco quando quiser.",
