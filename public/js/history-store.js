@@ -30,11 +30,16 @@ const SIMPLE_POINTS_PER_MS = 25 * 60 * 1000; // shorter sessions count as 25 min
 // (source: "away", with a measured length). Version 7 adds the session's breaks
 // (pauses: [{ at, ms }], see "breaks" below). Version 8 adds the device's offset from
 // UTC when the session started (utcOffsetMin, see "the day a session counts on" below).
-// Version 1-7 files still import.
+// Version 9 adds two top-level lists next to the sessions (the sessions are exactly as in version
+// 8): "moods" ([{ startedAt, mood }], Inner weather, see js/mood.js) and "capsules" (every time
+// capsule in its saved shape, see js/capsules.js). Version 1-8 files have neither: no moods, no
+// capsules. Version 1-8 files still import.
 const EXPORT_APP = "ConcenTraining";
 const EXPORT_TYPE = "session-history";
-const EXPORT_VERSION = 8;
-const IMPORT_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8];
+const EXPORT_VERSION = 9;
+const IMPORT_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+// The first version with the "moods" and "capsules" lists.
+const EXPORT_EXTRAS_VERSION = 9;
 const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 
 // How a session can end, and what that says about its times (see saveFinishedSession):
@@ -371,13 +376,21 @@ function iosSafariNotInstalled() {
 
 // ---------- export / import ----------
 
-function buildHistoryExport() {
+// The whole export file. moods: a Map of startedAt → mood id (loadMoods in js/mood.js); only the
+// moods of sessions in the file are written, newest first like the sessions. capsules: the saved
+// capsules (loadCapsules in js/capsules.js), written as they are. history.js passes both (empty
+// when js/mood.js or js/capsules.js is missing, or their code switch is off), so this file needs
+// neither.
+function buildHistoryExport(moods = new Map(), capsules = []) {
+  const sessions = loadHistory().map((entry) => ({ ...entry, distractions: entry.distractions.map(withCategory) }));
   return {
     app: EXPORT_APP,
     type: EXPORT_TYPE,
     version: EXPORT_VERSION,
     exportedAt: new Date().toISOString(),
-    sessions: loadHistory().map((entry) => ({ ...entry, distractions: entry.distractions.map(withCategory) })),
+    sessions,
+    moods: sessions.filter((entry) => moods.has(entry.startedAt)).map((entry) => ({ startedAt: entry.startedAt, mood: moods.get(entry.startedAt) })),
+    capsules,
   };
 }
 
@@ -541,9 +554,12 @@ function exportProblems(data, now = Date.now()) {
   return reasons;
 }
 
-// Reads the text of an import file. Returns { sessions, invalidReasons }: the
-// cleaned sessions, and one reason code per session that was skipped because
-// it's invalid. A problem with the file itself throws an Error whose message is a code:
+// Reads the text of an import file. Returns { sessions, invalidReasons, moods, capsules }: the
+// cleaned sessions, one reason code per session that was skipped because it's invalid, and the
+// file's "moods" and "capsules" lists as they are in the file (checked and merged later, by
+// importMoods in js/mood.js and importCapsules in js/capsules.js). Before version 9 both lists are
+// empty, whatever the file says; in a version 9 file a missing list (or one that isn't a list)
+// counts as empty. A problem with the file itself throws an Error whose message is a code:
 // import.file.<code> in js/i18n/en.js. now: the moment of the import (for "date in the future").
 function parseHistoryExport(text, now = Date.now()) {
   let data;
@@ -568,7 +584,8 @@ function parseHistoryExport(text, now = Date.now()) {
       invalidReasons.push(error.message);
     }
   }
-  return { sessions, invalidReasons };
+  const extra = (list) => (data.version >= EXPORT_EXTRAS_VERSION && Array.isArray(list) ? list : []);
+  return { sessions, invalidReasons, moods: extra(data.moods), capsules: extra(data.capsules) };
 }
 
 // Adds imported sessions to the history. It never removes a session you have: a session whose

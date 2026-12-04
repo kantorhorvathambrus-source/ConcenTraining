@@ -19,7 +19,7 @@
 //   summary said "A time capsule is ready". openedAt: Date.now() at Open (the first one wins).
 // Reading never throws: a broken entry is skipped (not the whole list) and unknown fields are
 // dropped. Every change reads the saved list fresh, so another tab's change is never lost.
-// Not in the history export yet.
+// In the history export from version 9 (every capsule in this saved shape, see importCapsules).
 
 const CAPSULES_KEY = "ct_capsules_v1";
 const CAPSULE_TEXT_MAX = 500;
@@ -336,6 +336,35 @@ function deleteCapsule(id) {
   const kept = list.filter((c) => c.id !== id);
   if (kept.length === list.length) return "missing";
   return writeCapsules(kept) ? "deleted" : "failed";
+}
+
+// Import (version 9 files, see "Export and import" in the README): adds the capsules of an import
+// file (its "capsules" list, as it is in the file). Each goes through cleanCapsule: a broken one is
+// skipped and counted. A capsule whose id is already here is kept exactly as it is (this device
+// wins, so an openedAt is never undone); an id that appears twice in the file keeps the first. New
+// ones are added as they are (readyAt, announced and openedAt included), even if that makes more
+// than CAPSULE_SEALED_LIMIT sealed: the limit only blocks sealing new ones. A sealed one whose
+// opening time has passed shows as ready on the next draw (refreshCapsules). Returns
+// { added, broken, saved }: saved is false if the browser refused to store them (then nothing
+// changed and added is 0).
+function importCapsules(fileList) {
+  let added = 0;
+  let broken = 0;
+  const { saved } = changeCapsules((list) => {
+    const known = new Set(list.map((c) => c.id));
+    for (const raw of Array.isArray(fileList) ? fileList : []) {
+      const capsule = cleanCapsule(raw);
+      if (!capsule) {
+        broken++;
+      } else if (!known.has(capsule.id)) {
+        known.add(capsule.id);
+        list.push(capsule);
+        added++;
+      }
+    }
+    return added > 0;
+  });
+  return { added: saved ? added : 0, broken, saved };
 }
 
 // For the badge on "Your history →" and "See your history" (app.js): how many capsules are ready and

@@ -1728,8 +1728,10 @@ to history" checkbox was unticked (see above). The page shows:
 - **Time capsule:** a message to your future self, sealed until a day or more session time (see
   [Time capsule](#time-capsule)). Ready messages show at the very top of the page.
 - **Backup:** "Your sessions are saved automatically on this device. Export a copy before you
-  switch phones or clear your browser data. …", then Export and Import buttons (see
-  [Export and import](#export-and-import)). The text names the history limit, written the way the
+  switch phones or clear your browser data. Export saves all your sessions, inner weather marks and
+  time capsules as a .json file. …", then Export and Import buttons (see
+  [Export and import](#export-and-import)). Export is enabled when there are sessions **or** time
+  capsules (a capsule needs no sessions, so someone with only capsules can still back them up). The text names the history limit, written the way the
   language writes numbers ("5,000" in English, "5000" in Hungarian, "5.000" in German), so
   `history.js` fills it (`renderBackupText`) instead of `data-i18n`; `history.html` has the English
   text for a page without script.
@@ -1785,7 +1787,8 @@ For a session that shouldn't count (timer left running, a test, an accidental sa
 After a delete every number on the page is drawn again from the saved history, the next older
 session moves up into the list, and a line under the list says "Session deleted." Edit mode stays
 on, so you can delete several in a row; **Done** turns it off. Deleting the last session shows the
-empty state, as on a first visit (Export is disabled then).
+empty state, as on a first visit (Export is disabled then, unless there are time capsules to back
+up).
 
 - **Only the newest 30 sessions** can be deleted, because only these are listed.
 - **An export brings it back:** Import adds every session whose start time isn't in the history, so
@@ -1840,8 +1843,8 @@ page again after nothing happened draws nothing, and an Import only draws once (
 | `ct_custom_characters_v1` | Characters made in the editor: `{ v: 1, characters: [ { id, name, personality, createdAt, look: { gender, skin, hairColor, hairStyle, face, outfit, eyewear, earrings, necklace, facialHair, headwear, mask, earsHorns, costumeBeard, costumeOutfit, back, held, pet } } ] }`. The 8 costume fields are optional: characters saved before costumes don't have them, which means None. `id` is `custom-` plus 10 random letters/digits, never reused (a new id also avoids every id in the history). `personality` is the style its sessions run in. `createdAt`: `Date.now()` at the first Save, never changed by an edit; the look and personality can be changed for 10 minutes after it (see [The 10-minute rule](#the-10-minute-rule)), and 0 or a missing value means final. Reading never fails: a broken entry is skipped (not the whole list), an unknown look value gets the default. See [Custom characters](#custom-characters) |
 | `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 3; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
 | `ct_plan_v1` | The running plan (see [Plans](#plans)), removed when its summary shows: `{ v: 1, startedAt, characterId, characterName?, style, mode, blocks: [{ minutes, breakMinutes }], index, phase, blockStartedAt, breakStartedAt, parts }`. `index`: the block that runs (`phase: "block"`, whose session in `ct_session_v1` has `startedAt` = `blockStartedAt`) or the next one (`phase: "break"`, the break after block `index − 1`, started at `breakStartedAt`). `parts`: what each finished block measured, for the plan's summary (`{ block, startedAt, plannedMs, elapsedMs, distractedMs, focusPercent, distractions: [{ level, category }], pauses, status, startedOver? }`, `status` `"saved"`, `"exists"`, `"failed"`, `"short"`, `"unsaved"` or `"discarded"`). Never copied into the history. Ignored and cleared while plans are off |
-| `ct_capsules_v1` | Time capsule messages (see [Time capsule](#time-capsule)): `{ v: 1, capsules: [ { id, createdAt, text, opensAt?, opensAfterMs?, readyAt?, announced?, openedAt? } ] }`. `id` is `cap-` plus 10 random letters/digits. `text`: the message, trimmed, 1 to 500 characters. Exactly one of `opensAt` (a timestamp in ms: the local day and time picked in the day and time sheet; ready when `Date.now() >= opensAt`) or `opensAfterMs` (counted session time in ms). Capsules from earlier test builds have `opensOn` (`"YYYY-MM-DD"`) instead: it's read as `opensAt` = local midnight of that day and saved as `opensAt` with the next change (if both are there, `opensAt` wins). `readyAt`: when it was first seen ready; from then on it stays ready. `announced: true` once the summary line was shown for it. `openedAt`: when **Open** was tapped (the first one is kept). Reading never fails: a broken entry is skipped (not the whole list), unknown fields are dropped. Not in the export file yet. Ignored but kept while `CAPSULES_ON` is false |
-| `ct_moods_v1` | Inner weather (see [Inner weather](#inner-weather)): `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the history entry's `startedAt`; the id is `sunny`, `partly`, `cloudy`, `drizzle`, `rain` or `storm`. Reading never fails: unknown ids (such as `fog` from an earlier test build) and broken entries are skipped. Every write reads the key fresh first and drops the moods whose session is no longer in the history. The history entries themselves have no mood field. Not in the export file yet. Ignored but kept while `MOOD_ON` is false |
+| `ct_capsules_v1` | Time capsule messages (see [Time capsule](#time-capsule)): `{ v: 1, capsules: [ { id, createdAt, text, opensAt?, opensAfterMs?, readyAt?, announced?, openedAt? } ] }`. `id` is `cap-` plus 10 random letters/digits. `text`: the message, trimmed, 1 to 500 characters. Exactly one of `opensAt` (a timestamp in ms: the local day and time picked in the day and time sheet; ready when `Date.now() >= opensAt`) or `opensAfterMs` (counted session time in ms). Capsules from earlier test builds have `opensOn` (`"YYYY-MM-DD"`) instead: it's read as `opensAt` = local midnight of that day and saved as `opensAt` with the next change (if both are there, `opensAt` wins). `readyAt`: when it was first seen ready; from then on it stays ready. `announced: true` once the summary line was shown for it. `openedAt`: when **Open** was tapped (the first one is kept). Reading never fails: a broken entry is skipped (not the whole list), unknown fields are dropped. In the export file from version 9 (`capsules`). Ignored but kept while `CAPSULES_ON` is false |
+| `ct_moods_v1` | Inner weather (see [Inner weather](#inner-weather)): `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the history entry's `startedAt`; the id is `sunny`, `partly`, `cloudy`, `drizzle`, `rain` or `storm`. Reading never fails: unknown ids (such as `fog` from an earlier test build) and broken entries are skipped. Every write reads the key fresh first and drops the moods whose session is no longer in the history (never when the history couldn't be read). The history entries themselves have no mood field. In the export file from version 9 (`moods`). Ignored but kept while `MOOD_ON` is false |
 
 Each history entry: `startedAt`, `endedAt` (timestamps in ms), `utcOffsetMin` (the device's offset
 from UTC in minutes when the session started, a whole number from −720 to 840; entries saved before
@@ -1974,17 +1977,38 @@ doesn't do this.
   {
     "app": "ConcenTraining",
     "type": "session-history",
-    "version": 8,
-    "exportedAt": "2026-10-28T09:00:00.000Z",
-    "sessions": [ /* history entries, newest first */ ]
+    "version": 9,
+    "exportedAt": "2026-12-04T09:00:00.000Z",
+    "sessions": [ /* history entries, newest first */ ],
+    "moods": [ { "startedAt": 1790549400000, "mood": "rain" } ],
+    "capsules": [
+      { "id": "cap-a1b2c3d4e5", "createdAt": 1790000000000, "text": "Hi, future me!",
+        "opensAt": 1800000000000 },
+      { "id": "cap-f6g7h8i9j0", "createdAt": 1790100000000, "text": "Well done.",
+        "opensAfterMs": 18000000, "readyAt": 1790900000000, "openedAt": 1790950000000 }
+    ]
   }
   ```
+
+  - `moods`: the Inner weather mark of each session in the file that has one (sessions without a
+    mark aren't listed), newest first like the sessions. `mood` is one of the six ids.
+  - `capsules`: every time capsule, sealed and opened, in its saved shape (see `ct_capsules_v1` in
+    [Browser storage keys](#browser-storage-keys)), oldest first.
+  - Custom characters and settings are **not** in the file. Custom characters will come later,
+    server-side with accounts, so a hand-edited file can never create one.
+  - Only the code switches (`MOOD_ON`, `CAPSULES_ON`) leave a list empty. The setup checkbox "Ask
+    how it felt at the end" doesn't: marks are always exported and imported.
+  - Export is enabled when there are sessions or time capsules. The status line also says what
+    else went in: "Exported 120 sessions. Included 30 inner weather marks. Included 2 time
+    capsules." (each part only when it isn't 0).
 
 - **Export checks its own file:** every exported session runs through the same check as an import
   (`exportProblems` in `public/js/history-store.js`). Sessions that fail are still written to the
   file, but the status line turns red and says how many wouldn't import and why, e.g. "Exported 120
   sessions. 2 sessions in the file wouldn't import (2 break outside the session)." So a problem
-  shows up at export time, not when you restore.
+  shows up at export time, not when you restore. The same self-test checks the `moods` list (each
+  entry must pass the import's check, `cleanFileMood`, and belong to a session in the file) and the
+  `capsules` list (each must pass `cleanCapsule`): "… 1 time capsule in the file wouldn't import."
 - **Import** reads such a file and **adds** its sessions to the history. It **never removes a
   session you have.** A session whose start time is already in the history, or appears twice in the
   file, is skipped ("Skipped 2 duplicates or sessions you already had"). The new sessions are
@@ -1994,6 +2018,30 @@ doesn't do this.
   the saved history again in the same step as the write, so a session saved meanwhile in another
   tab is never lost, and if the browser refuses the write nothing changes ("Couldn't save the
   imported sessions: …").
+- **Moods and capsules (version 9)** are merged after the sessions:
+  - **Moods** (`importMoods` in `public/js/mood.js`): a mood is added only when its session is in
+    the history now (so sessions that didn't fit get none) and this device has no mood for it yet:
+    **a mood you have is never overwritten.** Broken entries and unknown mood ids are skipped
+    without a count; a `startedAt` listed twice keeps the first. If the history can't be read,
+    nothing is added.
+  - **Capsules** (`importCapsules` in `public/js/capsules.js`): merged by `id`. Each entry goes
+    through `cleanCapsule`; a broken one is skipped and counted ("Skipped 1 broken time capsule").
+    A capsule whose `id` is already here is **kept exactly as it is** (this device wins, so an
+    `openedAt` is never undone, and a capsule opened here but still sealed in the file stays
+    opened). New ones are added as they are (`readyAt`, `announced`, `openedAt` included), even if
+    that makes more than 3 sealed: the limit only blocks writing new ones. A sealed capsule whose
+    opening time has already passed shows as ready on the next draw.
+  - The result line adds "Added 2 inner weather marks." and "Added 1 time capsule." only when
+    there are any. With no new sessions but new marks or capsules, the first sentence is "No new
+    sessions." (or "No sessions were imported: your history is full (5,000 sessions).") instead
+    of "Nothing was imported". A file without sessions that brings nothing new says "Nothing new to
+    import." If the browser refuses to store the marks or capsules: "Couldn't save the inner
+    weather marks or time capsules: …" (red).
+  - Importing the same file twice adds nothing: sessions, moods and capsules are all already there,
+    and the line says "Nothing new to import: you already have every session in this file (N)."
+  - Version 1–8 files have neither list, which means none: they import exactly as before, with the
+    same messages. A `moods` or `capsules` field in such a file is ignored. In a version 9 file a
+    missing list (or one that isn't a list) is simply empty, not an error.
 - The file itself must have the right `app`, `type` and `version`, otherwise nothing is imported
   and the page says what's wrong. Max. file size: 5 MB.
 - Each session is checked on its own. An invalid session is skipped and the rest still import;
@@ -2071,8 +2119,11 @@ doesn't do this.
   `pauses` field in them is dropped, and `elapsedMs` must be `endedAt − startedAt`. Version 8 adds
   each session's `utcOffsetMin` (see [Which day a session counts on](#which-day-a-session-counts-on)).
   Version 1–7 files import exactly as before (a `utcOffsetMin` field in them is dropped). An older
-  app can't keep the field, so the new number makes it say "made by a newer version".
-- If the session fields ever change again, raise `EXPORT_VERSION` in `public/js/history-store.js`,
+  app can't keep the field, so the new number makes it say "made by a newer version". Version 9
+  adds the top-level `moods` and `capsules` lists (the sessions are exactly as in version 8).
+  Version 1–8 files import exactly as before. An older app would silently drop the two lists, so
+  the new number makes it say "made by a newer version" instead.
+- If the session fields (or the file's lists) ever change again, raise `EXPORT_VERSION` in `public/js/history-store.js`,
   add the new number to `IMPORT_VERSIONS`, and teach the import how to read the older files.
 
 ## Time capsule
@@ -2094,8 +2145,7 @@ and `ct_capsules_v1` is ignored but kept, so switching it on again brings every 
 ### Writing and sealing
 
 - The section sits above **Backup**, outside the session part of the page, so it also shows with
-  no sessions. Intro text, the sealed messages, **Write a message**, the "Opened messages" list and a
-  muted line "Time capsules aren't in the export file yet."
+  no sessions. Intro text, the sealed messages, **Write a message** and the "Opened messages" list.
 - **Write a message** opens an inline form (not a dialog): "Your message" (up to 500 characters,
   counter "{count}/500"; the trimmed text can't be empty) and **Opens**, a two-way toggle:
   - **At a day and time:** a visible label "Day and time" (hu "Nap és időpont") above a field-like button
@@ -2194,8 +2244,9 @@ local date-key helper (`capsuleDateKey`), because `history.js`'s `dayKey` isn't 
 - **Tabs:** every change reads the saved list fresh and changes only that capsule, so another tab's
   change is never lost. A capsule sealed, opened or deleted in another tab shows up on the next
   redraw (see [Changes from other tabs](#changes-from-other-tabs)).
-- **Clearing site data** deletes the messages, like the history. They aren't in the export file yet
-  (a later change to the export format adds them).
+- **Clearing site data** deletes the messages, like the history. They are in the history export
+  (version 9), so Export before and Import after brings them back, sealed or opened, exactly as they
+  were. See **Import** in [Export and import](#export-and-import) for how they're merged.
 
 ### The ready badge
 
@@ -2366,8 +2417,8 @@ had `fog`: a saved `fog` is skipped as unknown.
 ### Storage
 
 - **`ct_moods_v1`** = `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the session's
-  `startedAt`, the same id the history uses. The history entries, `history-store.js` and the export
-  format are unchanged.
+  `startedAt`, the same id the history uses. The history entries themselves have no mood field; the
+  export file has a separate `moods` list (version 9).
 - **Reading never fails:** unknown ids, keys that aren't a start time, and a broken file are skipped.
 - **Writing** (`setMood`, the only write): reads the key fresh (so another tab's mood is never lost),
   changes the given sessions, then drops every mood whose session is no longer in the history, so the
@@ -2376,8 +2427,16 @@ had `fog`: a saved `fog` is skipped as unknown.
   the moods; no history saved at all drops them all.
 - **Deleting a session** on the history page also removes its mood (also when another tab already
   deleted the session). If that write fails nothing is shown: the next write drops it anyway.
-- **Import:** imported sessions have no mood, because moods aren't in the export file yet (a later
-  change to the export format adds them).
+- **Export and import** (version 9 files): the moods of the exported sessions are in the file's
+  `moods` list. Import adds a mood only to a session that is in the history after the import, and
+  never overwrites a mood this device already has (see `importMoods` and
+  [Export and import](#export-and-import)). Export and Import ignore the setup checkbox "Ask how it
+  felt at the end": it only hides the question, so marks are always exported and imported. Only
+  `MOOD_ON` (the code switch) leaves them out.
+- **A failed read never deletes a mood:** `setMood` and `importMoods` both write through
+  `writeMoods`, which drops the moods of sessions that are gone only when the history was read
+  successfully. If it couldn't be read (storage blocked, broken JSON, not a list, or a non-empty
+  list without a single readable start time), nothing is dropped.
 
 ### On the history page
 
