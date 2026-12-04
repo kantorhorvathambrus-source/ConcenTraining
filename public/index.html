@@ -342,6 +342,20 @@
           </div>
         </div>
 
+        <!-- During a planned break, while blocks of this plan couldn't be saved (showBreakRescue in
+             app.js): one line, Try again and Download these blocks. Under the break card, so nothing
+             above it moves. The status line under it says "Downloaded…" or "Saved…". -->
+        <div id="breakRescue" class="break-rescue">
+          <div id="breakRescueBody" hidden>
+            <p id="breakRescueText" class="break-rescue-text error" role="status"></p>
+            <div class="break-rescue-actions">
+              <button id="breakRetryButton" type="button" class="btn" data-i18n="summary.retry">Try again</button>
+              <button id="breakDownloadButton" type="button" class="btn">Download these blocks</button>
+            </div>
+          </div>
+          <p id="breakRescueStatus" class="break-rescue-text muted" role="status"></p>
+        </div>
+
         <div id="motivationCard" class="motivation-card" aria-live="polite" hidden>
           <span id="motivationBadge" class="motivation-badge"></span>
           <p id="motivationText"></p>
@@ -399,8 +413,9 @@
         <p id="summaryPauses" class="summary-text" hidden></p>
         <p id="summaryNote" class="summary-text" hidden></p>
         <!-- Shown when the browser refused to store the session (showSummarySaveState in app.js), with
-             Try again and Download this session under it (a single session only, not a plan). The
-             status line under them says "Downloaded…" or, after a Try again that worked, "Saved…". -->
+             Try again and Download this session under it; for a plan, the blocks it couldn't save, with
+             Try again and Download these blocks (showPlanSaveState). The status line under them says
+             "Downloaded…" or, after a Try again that worked, "Saved…". -->
         <p id="summarySaveError" class="summary-text error" role="status" hidden></p>
         <div id="summaryRescue" class="summary-rescue dialog-stack" hidden>
           <button id="summaryRetryButton" type="button" class="btn wide" data-i18n="summary.retry">Try again</button>

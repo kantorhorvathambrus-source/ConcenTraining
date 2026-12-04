@@ -1747,6 +1747,32 @@ a:focus-visible {
   margin-top: 10px;
 }
 
+/* A planned break while blocks of the plan couldn't be saved (showBreakRescue in app.js): one red
+   line and Try again / Download these blocks, under the break card, so nothing above them moves.
+   The status line under them takes no space while empty, but stays in the page (not display: none),
+   so screen readers still read it when it fills. */
+.break-rescue-text {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: var(--fs-14);
+  text-wrap: balance;
+}
+
+.break-rescue-text:empty {
+  margin: 0;
+}
+
+.break-rescue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.break-rescue-actions > .btn {
+  flex: 1 1 10em;
+}
+
 /* "Start now" / "Start: 120 min" stays on one line, so the bar never grows taller when the break
    ends. Only when the text doesn't fit (narrow phones, long languages) app.js (fitStartButton)
    steps it down: a little smaller text and tighter side padding. Stop next to it keeps its size,
@@ -4346,6 +4372,13 @@ a {
 
   #endButton {
     grid-area: right;
+  }
+
+  /* Under the bar's buttons, the whole width: the rare case of blocks that couldn't be saved may
+     make the page scroll, but the timer, the block and the bar stay where they are. */
+  .break-rescue {
+    grid-column: 1 / -1;
+    grid-row: 4;
   }
 
   /* Over the block, exactly its size (absolute, so they never make it taller). The picker wins

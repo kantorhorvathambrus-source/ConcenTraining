@@ -337,10 +337,15 @@ function historyEntry(session, endedBy) {
 // twice: once it's in, the answer is "exists".
 function saveFinishedSession(session, endedBy) {
   const entry = historyEntry(session, endedBy);
-  if (!entry) return "short";
+  return entry ? saveHistoryEntry(entry) : "short";
+}
 
+// Adds one history entry (historyEntry) as saveFinishedSession does: "saved", "exists" or "failed".
+// Also used on its own by a plan's Try again, which holds the entries of the blocks the browser
+// refused to store (see "a plan's blocks whose save failed" in app.js).
+function saveHistoryEntry(entry) {
   const history = loadHistory();
-  if (history.some((saved) => saved.startedAt === session.startedAt)) return "exists";
+  if (history.some((saved) => saved.startedAt === entry.startedAt)) return "exists";
 
   history.push(entry);
   history.sort((a, b) => b.startedAt - a.startedAt);

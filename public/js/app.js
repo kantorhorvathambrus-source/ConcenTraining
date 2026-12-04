@@ -2054,8 +2054,11 @@ async function askContinueOrRestart() {
     if (saved === "saved" || saved === "exists") requestPersistentStorage();
     // In a plan, Start over restarts this block with the new length; the rest of the plan stays.
     // A first part that went into the history counts in the plan's summary ("started over").
+    // A first part dropped with Start new session (rescueFirstPart: "it isn't kept") is listed as
+    // "Not saved" and doesn't count, like an unticked Save.
     if (plan) {
-      if (COUNTED_PARTS.includes(saved)) recordPart({ ...session, endedAt: cutAt }, saved, true);
+      if (saved === "failed") recordPart({ ...session, endedAt: cutAt }, "unsaved", true);
+      else if (COUNTED_PARTS.includes(saved)) recordPart({ ...session, endedAt: cutAt }, saved, true);
       plan.blocks[plan.index].minutes = restartPicker.value();
     }
     // value(), not read(): Start new session's click already let it through, so it must never block here.
@@ -2225,8 +2228,9 @@ const COUNTED_PARTS = ["saved", "exists", "failed"];
 // watched: this page saw the break running, so its end may chime (not when opened after it ended).
 const planView = { segments: [], watched: false };
 
+// Returns false if the browser refused to store it (only afterPlanBlock looks at that).
 function savePlan() {
-  save(PLAN_KEY, plan);
+  return save(PLAN_KEY, plan);
 }
 
 // A planned break (or its "Break over") is on: there's a plan and no block running.
@@ -2241,6 +2245,7 @@ function planBreakRunning() {
 
 // Start (or Quick start) with Plan picked. The character pick was counted once, for the whole plan.
 function startPlan(character, mode, blocks) {
+  unsavedBlocks = null; // Start already asked about blocks of an earlier plan (confirmDropUnsaved)
   plan = {
     v: 1,
     startedAt: Date.now(),
@@ -2297,11 +2302,13 @@ function recordPart(s, status, startedOver = false) {
 // End plan: the plan's summary. Otherwise its planned break starts: when the block ended if its
 // timer ran out (so a phone unlocked later finds the break partly or fully over), now if it was
 // ended by hand. Written in this order: the history (already done), the plan, then the session is
-// removed, so a reload at any moment comes back to the same place.
+// removed, so a reload at any moment comes back to the same place. A block the browser refused to
+// store ("failed") is held in memory for Try again / Download (holdUnsavedBlock); the plan goes on.
 function afterPlanBlock(status, endPlan) {
   const ended = session;
   const ranOut = ended.endedAt >= effectiveEnd(ended);
   recordPart(ended, status);
+  if (status === "failed") holdUnsavedBlock(ended);
   session = null;
   updateFocusSound(); // the planned break (or the plan's summary): fades out
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
@@ -2313,7 +2320,14 @@ function afterPlanBlock(status, endPlan) {
   Object.assign(plan, {
     index: plan.index + 1, phase: "break", blockStartedAt: null, breakStartedAt: ranOut ? ended.endedAt : Date.now(),
   });
-  savePlan();
+  // Storage full (the plan grows by a part): the block's copy goes first, which frees its space, and
+  // the plan is saved again. Otherwise ct_plan_v1 would still say this block runs, and with its copy
+  // gone a reload would find no plan at all. (A reload between the two writes finds no plan either,
+  // as before; the blocks that were saved stay in the history.)
+  if (!savePlan()) {
+    remove(SESSION_KEY);
+    savePlan();
+  }
   remove(SESSION_KEY);
   enterBreak(true);
 }
@@ -2335,6 +2349,7 @@ function enterBreak(fresh) {
   closePicker(false);
   closeUndo(false);
   hideSaveErrorNote();
+  $("#breakRescueStatus").textContent = ""; // "Downloaded…" / "Saved…" of an earlier break
   Object.assign(away, { from: 0, ms: 0, open: false, yes: false, hiddenAt: 0 });
   motivation.phase = null;
   planView.segments = buildTimeline($("#planTimeline"), plan.blocks);
@@ -2362,6 +2377,7 @@ function enterBreak(fresh) {
 // bar, and during a planned break its label, card and Start button. Outside a plan: as before.
 // Only shows, hides and sets text, so nothing on the screen moves.
 function updatePlanView() {
+  showBreakRescue();
   const screen = $("#sessionScreen");
   const inPlan = Boolean(plan);
   const onBreak = planBreakShown();
@@ -2568,12 +2584,7 @@ function renderPlanSummary(p) {
   const noteEl = $("#summaryNote");
   noteEl.textContent = t("summary.shortNote");
   noteEl.hidden = !short;
-  const failed = counted.some((part) => part.status === "failed");
-  $("#summaryRescue").hidden = true; // Try again / Download: single sessions only
-  $("#summaryRescueStatus").textContent = "";
-  const saveErrorEl = $("#summarySaveError");
-  saveErrorEl.textContent = failed ? t("summary.planSaveError") : "";
-  saveErrorEl.hidden = !failed;
+  summaryPlan = p;
 
   const logged = t("summary.logged", { count: distractions.length });
   const planned = elapsed < plannedMs ? t("summary.planned", { duration: formatTotal(plannedMs) }) : "";
@@ -2645,9 +2656,7 @@ function renderPlanSummary(p) {
     $("#summaryCapsule").hidden = true;
   }
   safeRenderHistoryBadges(); // after the note, which may have saved readyAt
-
-  // How it felt: one question for the whole plan, saved for every block that's in the history.
-  safeRenderMoodRow(p.parts.filter((part) => part.status === "saved" || part.status === "exists").map((part) => part.startedAt));
+  showPlanSaveState(p);
 }
 
 // The amber circle on "Your history →" (setup) and "See your history" (summary): how many time
@@ -3484,8 +3493,8 @@ function showMotivation() {
 // is dropped without a choice: a single session's summary offers Try again and Download this session
 // (onSummaryRetry, onSummaryDownload), Start over's first part gets the same choice in a dialog before
 // the new session starts (rescueFirstPart). No new stored state and no new key: the held session is in
-// memory, and ct_session_v1 keeps a copy marked finished (keepFinishedCopy). A plan's block that
-// couldn't be saved isn't covered (yet): its plan summary only says so.
+// memory, and ct_session_v1 keeps a copy marked finished (keepFinishedCopy). A plan's blocks that
+// couldn't be saved are held the same way (unsavedBlocks, "a plan's blocks whose save failed" below).
 
 // The finished single session the browser refused to store, while this tab shows its summary, or the
 // setup screen after it: { session, endedBy }. In memory only: a reload or leaving the page drops it
@@ -3519,12 +3528,13 @@ function removeSessionCopy(s) {
   if (stored && stored.startedAt === s.startedAt) remove(SESSION_KEY);
 }
 
-// "concentraining-session-2026-12-04-1432.json": the session's start, by this device's clock.
-function sessionFileName(s) {
-  const date = new Date(s.startedAt);
+// "concentraining-session-2026-12-04-1432.json" (kind "session": the session's start) or
+// "concentraining-plan-2026-12-04-1432.json" (kind "plan": the plan's start), by this device's clock.
+function exportFileName(kind, startedAt) {
+  const date = new Date(startedAt);
   const pad = (n) => String(n).padStart(2, "0");
   const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  return `concentraining-session-${day}-${pad(date.getHours())}${pad(date.getMinutes())}.json`;
+  return `concentraining-${kind}-${day}-${pad(date.getHours())}${pad(date.getMinutes())}.json`;
 }
 
 // A normal export file (same format and version as History's Export, built by buildHistoryExport)
@@ -3532,7 +3542,7 @@ function sessionFileName(s) {
 // Import on the History page adds it (its own check skips it if it's already there).
 function downloadSession(s, endedBy) {
   const entry = historyEntry(s, endedBy);
-  if (entry) downloadJson(buildHistoryExport(new Map(), [], [entry]), sessionFileName(s));
+  if (entry) downloadJson(buildHistoryExport(new Map(), [], [entry]), exportFileName("session", s.startedAt));
 }
 
 // A status line's text set again even when it's the same, so a screen reader reads it again.
@@ -3545,6 +3555,10 @@ function setStatus(el, text) {
 // never twice) turns the summary into the normal saved one. "failed": it stays as it is, the line is
 // read out again.
 function onSummaryRetry() {
+  if (summaryPlan) {
+    onPlanSummaryRetry();
+    return;
+  }
   if (!unsaved || unsaved.session !== session) return;
   const saved = saveFinishedSession(session, unsaved.endedBy);
   if (saved === "failed") {
@@ -3561,37 +3575,205 @@ function onSummaryRetry() {
 }
 
 function onSummaryDownload() {
+  if (summaryPlan) {
+    const count = heldBlocks(summaryPlan).length;
+    if (!count) return;
+    downloadUnsavedBlocks();
+    setStatus($("#summaryRescueStatus"), t("summary.blocksDownloaded", { count }));
+    return;
+  }
   if (!unsaved) return;
   downloadSession(unsaved.session, unsaved.endedBy);
   setStatus($("#summaryRescueStatus"), t("summary.downloaded"));
 }
 
-// Whether a session is still held unsaved. One that got into the history meanwhile (its downloaded
-// file imported in another tab) no longer is.
+// Whether a session, or blocks of a plan, are still held unsaved. What got into the history meanwhile
+// (its downloaded file imported in another tab) no longer is.
 function stillUnsaved() {
   if (unsaved && loadHistory().some((entry) => entry.startedAt === unsaved.session.startedAt)) {
     removeSessionCopy(unsaved.session);
     unsaved = null;
   }
-  return Boolean(unsaved);
+  refreshUnsavedBlocks();
+  return Boolean(unsaved || unsavedBlocks);
 }
 
 // Start (or Quick start, or a plan's Start) while a session is held unsaved: "Your last session isn't
-// saved yet". "Start anyway" drops it (the new session overwrites its copy in ct_session_v1) and
-// resolves true. "Back to it" (or Esc): its summary again, with Try again and Download.
+// saved yet" (or, for blocks of a plan, "Your last plan isn't fully saved yet"). "Start anyway" drops
+// it (the new session overwrites its copy in ct_session_v1) and resolves true. "Back to it" (or Esc):
+// its summary again (the plan's summary for blocks), with Try again and Download.
 async function confirmDropUnsaved() {
   const dialog = $("#unsavedDialog");
   if (dialog.open) return false;
+  const blocks = !unsaved && Boolean(unsavedBlocks);
+  $("#unsavedTitle").textContent = t(blocks ? "unsaved.planTitle" : "unsaved.title");
+  $("#unsavedText").textContent = t(blocks ? "unsaved.planText" : "unsaved.text");
   if ((await ask(dialog)) === "start") {
     unsaved = null;
+    unsavedBlocks = null;
     return true;
   }
-  if (!unsaved || session || plan) return false; // e.g. another tab's session took this one over meanwhile
-  session = unsaved.session;
-  renderSummary("failed");
+  if (session || plan) return false; // e.g. another tab's session took this one over meanwhile
+  if (unsaved) {
+    session = unsaved.session;
+    renderSummary("failed");
+  } else if (unsavedBlocks) {
+    renderPlanSummary(unsavedBlocks.plan);
+  } else {
+    return false;
+  }
   showScreen("summaryScreen");
   $("#summaryTitle").focus({ preventScroll: true });
   return false;
+}
+
+// ---------- a plan's blocks whose save failed ----------
+
+// A block's save said "failed" (afterPlanBlock). The plan goes on as usual (its break, the next
+// block); the block is held here as its history entry (historyEntry: the custom character's name,
+// categories, breaks and UTC offset are kept). While any are held, the break screen and the plan's
+// summary say so, with Try again (retryUnsavedBlocks) and Download these blocks (downloadUnsavedBlocks),
+// both for all of them. No new stored state: in memory only, so a reload or leaving the page drops
+// them (their parts in ct_plan_v1 still say "failed", so the summary says "Couldn't save every
+// block"). The block's copy in ct_session_v1 is removed as before: the next block overwrites it
+// anyway, and with storage full its space is what the plan's progress needs (afterPlanBlock).
+
+// { plan, entries }: plan is the plan object they belong to (the running plan, then the finished one
+// its summary shows), entries their history entries. null while none are held.
+let unsavedBlocks = null;
+// The plan the summary screen shows right now (renderPlanSummary), null for a single session's summary.
+let summaryPlan = null;
+
+function holdUnsavedBlock(s) {
+  const entry = historyEntry(s);
+  if (!entry) return; // under 1 minute: never "failed"
+  if (!unsavedBlocks || unsavedBlocks.plan !== plan) unsavedBlocks = { plan, entries: [] };
+  unsavedBlocks.entries = unsavedBlocks.entries.filter((held) => held.startedAt !== entry.startedAt);
+  unsavedBlocks.entries.push(entry);
+}
+
+// The plan's block went into the history after all: its part says so ("saved" or "exists"), so the
+// mood question includes it. A plan that still runs is saved again (this tab holds the lock).
+function markBlockSaved(p, startedAt, status) {
+  const part = p.parts.find((item) => item.startedAt === startedAt);
+  if (part) part.status = status;
+  if (p === plan) savePlan();
+}
+
+// Blocks that got into the history meanwhile (their file imported in another tab) are no longer held.
+function refreshUnsavedBlocks() {
+  if (!unsavedBlocks) return;
+  const inHistory = new Set(loadHistory().map((entry) => entry.startedAt));
+  const held = unsavedBlocks;
+  for (const entry of held.entries) {
+    if (inHistory.has(entry.startedAt)) markBlockSaved(held.plan, entry.startedAt, "exists");
+  }
+  held.entries = held.entries.filter((entry) => !inHistory.has(entry.startedAt));
+  if (!held.entries.length) unsavedBlocks = null;
+}
+
+// The entries held for this plan, [] if none.
+function heldBlocks(p) {
+  refreshUnsavedBlocks();
+  return unsavedBlocks && unsavedBlocks.plan === p ? unsavedBlocks.entries : [];
+}
+
+// "Block 2 isn't saved: …" / "2 blocks aren't saved: …", on the break screen and the plan's summary.
+function blocksLineText(p, entries) {
+  const part = p.parts.find((item) => item.startedAt === entries[0].startedAt);
+  return t("summary.blocksSaveError", { count: entries.length, n: part ? part.block + 1 : 1 });
+}
+
+// Try again: every held block is saved once more. "saved" or "exists" (never twice: same start time)
+// leave the list; "failed" ones stay. Writes only the history (and a running plan's ct_plan_v1),
+// never ct_session_v1: another tab may run a session there by the time the summary shows.
+function retryUnsavedBlocks() {
+  const held = unsavedBlocks;
+  if (!held) return;
+  const still = [];
+  for (const entry of held.entries) {
+    const saved = saveHistoryEntry(entry);
+    if (saved === "failed") still.push(entry);
+    else markBlockSaved(held.plan, entry.startedAt, saved);
+  }
+  if (still.length < held.entries.length) requestPersistentStorage();
+  held.entries = still;
+  if (!still.length) unsavedBlocks = null;
+}
+
+// One normal export file (as History's Export, version and all) with every held block, built from
+// memory, so it also works while site data is blocked. Import on the History page adds them.
+function downloadUnsavedBlocks() {
+  if (!unsavedBlocks) return;
+  const entries = [...unsavedBlocks.entries].sort((a, b) => b.startedAt - a.startedAt); // newest first, like the history
+  downloadJson(buildHistoryExport(new Map(), [], entries), exportFileName("plan", unsavedBlocks.plan.startedAt));
+}
+
+// The line and buttons under the planned break's card, while blocks of this plan are held. Hidden
+// in a block and outside plans (updatePlanView runs on every change between them). The status line
+// under them ("Downloaded…", "Saved…") stays until the next break or block.
+function showBreakRescue() {
+  const held = planBreakShown() ? heldBlocks(plan) : [];
+  if (!planBreakShown()) $("#breakRescueStatus").textContent = "";
+  const body = $("#breakRescueBody");
+  body.hidden = !held.length;
+  if (!held.length) return;
+  $("#breakRescueText").textContent = blocksLineText(plan, held);
+  $("#breakDownloadButton").textContent = t("summary.downloadBlocks", { count: held.length });
+}
+
+function onBreakRetry() {
+  const count = planBreakShown() ? heldBlocks(plan).length : 0;
+  if (!count) return;
+  retryUnsavedBlocks();
+  showBreakRescue();
+  if (heldBlocks(plan).length) {
+    setStatus($("#breakRescueText"), blocksLineText(plan, heldBlocks(plan))); // read out again
+    return;
+  }
+  setStatus($("#breakRescueStatus"), t("summary.blocksSaved", { count }));
+  // The tapped button is gone: focus goes to the next thing to do, without scrolling.
+  $("#startNextButton").focus({ preventScroll: true });
+}
+
+function onBreakDownload() {
+  const count = planBreakShown() ? heldBlocks(plan).length : 0;
+  if (!count) return;
+  downloadUnsavedBlocks();
+  setStatus($("#breakRescueStatus"), t("summary.blocksDownloaded", { count }));
+}
+
+// Try again on the plan's summary. Once none are held it turns into the normal saved summary (the
+// mood question then includes those blocks); otherwise the line is read out again.
+function onPlanSummaryRetry() {
+  const p = summaryPlan;
+  const count = heldBlocks(p).length;
+  if (!count) return;
+  retryUnsavedBlocks();
+  showPlanSaveState(p);
+  if (heldBlocks(p).length) {
+    setStatus($("#summarySaveError"), blocksLineText(p, heldBlocks(p)));
+    return;
+  }
+  setStatus($("#summaryRescueStatus"), t("summary.blocksSaved", { count }));
+  $("#newSessionButton").focus({ preventScroll: true });
+}
+
+// The parts of a plan's summary that follow the saves: the held blocks' line with Try again and
+// Download these blocks; or, for a block that couldn't be saved and isn't held any more (the page
+// was reloaded during the plan), "Couldn't save every block" alone; and the mood question for every
+// block that's in the history. Reset every time, like showSummarySaveState.
+function showPlanSaveState(p) {
+  const held = heldBlocks(p);
+  const lost = p.parts.some((part) => part.status === "failed" && !held.some((entry) => entry.startedAt === part.startedAt));
+  const saveErrorEl = $("#summarySaveError");
+  saveErrorEl.textContent = held.length ? blocksLineText(p, held) : lost ? t("summary.planSaveError") : "";
+  saveErrorEl.hidden = !held.length && !lost;
+  $("#summaryRescue").hidden = !held.length;
+  $("#summaryDownloadButton").textContent = t("summary.downloadBlocks", { count: Math.max(1, held.length) });
+  $("#summaryRescueStatus").textContent = "";
+  // How it felt: one question for the whole plan, saved for every block that's in the history.
+  safeRenderMoodRow(p.parts.filter((part) => part.status === "saved" || part.status === "exists").map((part) => part.startedAt));
 }
 
 // Start over's first part couldn't be saved: a dialog before the new session starts, "Couldn't save
@@ -3659,6 +3841,7 @@ function rescueFirstPart(part) {
 // saved: what saveFinishedSession returned ("saved", "exists", "short" or "failed"). "failed": the
 // browser refused to store the session, so the summary says so.
 function renderSummary(saved) {
+  summaryPlan = null;
   $("#summaryBlocks").hidden = true; // a plan's lines (renderPlanSummary)
   $("#summaryBlockList").hidden = true;
   const character = sessionCharacter(session);
@@ -3739,6 +3922,7 @@ function showSummarySaveState(saved) {
   saveErrorEl.textContent = failed ? t("summary.saveError") : "";
   saveErrorEl.hidden = !failed;
   $("#summaryRescue").hidden = !failed;
+  $("#summaryDownloadButton").textContent = t("summary.download"); // a plan's summary has its own label
   $("#summaryRescueStatus").textContent = "";
   safeRenderMoodRow(saved === "saved" || saved === "exists" ? [session.startedAt] : []);
 }
@@ -4001,6 +4185,8 @@ function init() {
   $("#summaryMoodOptions").addEventListener("click", onMoodClick);
   $("#summaryRetryButton").addEventListener("click", onSummaryRetry);
   $("#summaryDownloadButton").addEventListener("click", onSummaryDownload);
+  $("#breakRetryButton").addEventListener("click", onBreakRetry);
+  $("#breakDownloadButton").addEventListener("click", onBreakDownload);
   $("#firstPartDialog").addEventListener("cancel", (event) => event.preventDefault()); // see rescueFirstPart
   $("#moodQuestionRow").hidden = !moodOn(); // the setup checkbox, only while Inner weather is on
   // The time capsule badge: shown again (a capsule may have become ready meanwhile).

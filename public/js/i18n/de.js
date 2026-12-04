@@ -221,6 +221,9 @@ I18N_TEXTS.de = {
     "Wenn du eine neue Runde startest, geht sie verloren. Geh zurück, um es noch einmal zu versuchen oder sie herunterzuladen.",
   "unsaved.start": "Trotzdem starten",
   "unsaved.back": "Zurück zur Runde",
+  "unsaved.planTitle": "Dein letzter Plan ist noch nicht ganz gespeichert",
+  "unsaved.planText":
+    "Wenn du eine neue Runde startest, gehen die nicht gespeicherten Blöcke verloren. Geh zurück, um es noch einmal zu versuchen oder sie herunterzuladen.",
 
   "end.titleRunning": "Kurz anhalten?",
   "end.titlePaused": "Runde jetzt beenden?",
@@ -258,6 +261,22 @@ I18N_TEXTS.de = {
   "summary.downloaded":
     "Heruntergeladen. Um sie deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
   "summary.retrySaved": "In deinem Verlauf gespeichert.",
+  "summary.blocksSaveError": {
+    one: "Block {n} ist nicht in deinem Verlauf gespeichert: Dein Browser hat es nicht erlaubt. Versuch es noch einmal oder lade ihn herunter, um ihn später auf der Verlaufsseite zu importieren.",
+    other: "{count} Blöcke sind nicht in deinem Verlauf gespeichert: Dein Browser hat es nicht erlaubt. Versuch es noch einmal oder lade sie herunter, um sie später auf der Verlaufsseite zu importieren.",
+  },
+  "summary.downloadBlocks": {
+    one: "Diesen Block herunterladen",
+    other: "Diese Blöcke herunterladen",
+  },
+  "summary.blocksDownloaded": {
+    one: "Heruntergeladen. Um ihn deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
+    other: "Heruntergeladen. Um sie deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
+  },
+  "summary.blocksSaved": {
+    one: "In deinem Verlauf gespeichert.",
+    other: "In deinem Verlauf gespeichert.",
+  },
   "summary.percent": "{percent}\u00a0% Fokus",
   "summary.logged": { one: "mit einer erfassten Ablenkung.", other: "mit {count} erfassten Ablenkungen." },
   "summary.planned": " ({duration} geplant)",

@@ -218,6 +218,9 @@ I18N_TEXTS.id = {
     "Kalau kamu memulai sesi baru, sesi itu hilang. Kembali untuk mencoba lagi atau mengunduhnya.",
   "unsaved.start": "Tetap mulai",
   "unsaved.back": "Kembali ke sesi itu",
+  "unsaved.planTitle": "Rencana terakhirmu belum tersimpan semuanya",
+  "unsaved.planText":
+    "Kalau kamu memulai sesi baru, blok yang belum tersimpan hilang. Kembali untuk mencoba lagi atau mengunduhnya.",
 
   "end.titleRunning": "Berhenti dulu?",
   "end.titlePaused": "Akhiri sesi ini sekarang?",
@@ -255,6 +258,18 @@ I18N_TEXTS.id = {
   "summary.downloaded":
     "Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Riwayat.",
   "summary.retrySaved": "Tersimpan di riwayatmu.",
+  "summary.blocksSaveError": {
+    other: "{count} blok belum tersimpan di riwayatmu: browser-mu tidak mengizinkannya. Coba lagi, atau unduh lalu impor nanti di halaman Riwayat.",
+  },
+  "summary.downloadBlocks": {
+    other: "Unduh blok yang belum tersimpan",
+  },
+  "summary.blocksDownloaded": {
+    other: "Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Riwayat.",
+  },
+  "summary.blocksSaved": {
+    other: "Tersimpan di riwayatmu.",
+  },
   "summary.percent": "{percent}% fokus",
   "summary.logged": { other: "dengan {count} distraksi tercatat." },
   "summary.planned": " (rencana {duration})",

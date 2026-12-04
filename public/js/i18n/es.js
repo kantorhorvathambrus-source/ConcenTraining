@@ -220,6 +220,9 @@ I18N_TEXTS.es = {
   "unsaved.text": "Si empiezas una nueva sesión, se pierde. Vuelve para intentarlo de nuevo o descargarla.",
   "unsaved.start": "Empezar igualmente",
   "unsaved.back": "Volver a ella",
+  "unsaved.planTitle": "Tu último plan aún no está guardado del todo",
+  "unsaved.planText":
+    "Si empiezas una nueva sesión, se pierden los bloques sin guardar. Vuelve para intentarlo de nuevo o descargarlos.",
 
   "end.titleRunning": "¿Paras un momento?",
   "end.titlePaused": "¿Terminar la sesión ahora?",
@@ -257,6 +260,26 @@ I18N_TEXTS.es = {
   "summary.downloaded":
     "Descargada. Para añadirla a tu historial, usa «Importar historial» en la página del historial.",
   "summary.retrySaved": "Guardada en tu historial.",
+  "summary.blocksSaveError": {
+    one: "El bloque {n} no está guardado en tu historial: tu navegador no lo permitió. Inténtalo de nuevo o descárgalo para importarlo más tarde en la página del historial.",
+    many: "{count} bloques no están guardados en tu historial: tu navegador no lo permitió. Inténtalo de nuevo o descárgalos para importarlos más tarde en la página del historial.",
+    other: "{count} bloques no están guardados en tu historial: tu navegador no lo permitió. Inténtalo de nuevo o descárgalos para importarlos más tarde en la página del historial.",
+  },
+  "summary.downloadBlocks": {
+    one: "Descargar este bloque",
+    many: "Descargar estos bloques",
+    other: "Descargar estos bloques",
+  },
+  "summary.blocksDownloaded": {
+    one: "Descargado. Para añadirlo a tu historial, usa «Importar historial» en la página del historial.",
+    many: "Descargados. Para añadirlos a tu historial, usa «Importar historial» en la página del historial.",
+    other: "Descargados. Para añadirlos a tu historial, usa «Importar historial» en la página del historial.",
+  },
+  "summary.blocksSaved": {
+    one: "Guardado en tu historial.",
+    many: "Guardados en tu historial.",
+    other: "Guardados en tu historial.",
+  },
   "summary.percent": "{percent}% de concen\u00adtración",
   // "many" is only used for large round numbers (1 000 000), so it is the same as "other".
   "summary.logged": {
