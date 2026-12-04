@@ -244,6 +244,22 @@ I18N_TEXTS.id = {
   "elsewhere.text": "Hanya satu tab yang bisa menjalankan sesi dalam satu waktu.",
   "elsewhere.continue": "Lanjutkan di sini",
 
+  "older.title": "Kamu punya sesi yang belum selesai",
+  "older.planTitle": "Kamu punya rencana yang belum selesai",
+  "older.endedTitle": "Sesi terakhirmu selesai saat kamu pergi",
+  "older.text": "{name}, {length}, sisa {left}.",
+  "older.textPaused": "{name}, {length}, dijeda, sisa {left}.",
+  "older.textEnded": "{name}, {length}, selesai {ago}.",
+  "older.textBlock": "{name}, rencana, blok {n} dari {total}, sisa {left}.",
+  "older.textBlockPaused": "{name}, rencana, blok {n} dari {total}, dijeda, sisa {left}.",
+  "older.textBlockEnded": "{name}, rencana, blok {n} dari {total} selesai {ago}.",
+  "older.textBreak": "{name}, rencana, istirahat setelah blok {n} dari {total}, sisa {left}.",
+  "older.textNext": "{name}, rencana, berikutnya blok {n} dari {total}.",
+  "older.continue": "Lanjutkan",
+  "older.endAndStart": "Akhiri dan mulai yang baru",
+  "older.show": "Lihat",
+  "older.startNew": "Mulai yang baru",
+
   // ---------- summary ----------
   "summary.title.great": "Sesi yang hebat!",
   "summary.title.okay": "Usaha yang bagus!",

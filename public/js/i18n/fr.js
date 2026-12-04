@@ -248,6 +248,22 @@ I18N_TEXTS.fr = {
   "elsewhere.text": "Une séance ne peut tourner que dans un onglet à la fois.",
   "elsewhere.continue": "Continuer ici",
 
+  "older.title": "Tu as une séance inachevée",
+  "older.planTitle": "Tu as un plan inachevé",
+  "older.endedTitle": "Ta dernière séance s'est terminée pendant ton absence",
+  "older.text": "{name}, {length}, encore {left}.",
+  "older.textPaused": "{name}, {length}, en pause, encore {left}.",
+  "older.textEnded": "{name}, {length}, terminée {ago}.",
+  "older.textBlock": "{name}, plan, bloc {n} sur {total}, encore {left}.",
+  "older.textBlockPaused": "{name}, plan, bloc {n} sur {total}, en pause, encore {left}.",
+  "older.textBlockEnded": "{name}, plan, le bloc {n} sur {total} s'est terminé {ago}.",
+  "older.textBreak": "{name}, plan, pause après le bloc {n} sur {total}, encore {left}.",
+  "older.textNext": "{name}, plan, prochain bloc\u202f: {n} sur {total}.",
+  "older.continue": "Continuer",
+  "older.endAndStart": "Terminer et lancer ton nouveau choix",
+  "older.show": "La voir",
+  "older.startNew": "Lancer ton nouveau choix",
+
   // ---------- summary ----------
   "summary.title.great": "Belle séance\u202f!",
   "summary.title.okay": "Bel effort\u202f!",

@@ -245,6 +245,22 @@ I18N_TEXTS["pt-BR"] = {
   "elsewhere.text": "Só uma aba pode rodar uma sessão por vez.",
   "elsewhere.continue": "Continuar aqui",
 
+  "older.title": "Você tem uma sessão inacabada",
+  "older.planTitle": "Você tem um plano inacabado",
+  "older.endedTitle": "Sua última sessão terminou enquanto você estava fora",
+  "older.text": "{name}, {length}, faltam {left}.",
+  "older.textPaused": "{name}, {length}, em pausa, faltam {left}.",
+  "older.textEnded": "{name}, {length}, terminou {ago}.",
+  "older.textBlock": "{name}, plano, bloco {n} de {total}, faltam {left}.",
+  "older.textBlockPaused": "{name}, plano, bloco {n} de {total}, em pausa, faltam {left}.",
+  "older.textBlockEnded": "{name}, plano, o bloco {n} de {total} terminou {ago}.",
+  "older.textBreak": "{name}, plano, pausa depois do bloco {n} de {total}, faltam {left}.",
+  "older.textNext": "{name}, plano, o próximo é o bloco {n} de {total}.",
+  "older.continue": "Continuar",
+  "older.endAndStart": "Encerrar e começar o novo",
+  "older.show": "Ver",
+  "older.startNew": "Começar o novo",
+
   // ---------- summary ----------
   "summary.title.great": "Mandou bem!",
   "summary.title.okay": "Valeu o esforço!",

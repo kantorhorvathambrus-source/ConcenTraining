@@ -879,11 +879,16 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
 - **A tab on the setup screen switches to the notice by itself** as soon as another tab runs a
   session, so you don't have to tap Start to find out. Two things trigger it:
   - the `storage` event for `ct_session_v1` or `ct_plan_v1` (the browser sends it to the other tabs
-    whenever saved data changes), if a running session (or a running plan, also in its break) is saved;
+    whenever saved data changes), if a running session (or a running plan, also in its break) is saved
+    **and** another tab still holds the lock about a second later (`followSessionLockSoon`, asking
+    the browser with `navigator.locks.query()`). Closing a tab saves its session one last time (the
+    leave time) and frees the lock only a moment later, so without this second look the other tabs
+    would show the notice for a session nothing runs any more (audit C6). The notice therefore comes
+    about a second after a session starts in another tab;
   - the tab being shown again (`visibilitychange`, or `pageshow` after the back/forward cache), because
-    Android can freeze a background tab so it misses the event. Here it also asks the browser
-    (`navigator.locks.query()`) whether another tab holds the lock: a saved session whose tab was
-    closed doesn't switch, and Start resumes it, as before.
+    Android can freeze a background tab so it misses the event. Here too it asks the browser whether
+    another tab holds the lock: a saved session whose tab was closed doesn't switch, and Start asks
+    about it (see "Start while an older session is still saved" below).
 
   It only switches from the plain setup screen: never from the summary, the "Welcome back" question,
   the ragebait warning or any other open dialog, and never while this tab is starting a session
@@ -892,9 +897,13 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
   Nothing on the setup screen is lost: the character, mode, typed Custom minutes and checkboxes stay
   as they were (this tab's own choices, not the other tab's), and when the notice goes again the
   scroll position and the focused element come back too (`setupView` in `public/js/app.js`, in memory
-  only). Closing the other tab saves its session one last time, so the notice can come up just as
-  that tab goes away; when this tab is shown again and no tab holds the lock, a notice that came by
-  itself goes back to the setup screen.
+  only).
+- **The notice goes again** as soon as no tab runs the session: when it ends in the other tab
+  (finished or discarded), and when no tab holds the lock any more (that tab was closed or crashed).
+  The lock is asked about on every `storage` event while the notice shows (at once and again a second
+  later) and when the tab is shown again. This holds for every notice, also one that came from Start,
+  at start-up or from another tab's Continue here. Back on the setup screen, Start then asks about the
+  session that's still saved.
 - **Continue here** takes the lock from the other tab first, then reads the latest saved session, so
   everything logged in the other tab is there. From then on it works like a reload of that tab: the
   timer carries on, a waiting continue/restart question is asked, and a session whose time ran out
@@ -910,8 +919,47 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
 - **Session ended in the other tab:** a tab showing the notice goes back to the setup screen by itself
   (the `storage` event). If the notice had come by itself, the setup screen looks as it was left.
 - **Start session while another tab runs a session:** there's only one saved running session, so it's
-  never replaced. If its tab is still open, the notice shows. If its tab was closed, Start continues
-  that session instead of starting a new one (like a reload would).
+  never replaced without asking. If its tab is still open (it holds the lock), the notice shows.
+- **Start while an older session is still saved** (its tab was closed, so no tab holds the lock; audit
+  C2): Start, Quick start and a plan's Start ask first, in a small dialog (`askAboutOlder` in
+  `public/js/app.js`), before anything is started or counted. This tab takes the lock first, so
+  nothing else can take the older session over or end it while the question is open.
+  - **Running or paused:** "You have an unfinished session", with "Grandma, 25 min, 12 min left."
+    (paused: "Grandma, 25 min, paused, 12 min left."; the time still to go, rounded up to whole
+    minutes: the clock kept running after its tab was closed, unless it was paused). **Continue it**
+    continues it exactly like a reload would (time away card and all); the new choice isn't started.
+    **End it and start the new one** ends it the normal way and saves it if it counts (1 minute or
+    more): it ends when its tab went away (`leftAt`), or now if that isn't known; a paused one where
+    its break started. Then exactly the chosen session (or plan) starts, without the older one's
+    summary.
+  - **Ran out meanwhile** (under or over 30 minutes ago): "Your last session ended while you were
+    away", with "Grandma, 25 min, ended 40 min ago." **Show it** is what happened before this
+    question existed: its time away card or "Welcome back", then its summary. **Start the new one**
+    asks the same questions about it first ("Welcome back" if it ended over 30 minutes ago, the time
+    away card if its tab was left 15 s or more before the end), saves it once (or not, after
+    Discard), then starts the chosen session.
+  - **A plan:** "You have an unfinished plan", with "Grandma, plan, block 2 of 4, 12 min left." (also
+    "…, paused, …", "…block 2 of 4 ended 40 min ago.", "…break after block 1 of 4, 3 min left." and
+    "…block 2 of 4 is next."). Continue it carries the plan on; End it and start the new one ends it
+    like End plan (its running block as above, the questions of a block that ran out first), then
+    starts the chosen session.
+  - **Esc / Android Back** is always the first button (Continue it / Show it): nothing ends and
+    nothing starts. A reload while the question is open ends nothing and starts nothing either (the
+    lock is freed, and the reload picks the older session up as always).
+  - **Order of the questions:** a finished session (or plan blocks) whose save failed and that's still
+    held in this tab comes first ("isn't saved yet", see
+    [When a save fails](#when-a-save-fails)); then this question;
+    then, only after End it and start the new one, the ragebait warning for the new character
+    (Continue it never shows it, and Pick someone else ends nothing).
+  - **If the older one can't be saved** (storage full or blocked), its rescue comes before the new
+    session: "Your last session isn't saved yet" (or "…plan isn't fully saved yet"). **Start anyway**
+    starts the new one; **Back to it** shows its summary with Try again and Download.
+  - **Pick counter:** the new session (or plan) is counted once, when it actually starts; never for
+    Continue it, Show it, a cancelled warning or Back to it.
+  - The older session's summary (and its Inner weather question) is skipped when the new one starts.
+    The lock stays with this tab from the question to the new session, so no other tab can start in
+    between. If another tab takes the older session over meanwhile (Continue here there), the question
+    closes, this tab shows the notice, and nothing ends or starts here.
 - **No Web Locks** (very old browsers, or `index.html` opened as a local file, because locks need
   HTTPS): every tab runs the session on its own, as before this existed.
 - **Prefs and history in several tabs:** the setup screen, `history.html` and `stats.html` can be open
@@ -1191,6 +1239,10 @@ change to `ct_plan_v1` or to the export format.
 - **One tab at a time** covers the whole plan: the lock is held from the first block to the summary,
   breaks and "break over" included. Other tabs show "This session is open in another tab." (also during
   a break, through the `storage` event for `ct_plan_v1`), and **Continue here** takes the plan over.
+- **A plan whose tab was closed:** Start (or Quick start) in another tab asks first: "You have an
+  unfinished plan" (Continue it / End it and start the new one), see
+  [Several tabs](#several-tabs-one-tab-at-a-time). End it ends the plan like End plan, without its
+  summary, and the chosen session or plan starts.
 
 ### Edge cases
 

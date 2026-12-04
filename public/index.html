@@ -581,6 +581,21 @@
     </form>
   </dialog>
 
+  <!-- Start (or Quick start, or a plan's Start) while an older session or plan is saved and no tab
+       runs it any more (askAboutOlder in app.js). Title, text and both labels are set there:
+       "Continue it / End it and start the new one", or "Show it / Start the new one" for a session
+       that ran out meanwhile. Esc / Back: the first button, nothing ends and nothing starts. -->
+  <dialog id="olderDialog" aria-labelledby="olderTitle" aria-describedby="olderText">
+    <form method="dialog">
+      <h2 id="olderTitle"></h2>
+      <p id="olderText"></p>
+      <div class="dialog-stack">
+        <button id="olderContinueButton" value="continue" class="btn primary wide" autofocus></button>
+        <button id="olderNewButton" value="new" class="btn wide"></button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="lateDialog" aria-labelledby="lateTitle" aria-describedby="lateText lateQuestion">
     <form method="dialog">
       <h2 id="lateTitle" data-i18n="late.title">Welcome back!</h2>
