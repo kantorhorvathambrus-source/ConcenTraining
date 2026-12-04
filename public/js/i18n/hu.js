@@ -168,7 +168,6 @@ I18N_TEXTS.hu = {
   "session.stop": "Stop",
   "session.endSession": "Befejezés",
   "session.pausedTitle": "Szünet · ConcenTraining",
-  "session.saveFirstPartFailed": "Az első részt nem sikerült menteni az előzményeidbe: a böngésződ nem engedte.",
 
   "distraction.simple.1": "Alig",
   "distraction.simple.2": "Kicsit",
@@ -207,6 +206,14 @@ I18N_TEXTS.hu = {
   "restart.lengthTitle": "Mennyi ideig fókuszálsz most?",
   "restart.save": "Az eddigi {duration} mentése az előzményekbe",
   "restart.startNew": "Kezdés",
+  "firstPart.title": "Az első részt nem sikerült menteni",
+  "firstPart.text":
+    "A böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon. Ha nélküle kezded az új munkamenetet, nem marad meg.",
+  "firstPart.download": "Az első rész letöltése",
+  "unsaved.title": "Az előző munkameneted még nincs mentve",
+  "unsaved.text": "Ha újat kezdesz, elvész. Menj vissza, és próbáld újra, vagy töltsd le.",
+  "unsaved.start": "Kezdés így is",
+  "unsaved.back": "Vissza hozzá",
 
   "end.titleRunning": "Megállsz egy kicsit?",
   "end.titlePaused": "Befejezed most?",
@@ -238,7 +245,12 @@ I18N_TEXTS.hu = {
   "summary.title.short": "Ez gyors volt",
   "summary.shortNote": "Az 1 percnél rövidebb munkamenetek nem kerülnek az előzményeidbe.",
   "summary.saveError":
-    "Ezt a munkamenetet nem sikerült menteni az előzményeidbe: a böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják.",
+    "Ezt a munkamenetet nem sikerült menteni az előzményeidbe: a böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Még itt van: próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon.",
+  "summary.retry": "Újrapróbálás",
+  "summary.download": "Munkamenet letöltése",
+  "summary.downloaded":
+    "Letöltve. Ha hozzá akarod adni az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
+  "summary.retrySaved": "Elmentve az előzményeidbe.",
   "summary.percent": "{percent}% fókusz",
   "summary.logged": { one: "{count} rögzített elkalandozással.", other: "{count} rögzített elkalandozással." },
   "summary.planned": " ({duration} volt a terv)",

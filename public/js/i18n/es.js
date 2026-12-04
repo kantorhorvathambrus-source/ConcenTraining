@@ -174,7 +174,6 @@ I18N_TEXTS.es = {
   "session.stop": "Parar",
   "session.endSession": "Terminar sesión",
   "session.pausedTitle": "En pausa · ConcenTraining",
-  "session.saveFirstPartFailed": "No se pudo guardar la primera parte en tu historial: tu navegador no lo permitió.",
 
   "distraction.simple.1": "Apenas",
   "distraction.simple.2": "Un poco",
@@ -213,6 +212,14 @@ I18N_TEXTS.es = {
   "restart.lengthTitle": "¿Cuánto debe durar la nueva sesión?",
   "restart.save": "Guardar la primera parte ({duration}) en el historial",
   "restart.startNew": "Empezar nueva sesión",
+  "firstPart.title": "No se pudo guardar la primera parte",
+  "firstPart.text":
+    "Tu navegador no lo permitió. Puede pasar si el almacenamiento está lleno o los datos del sitio están bloqueados. Inténtalo de nuevo o descárgala para importarla más tarde en la página del historial. Si empiezas la nueva sesión sin ella, no se conserva.",
+  "firstPart.download": "Descargar la primera parte",
+  "unsaved.title": "Tu última sesión aún no está guardada",
+  "unsaved.text": "Si empiezas una nueva sesión, se pierde. Vuelve para intentarlo de nuevo o descargarla.",
+  "unsaved.start": "Empezar igualmente",
+  "unsaved.back": "Volver a ella",
 
   "end.titleRunning": "¿Paras un momento?",
   "end.titlePaused": "¿Terminar la sesión ahora?",
@@ -244,7 +251,12 @@ I18N_TEXTS.es = {
   "summary.title.short": "Una sesión muy corta",
   "summary.shortNote": "Las sesiones de menos de 1 minuto no se guardan en tu historial.",
   "summary.saveError":
-    "No se pudo guardar esta sesión en tu historial: tu navegador no lo permitió. Puede pasar si el almacenamiento está lleno o los datos del sitio están bloqueados.",
+    "No se pudo guardar esta sesión en tu historial: tu navegador no lo permitió. Puede pasar si el almacenamiento está lleno o los datos del sitio están bloqueados. Sigue aquí: inténtalo de nuevo o descárgala para importarla más tarde en la página del historial.",
+  "summary.retry": "Intentar de nuevo",
+  "summary.download": "Descargar esta sesión",
+  "summary.downloaded":
+    "Descargada. Para añadirla a tu historial, usa «Importar historial» en la página del historial.",
+  "summary.retrySaved": "Guardada en tu historial.",
   "summary.percent": "{percent}% de concen\u00adtración",
   // "many" is only used for large round numbers (1 000 000), so it is the same as "other".
   "summary.logged": {

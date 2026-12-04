@@ -182,7 +182,6 @@ I18N_TEXTS.en = {
   "session.stop": "Stop",
   "session.endSession": "End session",
   "session.pausedTitle": "Paused · ConcenTraining",
-  "session.saveFirstPartFailed": "Couldn't save the first part to your history: your browser didn't allow it.",
 
   // Simple mode's 5 buttons (by level): they answer "How much?", so they're plain and clearly
   // increase. Advanced mode's 7 lengths (in order).
@@ -225,6 +224,14 @@ I18N_TEXTS.en = {
   "restart.lengthTitle": "How long should the new session be?",
   "restart.save": "Save the first {duration} to your history",
   "restart.startNew": "Start new session",
+  "firstPart.title": "Couldn't save the first part",
+  "firstPart.text":
+    "Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the History page. If you start the new session without it, it isn't kept.",
+  "firstPart.download": "Download the first part",
+  "unsaved.title": "Your last session isn't saved yet",
+  "unsaved.text": "Starting a new session drops it. Go back to try again or download it.",
+  "unsaved.start": "Start anyway",
+  "unsaved.back": "Back to it",
 
   "end.titleRunning": "Stop for now?",
   "end.titlePaused": "End this session now?",
@@ -256,7 +263,11 @@ I18N_TEXTS.en = {
   "summary.title.short": "That was quick",
   "summary.shortNote": "Sessions shorter than 1 minute aren't saved to your history.",
   "summary.saveError":
-    "Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this.",
+    "Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the History page.",
+  "summary.retry": "Try again",
+  "summary.download": "Download this session",
+  "summary.downloaded": "Downloaded. To add it to your history, use Import history on the History page.",
+  "summary.retrySaved": "Saved to your history.",
   "summary.percent": "{percent}% focused",
   "summary.logged": { one: "with {count} distraction logged.", other: "with {count} distractions logged." },
   "summary.planned": " ({duration} planned)",

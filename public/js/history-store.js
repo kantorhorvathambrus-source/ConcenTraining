@@ -294,25 +294,18 @@ function writeHistory(history) {
   }
 }
 
-// Adds a finished session to the history, which is kept sorted by start time, newest first (a
-// "Welcome back" save of an older session, or a device clock set back, lands in its place).
-// Over HISTORY_LIMIT the oldest sessions are removed, without a warning.
-// endedBy is worked out from the times ("timer" or "manual") unless it's given: "timer" when the
-// session time (without breaks) reached the planned length.
-// Returns "saved", "exists" (already in the saved history: same start time, nothing is written),
-// "short" (under HISTORY_MIN_MS: not saved on purpose) or "failed" (the browser refused to store it).
-function saveFinishedSession(session, endedBy) {
+// The history entry of a finished session, exactly as saveFinishedSession stores it (and as the
+// summary's "Download this session" writes it into a one-session export file, see app.js). null for a
+// session under HISTORY_MIN_MS. endedBy is worked out from the times ("timer" or "manual") unless it's
+// given: "timer" when the session time (without breaks) reached the planned length.
+function historyEntry(session, endedBy) {
   const { elapsedMs, distractedMs, focusPercent } = sessionFocus(session);
-  if (elapsedMs < HISTORY_MIN_MS) return "short";
-
-  const history = loadHistory();
-  if (history.some((entry) => entry.startedAt === session.startedAt)) return "exists";
-
+  if (elapsedMs < HISTORY_MIN_MS) return null;
   const pauses = cleanPauses(session.pauses);
   // Set when the session started (startSession in app.js). A session that was already running when
   // the app was updated doesn't have it: its offset is worked out from its start time now.
   const utcOffsetMin = isUtcOffset(session.utcOffsetMin) ? session.utcOffsetMin : utcOffsetAt(session.startedAt);
-  history.push({
+  return {
     startedAt: session.startedAt,
     ...(isUtcOffset(utcOffsetMin) && { utcOffsetMin }),
     endedAt: session.endedAt,
@@ -331,7 +324,25 @@ function saveFinishedSession(session, endedBy) {
     distractions: session.distractions.map(withCategory),
     // Only when the session had breaks.
     ...(pauses.length && { pauses }),
-  });
+  };
+}
+
+// Adds a finished session to the history, which is kept sorted by start time, newest first (a
+// "Welcome back" save of an older session, or a device clock set back, lands in its place).
+// Over HISTORY_LIMIT the oldest sessions are removed, without a warning.
+// endedBy: see historyEntry.
+// Returns "saved", "exists" (already in the saved history: same start time, nothing is written),
+// "short" (under HISTORY_MIN_MS: not saved on purpose) or "failed" (the browser refused to store it).
+// Calling it again for the same session after "failed" (the summary's Try again) can never add it
+// twice: once it's in, the answer is "exists".
+function saveFinishedSession(session, endedBy) {
+  const entry = historyEntry(session, endedBy);
+  if (!entry) return "short";
+
+  const history = loadHistory();
+  if (history.some((saved) => saved.startedAt === session.startedAt)) return "exists";
+
+  history.push(entry);
   history.sort((a, b) => b.startedAt - a.startedAt);
   history.length = Math.min(history.length, HISTORY_LIMIT);
   // If it fails the app keeps working, the session just isn't remembered (and the user is told).
@@ -380,9 +391,10 @@ function iosSafariNotInstalled() {
 // moods of sessions in the file are written, newest first like the sessions. capsules: the saved
 // capsules (loadCapsules in js/capsules.js), written as they are. history.js passes both (empty
 // when js/mood.js or js/capsules.js is missing, or their code switch is off), so this file needs
-// neither.
-function buildHistoryExport(moods = new Map(), capsules = []) {
-  const sessions = loadHistory().map((entry) => ({ ...entry, distractions: entry.distractions.map(withCategory) }));
+// neither. entries: the sessions to write, the saved history unless given (the summary's "Download
+// this session" passes its one entry, built from memory, so it works while site data is blocked).
+function buildHistoryExport(moods = new Map(), capsules = [], entries = loadHistory()) {
+  const sessions = entries.map((entry) => ({ ...entry, distractions: entry.distractions.map(withCategory) }));
   return {
     app: EXPORT_APP,
     type: EXPORT_TYPE,
@@ -392,6 +404,20 @@ function buildHistoryExport(moods = new Map(), capsules = []) {
     moods: sessions.filter((entry) => moods.has(entry.startedAt)).map((entry) => ({ startedAt: entry.startedAt, mood: moods.get(entry.startedAt) })),
     capsules,
   };
+}
+
+// Saves an export (buildHistoryExport) as a .json file in the browser's downloads: History's Export
+// and the summary's "Download this session". Nothing is stored or sent: the file is made right here.
+function downloadJson(data, fileName) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // Times are whole milliseconds that JavaScript can hold exactly.

@@ -171,7 +171,6 @@ I18N_TEXTS.id = {
   "session.stop": "Berhenti",
   "session.endSession": "Akhiri sesi",
   "session.pausedTitle": "Dijeda · ConcenTraining",
-  "session.saveFirstPartFailed": "Bagian pertama tidak bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya.",
 
   "distraction.simple.1": "Hampir tidak",
   "distraction.simple.2": "Sedikit",
@@ -210,6 +209,15 @@ I18N_TEXTS.id = {
   "restart.lengthTitle": "Berapa lama sesi barunya?",
   "restart.save": "Simpan {duration} yang sudah berjalan ke riwayat",
   "restart.startNew": "Mulai sesi baru",
+  "firstPart.title": "Bagian pertama tidak bisa disimpan",
+  "firstPart.text":
+    "Browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Coba lagi, atau unduh untuk diimpor nanti di halaman Riwayat. Kalau kamu memulai sesi baru tanpanya, bagian ini tidak disimpan.",
+  "firstPart.download": "Unduh bagian pertama",
+  "unsaved.title": "Sesi terakhirmu belum disimpan",
+  "unsaved.text":
+    "Kalau kamu memulai sesi baru, sesi itu hilang. Kembali untuk mencoba lagi atau mengunduhnya.",
+  "unsaved.start": "Tetap mulai",
+  "unsaved.back": "Kembali ke sesi itu",
 
   "end.titleRunning": "Berhenti dulu?",
   "end.titlePaused": "Akhiri sesi ini sekarang?",
@@ -241,7 +249,12 @@ I18N_TEXTS.id = {
   "summary.title.short": "Singkat sekali",
   "summary.shortNote": "Sesi yang kurang dari 1 menit tidak disimpan ke riwayatmu.",
   "summary.saveError":
-    "Sesi ini tidak bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir.",
+    "Sesi ini tidak bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Sesinya masih ada di sini: coba lagi, atau unduh lalu impor nanti di halaman Riwayat.",
+  "summary.retry": "Coba lagi",
+  "summary.download": "Unduh sesi ini",
+  "summary.downloaded":
+    "Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Riwayat.",
+  "summary.retrySaved": "Tersimpan di riwayatmu.",
   "summary.percent": "{percent}% fokus",
   "summary.logged": { other: "dengan {count} distraksi tercatat." },
   "summary.planned": " (rencana {duration})",

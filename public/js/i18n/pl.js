@@ -174,7 +174,6 @@ I18N_TEXTS.pl = {
   "session.stop": "Stop",
   "session.endSession": "Zakończ sesję",
   "session.pausedTitle": "Wstrzymano · ConcenTraining",
-  "session.saveFirstPartFailed": "Nie udało się zapisać pierwszej części w historii: przeglądarka na to nie pozwoliła.",
 
   // Simple mode's 5 buttons answer "Jak bardzo?", so they're adverbs that clearly increase.
   "distraction.simple.1": "Ledwo",
@@ -216,6 +215,14 @@ I18N_TEXTS.pl = {
   "restart.lengthTitle": "Jak długa ma być nowa sesja?",
   "restart.save": "Zapisz w historii dotychczasowy czas ({duration})",
   "restart.startNew": "Rozpocznij nową sesję",
+  "firstPart.title": "Nie udało się zapisać pierwszej części",
+  "firstPart.text":
+    "Przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny. Spróbuj ponownie albo pobierz ją, aby zaimportować później na stronie historii. Jeśli zaczniesz nową sesję bez niej, nie zostanie zachowana.",
+  "firstPart.download": "Pobierz pierwszą część",
+  "unsaved.title": "Twoja ostatnia sesja nie jest jeszcze zapisana",
+  "unsaved.text": "Jeśli zaczniesz nową sesję, przepadnie. Wróć, aby spróbować ponownie lub ją pobrać.",
+  "unsaved.start": "Zacznij mimo to",
+  "unsaved.back": "Wróć do niej",
 
   "end.titleRunning": "Zatrzymać na chwilę?",
   "end.titlePaused": "Zakończyć sesję teraz?",
@@ -248,7 +255,11 @@ I18N_TEXTS.pl = {
   "summary.title.short": "Szybko poszło",
   "summary.shortNote": "Sesje krótsze niż 1 minuta nie są zapisywane w historii.",
   "summary.saveError":
-    "Nie udało się zapisać tej sesji w historii: przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny.",
+    "Nie udało się zapisać tej sesji w historii: przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny. Sesja nadal tu jest: spróbuj ponownie albo pobierz ją i zaimportuj później na stronie historii.",
+  "summary.retry": "Spróbuj ponownie",
+  "summary.download": "Pobierz tę sesję",
+  "summary.downloaded": "Pobrano. Aby dodać ją do historii, użyj „Importuj historię” na stronie historii.",
+  "summary.retrySaved": "Zapisano w historii.",
   "summary.percent": "{percent}% skupienia",
   // The end of summary.advancedLine / summary.simpleLine.
   "summary.logged": {
