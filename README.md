@@ -1703,6 +1703,9 @@ to history" checkbox was unticked (see above). The page shows:
 - **Current and longest streak:** days with at least one finished session, by the day each session
   started (see [Which day a session counts on](#which-day-a-session-counts-on)).
   The current streak stays alive until today is over, even if you haven't finished a session yet today.
+- **When it goes easiest:** a map of the hours (and the hours of each weekday) when sessions felt
+  easiest, from your own Inner weather marks over the last 12 weeks, never from focus % (see
+  [When it goes easiest](#when-it-goes-easiest)). Directly under the streak cards.
 - **Time per week:** an SVG bar chart of the time spent in sessions (Simple and Advanced) in the
   same 12 weeks as the focus trend, by the week of the day a session counts on. The axis is in minutes while the
   busiest week is under 2 hours, in hours above that. This week's bar is full color, earlier weeks
@@ -2355,7 +2358,7 @@ and never judged, and a mood never changes a result, a number, a message or a ch
 `MOOD_ENABLED` at the top of `public/js/mood.js` is **`true`**. Like plans and time capsules, Inner
 weather is also **always on** on Netlify's test sites (`deploy-preview-…`, `main--…`) and on
 `localhost` / `127.0.0.1` (`MOOD_TEST_SITE`); the code checks `MOOD_ON`, never the switch alone. Set
-to `false`: no setup checkbox, no question on the summary, no icons or section on the history page,
+to `false`: no setup checkbox, no question on the summary, no icons or sections on the history page,
 and `ct_moods_v1` is ignored but kept (nothing reads or writes it, so nothing is dropped), so switching
 it on again brings every mood back.
 
@@ -2363,7 +2366,8 @@ it on again brings every mood back.
 
 The setup checkbox **Ask how it felt at the end** (`moodQuestion` in `ct_prefs_v1`, on by default;
 prefs saved before it existed count as on). Off: the summary doesn't ask. Moods already marked still
-show on the history page.
+show on the history page. The "When it goes easiest" map then shows only while a session of the
+last 12 weeks has a mood (see [When it goes easiest](#when-it-goes-easiest)).
 
 ### The six moods: one scale
 
@@ -2454,6 +2458,69 @@ had `fog`: a saved `fog` is skipped as unknown.
   tapping it again clears the line. The line keeps its height while empty, and the picked day stays
   picked through redraws while it's still one of the 7. The note under it: "How your sessions felt,
   as you marked them after each one."
+- **When it goes easiest:** the ease map directly under the streak cards (see
+  [When it goes easiest](#when-it-goes-easiest)).
+
+### When it goes easiest
+
+A section of the history page, directly under the streak cards, that shows at which hours, and at
+which hours of which weekday, sessions went easiest for the user. It is built **only from the user's
+own Inner weather marks**: never from a measurement, and never mixed with focus %, distractions or
+results ("Best time of day", which is about focus %, stays as it was). The numbers come from
+`moodTimes` in `public/js/mood.js` (one pass over the history, so 5000 sessions stay fast), the
+drawing from `renderEase` in `public/js/history.js`. Nothing new is saved: no new key, no export change.
+
+- **Switch:** `MOOD_TIMES_ENABLED` in `mood.js` (**`true`**). Like the other switches, the test sites
+  and `localhost` keep it on whatever it says (`MOOD_TIMES_ON`), and it only ever shows while Inner
+  weather itself is on (`MOOD_ON`).
+- **When it shows:** while the setup checkbox **Ask how it felt at the end** is on, **or** at least one
+  session of the 12-week window has a mood (so old marks stay visible, like the 7-day strip). Hidden
+  only when the checkbox is off **and** the window has no moods, so nobody is asked to mark moods
+  while they can't. A change of the checkbox in another tab shows at once. Like the rest of the page,
+  it needs at least one session in the history.
+- **Scores:** sunny 5, partly cloudy 4, cloudy 3, drizzle 2, rainy 1, stormy 0 (`MOOD_SCORES`, from
+  the order of `MOOD_IDS`).
+- **Which sessions count:** sessions in the history whose day is in the same 12 weeks as "Time per
+  week" and "Weekly focus" (this week and the 11 before it, weeks start on Monday) and that have a
+  mood in `ct_moods_v1`, matched by `startedAt`. A mood whose session is gone is ignored. Simple and
+  Advanced count the same.
+- **Hour and weekday:** those of the session's **start** on the device's clock then, by the same rule
+  as everything else (`sessionClock`, with `utcOffsetMin`; see
+  [Which day a session counts on](#which-day-a-session-counts-on)). A session that runs over several
+  hours counts only for its start hour: one started at 23:50 counts for 23:00 of its start day.
+- **Ease of a slot:** the sum of its scores ÷ its number of sessions (0 to 5), rounded to one decimal.
+  A slot needs at least 3 sessions (`MIN_SESSIONS_FOR_EASE` in `history.js`); with fewer it shows
+  as "no data".
+- **Colour levels** (one hue, the app's amber; stronger = easier, never red or green), worked out
+  from the rounded number so the colour always matches the number shown: level 1 under 1.5
+  (hardest), 2 from 1.5, 3 from 2.5, 4 from 3.5, 5 from 4.5 (easiest). The tokens are
+  `--color-ease-1` … `--color-ease-5` (see [Design system](#design-system)). **No data** has no fill
+  and a **dashed** outline (`--color-field-border`); a filled square has no outline, so "no data" can
+  never be taken for level 1.
+- **Part A, hours of the day:** 24 squares in 4 rows of 6 (0–5, 6–11, 12–17, 18–23), each with its
+  hour (Intl's hour, as in the language's own time format), at least 44 px at 320 px (2.75rem
+  tall). On a wide screen the six columns stop at 24rem, so the squares stay about 60 px. Above them
+  one headline for the easiest hour with data: "Around 9:00 goes easiest for you: 4.3 / 5 from 7
+  sessions." A tie goes to the hour with more sessions, then the earlier hour. No headline about the
+  hardest hour. Until an hour has 3 sessions the headline's place says "Mark your mood at the end of
+  a few sessions and this map fills in, showing when things go easier."
+- **Part B, weekday × hour:** small rounded squares like a contribution graph. Phone: 7 columns
+  (Monday to Sunday, short names from Intl, narrow names once the section is narrow in rem) × 24
+  rows, cells as wide as their column (at most 2rem tall, at least 1.5rem), hour labels every 3
+  hours, so 320 px needs no sideways scrolling. Wide screens (viewport 720 px or more **and** a
+  section at least 34rem wide, so not at a large text size): 24 hour columns × 7 weekday rows, cells
+  about 20 × 24 px in the 600 px page column. Each square and label has its row and column for both
+  layouts (`--pr`/`--pc` and `--lr`/`--lc`), so one set of buttons serves both.
+- **Tapping:** every square is a button. A tap, or Enter / Space, shows one detail line under its
+  part ("Tuesday 21:00: 4 sessions, 1.8 / 5", "Tuesday 21:00: 2 sessions, needs 3 to count" or
+  "Tuesday 21:00: no data yet"); the other part's line is cleared, so only one shows at a time.
+  Tapping the same square again clears it. The tapped square gets a ring in the text colour. The
+  lines keep their height, so nothing moves; there is no animation.
+- **Legend and note:** "Harder" five squares "Easier", the dashed square "No data", and "From how you
+  marked your sessions, not a measurement."
+- **Accessibility:** colour is never the only information. Each square's accessible name is its
+  detail line, and two visually hidden tables (by hour, and by weekday × hour) give the same numbers
+  to screen readers. Numbers use the language's decimal mark ("4,3" in Hungarian).
 
 ### The mood art (placeholder)
 
@@ -2959,6 +3026,24 @@ sheet's look, the setup screen's chips); the timeline's blocks are `--color-acce
 of `--color-track` and `--color-paused`, and its fills grow with `transform: scaleX()` (no width
 animation).
 
+**The ease map** ("When it goes easiest", see [When it goes easiest](#when-it-goes-easiest)) has five
+levels of one amber hue, stronger = easier, as `--color-ease-1` … `--color-ease-5` (primitives
+`--amber-150/400/600/800/900` by day, `--ember-1` … `--ember-5` by night). "No data" is a dashed
+outline with no fill. The section sits on the page background:
+
+| Level | Light | vs page | Dark | vs page |
+|---|---|---|---|---|
+| 1 (hardest) | `#F3D2AE` | 1.23 | `#5A3C1E` | 1.77 |
+| 2 | `#E09A5E` | 2.02 | `#93592A` | 3.13 |
+| 3 | `#B4541A` (the accent) | 4.28 | `#E8963A` | 7.48 |
+| 4 | `#7F370B` | 7.37 | `#FFBD52` | 10.69 |
+| 5 (easiest) | `#4A2005` | 12.05 | `#FFF2CC` | 15.91 |
+
+Neighbouring levels differ by 1.64 / 2.12 / 1.72 / 1.64 (light) and 1.76 / 2.39 / 1.43 / 1.49
+(dark). The dark level 3 is a little dimmer than the lamp amber, so levels 4 and 5 can stand out
+above it. The hour inside a square of part A is `--color-ease-on-low` on levels 1–2 (espresso / cream)
+and `--color-ease-on-high` on 3–5 (white / dark ink), at least 4.5:1 everywhere.
+
 **Cues that don't rely on colour:** a picked character, mode or editor option gets a ring, a tint and
 a check mark. The five distraction buttons are tinted from yellow to red and also have a band under
 the word that grows from Barely to Completely (yellow can't be told from white by colour alone).
@@ -3252,7 +3337,7 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/avatar.js` | The editor on `avatar.html` |
 | `public/js/plans.js` | Plans: the switch `PLANS_ENABLED` (and `PLANS_ON`, also true on Netlify's test sites and localhost), the block and break presets and limits, the default break, cleaning saved plans (`cleanPlanRows`, `cleanStoredPlan`), the plan builder in step 3 and the segmented timeline (see [Plans](#plans)) |
 | `public/js/capsules.js` | Time capsule data and rules: the switch `CAPSULES_ENABLED` (and `CAPSULES_ON`, also true on Netlify's test sites and localhost), reading and writing `ct_capsules_v1`, the counted session time rule (`countedSessionMs`, `COUNTED_MAX_PER_DAY_MS`), when a capsule is ready, the summary line's check (`announceReadyCapsules`), the ready badge's count (`readyUnopenedCount`, read-only) and the placeholder envelope art (`envelopeArt`). Loaded by `history.html` and `index.html`; uses only `history-store.js` and the i18n files, and touches no DOM when it loads (see [Time capsule](#time-capsule)) |
-| `public/js/mood.js` | Inner weather data and rules: the switch `MOOD_ENABLED` (and `MOOD_ON`, also true on Netlify's test sites and localhost), the mood ids, reading and writing `ct_moods_v1` (`loadMoods`, `setMood`, `removeMood`, dropping moods of sessions no longer in the history), the 7-day strip rule (`weekMoods`) and the placeholder mood art (`moodArt`). Loaded by `index.html` and `history.html`; uses only `history-store.js` and the i18n files, and touches no DOM when it loads (see [Inner weather](#inner-weather)) |
+| `public/js/mood.js` | Inner weather data and rules: the switch `MOOD_ENABLED` (and `MOOD_ON`, also true on Netlify's test sites and localhost), the ease map's switch `MOOD_TIMES_ENABLED` and its numbers (`moodTimes`, see [When it goes easiest](#when-it-goes-easiest)), the mood ids, reading and writing `ct_moods_v1` (`loadMoods`, `setMood`, `removeMood`, dropping moods of sessions no longer in the history), the 7-day strip rule (`weekMoods`) and the placeholder mood art (`moodArt`). Loaded by `index.html` and `history.html`; uses only `history-store.js` and the i18n files, and touches no DOM when it loads (see [Inner weather](#inner-weather)) |
 | `public/js/date-sheet.js` | The day and time sheet: the bottom sheet behind the time capsule's "Pick a day and time" field (month grid starting on Monday, ‹ › months, dimmed days without an allowed minute, the Time row in 15-minute steps, Set; see [The day and time sheet](#the-day-and-time-sheet)). Loaded by `history.html` |
 | `public/js/time-sheet.js` | The custom time sheet: the bottom sheet behind the time capsule's **Custom** chip (Hours and Minutes with − / + and typing, the 15 min – 999 h range, Set; see [The custom time sheet](#the-custom-time-sheet)). Loaded by `history.html` |
 | `public/js/duration-sheet.js` | The duration sheet: the bottom sheet a plan row's length and break buttons open (presets, Custom with −/+ and Set; see [The duration sheet](#the-duration-sheet)) |
@@ -3261,7 +3346,7 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/audio/` | The focus sound recordings (`<id>-v1.m4a`, AAC-LC, CC0 from freesound.org; see [Sound credits](#sound-credits)), downloaded only when needed and cached by `sw.js` |
 | `public/js/app.js` | Running a plan (blocks, planned breaks, the plan's summary), timer, reaction engine, distraction category picker, Undo, Stop and breaks (Take a break / Resume), disabled Advanced lengths, time away card, leave reminder notification, motivation rotation, the picker and card in the distraction buttons' place on landscape phones, end chime, when the focus sound plays (its setup row, Preview and the mute button), screen wake lock and the "screen may turn off" note, summary, How it works card, iPhone Home Screen tip, persistent storage request, one tab at a time (Web Locks), the time capsule summary line and ready badge (`renderCapsuleNote`, `renderHistoryBadges`), the summary's "What was the weather like inside?" question (`renderMoodRow`) |
 | `public/js/history-store.js` | Saving/loading history, focus % and summary result (with their thresholds; `resultOf` also judges a plan's totals), break totals and the "Paused …" line, distraction categories, export/import checks, iPhone/iPad and iPhone Safari checks, the "can this browser save?" test (`storageWorks`) (used by both pages) |
-| `public/js/history.js` | Streaks, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), and Inner weather's 7-day strip and list icons (`renderMoods`) |
+| `public/js/history.js` | Streaks, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), Inner weather's 7-day strip and list icons (`renderMoods`), and the "When it goes easiest" map (`renderEase`) |
 | `netlify/functions/picks.mjs` | `POST /api/picks`: counts one session started with a character |
 | `netlify/functions/stats.mjs` | `GET /api/stats`: popularity + which characters are paid |
 | `netlify/lib/characters.mjs` | The characters whose picks are counted (id + name); a new character must be added here |

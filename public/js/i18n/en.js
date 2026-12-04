@@ -519,6 +519,32 @@ I18N_TEXTS.en = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Last 7 days",
 
+  // ---------- when it goes easiest (history page; moodTimes in js/mood.js, renderEase in history.js) ----------
+  // The ease map: the average of the user's own Inner weather marks (sunny 5 … stormy 0) per hour of
+  // the day and per weekday and hour. Never a measurement and never focus %. {time} is a time from
+  // Intl ("9:00"), {score} a number with one decimal ("4.3"), {when} is ease.dayHour or a time,
+  // {need} the minimum number of sessions (3).
+  "ease.title": "When it goes easiest",
+  "ease.hoursLabel": "Hours of the day",
+  "ease.gridLabel": "Weekday and hour",
+  "ease.best": { one: "Around {time} goes easiest for you: {score}\u00a0/\u00a05 from {count} session.", other: "Around {time} goes easiest for you: {score}\u00a0/\u00a05 from {count} sessions." },
+  "ease.empty": "Mark your mood at the end of a few sessions and this map fills in, showing when things go easier.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} session, {score}\u00a0/\u00a05", other: "{when}: {count} sessions, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} session, needs {need} to count", other: "{when}: {count} sessions, needs {need} to count" },
+  "ease.slotNone": "{when}: no data yet",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} session", other: "{score}\u00a0/\u00a05, {count} sessions" },
+  "ease.cellNeeds": { one: "{count} session, needs {need}", other: "{count} sessions, needs {need}" },
+  "ease.noData": "No data",
+  "ease.harder": "Harder",
+  "ease.easier": "Easier",
+  "ease.note": "From how you marked your sessions, not a measurement.",
+  "ease.tableHours": "Ease by hour of the day (5 = easiest)",
+  "ease.tableGrid": "Ease by weekday and hour (5 = easiest)",
+  "ease.tableHour": "Hour",
+  "ease.tableDay": "Day",
+  "ease.tableEase": "Ease",
+
   // ---------- export / import ----------
   "import.exported": { one: "Exported {count} session.", other: "Exported {count} sessions." },
   "import.exportInvalid": {

@@ -499,6 +499,28 @@ I18N_TEXTS["pt-BR"] = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Últimos 7 dias",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Quando fica mais fácil",
+  "ease.hoursLabel": "Horas do dia",
+  "ease.gridLabel": "Dia da semana e hora",
+  "ease.best": { one: "Por volta das {time} fica mais fácil para você: {score}\u00a0/\u00a05 em {count} sessão.", many: "Por volta das {time} fica mais fácil para você: {score}\u00a0/\u00a05 em {count} sessões.", other: "Por volta das {time} fica mais fácil para você: {score}\u00a0/\u00a05 em {count} sessões." },
+  "ease.empty": "Marque como você se sentiu no fim de algumas sessões e este mapa vai se preenchendo, mostrando quando fica mais fácil.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} sessão, {score}\u00a0/\u00a05", many: "{when}: {count} sessões, {score}\u00a0/\u00a05", other: "{when}: {count} sessões, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} sessão, precisa de {need} para contar", many: "{when}: {count} sessões, precisa de {need} para contar", other: "{when}: {count} sessões, precisa de {need} para contar" },
+  "ease.slotNone": "{when}: ainda sem dados",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} sessão", many: "{score}\u00a0/\u00a05, {count} sessões", other: "{score}\u00a0/\u00a05, {count} sessões" },
+  "ease.cellNeeds": { one: "{count} sessão, precisa de {need}", many: "{count} sessões, precisa de {need}", other: "{count} sessões, precisa de {need}" },
+  "ease.noData": "Sem dados",
+  "ease.harder": "Mais difícil",
+  "ease.easier": "Mais fácil",
+  "ease.note": "Pelo jeito que você marcou suas sessões, não é uma medição.",
+  "ease.tableHours": "Facilidade por hora do dia (5 = mais fácil)",
+  "ease.tableGrid": "Facilidade por dia da semana e hora (5 = mais fácil)",
+  "ease.tableHour": "Hora",
+  "ease.tableDay": "Dia",
+  "ease.tableEase": "Facilidade",
+
   // ---------- export / import ----------
   "import.exported": { one: "{count} sessão exportada.", many: "{count} sessões exportadas.", other: "{count} sessões exportadas." },
   "import.exportInvalid": {

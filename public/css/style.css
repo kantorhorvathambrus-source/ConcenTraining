@@ -79,6 +79,17 @@
   --amber-600: #b4541a;
   --amber-700: #9a4410;
   --amber-950: #2b1a05;
+  /* the ease map ("When it goes easiest"), from hardest to easiest. Light: a pale tint, burnt amber
+     (--amber-600) in the middle, a dark shade. Dark: a dim ember up to the brightest lamp light. */
+  --amber-150: #f3d2ae;
+  --amber-400: #e09a5e;
+  --amber-800: #7f370b;
+  --amber-900: #4a2005;
+  --ember-1: #5a3c1e;
+  --ember-2: #93592a;
+  --ember-3: #e8963a;
+  --ember-4: #ffbd52;
+  --ember-5: #fff2cc;
 
   /* midnight: the dark theme's night sky and its light text */
   --ink-950: #060812;
@@ -164,6 +175,16 @@
   --color-level-3: var(--ramp-3);
   --color-level-4: var(--ramp-4);
   --color-level-5: var(--ramp-5);
+  /* the ease map's five levels, from hardest (1) to easiest (5): one hue, stronger = easier, never
+     red or green. "No data" has no fill, only a dashed --color-field-border outline. The hour inside
+     a square of part A: --color-ease-on-low on levels 1-2, --color-ease-on-high on 3-5 (4.5:1). */
+  --color-ease-1: var(--amber-150);
+  --color-ease-2: var(--amber-400);
+  --color-ease-3: var(--amber-600);
+  --color-ease-4: var(--amber-800);
+  --color-ease-5: var(--amber-900);
+  --color-ease-on-low: var(--espresso-900);
+  --color-ease-on-high: var(--white);
   /* The check mark on what is picked, as an image in the on-accent colour, and in the page colour
      for a mark that sits on the text colour (the editor's personality options). */
   --img-check-on-accent: var(--img-check-white);
@@ -267,6 +288,13 @@
   --color-overlay-soft: color-mix(in srgb, var(--ink-950) 45%, transparent);
   --color-shadow: var(--black);
   --color-paused: var(--midnight-400);
+  --color-ease-1: var(--ember-1);
+  --color-ease-2: var(--ember-2);
+  --color-ease-3: var(--ember-3);
+  --color-ease-4: var(--ember-4);
+  --color-ease-5: var(--ember-5);
+  --color-ease-on-low: var(--cream-100);
+  --color-ease-on-high: var(--amber-950);
   --img-check-on-accent: var(--img-check-amber-950);
   --img-check-on-text: var(--img-check-midnight-900);
   color-scheme: dark;
@@ -311,6 +339,13 @@
     --color-overlay-soft: color-mix(in srgb, var(--ink-950) 45%, transparent);
     --color-shadow: var(--black);
     --color-paused: var(--midnight-400);
+    --color-ease-1: var(--ember-1);
+    --color-ease-2: var(--ember-2);
+    --color-ease-3: var(--ember-3);
+    --color-ease-4: var(--ember-4);
+    --color-ease-5: var(--ember-5);
+    --color-ease-on-low: var(--cream-100);
+    --color-ease-on-high: var(--amber-950);
     --img-check-on-accent: var(--img-check-amber-950);
     --img-check-on-text: var(--img-check-midnight-900);
     color-scheme: dark;
@@ -2986,6 +3021,236 @@ a {
 .mood-day:last-child .mood-day-label {
   color: var(--color-text);
   font-weight: 700;
+}
+
+/* ---------- when it goes easiest (the ease map, renderEase in js/history.js) ---------- */
+
+/* Part A: 24 hour squares, 6 per row (0-5, 6-11, 12-17, 18-23), each at least 44 px wide and tall
+   at 320 px. Part B: weekday x hour. A filled square has no outline; "no data" has no fill and a
+   dashed outline, so it can't be taken for the palest level. */
+.ease-section {
+  container-type: inline-size;
+}
+
+/* max-width: on a wide screen the squares stay square-ish (about 60 px); a phone, or any screen at
+   a large text size, is narrower than 24rem, so it never limits them there. */
+.ease-hours {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 24rem;
+  margin-top: 4px;
+}
+
+.ease-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  background: var(--ease-fill, transparent);
+  color: var(--ease-on, var(--color-text-muted));
+}
+
+.ease-cell[data-level="0"],
+.ease-swatch[data-level="0"] {
+  border: 1.5px dashed var(--color-field-border);
+}
+
+.ease-cell[data-level="1"],
+.ease-swatch[data-level="1"] {
+  --ease-fill: var(--color-ease-1);
+  --ease-on: var(--color-ease-on-low);
+}
+
+.ease-cell[data-level="2"],
+.ease-swatch[data-level="2"] {
+  --ease-fill: var(--color-ease-2);
+  --ease-on: var(--color-ease-on-low);
+}
+
+.ease-cell[data-level="3"],
+.ease-swatch[data-level="3"] {
+  --ease-fill: var(--color-ease-3);
+  --ease-on: var(--color-ease-on-high);
+}
+
+.ease-cell[data-level="4"],
+.ease-swatch[data-level="4"] {
+  --ease-fill: var(--color-ease-4);
+  --ease-on: var(--color-ease-on-high);
+}
+
+.ease-cell[data-level="5"],
+.ease-swatch[data-level="5"] {
+  --ease-fill: var(--color-ease-5);
+  --ease-on: var(--color-ease-on-high);
+}
+
+/* The tapped square: a ring in the text colour with a gap of page colour, above its neighbours
+   (amber would vanish on amber squares). */
+.ease-cell[aria-pressed="true"] {
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-text);
+}
+
+.ease-hours .ease-cell {
+  aspect-ratio: 1;
+  min-height: 2.75rem;
+  max-height: 3.5rem;
+  border-radius: 10px;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ease-cell-hour {
+  pointer-events: none;
+}
+
+/* The detail line under each part: keeps its height while empty, so nothing moves. */
+.ease-line {
+  min-height: 1.4em;
+  margin: 8px 0 14px;
+  font-size: var(--fs-15);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Part B. Every square and label carries its row and column for both layouts (set by history.js):
+   --pr/--pc on a phone (7 weekday columns x 24 hour rows, so 320 px needs no sideways scrolling) and
+   --lr/--lc on a wide screen (24 hour columns x 7 weekday rows, like a contribution graph). Row and
+   column 1 hold the labels. */
+.ease-grid {
+  display: grid;
+  grid-template-columns: max-content repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+}
+
+.ease-grid > * {
+  grid-row: var(--pr);
+  grid-column: var(--pc);
+}
+
+.ease-grid .ease-cell {
+  aspect-ratio: 1;
+  min-height: 1.5rem;
+  max-height: 2rem;
+  border-radius: 4px;
+}
+
+.ease-label {
+  min-width: 0;
+  font-size: var(--fs-12);
+  line-height: 1.2;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ease-label-day {
+  text-align: center;
+  padding-bottom: 2px;
+}
+
+.ease-label-hour {
+  padding-right: 4px;
+  text-align: right;
+}
+
+.ease-day-narrow {
+  display: none;
+}
+
+/* Narrow in rem (a small screen with a large text size): narrow weekday names ("M"). */
+@container (max-width: 17rem) {
+  .ease-day-short {
+    display: none;
+  }
+
+  .ease-day-narrow {
+    display: inline;
+  }
+}
+
+/* Wide screens (720 px and more) whose section is at least 34rem wide (so not at a large text
+   size): the landscape layout, 24 hour columns x 7 weekday rows. */
+@media (min-width: 720px) {
+  @container (min-width: 34rem) {
+    .ease-grid {
+      grid-template-columns: max-content repeat(24, minmax(0, 1fr));
+    }
+
+    .ease-grid > * {
+      grid-row: var(--lr);
+      grid-column: var(--lc);
+    }
+
+    .ease-grid .ease-cell {
+      aspect-ratio: auto;
+      height: 1.5rem;
+      min-height: 1.5rem;
+    }
+
+    .ease-label-day {
+      padding: 0 6px 0 0;
+      text-align: left;
+    }
+
+    .ease-label-hour {
+      padding: 0 0 2px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .ease-day-short {
+      display: inline;
+    }
+
+    .ease-day-narrow {
+      display: none;
+    }
+  }
+}
+
+/* The legend: "Harder" five squares "Easier", and the dashed "No data" square. Wraps as a whole. */
+.ease-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0 0 8px;
+  font-size: var(--fs-13);
+  color: var(--color-text-muted);
+}
+
+.ease-legend-scale,
+.ease-legend-none {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ease-legend-scale > span:first-child {
+  margin-right: 2px;
+}
+
+.ease-legend-scale > span:last-child {
+  margin-left: 2px;
+}
+
+.ease-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  background: var(--ease-fill, transparent);
 }
 
 /* ===== MOOD ART (placeholder, to be replaced by real artwork; see moodArt in js/mood.js).

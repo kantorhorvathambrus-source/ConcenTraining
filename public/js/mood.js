@@ -4,8 +4,9 @@
 // (see "Inner weather" in the README). It records a feeling, not performance: no mood is better than
 // another, and a mood never changes a result, a number, a message or a pose.
 // Loaded by index.html (the question on the summary, drawn by app.js) and history.html (the icon in
-// the session list and the "Inner weather" strip, drawn by history.js), after js/history-store.js.
-// It only relies on history-store.js (HISTORY_KEY, sessionDay) and the i18n files (t), never on
+// the session list, the "Inner weather" strip and the "When it goes easiest" map, drawn by
+// history.js), after js/history-store.js.
+// It only relies on history-store.js (HISTORY_KEY, sessionDay, sessionClock) and the i18n files (t), never on
 // history.js or app.js, and it touches no DOM when it loads.
 //
 // Saved data:
@@ -45,6 +46,13 @@ const MOOD_TEST_SITE = (() => {
 
 // Whether Inner weather is on in this page: every check uses this.
 const MOOD_ON = MOOD_ENABLED || MOOD_TEST_SITE;
+
+// The switch for "When it goes easiest", the ease map on the history page (see "When it goes
+// easiest" in the README). It is true: on in production. Like MOOD_ENABLED, the test sites keep it
+// on whatever it says. It only ever shows while Inner weather itself is on (MOOD_ON). It saves
+// nothing, so switching it off only hides the section.
+const MOOD_TIMES_ENABLED = true;
+const MOOD_TIMES_ON = MOOD_ON && (MOOD_TIMES_ENABLED || MOOD_TEST_SITE);
 
 // "Rainy: it was hard going": a mood's name and meaning, as every screen shows and reads it (the
 // summary's line and buttons, the history page's icons and strip).
@@ -227,6 +235,53 @@ function weekMoods(history, moods, now = new Date()) {
     }
     return { day, mood: best ? best.id : null };
   });
+}
+
+// ---------- when it goes easiest (the ease map) ----------
+
+// Each mood's score, from easiest to hardest: sunny 5, partly 4, cloudy 3, drizzle 2, rain 1,
+// storm 0 (MOOD_IDS is in that order). Only for the ease map: it averages the user's own marks,
+// never a measurement, and never with focus %, distractions or results.
+const MOOD_SCORES = Object.fromEntries(MOOD_IDS.map((id, index) => [id, MOOD_IDS.length - 1 - index]));
+
+// The ease map's numbers, in one pass over the history: { hours, cells, total }.
+//   hours[h]: { count, sum } of the sessions that started in hour h (0-23), any weekday.
+//   cells[d][h]: the same per weekday d (0 = Monday … 6 = Sunday) and hour h.
+//   total: how many sessions counted.
+// A session counts when it has a mood and its day (sessionDay) is fromDay or later (history.js
+// passes the Monday of the first of the 12 weeks the other charts show). Its hour and weekday are
+// those of its START on the device's clock then (sessionClock, the same rule as sessionHour and
+// sessionDay): a session from 23:50 to 00:30 counts for 23:00 of its start day. A mood whose session
+// isn't in the history isn't seen at all (only history entries are looked at). Broken entries count
+// nothing.
+function moodTimes(history, moods, fromDay) {
+  const slot = () => ({ count: 0, sum: 0 });
+  const hours = Array.from({ length: 24 }, slot);
+  const cells = Array.from({ length: 7 }, () => Array.from({ length: 24 }, slot));
+  let total = 0;
+  const from = fromDay.getTime();
+  for (const entry of history) {
+    if (!entry || !Number.isFinite(entry.startedAt)) continue;
+    const id = moods.get(entry.startedAt);
+    if (!id || !(id in MOOD_SCORES)) continue;
+    let hour, weekday;
+    try {
+      if (sessionDay(entry).getTime() < from) continue;
+      const { date, timeZone } = sessionClock(entry);
+      hour = timeZone ? date.getUTCHours() : date.getHours();
+      weekday = ((timeZone ? date.getUTCDay() : date.getDay()) + 6) % 7; // Monday first
+    } catch {
+      continue;
+    }
+    if (!Number.isInteger(hour) || !Number.isInteger(weekday)) continue;
+    const score = MOOD_SCORES[id];
+    hours[hour].count += 1;
+    hours[hour].sum += score;
+    cells[weekday][hour].count += 1;
+    cells[weekday][hour].sum += score;
+    total += 1;
+  }
+  return { hours, cells, total };
 }
 
 // ===== MOOD ART (placeholder, to be replaced by real artwork) =====

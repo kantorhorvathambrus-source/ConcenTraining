@@ -473,6 +473,28 @@ I18N_TEXTS.it = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Ultimi 7 giorni",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Quando va più facile",
+  "ease.hoursLabel": "Ore del giorno",
+  "ease.gridLabel": "Giorno della settimana e ora",
+  "ease.best": { one: "Verso le {time} ti va più facile: {score}\u00a0/\u00a05 su {count} sessione.", many: "Verso le {time} ti va più facile: {score}\u00a0/\u00a05 su {count} sessioni.", other: "Verso le {time} ti va più facile: {score}\u00a0/\u00a05 su {count} sessioni." },
+  "ease.empty": "Segna come ti sei sentito alla fine di qualche sessione e questa mappa si riempirà, mostrando quando va più facile.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} sessione, {score}\u00a0/\u00a05", many: "{when}: {count} sessioni, {score}\u00a0/\u00a05", other: "{when}: {count} sessioni, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} sessione, ne servono {need}", many: "{when}: {count} sessioni, ne servono {need}", other: "{when}: {count} sessioni, ne servono {need}" },
+  "ease.slotNone": "{when}: ancora nessun dato",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} sessione", many: "{score}\u00a0/\u00a05, {count} sessioni", other: "{score}\u00a0/\u00a05, {count} sessioni" },
+  "ease.cellNeeds": { one: "{count} sessione, ne servono {need}", many: "{count} sessioni, ne servono {need}", other: "{count} sessioni, ne servono {need}" },
+  "ease.noData": "Nessun dato",
+  "ease.harder": "Più difficile",
+  "ease.easier": "Più facile",
+  "ease.note": "In base a come hai segnato le tue sessioni, non è una misura.",
+  "ease.tableHours": "Facilità per ora del giorno (5 = più facile)",
+  "ease.tableGrid": "Facilità per giorno della settimana e ora (5 = più facile)",
+  "ease.tableHour": "Ora",
+  "ease.tableDay": "Giorno",
+  "ease.tableEase": "Facilità",
+
   // ---------- export / import ----------
   "import.exported": { one: "{count} sessione esportata.", many: "{count} sessioni esportate.", other: "{count} sessioni esportate." },
   "import.exportInvalid": {
