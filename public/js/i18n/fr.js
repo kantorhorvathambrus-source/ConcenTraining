@@ -347,6 +347,13 @@ I18N_TEXTS.fr = {
   "session.nextBlock": "Ensuite\u202f: bloc {n}/{total}",
   "session.focusChip": "{minutes}\u00a0min de concentration",
   "session.startNow": "Lancer maintenant",
+  "session.rescueLine": {
+    one: "Le bloc {n} n'a pas pu être enregistré.",
+    many: "{count} blocs n'ont pas pu être enregistrés.",
+    other: "{count} blocs n'ont pas pu être enregistrés.",
+  },
+  "session.rescueDownload": "Télécharger",
+  "session.rescueDownloaded": "Téléchargé",
   "session.breakOverTitle": "La pause est finie",
   "session.breakOverText": "Quand tu es de retour, lance le bloc suivant.",
   "session.readyText": "Lance le bloc suivant quand tu veux.",

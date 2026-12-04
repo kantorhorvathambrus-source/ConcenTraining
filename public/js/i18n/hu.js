@@ -326,6 +326,12 @@ I18N_TEXTS.hu = {
   "session.nextBlock": "Következő: {n}/{total}. blokk",
   "session.focusChip": "{minutes} perc fókusz",
   "session.startNow": "Kezdés most",
+  "session.rescueLine": {
+    one: "Egy blokkot nem sikerült menteni.",
+    other: "{count} blokkot nem sikerült menteni.",
+  },
+  "session.rescueDownload": "Letöltés",
+  "session.rescueDownloaded": "Letöltve",
   "session.breakOverTitle": "Lejárt a szünet",
   "session.breakOverText": "Ha visszaértél, indíthatod a következő blokkot.",
   "session.readyText": "Ha készen állsz, indíthatod a következő blokkot.",

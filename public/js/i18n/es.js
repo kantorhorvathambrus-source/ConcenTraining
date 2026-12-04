@@ -345,6 +345,13 @@ I18N_TEXTS.es = {
   "session.nextBlock": "Siguiente: bloque {n}/{total}",
   "session.focusChip": "{minutes} min de concentración",
   "session.startNow": "Empezar ya",
+  "session.rescueLine": {
+    one: "No se pudo guardar el bloque {n}.",
+    many: "No se pudieron guardar {count} bloques.",
+    other: "No se pudieron guardar {count} bloques.",
+  },
+  "session.rescueDownload": "Descargar",
+  "session.rescueDownloaded": "Descargado",
   "session.breakOverTitle": "Se acabó el descanso",
   "session.breakOverText": "Cuando vuelvas, empieza el siguiente bloque.",
   "session.readyText": "Empieza el siguiente bloque cuando quieras.",

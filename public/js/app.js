@@ -2349,7 +2349,7 @@ function enterBreak(fresh) {
   closePicker(false);
   closeUndo(false);
   hideSaveErrorNote();
-  $("#breakRescueStatus").textContent = ""; // "Downloaded…" / "Saved…" of an earlier break
+  breakRescueOn = false; // a new break: its own line (showBreakRescue), if blocks are held
   Object.assign(away, { from: 0, ms: 0, open: false, yes: false, hiddenAt: 0 });
   motivation.phase = null;
   planView.segments = buildTimeline($("#planTimeline"), plan.blocks);
@@ -2360,6 +2360,7 @@ function enterBreak(fresh) {
   if ($("#sessionScreen").hidden) showScreen("sessionScreen");
   else updateWakeLock();
   mountStage(character);
+  fitBreakRescue(); // the character is in place: the rescue line's room is measured with it
   const running = planBreakRunning();
   // The "doing well" pose once as the break starts, then the initial pose (blinks go on).
   if (fresh && running) react("good", 0);
@@ -3709,17 +3710,97 @@ function downloadUnsavedBlocks() {
   downloadJson(buildHistoryExport(new Map(), [], entries), exportFileName("plan", unsavedBlocks.plan.startedAt));
 }
 
-// The line and buttons under the planned break's card, while blocks of this plan are held. Hidden
-// in a block and outside plans (updatePlanView runs on every change between them). The status line
-// under them ("Downloaded…", "Saved…") stays until the next break or block.
+// The line and buttons under the planned break's card: shown when a break starts with blocks of this
+// plan held, and kept (with their place) until that break ends, so nothing jumps when they go (Try
+// again worked: the line says "Saved to your history." and the buttons turn invisible). Hidden in a
+// block and outside plans (updatePlanView runs on every change between them). The summary has the
+// long line and labels; the break screen a short line and "Download", so it fits above the bar.
+let breakRescueOn = false;
+
 function showBreakRescue() {
-  const held = planBreakShown() ? heldBlocks(plan) : [];
-  if (!planBreakShown()) $("#breakRescueStatus").textContent = "";
-  const body = $("#breakRescueBody");
-  body.hidden = !held.length;
-  if (!held.length) return;
-  $("#breakRescueText").textContent = blocksLineText(plan, held);
-  $("#breakDownloadButton").textContent = t("summary.downloadBlocks", { count: held.length });
+  const onBreak = planBreakShown();
+  const held = onBreak ? heldBlocks(plan) : [];
+  const wasOn = breakRescueOn;
+  if (!onBreak) breakRescueOn = false;
+  else if (held.length) breakRescueOn = true;
+  $("#breakRescue").hidden = !breakRescueOn;
+  $("#sessionScreen").classList.toggle("plan-rescue", breakRescueOn);
+  if (breakRescueOn && !wasOn) $("#breakDownloadButton").textContent = t("session.rescueDownload");
+  if (held.length) {
+    const textEl = $("#breakRescueText");
+    textEl.classList.add("error");
+    textEl.textContent = rescueLineText(held);
+    $("#breakRescueActions").classList.remove("is-done");
+  }
+  if (breakRescueOn !== wasOn) fitBreakRescue();
+}
+
+// "Block 1 couldn't be saved." / "2 blocks couldn't be saved.": the break screen's short line.
+function rescueLineText(entries) {
+  const part = plan.parts.find((item) => item.startedAt === entries[0].startedAt);
+  return t("session.rescueLine", { count: entries.length, n: part ? part.block + 1 : 1 });
+}
+
+// Portrait (one column, the bar sticking at the bottom), measured once when the line appears and
+// again only when the width changes (the phone turned), never when the browser's address bar shows
+// or hides, so nothing moves while the break runs. The break card appears at the same moment, so it
+// can be laid out for the line: top-aligned and compact ("rescue-compact": "Next: block 2/2" and the
+// chip on one row). Then:
+// 1. The line and buttons move up into the distraction block's free space, RESCUE_GAP under the
+//    card's text (the block keeps the hidden distraction buttons' height, so the timer above and
+//    everything else stay where they were during the block).
+// 2. The page above the bar keeps exactly its height, so the bar never moves: space the line doesn't
+//    need is added to the bar's margin; height it still needs comes out of it (down to
+//    RESCUE_BAR_MARGIN_MIN).
+// 3. Only if the buttons would still be under the bar (very short screens, long texts), the
+//    character gives up that height, if that's enough (never under RESCUE_IMG_MIN); otherwise the
+//    page scrolls, as with very large text, and its end shows both buttons above the bar.
+// The line's place is kept (min-height) until the break ends. The two-column layouts (landscape,
+// wide) are left alone: the line sits under the bar there. Everything is reset when it goes.
+const RESCUE_GAP = 6; // between the card's text and the line
+const RESCUE_BAR_GAP = 4; // between the buttons and the bar
+const RESCUE_BAR_MARGIN_MIN = 4;
+const RESCUE_IMG_MIN = 64;
+const rescueFit = { width: 0 };
+
+function fitBreakRescue() {
+  const screen = $("#sessionScreen");
+  const rescue = $("#breakRescue");
+  const bar = $(".session-bar");
+  const img = $("#sessionImg");
+  Object.assign(rescue.style, { marginTop: "", minHeight: "" });
+  bar.style.marginTop = "";
+  img.style.height = "";
+  rescueFit.width = window.innerWidth;
+  const portrait = breakRescueOn && !screen.hidden && getComputedStyle($(".session-side")).display === "contents";
+  screen.classList.toggle("rescue-compact", portrait);
+  if (!portrait) return;
+  const docBottom = (el) => el.getBoundingClientRect().bottom + window.scrollY;
+  const textBottom = Math.max(...["#planBreakHeading", "#planBreakText", "#planBreakChip"].map((id) => docBottom($(id))));
+  const box = rescue.getBoundingClientRect();
+  const margin = parseFloat(getComputedStyle(rescue).marginTop) || 0;
+  const lift = box.top + window.scrollY - (textBottom + RESCUE_GAP);
+  const added = box.height + margin - lift; // what the line adds to the page above the bar
+  rescue.style.marginTop = `${margin - lift}px`;
+  rescue.style.minHeight = `${box.height}px`;
+  // Always through the bar's margin: a bottom margin on the line would collapse into it.
+  const barMargin = parseFloat(getComputedStyle(bar).marginTop) || 0;
+  const cut = added > 0 ? Math.min(added, Math.max(0, barMargin - RESCUE_BAR_MARGIN_MIN)) : added;
+  if (cut) bar.style.marginTop = `${barMargin - cut}px`;
+  const missing = Math.ceil(docBottom($("#breakRescueActions")) + RESCUE_BAR_GAP - (window.innerHeight - bar.offsetHeight));
+  if (missing <= 0) return;
+  if (img.offsetHeight - missing >= RESCUE_IMG_MIN) {
+    img.style.height = `${img.offsetHeight - missing}px`;
+    return;
+  }
+  // It can't fit without scrolling (very large text or zoom): the line goes back to its own place
+  // right before the bar, so the end of the page shows it (and both buttons) above the bar.
+  rescue.style.marginTop = "";
+  bar.style.marginTop = "";
+}
+
+function onRescueResize() {
+  if (breakRescueOn && window.innerWidth !== rescueFit.width) fitBreakRescue();
 }
 
 function onBreakRetry() {
@@ -3727,20 +3808,26 @@ function onBreakRetry() {
   if (!count) return;
   retryUnsavedBlocks();
   showBreakRescue();
+  const textEl = $("#breakRescueText");
   if (heldBlocks(plan).length) {
-    setStatus($("#breakRescueText"), blocksLineText(plan, heldBlocks(plan))); // read out again
+    setStatus(textEl, rescueLineText(heldBlocks(plan))); // read out again
     return;
   }
-  setStatus($("#breakRescueStatus"), t("summary.blocksSaved", { count }));
+  textEl.classList.remove("error");
+  setStatus(textEl, t("summary.blocksSaved", { count }));
+  $("#breakRescueActions").classList.add("is-done");
   // The tapped button is gone: focus goes to the next thing to do, without scrolling.
   $("#startNextButton").focus({ preventScroll: true });
 }
 
+// The file is saved; the button says "Downloaded" (same height, so nothing moves) and screen readers
+// hear how to add it ("Downloaded. To add it to your history, use Import history…").
 function onBreakDownload() {
   const count = planBreakShown() ? heldBlocks(plan).length : 0;
   if (!count) return;
   downloadUnsavedBlocks();
-  setStatus($("#breakRescueStatus"), t("summary.blocksDownloaded", { count }));
+  $("#breakDownloadButton").textContent = t("session.rescueDownloaded");
+  announce(t("summary.blocksDownloaded", { count }));
 }
 
 // Try again on the plan's summary. Once none are held it turns into the normal saved summary (the
@@ -4187,6 +4274,7 @@ function init() {
   $("#summaryDownloadButton").addEventListener("click", onSummaryDownload);
   $("#breakRetryButton").addEventListener("click", onBreakRetry);
   $("#breakDownloadButton").addEventListener("click", onBreakDownload);
+  window.addEventListener("resize", onRescueResize);
   $("#firstPartDialog").addEventListener("cancel", (event) => event.preventDefault()); // see rescueFirstPart
   $("#moodQuestionRow").hidden = !moodOn(); // the setup checkbox, only while Inner weather is on
   // The time capsule badge: shown again (a capsule may have become ready meanwhile).

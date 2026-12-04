@@ -353,6 +353,14 @@ I18N_TEXTS.en = {
   "session.nextBlock": "Next: block {n}/{total}",
   "session.focusChip": "{minutes} min focus",
   "session.startNow": "Start now",
+  // A plan's break while blocks couldn't be saved: the short line and the Download button (the plan's
+  // summary uses summary.blocksSaveError and summary.downloadBlocks). n: only in the one-block form.
+  "session.rescueLine": {
+    one: "Block {n} couldn't be saved.",
+    other: "{count} blocks couldn't be saved.",
+  },
+  "session.rescueDownload": "Download",
+  "session.rescueDownloaded": "Downloaded",
   "session.breakOverTitle": "Break's over",
   "session.breakOverText": "When you're back, start the next block.",
   "session.readyText": "Start the next block when you're ready.",

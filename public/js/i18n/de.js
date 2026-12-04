@@ -333,6 +333,12 @@ I18N_TEXTS.de = {
   "session.nextBlock": "Als Nächstes: Block {n}/{total}",
   "session.focusChip": "{minutes}\u00a0Min. Fokus",
   "session.startNow": "Jetzt starten",
+  "session.rescueLine": {
+    one: "Block {n} konnte nicht gespeichert werden.",
+    other: "{count} Blöcke konnten nicht gespeichert werden.",
+  },
+  "session.rescueDownload": "Herunterladen",
+  "session.rescueDownloaded": "Heruntergeladen",
   "session.breakOverTitle": "Die Pause ist vorbei",
   "session.breakOverText": "Wenn du zurück bist, starte den nächsten Block.",
   "session.readyText": "Starte den nächsten Block, sobald du so weit bist.",

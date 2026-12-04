@@ -344,6 +344,13 @@ I18N_TEXTS["pt-BR"] = {
   "session.nextBlock": "Próximo: bloco {n}/{total}",
   "session.focusChip": "{minutes} min de foco",
   "session.startNow": "Começar agora",
+  "session.rescueLine": {
+    one: "Não foi possível salvar o bloco {n}.",
+    many: "Não foi possível salvar {count} blocos.",
+    other: "Não foi possível salvar {count} blocos.",
+  },
+  "session.rescueDownload": "Baixar",
+  "session.rescueDownloaded": "Baixado",
   "session.breakOverTitle": "A pausa acabou",
   "session.breakOverText": "Quando você voltar, comece o próximo bloco.",
   "session.readyText": "Comece o próximo bloco quando quiser.",

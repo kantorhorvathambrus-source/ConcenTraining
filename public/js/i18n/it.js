@@ -327,6 +327,13 @@ I18N_TEXTS.it = {
   "session.nextBlock": "Prossimo: blocco {n}/{total}",
   "session.focusChip": "{minutes}\u00a0min di concentrazione",
   "session.startNow": "Inizia ora",
+  "session.rescueLine": {
+    one: "Impossibile salvare il blocco {n}.",
+    many: "Impossibile salvare {count} blocchi.",
+    other: "Impossibile salvare {count} blocchi.",
+  },
+  "session.rescueDownload": "Scarica",
+  "session.rescueDownloaded": "Scaricato",
   "session.breakOverTitle": "La pausa è finita",
   "session.breakOverText": "Quando sei di nuovo qui, avvia il prossimo blocco.",
   "session.readyText": "Avvia il prossimo blocco quando vuoi.",

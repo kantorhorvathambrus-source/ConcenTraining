@@ -326,6 +326,11 @@ I18N_TEXTS.id = {
   "session.nextBlock": "Berikutnya: blok {n}/{total}",
   "session.focusChip": "Fokus {minutes} mnt",
   "session.startNow": "Mulai sekarang",
+  "session.rescueLine": {
+    other: "{count} blok tidak bisa disimpan.",
+  },
+  "session.rescueDownload": "Unduh",
+  "session.rescueDownloaded": "Sudah diunduh",
   "session.breakOverTitle": "Istirahat sudah selesai",
   "session.breakOverText": "Kalau sudah kembali, mulai blok berikutnya.",
   "session.readyText": "Mulai blok berikutnya kalau sudah siap.",

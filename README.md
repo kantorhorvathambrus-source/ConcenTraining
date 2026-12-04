@@ -1124,13 +1124,29 @@ change to `ct_plan_v1` or to the export format.
   custom character's name and the UTC offset are kept) in a list for this plan. Its part in the plan
   keeps the status `"failed"`, so it still counts in the totals. The plan carries on as usual: its
   break starts and the next block can start. Nothing blocks you mid-plan.
-- **On the break screen**, while any are held: one red line under the break card, "Block 1 isn't saved
-  to your history: your browser didn't allow it. Try again, or download it to import later on the
-  History page." ("2 blocks aren't saved…" for several), with **Try again** and **Download this
-  block** / **Download these blocks**, both for every held block. Under the card, so nothing above it
-  moves; on a portrait phone the page may then scroll a little, on a landscape phone the line and
-  buttons sit under the bar.
-- **On the plan's summary:** the same line and buttons instead of "Couldn't save every block".
+- **On the break screen**, when the break starts with blocks held: one short red line, "Block 1
+  couldn't be saved." ("2 blocks couldn't be saved." for several), with **Try again** and
+  **Download** in one row (compact, but 44px tall), both for every held block. After Download the
+  button says "Downloaded" (screen readers hear "Downloaded. To add it to your history, use Import
+  history on the History page."). After a Try again that worked, the line says "Saved to your
+  history." and the buttons turn invisible but keep their place until the break ends.
+- **Fitting it in portrait without scrolling** (`fitBreakRescue`; checked at 360×640, 390×800 and
+  412×915, Simple and Advanced, light and dark, all 9 languages at 360×640): the break card appears
+  at the same moment, so it's laid out for the line: at the top of the distraction block, with
+  "Next: block 2/2" and the chip on one row. The line and buttons go into the block's free space
+  under it (the block keeps the hidden distraction buttons' height). The page above the bar keeps
+  exactly its height (free space is added to the bar's 24px margin; height it still needs comes out
+  of it, down to 4px), so **the bar, the timer and the character don't move**. Only if the
+  buttons would still be under the bar (very short screens or long texts), the character gives up
+  that height, if that's enough (never under 64px). Otherwise, as with very large text, the page
+  scrolls, and its end shows both buttons above the bar. Measured once when the line appears and
+  again only when the width changes (the phone turned), never when the address bar shows or hides.
+  In the two-column layouts (landscape phones, wide screens) the line and buttons sit under the bar
+  instead, the whole width.
+- **On the plan's summary:** the full line, "Block 1 isn't saved to your history: your browser didn't
+  allow it. Try again, or download it to import later on the History page." ("2 blocks aren't
+  saved…"), with **Try again** and **Download this block** / **Download these blocks**, instead of
+  "Couldn't save every block".
 - **Try again** saves every held block again (`saveHistoryEntry` in `history-store.js`). `"saved"` and
   `"exists"` leave the list and their part becomes `"saved"` / `"exists"` (so the Inner weather
   question includes them; in a running plan `ct_plan_v1` is saved again); `"failed"` ones stay and the
