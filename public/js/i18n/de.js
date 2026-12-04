@@ -247,6 +247,22 @@ I18N_TEXTS.de = {
   "elsewhere.text": "Eine Runde kann immer nur in einem Tab laufen.",
   "elsewhere.continue": "Hier weitermachen",
 
+  "older.title": "Du hast eine nicht beendete Runde",
+  "older.planTitle": "Du hast einen nicht beendeten Plan",
+  "older.endedTitle": "Deine letzte Runde ist zu Ende gegangen, während du weg warst",
+  "older.text": "{name}, {length}, noch {left} übrig.",
+  "older.textPaused": "{name}, {length}, pausiert, noch {left} übrig.",
+  "older.textEnded": "{name}, {length}, {ago} zu Ende gegangen.",
+  "older.textBlock": "{name}, Plan, Block {n} von {total}, noch {left} übrig.",
+  "older.textBlockPaused": "{name}, Plan, Block {n} von {total}, pausiert, noch {left} übrig.",
+  "older.textBlockEnded": "{name}, Plan, Block {n} von {total} ist {ago} zu Ende gegangen.",
+  "older.textBreak": "{name}, Plan, Pause nach Block {n} von {total}, noch {left} übrig.",
+  "older.textNext": "{name}, Plan, als Nächstes Block {n} von {total}.",
+  "older.continue": "Fortsetzen",
+  "older.endAndStart": "Beenden und das Neue starten",
+  "older.show": "Ansehen",
+  "older.startNew": "Das Neue starten",
+
   // ---------- summary ----------
   "summary.title.great": "Starke Runde!",
   "summary.title.okay": "Guter Einsatz!",

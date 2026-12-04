@@ -1545,34 +1545,188 @@ async function onStartClick(fromQuickStart) {
   allowFocusSound(); // and the focus sound, which fades in once the session is on screen
   // A finished session whose save failed is still held here: never dropped without a choice.
   if (stillUnsaved() && !(await confirmDropUnsaved())) return;
-  if (resumeSavedElsewhere()) return;
+  const choice = {
+    character, usePlan, mode: prefs.mode, minutes: prefs.minutes, blocks: usePlan ? expandPlan(setupPlan.rows()) : null,
+  };
+  // An older session or plan is still saved: asked about first (the ragebait warning only comes if
+  // the new one is chosen).
+  if (olderSaved()) {
+    askAboutOlder(choice);
+    return;
+  }
   // After every check that can stop the start, so nobody accepts and then gets an error. While the
   // warning is open nothing else can be tapped (a modal dialog), and another tab may start a
-  // session meanwhile: that's checked again after it.
+  // session meanwhile: that's checked again after it (an accepted warning isn't asked again).
   if (needsRagebaitWarning(character)) {
     if (!(await confirmRagebait(character))) return;
-    if (resumeSavedElsewhere()) return;
+    if (olderSaved()) {
+      askAboutOlder(choice);
+      return;
+    }
   }
   if (!(await takeControl(false))) {
     showElsewhere();
     return;
   }
   if (session || plan) return; // a quick second tap: already started
-  // Here, not in startSession(): Start over and a plan's next block are not a new choice. A plan
-  // counts once, however many blocks it has.
-  countCharacterPick(character);
-  if (usePlan) startPlan(character, prefs.mode, expandPlan(setupPlan.rows()));
-  else startSession(character, prefs.mode, prefs.minutes);
+  startChosen(choice);
 }
 
-// A session (or plan) saved by another tab is never replaced (see "one tab at a time"): it carries
-// on here if its tab was closed, or the notice shows if that tab still runs it. true: that's
-// happening, Start goes no further. Without Web Locks the tabs can't tell, so Start works as it
-// always has.
-function resumeSavedElsewhere() {
-  if (!(locks && (savedRunningSession() || savedActivePlan()))) return false;
-  continueSavedSession(false);
-  return true;
+// The start chosen on the setup screen: { character, usePlan, mode, minutes, blocks }. The character
+// pick is counted here, not in startSession(): Start over and a plan's next block are not a new
+// choice, and neither is Continue it in the question about an older session. A plan counts once,
+// however many blocks it has.
+function startChosen(choice) {
+  countCharacterPick(choice.character);
+  if (choice.usePlan) startPlan(choice.character, choice.mode, choice.blocks);
+  else startSession(choice.character, choice.mode, choice.minutes);
+}
+
+// ---------- an unfinished session at Start (see "One tab at a time" in the README) ----------
+
+// A session (or plan) saved by another tab is never replaced without asking. If its tab still runs
+// it (that tab holds the lock), the notice shows. If its tab was closed, a small question comes
+// first: "You have an unfinished session" (Continue it / End it and start the new one), or for a
+// single session that ran out meanwhile "Your last session ended while you were away" (Show it /
+// Start the new one). Esc / Back is always the first button: nothing ends, nothing starts. Without
+// Web Locks the tabs can't tell, so Start works as it always has (the new session replaces it).
+function olderSaved() {
+  return Boolean(locks && (savedRunningSession() || savedActivePlan()));
+}
+
+// A start chosen while an older session or plan was ended for it: { character, usePlan, mode,
+// minutes, blocks }. Set by "End it and start the new one" (or "Start the new one") while the older
+// one ends the normal way; whatever ends it (finishSession, finishPlan, Discard in "Welcome back")
+// then starts this instead of showing a summary (startPending). In memory only: a reload drops it.
+let pendingStart = null;
+
+// The lock is taken first, so the older one can't be taken over or ended elsewhere while the question
+// is open; a reload frees it again, with nothing ended and nothing started.
+async function askAboutOlder(choice) {
+  const dialog = $("#olderDialog");
+  if (dialog.open) return;
+  if (!(await takeControl(false))) {
+    showElsewhere();
+    return;
+  }
+  if (session || plan || dialog.open) return; // a quick second tap
+  const takeovers = control.takeovers;
+  const savedPlan = savedActivePlan(); // first: it also clears a block that was already finished
+  const saved = savedRunningSession();
+  let answer = "new"; // it ended meanwhile: nothing to ask
+  if (saved || savedPlan) {
+    fillOlderDialog(saved, savedPlan);
+    answer = await ask(dialog);
+    if (control.takeovers !== takeovers) return; // another tab's Continue here took it (loseControl)
+  }
+  if (answer !== "new") {
+    if (resumeSavedSession()) return; // exactly as a reload would, time away card and all
+    releaseControl();
+    renderCharacterList();
+    showScreen("setupScreen");
+    return;
+  }
+  if (needsRagebaitWarning(choice.character)) {
+    const accepted = await confirmRagebait(choice.character);
+    if (control.takeovers !== takeovers) return;
+    if (!accepted) {
+      releaseControl(); // nothing was ended: the older one is still saved
+      return;
+    }
+  }
+  endOlderThenStart(choice);
+}
+
+// The question's texts. "12 min left" is the session time still to go, rounded up to whole minutes
+// (the clock went on after its tab was closed, unless it's paused); a custom character shows the
+// name the session stored, also when it was deleted (sessionCharacter).
+function fillOlderDialog(saved, savedPlan) {
+  const now = Date.now();
+  const min = (ms) => t("time.min", { minutes: Math.max(1, Math.ceil(ms / MIN)) });
+  const ranOut = saved && !saved.pausedAt && now >= effectiveEnd(saved);
+  const ended = ranOut && !savedPlan; // a plan whose block ran out goes on: it's still unfinished
+  let text;
+  if (savedPlan) {
+    const name = sessionCharacter(savedPlan).name;
+    const total = savedPlan.blocks.length;
+    const n = savedPlan.index + 1;
+    if (!saved) {
+      const breakLeft = planBreakEnd(savedPlan) - now;
+      text = breakLeft > 0
+        ? t("older.textBreak", { name, n: savedPlan.index, total, left: min(breakLeft) })
+        : t("older.textNext", { name, n, total });
+    } else if (ranOut) {
+      text = t("older.textBlockEnded", { name, n, total, ago: formatTimeAgo(now - effectiveEnd(saved)) });
+    } else {
+      const left = min(savedDurationMs(saved) - activeElapsed(saved, now));
+      text = t(saved.pausedAt ? "older.textBlockPaused" : "older.textBlock", { name, n, total, left });
+    }
+  } else {
+    const name = sessionCharacter(saved).name;
+    const length = t("time.min", { minutes: Math.round(savedDurationMs(saved) / MIN) });
+    if (ended) {
+      text = t("older.textEnded", { name, length, ago: formatTimeAgo(now - effectiveEnd(saved)) });
+    } else {
+      const left = min(savedDurationMs(saved) - activeElapsed(saved, now));
+      text = t(saved.pausedAt ? "older.textPaused" : "older.text", { name, length, left });
+    }
+  }
+  $("#olderTitle").textContent = t(ended ? "older.endedTitle" : savedPlan ? "older.planTitle" : "older.title");
+  $("#olderText").textContent = text;
+  $("#olderContinueButton").textContent = t(ended ? "older.show" : "older.continue");
+  $("#olderNewButton").textContent = t(ended ? "older.startNew" : "older.endAndStart");
+}
+
+// "End it and start the new one" (or "Start the new one"), with the lock held: the older one ends the
+// normal way, then the chosen start follows (startPending).
+// - A running session ends when its tab went away (leftAt), or now if that isn't known; a paused one
+//   where its break started. It's saved if it counts (1 minute or more), as with End session.
+// - One that ran out meanwhile gets the questions it gets today first ("Welcome back" after 30
+//   minutes, the time away card), then it's saved (or discarded) once, as always.
+// - A plan ends like End plan: its running block as above, then the plan is over (afterPlanBlock).
+function endOlderThenStart(choice) {
+  pendingStart = choice;
+  if (!loadSavedSession()) {
+    startPending(false);
+    return;
+  }
+  if (!session) {
+    finishPlan(); // a plan in its break, or with its break over
+    return;
+  }
+  if (!session.pausedAt && Date.now() >= effectiveEnd(session)) {
+    onTimerRanOut(false);
+    return;
+  }
+  const now = Date.now();
+  const left = session.leftAt;
+  const endedAt = session.pausedAt || (Number.isFinite(left) && left >= session.startedAt && left < now ? left : now);
+  finishSession(endedAt, true, true);
+}
+
+// The older one is over (saved, discarded, or its save failed), and this tab still holds the lock:
+// the new start takes it over, so no other tab can start in between. failed: it (or a block of the
+// plan) couldn't be saved: "Your last session isn't saved yet" comes first (confirmDropUnsaved), with
+// the lock freed, as on any setup screen; "Back to it" shows its summary with Try again and Download
+// instead of starting the new one.
+async function startPending(failed) {
+  const choice = pendingStart;
+  pendingStart = null;
+  session = null; // a failed one is held in unsaved (or unsavedBlocks)
+  plan = null;
+  if (failed || !choice) {
+    releaseControl();
+    if (!choice) return;
+    renderCharacterList();
+    showScreen("setupScreen");
+    if (!(await confirmDropUnsaved())) return;
+  }
+  if (!(await takeControl(false))) {
+    showElsewhere();
+    return;
+  }
+  if (session || plan) return;
+  startChosen(choice);
 }
 
 // The ragebait warning shows on Start (and Quick start) until it's accepted for that character:
@@ -2313,7 +2467,8 @@ function afterPlanBlock(status, endPlan) {
   updateFocusSound(); // the planned break (or the plan's summary): fades out
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   document.title = PAGE_TITLE;
-  if (endPlan || plan.index >= plan.blocks.length - 1) {
+  // A new start waits for this plan to end (endOlderThenStart): it ends like End plan.
+  if (endPlan || pendingStart || plan.index >= plan.blocks.length - 1) {
     finishPlan();
     return;
   }
@@ -2539,9 +2694,15 @@ function finishPlan() {
   session = null;
   remove(PLAN_KEY);
   remove(SESSION_KEY);
-  releaseControl();
+  if (!pendingStart) releaseControl(); // a new start keeps it (startPending)
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   document.title = PAGE_TITLE;
+  // Ended for a new start (endOlderThenStart): that starts instead of the summary, unless a block
+  // couldn't be saved ("Your last plan isn't fully saved yet" first).
+  if (pendingStart) {
+    startPending(heldBlocks(done).length > 0);
+    return;
+  }
   const counted = done.parts.filter((part) => COUNTED_PARTS.includes(part.status));
   if (!counted.length && !done.parts.some((part) => part.status === "short")) {
     renderCharacterList();
@@ -2735,7 +2896,9 @@ const locks = (() => {
   }
 })();
 // hold: { release } while this tab holds the lock. pending: an unanswered request (see takeControl).
-const control = { hold: null, pending: null };
+// takeovers: how often another tab took the session over from this one (loseControl), so a question
+// that was open then can tell its answer no longer counts.
+const control = { hold: null, pending: null, takeovers: 0 };
 
 // The session saved in ct_session_v1, if one is running (or ran out without being saved yet).
 function savedRunningSession() {
@@ -2800,6 +2963,8 @@ function releaseControl() {
 // Another tab took the session over. Everything here stops, and session is dropped before the
 // dialogs close, so nothing that waits on them (or on a timer) saves anything more.
 function loseControl() {
+  control.takeovers++;
+  pendingStart = null; // a start that waited for an older session to end: the other tab has it now
   clearInterval(tickTimer);
   cancelLeaveReminder();
   stopStage();
@@ -2819,19 +2984,41 @@ function loseControl() {
 // this tab) counts like a normal return, so 15 s or more away asks the time away card, here only.
 // Returns false if there's no running session any more (it ended in the meantime).
 function resumeSavedSession() {
+  if (!loadSavedSession()) return false;
+  if (!session) {
+    enterBreak(false); // a plan in its break, or with its break over (no sound now)
+    return true;
+  }
+  // A paused session never runs out: it always comes back paused, however long the break.
+  if (!session.pausedAt && Date.now() >= effectiveEnd(session)) {
+    onTimerRanOut(false);
+  } else {
+    enterSession();
+    onVisibilityChange(); // a leave time saved before the reload counts like a normal return
+    askPendingRestart(); // the page was reloaded before the continue/restart question was answered
+  }
+  return true;
+}
+
+// A saved session's length, as it's picked up: a length outside MIN_MINUTES–MAX_MINUTES (or not in
+// whole minutes) becomes the nearest whole minute inside the limits.
+function savedDurationMs(s) {
+  const minutes = Number.isFinite(s.durationMs) ? Math.round(s.durationMs / MIN) : DEFAULT_MINUTES;
+  return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, minutes)) * MIN;
+}
+
+// Puts the saved plan and session into plan and session (this tab holds the lock), without showing
+// anything: for a resume, and for ending an older one at Start (endOlderThenStart). false: there's
+// no running session or plan any more.
+function loadSavedSession() {
   const savedPlan = savedActivePlan(); // first: it also clears a block that was already finished
   const saved = savedRunningSession();
   if (!saved && !savedPlan) return false;
   plan = savedPlan;
-  if (!saved) {
-    enterBreak(false); // a plan in its break, or with its break over (no sound now)
-    return true;
-  }
+  if (!saved) return true; // a plan in its break: no session
   session = saved;
-  // A length outside MIN_MINUTES–MAX_MINUTES (or not in whole minutes) becomes the nearest whole
-  // minute inside the limits, once (it's saved right below), so the session goes on as usual.
-  const minutes = Number.isFinite(session.durationMs) ? Math.round(session.durationMs / MIN) : DEFAULT_MINUTES;
-  session.durationMs = Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, minutes)) * MIN;
+  // Corrected once (it's saved right below), so the session goes on as usual.
+  session.durationMs = savedDurationMs(session);
   // A session saved before personalities came from the character can hold any
   // style: it continues (and goes into the history) with the character's own.
   // A custom character that still exists keeps its current name.
@@ -2840,14 +3027,6 @@ function resumeSavedSession() {
   if (character.custom && !character.ghost) session.characterName = character.name;
   if (session.pausedAt) delete session.leftAt; // nothing is measured while paused
   save(SESSION_KEY, session);
-  // A paused session never runs out: it always comes back paused, however long the break.
-  if (!saved.pausedAt && Date.now() >= effectiveEnd(saved)) {
-    onTimerRanOut(false);
-  } else {
-    enterSession();
-    onVisibilityChange(); // a leave time saved before the reload counts like a normal return
-    askPendingRestart(); // the page was reloaded before the continue/restart question was answered
-  }
   return true;
 }
 
@@ -2908,9 +3087,10 @@ function showElsewhereByItself() {
   showElsewhere();
 }
 
-// Back on the setup screen after the notice (the session ended in the other tab): the scroll
-// position and focus it had before the notice replaced it by itself. Nothing else needs restoring:
-// the choices live in this tab's prefs and the setup screen's fields, which the notice leaves alone.
+// Back on the setup screen after the notice (the session ended in the other tab, or no tab runs it
+// any more): the scroll position and focus it had before the notice replaced it by itself. Nothing
+// else needs restoring: the choices live in this tab's prefs and the setup screen's fields, which the
+// notice leaves alone.
 function restoreSetupView() {
   const saved = setupView.saved;
   setupView.saved = null;
@@ -2922,9 +3102,10 @@ function restoreSetupView() {
   if (target && target.isConnected) target.focus({ preventScroll: true });
 }
 
-// The notice replaced the setup screen by itself and is still shown, with no answer pending here.
-function elsewhereByItself() {
-  return Boolean(setupView.saved && !$("#elsewhereScreen").hidden && !control.hold && !control.pending);
+// The notice is shown (by itself, after Start, at start-up or after another tab's Continue here),
+// with no answer pending here.
+function elsewhereShown() {
+  return !$("#elsewhereScreen").hidden && !control.hold && !control.pending;
 }
 
 // The setup screen comes back as it was before the notice.
@@ -2934,40 +3115,61 @@ function backToSetup() {
   restoreSetupView();
 }
 
-// The page is shown again (another tab or app, or the back/forward cache). Android can freeze a
-// tab in the background, so it may have missed the storage event of a session started elsewhere.
-// The saved session alone isn't enough here: its tab may have been closed meanwhile, and then
-// Start resumes it, as before. So it only switches if another tab holds the lock (this one doesn't).
-// The other way round too: a notice shown by itself goes back to the setup screen when no tab
-// holds the lock any more. Closing a tab saves its session one last time (the leave time), so the
-// notice can come up in the very moment that tab goes away, and no storage event follows.
-async function checkSessionElsewhere() {
-  if (document.hidden || !locks || (!canShowElsewhere() && !elsewhereByItself())) return;
+// Asks the browser whether another tab holds the lock (this one never does here) and follows it: the
+// setup screen switches to the notice if one does, and the notice goes back to the setup screen if
+// none does any more. The saved session alone isn't enough: its tab may have been closed, and then
+// Start asks about it (askAboutOlder). visibleOnly: nothing changes if the page was hidden meanwhile.
+async function followSessionLock(visibleOnly) {
+  if (!locks || (!canShowElsewhere() && !elsewhereShown())) return;
   let held = [];
   try {
     ({ held } = await locks.query());
   } catch {
     return;
   }
-  if (document.hidden) return;
+  if (visibleOnly && document.hidden) return;
   const heldElsewhere = held.some((lock) => lock.name === SESSION_LOCK);
   // Checked again: something may have changed while the browser answered.
   if (heldElsewhere && canShowElsewhere()) showElsewhereByItself();
-  else if (!heldElsewhere && elsewhereByItself()) backToSetup();
+  else if (!heldElsewhere && elsewhereShown()) backToSetup();
+}
+
+// The page is shown again (another tab or app, or the back/forward cache). Android can freeze a
+// tab in the background, so it may have missed the storage event of a session started elsewhere,
+// or of a tab that was closed.
+function checkSessionElsewhere() {
+  if (!document.hidden) followSessionLock(true);
+}
+
+// How long after a storage event the lock is asked about (again): closing a tab saves its session
+// one last time (the leave time), and the lock is freed only a moment after that save.
+const LOCK_RECHECK_MS = 1000;
+let lockRecheckTimer = 0;
+
+// A storage event while the notice could come or go: the notice shows only if a tab still holds the
+// lock a second later, so a tab that's closing doesn't bring it up (not even for a moment). A notice
+// that's shown goes as soon as no tab holds the lock, asked now and again a second later.
+function followSessionLockSoon() {
+  clearTimeout(lockRecheckTimer);
+  if (elsewhereShown()) followSessionLock(false);
+  lockRecheckTimer = setTimeout(() => followSessionLock(false), LOCK_RECHECK_MS);
 }
 
 // "storage" only fires in the other tabs of the site, never in the one that saved. Every save of
 // the running session fires it (each distraction, each leave), so both cases only act once:
-// a session started in another tab replaces the setup screen with the notice, and the notice goes
-// when the session ends there (finished or discarded), bringing the setup screen back as it was.
+// a session started in another tab replaces the setup screen with the notice (once that tab holds
+// the lock, see followSessionLockSoon), and the notice goes when the session ends there (finished or
+// discarded) or no tab runs it any more, bringing the setup screen back as it was.
 // A plan's progress (ct_plan_v1) counts the same: during its breaks no session is saved.
+// Without Web Locks the notice never shows, so nothing happens here.
 function onStorage(event) {
   if (event.key !== SESSION_KEY && event.key !== PLAN_KEY && event.key !== null) return; // null: all storage was cleared
-  if (canShowElsewhere()) {
-    showElsewhereByItself();
+  const running = savedRunningSession() || savedActivePlan();
+  if (locks && (canShowElsewhere() || (elsewhereShown() && running))) {
+    followSessionLockSoon();
     return;
   }
-  if ($("#elsewhereScreen").hidden || savedRunningSession() || savedActivePlan()) return;
+  if ($("#elsewhereScreen").hidden || running) return;
   backToSetup();
 }
 
@@ -3250,9 +3452,15 @@ function finishSession(endedAt, keep = true, endPlan = false) {
   unsaved = saved === "failed" ? { session, endedBy: undefined } : null;
   if (unsaved) keepFinishedCopy(session);
   else remove(SESSION_KEY);
-  releaseControl();
+  if (!pendingStart) releaseControl(); // a new start keeps it (startPending)
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   document.title = PAGE_TITLE;
+  // Ended for a new start (endOlderThenStart): that starts instead of the summary, unless the save
+  // failed ("Your last session isn't saved yet" first).
+  if (pendingStart) {
+    startPending(Boolean(unsaved));
+    return;
+  }
   if (!keep) {
     session = null;
     renderCharacterList();
@@ -3323,9 +3531,10 @@ async function askSaveLateSession(endedAt) {
     afterPlanBlock("discarded", false); // the plan goes on: its break started when the block ended
   } else {
     remove(SESSION_KEY);
-    releaseControl();
     session = null;
     renderCharacterList();
+    if (pendingStart) startPending(false); // discarded for a new start (endOlderThenStart)
+    else releaseControl();
   }
 }
 

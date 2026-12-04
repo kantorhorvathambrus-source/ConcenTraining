@@ -237,6 +237,22 @@ I18N_TEXTS.it = {
   "elsewhere.text": "Una sessione può essere attiva in una sola scheda alla volta.",
   "elsewhere.continue": "Continua qui",
 
+  "older.title": "Hai una sessione non finita",
+  "older.planTitle": "Hai un piano non finito",
+  "older.endedTitle": "La tua ultima sessione è finita mentre eri via",
+  "older.text": "{name}, {length}, mancano {left}.",
+  "older.textPaused": "{name}, {length}, in pausa, mancano {left}.",
+  "older.textEnded": "{name}, {length}, finita {ago}.",
+  "older.textBlock": "{name}, piano, blocco {n} di {total}, mancano {left}.",
+  "older.textBlockPaused": "{name}, piano, blocco {n} di {total}, in pausa, mancano {left}.",
+  "older.textBlockEnded": "{name}, piano, il blocco {n} di {total} è finito {ago}.",
+  "older.textBreak": "{name}, piano, pausa dopo il blocco {n} di {total}, mancano {left}.",
+  "older.textNext": "{name}, piano, ora tocca al blocco {n} di {total}.",
+  "older.continue": "Continua",
+  "older.endAndStart": "Chiudi e avvia la nuova scelta",
+  "older.show": "Vedi",
+  "older.startNew": "Avvia la nuova scelta",
+
   // ---------- summary ----------
   "summary.title.great": "Ottima sessione!",
   "summary.title.okay": "Bell'impegno!",

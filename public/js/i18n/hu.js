@@ -240,6 +240,22 @@ I18N_TEXTS.hu = {
   "elsewhere.text": "Egyszerre csak egy lapon futhat munkamenet.",
   "elsewhere.continue": "Folytatás itt",
 
+  "older.title": "Van egy befejezetlen munkameneted",
+  "older.planTitle": "Van egy befejezetlen terved",
+  "older.endedTitle": "Az előző munkameneted véget ért, amíg távol voltál",
+  "older.text": "{name}, {length}, még {left}.",
+  "older.textPaused": "{name}, {length}, szüneteltetve, még {left}.",
+  "older.textEnded": "{name}, {length}, {ago} ért véget.",
+  "older.textBlock": "{name}, terv, {n}/{total}. blokk, még {left}.",
+  "older.textBlockPaused": "{name}, terv, {n}/{total}. blokk, szüneteltetve, még {left}.",
+  "older.textBlockEnded": "{name}, terv, {n}/{total}. blokk, {ago} ért véget.",
+  "older.textBreak": "{name}, terv, szünet ({n}/{total}. blokk után), még {left}.",
+  "older.textNext": "{name}, terv, a következő: {n}/{total}. blokk.",
+  "older.continue": "Folytatom",
+  "older.endAndStart": "Befejezem, és indítom az újat",
+  "older.show": "Megnézem",
+  "older.startNew": "Indítom az újat",
+
   // ---------- summary ----------
   "summary.title.great": "Szép munka!",
   "summary.title.okay": "Jó próbálkozás!",

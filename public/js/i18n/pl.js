@@ -250,6 +250,22 @@ I18N_TEXTS.pl = {
   "elsewhere.text": "Sesja może działać tylko w jednej karcie naraz.",
   "elsewhere.continue": "Kontynuuj tutaj",
 
+  "older.title": "Masz niedokończoną sesję",
+  "older.planTitle": "Masz niedokończony plan",
+  "older.endedTitle": "Twoja ostatnia sesja zakończyła się, gdy cię nie było",
+  "older.text": "{name}, {length}, zostało {left}.",
+  "older.textPaused": "{name}, {length}, wstrzymana, zostało {left}.",
+  "older.textEnded": "{name}, {length}, zakończona {ago}.",
+  "older.textBlock": "{name}, plan, blok {n} z {total}, zostało {left}.",
+  "older.textBlockPaused": "{name}, plan, blok {n} z {total}, wstrzymany, zostało {left}.",
+  "older.textBlockEnded": "{name}, plan, blok {n} z {total} zakończył się {ago}.",
+  "older.textBreak": "{name}, plan, przerwa po bloku {n} z {total}, zostało {left}.",
+  "older.textNext": "{name}, plan, następny blok: {n} z {total}.",
+  "older.continue": "Kontynuuj",
+  "older.endAndStart": "Zakończ i zacznij nowe",
+  "older.show": "Pokaż",
+  "older.startNew": "Zacznij nowe",
+
   // ---------- summary ----------
   "summary.title.great": "Świetna sesja!",
   "summary.title.okay": "Nieźle poszło!",

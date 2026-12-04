@@ -246,6 +246,22 @@ I18N_TEXTS.es = {
   "elsewhere.text": "Solo una pestaña puede tener una sesión en marcha a la vez.",
   "elsewhere.continue": "Seguir aquí",
 
+  "older.title": "Tienes una sesión sin terminar",
+  "older.planTitle": "Tienes un plan sin terminar",
+  "older.endedTitle": "Tu última sesión terminó mientras no estabas",
+  "older.text": "{name}, {length}, quedan {left}.",
+  "older.textPaused": "{name}, {length}, en pausa, quedan {left}.",
+  "older.textEnded": "{name}, {length}, terminó {ago}.",
+  "older.textBlock": "{name}, plan, bloque {n} de {total}, quedan {left}.",
+  "older.textBlockPaused": "{name}, plan, bloque {n} de {total}, en pausa, quedan {left}.",
+  "older.textBlockEnded": "{name}, plan, el bloque {n} de {total} terminó {ago}.",
+  "older.textBreak": "{name}, plan, descanso tras el bloque {n} de {total}, quedan {left}.",
+  "older.textNext": "{name}, plan, sigue el bloque {n} de {total}.",
+  "older.continue": "Continuar",
+  "older.endAndStart": "Terminar y empezar lo nuevo",
+  "older.show": "Verla",
+  "older.startNew": "Empezar lo nuevo",
+
   // ---------- summary ----------
   "summary.title.great": "¡Gran sesión!",
   "summary.title.okay": "¡Buen esfuerzo!",

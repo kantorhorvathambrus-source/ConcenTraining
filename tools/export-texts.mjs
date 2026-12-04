@@ -134,7 +134,7 @@ function sectionOf(key, notes) {
     return "characters"; // character.<id>.name / .tagline
   }
   if (["session", "distraction", "category", "announce", "motivation", "notification"].includes(area)) return "session";
-  if (["restart", "firstPart", "unsaved", "end", "away", "late", "elsewhere"].includes(area)) return "dialogs";
+  if (["restart", "firstPart", "unsaved", "end", "away", "late", "elsewhere", "older"].includes(area)) return "dialogs";
   if (["summary", "pauses"].includes(area)) return "summary";
   if (["history", "dayPart"].includes(area)) return "history";
   if (["capsule", "dateSheet", "timeSheet"].includes(area)) return "capsule";

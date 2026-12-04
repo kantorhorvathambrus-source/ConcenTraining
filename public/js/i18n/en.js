@@ -258,6 +258,22 @@ I18N_TEXTS.en = {
   "elsewhere.text": "Only one tab can run a session at a time.",
   "elsewhere.continue": "Continue here",
 
+  "older.title": "You have an unfinished session",
+  "older.planTitle": "You have an unfinished plan",
+  "older.endedTitle": "Your last session ended while you were away",
+  "older.text": "{name}, {length}, {left} left.",
+  "older.textPaused": "{name}, {length}, paused, {left} left.",
+  "older.textEnded": "{name}, {length}, ended {ago}.",
+  "older.textBlock": "{name}, plan, block {n} of {total}, {left} left.",
+  "older.textBlockPaused": "{name}, plan, block {n} of {total}, paused, {left} left.",
+  "older.textBlockEnded": "{name}, plan, block {n} of {total} ended {ago}.",
+  "older.textBreak": "{name}, plan, break after block {n} of {total}, {left} left.",
+  "older.textNext": "{name}, plan, block {n} of {total} is next.",
+  "older.continue": "Continue it",
+  "older.endAndStart": "End it and start the new one",
+  "older.show": "Show it",
+  "older.startNew": "Start the new one",
+
   // ---------- summary ----------
   "summary.title.great": "Great session!",
   "summary.title.okay": "Good effort!",
