@@ -1748,9 +1748,10 @@ a:focus-visible {
 }
 
 /* A planned break while blocks of the plan couldn't be saved (showBreakRescue in app.js): one short
-   line and Try again / Download in one row, under the break card, so nothing above them moves.
-   Compact, so the character gives up as little height as possible (fitBreakRescue: only what's
-   missing for both buttons to sit above the bar). The buttons keep the 44px tap height. */
+   line and Try again / Download in one row (one under the other with large text), under the break
+   card, so nothing above them moves. Compact, so the character gives up as little height as
+   possible (fitBreakRescue: only what's missing for both buttons to sit above the bar). The buttons
+   keep the 44px tap height. */
 /* Positioned and above: fitBreakRescue moves it up over the distraction block, where the break card
    (absolute, over the whole block) would otherwise sit on top of the buttons and take their taps. */
 .break-rescue {
@@ -1770,15 +1771,20 @@ a:focus-visible {
   margin: 0;
 }
 
+/* Side by side, equal halves. A button is never narrower than its longest word (min-content), so
+   when both can't fit (large text, a browser without container queries) the row wraps instead of a
+   label sticking out. At 100% both always fit, so nothing changes there. With large text they stack
+   (the ct-page container block, "large text"). */
 .break-rescue-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 4px;
 }
 
 .break-rescue-actions > .btn {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: min-content;
   min-height: 44px;
   padding: 8px 12px;
   font-size: var(--fs-14);
@@ -5062,6 +5068,15 @@ dialog {
 
   .quick-start-btn {
     flex: 1 1 100%;
+  }
+
+  /* A planned break's Try again / Download (blocks that couldn't be saved): one under the other,
+     each the whole width, with 8px side padding (was 12px), so "Heruntergeladen" fits inside a
+     full-width button even at 200% page zoom on a 320px phone. */
+  .break-rescue-actions > .btn {
+    flex: 1 1 100%;
+    padding-left: 8px;
+    padding-right: 8px;
   }
 
   /* Distraction buttons and categories: as many per row as fit their longest word. */
