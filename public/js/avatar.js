@@ -621,7 +621,11 @@ function onNameInput() {
 function showSaveError(message) {
   const error = $("#saveError");
   error.textContent = "";
-  error.textContent = message; // set again, so a screen reader reads it on every failed Save
+  // Set again, so a screen reader reads it on every failed Save. The strict case (older unreadable
+  // data in the way, see customSaveFailedText) gets a link to the History page, in a new tab so
+  // nothing typed here is lost.
+  if (message && message === CUSTOM_TEXTS.copyInTheWay) showWithHistoryLink(error, message, t("save.openHistory"));
+  else error.textContent = message;
   error.hidden = !message;
 }
 
@@ -633,7 +637,7 @@ function showSaveError(message) {
 // restart the 10 minutes. A changed personality asks the ragebait warning again on the next Start
 // (forgetRagebaitAcceptance). Returns "" or the error to show.
 function writeEdit(withLook) {
-  if (!storageWorks()) return CUSTOM_TEXTS.saveFailed;
+  if (!storageWorks()) return customSaveFailedText();
   const list = loadCustomCharacters().slice();
   const id = editor.editing.id;
   const index = list.findIndex((c) => c.id === id);
@@ -644,7 +648,7 @@ function writeEdit(withLook) {
   list[index] = withLook
     ? { ...stored, name, personality: editor.personality, look: { ...editor.look } }
     : { ...stored, name };
-  if (!saveCustomCharacters(list)) return CUSTOM_TEXTS.saveFailed;
+  if (!saveCustomCharacters(list)) return customSaveFailedText();
   if (withLook && editor.personality !== stored.personality) forgetRagebaitAcceptance(id);
   editor.editing = customCharacterById(id) || editor.editing;
   return "";
@@ -686,7 +690,7 @@ function onSave(event) {
     return;
   }
   if (!storageWorks()) {
-    showSaveError(CUSTOM_TEXTS.saveFailed);
+    showSaveError(customSaveFailedText());
     return;
   }
   const list = loadCustomCharacters().slice();
@@ -699,7 +703,7 @@ function onSave(event) {
   const name = $("#nameInput").value.trim();
   list.push({ id, name, personality: editor.personality, createdAt: Date.now(), look: { ...editor.look } });
   if (!saveCustomCharacters(list)) {
-    showSaveError(CUSTOM_TEXTS.saveFailed);
+    showSaveError(customSaveFailedText());
     return;
   }
   location.replace(`./?picked=${encodeURIComponent(id)}`);

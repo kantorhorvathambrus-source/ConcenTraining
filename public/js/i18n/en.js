@@ -157,6 +157,7 @@ I18N_TEXTS.en = {
   "custom.nameTooLong": "Names can be up to {max} characters.",
   "custom.nameTaken": "You already have a character with this name.",
   "custom.saveFailed": "Couldn't save your character. Your browser isn't letting this site save data.",
+  "custom.copyInTheWay": "Couldn't save your character: older character data that couldn't be read is in the way. On the History page, download the unreadable data and remove the old copy, then save again.",
   "custom.deletedElsewhere": "This character was deleted in another tab, so it can't be saved.",
   "custom.ghostName": "Custom character",
   "custom.timeLeft": "Time left to make changes: {time}",
@@ -182,7 +183,6 @@ I18N_TEXTS.en = {
   "session.stop": "Stop",
   "session.endSession": "End session",
   "session.pausedTitle": "Paused · ConcenTraining",
-  "session.saveFirstPartFailed": "Couldn't save the first part to your history: your browser didn't allow it.",
 
   // Simple mode's 5 buttons (by level): they answer "How much?", so they're plain and clearly
   // increase. Advanced mode's 7 lengths (in order).
@@ -225,6 +225,17 @@ I18N_TEXTS.en = {
   "restart.lengthTitle": "How long should the new session be?",
   "restart.save": "Save the first {duration} to your history",
   "restart.startNew": "Start new session",
+  "firstPart.title": "Couldn't save the first part",
+  "firstPart.text":
+    "Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the History page. If you start the new session without it, it isn't kept.",
+  "firstPart.download": "Download the first part",
+  "unsaved.title": "Your last session isn't saved yet",
+  "unsaved.text": "Starting a new session drops it. Go back to try again or download it.",
+  "unsaved.start": "Start anyway",
+  "unsaved.back": "Back to it",
+  "unsaved.planTitle": "Your last plan isn't fully saved yet",
+  "unsaved.planText":
+    "Starting a new session drops the blocks that aren't saved. Go back to try again or download them.",
 
   "end.titleRunning": "Stop for now?",
   "end.titlePaused": "End this session now?",
@@ -248,6 +259,22 @@ I18N_TEXTS.en = {
   "elsewhere.text": "Only one tab can run a session at a time.",
   "elsewhere.continue": "Continue here",
 
+  "older.title": "You have an unfinished session",
+  "older.planTitle": "You have an unfinished plan",
+  "older.endedTitle": "Your last session ended while you were away",
+  "older.text": "{name}, {length}, {left} left.",
+  "older.textPaused": "{name}, {length}, paused, {left} left.",
+  "older.textEnded": "{name}, {length}, ended {ago}.",
+  "older.textBlock": "{name}, plan, block {n} of {total}, {left} left.",
+  "older.textBlockPaused": "{name}, plan, block {n} of {total}, paused, {left} left.",
+  "older.textBlockEnded": "{name}, plan, block {n} of {total} ended {ago}.",
+  "older.textBreak": "{name}, plan, break after block {n} of {total}, {left} left.",
+  "older.textNext": "{name}, plan, block {n} of {total} is next.",
+  "older.continue": "Continue it",
+  "older.endAndStart": "End it and start the new one",
+  "older.show": "Show it",
+  "older.startNew": "Start the new one",
+
   // ---------- summary ----------
   "summary.title.great": "Great session!",
   "summary.title.okay": "Good effort!",
@@ -256,7 +283,34 @@ I18N_TEXTS.en = {
   "summary.title.short": "That was quick",
   "summary.shortNote": "Sessions shorter than 1 minute aren't saved to your history.",
   "summary.saveError":
-    "Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this.",
+    "Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the History page.",
+  "summary.retry": "Try again",
+  "summary.download": "Download this session",
+  "summary.downloaded": "Downloaded. To add it to your history, use Import history on the History page.",
+  "summary.retrySaved": "Saved to your history.",
+  // Every "Couldn't save" line (summary, a plan's break and summary, Start over's first part) when an
+  // older copy of unreadable history is in the way (see "Saved data that can't be read" in the README),
+  // with save.openHistory as a link.
+  "save.copyInTheWay": "Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the History page, download the unreadable data and remove the old copy, then come back here and tap Try again.",
+  "save.openHistory": "Open the History page in a new tab",
+  // A plan's blocks the browser couldn't save (break screen and the plan's summary). n: the block's
+  // number, only in the one-block form.
+  "summary.blocksSaveError": {
+    one: "Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the History page.",
+    other: "{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the History page.",
+  },
+  "summary.downloadBlocks": {
+    one: "Download this block",
+    other: "Download these blocks",
+  },
+  "summary.blocksDownloaded": {
+    one: "Downloaded. To add it to your history, use Import history on the History page.",
+    other: "Downloaded. To add them to your history, use Import history on the History page.",
+  },
+  "summary.blocksSaved": {
+    one: "Saved to your history.",
+    other: "Saved to your history.",
+  },
   "summary.percent": "{percent}% focused",
   "summary.logged": { one: "with {count} distraction logged.", other: "with {count} distractions logged." },
   "summary.planned": " ({duration} planned)",
@@ -321,6 +375,14 @@ I18N_TEXTS.en = {
   "session.nextBlock": "Next: block {n}/{total}",
   "session.focusChip": "{minutes} min focus",
   "session.startNow": "Start now",
+  // A plan's break while blocks couldn't be saved: the short line and the Download button (the plan's
+  // summary uses summary.blocksSaveError and summary.downloadBlocks). n: only in the one-block form.
+  "session.rescueLine": {
+    one: "Block {n} couldn't be saved.",
+    other: "{count} blocks couldn't be saved.",
+  },
+  "session.rescueDownload": "Download",
+  "session.rescueDownloaded": "Downloaded",
   "session.breakOverTitle": "Break's over",
   "session.breakOverText": "When you're back, start the next block.",
   "session.readyText": "Start the next block when you're ready.",
@@ -420,7 +482,7 @@ I18N_TEXTS.en = {
 
   "history.backupTitle": "Backup",
   "history.backupText":
-    "Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions as a .json file. Import adds the sessions from such a file: sessions you already have are skipped, and it never removes any of yours (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.",
+    "Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.",
   "history.export": "Export history",
   "history.import": "Import history",
   "history.backToTimer": "← Back to the timer",
@@ -454,7 +516,6 @@ I18N_TEXTS.en = {
   "capsule.openFailed": "Couldn't open the message: your browser didn't allow the change.",
   "capsule.deleteFailed": "Couldn't delete the message: your browser didn't allow the change.",
   "capsule.deleted": "Message deleted.",
-  "capsule.exportNote": "Time capsules aren't in the export file yet.",
   "capsule.summaryReady": "A time capsule is ready to open in your history.",
   "capsule.badgeSetupLabel": { one: "Your history, {count} message ready to open", other: "Your history, {count} messages ready to open" },
   "capsule.badgeSummaryLabel": { one: "See your history, {count} message ready to open", other: "See your history, {count} messages ready to open" },
@@ -520,6 +581,32 @@ I18N_TEXTS.en = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Last 7 days",
 
+  // ---------- when it goes easiest (history page; moodTimes in js/mood.js, renderEase in history.js) ----------
+  // The ease map: the average of the user's own Inner weather marks (sunny 5 … stormy 0) per hour of
+  // the day and per weekday and hour. Never a measurement and never focus %. {time} is a time from
+  // Intl ("9:00"), {score} a number with one decimal ("4.3"), {when} is ease.dayHour or a time,
+  // {need} the minimum number of sessions (3).
+  "ease.title": "When it goes easiest",
+  "ease.hoursLabel": "Hours of the day",
+  "ease.gridLabel": "Weekday and hour",
+  "ease.best": { one: "Around {time} goes easiest for you: {score}\u00a0/\u00a05 from {count} session.", other: "Around {time} goes easiest for you: {score}\u00a0/\u00a05 from {count} sessions." },
+  "ease.empty": "Mark your mood at the end of a few sessions and this map fills in, showing when things go easier.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} session, {score}\u00a0/\u00a05", other: "{when}: {count} sessions, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} session, needs {need} to count", other: "{when}: {count} sessions, needs {need} to count" },
+  "ease.slotNone": "{when}: no data yet",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} session", other: "{score}\u00a0/\u00a05, {count} sessions" },
+  "ease.cellNeeds": { one: "{count} session, needs {need}", other: "{count} sessions, needs {need}" },
+  "ease.noData": "No data",
+  "ease.harder": "Harder",
+  "ease.easier": "Easier",
+  "ease.note": "From how you marked your sessions, not a measurement.",
+  "ease.tableHours": "Ease by hour of the day (5 = easiest)",
+  "ease.tableGrid": "Ease by weekday and hour (5 = easiest)",
+  "ease.tableHour": "Hour",
+  "ease.tableDay": "Day",
+  "ease.tableEase": "Ease",
+
   // ---------- export / import ----------
   "import.exported": { one: "Exported {count} session.", other: "Exported {count} sessions." },
   "import.exportInvalid": {
@@ -541,6 +628,18 @@ I18N_TEXTS.en = {
   "import.nothing": "Nothing was imported.",
   "import.nothingNew": "Nothing new to import: you already have every session in this file ({count}).",
   "import.nothingNewValid": "Nothing new to import: you already have every valid session in this file ({count}).",
+  "import.exportedMoods": { one: " Included {count} inner weather mark.", other: " Included {count} inner weather marks." },
+  "import.exportedCapsules": { one: " Included {count} time capsule.", other: " Included {count} time capsules." },
+  "import.exportBadMoods": { one: " {count} inner weather mark in the file wouldn't import.", other: " {count} inner weather marks in the file wouldn't import." },
+  "import.exportBadCapsules": { one: " {count} time capsule in the file wouldn't import.", other: " {count} time capsules in the file wouldn't import." },
+  "import.exportDamaged": { one: " {count} damaged session was left out (it's still saved on this device).", other: " {count} damaged sessions were left out (they're still saved on this device)." },
+  "import.fullNoSessions": "No sessions were imported: your history is full ({max} sessions).",
+  "import.noNewSessions": "No new sessions.",
+  "import.nothingNewEmpty": "Nothing new to import.",
+  "import.moodsAdded": { one: " Added {count} inner weather mark.", other: " Added {count} inner weather marks." },
+  "import.capsulesAdded": { one: " Added {count} time capsule.", other: " Added {count} time capsules." },
+  "import.capsulesBroken": { one: " Skipped {count} broken time capsule.", other: " Skipped {count} broken time capsules." },
+  "import.extrasSaveFailed": " Couldn't save the inner weather marks or time capsules: this browser's storage is full or blocked.",
   "import.invalid": {
     one: " Skipped {count} invalid session ({why}).",
     other: " Skipped {count} invalid sessions ({why}).",
@@ -577,6 +676,19 @@ I18N_TEXTS.en = {
   "import.reason.awayLength": "away distraction length out of range",
   "import.reason.awayLevel": "away distraction level doesn't match its length",
   "import.reason.advancedLength": "Advanced distraction length out of range",
+
+  // ---------- saved data that couldn't be read (the note at the top of the History page) ----------
+  "savedData.unreadable": "Some saved data couldn't be read. It's kept on this device as it was, so nothing is lost.",
+  "savedData.damagedSessions": { one: "{count} saved session couldn't be read, so it isn't shown or counted. It stays saved on this device.", other: "{count} saved sessions couldn't be read, so they aren't shown or counted. They stay saved on this device." },
+  "savedData.damagedOther": "Some saved characters, time capsules or inner weather marks couldn't be read. They stay saved on this device.",
+  "savedData.download": "Download the unreadable data",
+  "savedData.remove": "Remove it",
+  "savedData.removeTitle": "Remove the unreadable data?",
+  "savedData.removeText": "The copy of the data that couldn't be read is deleted from this device. Download it first if you might need it.",
+  "savedData.removeConfirm": "Remove",
+  "savedData.removed": "Removed.",
+  "savedData.removeFailed": "Couldn't remove it: your browser didn't allow it.",
+  "savedData.downloaded": "Downloaded. The file holds the data exactly as it was saved.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Your Character · ConcenTraining",

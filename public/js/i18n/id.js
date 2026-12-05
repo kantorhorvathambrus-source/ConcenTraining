@@ -146,6 +146,7 @@ I18N_TEXTS.id = {
   "custom.nameTooLong": "Panjang nama maksimal {max} karakter.",
   "custom.nameTaken": "Kamu sudah punya karakter dengan nama ini.",
   "custom.saveFailed": "Karaktermu tidak bisa disimpan. Browser-mu tidak mengizinkan situs ini menyimpan data.",
+  "custom.copyInTheWay": "Karaktermu tidak bisa disimpan: ada data karakter lama yang tidak bisa dibaca dan menghalangi. Di halaman Riwayat, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian simpan lagi.",
   "custom.deletedElsewhere": "Karakter ini sudah dihapus di tab lain, jadi tidak bisa disimpan.",
   "custom.ghostName": "Karakter buatanmu",
   "custom.timeLeft": "Masih bisa diubah: {time}",
@@ -171,7 +172,6 @@ I18N_TEXTS.id = {
   "session.stop": "Berhenti",
   "session.endSession": "Akhiri sesi",
   "session.pausedTitle": "Dijeda · ConcenTraining",
-  "session.saveFirstPartFailed": "Bagian pertama tidak bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya.",
 
   "distraction.simple.1": "Hampir tidak",
   "distraction.simple.2": "Sedikit",
@@ -210,6 +210,18 @@ I18N_TEXTS.id = {
   "restart.lengthTitle": "Berapa lama sesi barunya?",
   "restart.save": "Simpan {duration} yang sudah berjalan ke riwayat",
   "restart.startNew": "Mulai sesi baru",
+  "firstPart.title": "Bagian pertama tidak bisa disimpan",
+  "firstPart.text":
+    "Browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Coba lagi, atau unduh untuk diimpor nanti di halaman Riwayat. Kalau kamu memulai sesi baru tanpanya, bagian ini tidak disimpan.",
+  "firstPart.download": "Unduh bagian pertama",
+  "unsaved.title": "Sesi terakhirmu belum disimpan",
+  "unsaved.text":
+    "Kalau kamu memulai sesi baru, sesi itu hilang. Kembali untuk mencoba lagi atau mengunduhnya.",
+  "unsaved.start": "Tetap mulai",
+  "unsaved.back": "Kembali ke sesi itu",
+  "unsaved.planTitle": "Rencana terakhirmu belum tersimpan semuanya",
+  "unsaved.planText":
+    "Kalau kamu memulai sesi baru, blok yang belum tersimpan hilang. Kembali untuk mencoba lagi atau mengunduhnya.",
 
   "end.titleRunning": "Berhenti dulu?",
   "end.titlePaused": "Akhiri sesi ini sekarang?",
@@ -233,6 +245,22 @@ I18N_TEXTS.id = {
   "elsewhere.text": "Hanya satu tab yang bisa menjalankan sesi dalam satu waktu.",
   "elsewhere.continue": "Lanjutkan di sini",
 
+  "older.title": "Kamu punya sesi yang belum selesai",
+  "older.planTitle": "Kamu punya rencana yang belum selesai",
+  "older.endedTitle": "Sesi terakhirmu selesai saat kamu pergi",
+  "older.text": "{name}, {length}, sisa {left}.",
+  "older.textPaused": "{name}, {length}, dijeda, sisa {left}.",
+  "older.textEnded": "{name}, {length}, selesai {ago}.",
+  "older.textBlock": "{name}, rencana, blok {n} dari {total}, sisa {left}.",
+  "older.textBlockPaused": "{name}, rencana, blok {n} dari {total}, dijeda, sisa {left}.",
+  "older.textBlockEnded": "{name}, rencana, blok {n} dari {total} selesai {ago}.",
+  "older.textBreak": "{name}, rencana, istirahat setelah blok {n} dari {total}, sisa {left}.",
+  "older.textNext": "{name}, rencana, berikutnya blok {n} dari {total}.",
+  "older.continue": "Lanjutkan",
+  "older.endAndStart": "Akhiri dan mulai yang baru",
+  "older.show": "Lihat",
+  "older.startNew": "Mulai yang baru",
+
   // ---------- summary ----------
   "summary.title.great": "Sesi yang hebat!",
   "summary.title.okay": "Usaha yang bagus!",
@@ -241,7 +269,26 @@ I18N_TEXTS.id = {
   "summary.title.short": "Singkat sekali",
   "summary.shortNote": "Sesi yang kurang dari 1 menit tidak disimpan ke riwayatmu.",
   "summary.saveError":
-    "Sesi ini tidak bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir.",
+    "Sesi ini tidak bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Sesinya masih ada di sini: coba lagi, atau unduh lalu impor nanti di halaman Riwayat.",
+  "summary.retry": "Coba lagi",
+  "summary.download": "Unduh sesi ini",
+  "summary.downloaded":
+    "Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Riwayat.",
+  "summary.retrySaved": "Tersimpan di riwayatmu.",
+  "save.copyInTheWay": "Tidak bisa menyimpan ke riwayatmu: ada data tersimpan lama yang tidak bisa dibaca dan menghalangi. Tidak ada yang hilang. Di halaman Riwayat, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian kembali ke sini dan ketuk Coba lagi.",
+  "save.openHistory": "Buka halaman Riwayat di tab baru",
+  "summary.blocksSaveError": {
+    other: "{count} blok belum tersimpan di riwayatmu: browser-mu tidak mengizinkannya. Coba lagi, atau unduh lalu impor nanti di halaman Riwayat.",
+  },
+  "summary.downloadBlocks": {
+    other: "Unduh blok yang belum tersimpan",
+  },
+  "summary.blocksDownloaded": {
+    other: "Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Riwayat.",
+  },
+  "summary.blocksSaved": {
+    other: "Tersimpan di riwayatmu.",
+  },
   "summary.percent": "{percent}% fokus",
   "summary.logged": { other: "dengan {count} distraksi tercatat." },
   "summary.planned": " (rencana {duration})",
@@ -298,6 +345,11 @@ I18N_TEXTS.id = {
   "session.nextBlock": "Berikutnya: blok {n}/{total}",
   "session.focusChip": "Fokus {minutes} mnt",
   "session.startNow": "Mulai sekarang",
+  "session.rescueLine": {
+    other: "{count} blok tidak bisa disimpan.",
+  },
+  "session.rescueDownload": "Unduh",
+  "session.rescueDownloaded": "Sudah diunduh",
   "session.breakOverTitle": "Istirahat sudah selesai",
   "session.breakOverText": "Kalau sudah kembali, mulai blok berikutnya.",
   "session.readyText": "Mulai blok berikutnya kalau sudah siap.",
@@ -396,7 +448,7 @@ I18N_TEXTS.id = {
 
   "history.backupTitle": "Cadangan",
   "history.backupText":
-    "Sesimu tersimpan otomatis di perangkat ini. Ekspor salinannya sebelum kamu ganti HP atau menghapus data browser. Ekspor menyimpan semua sesimu sebagai file .json. Impor menambahkan sesi dari file seperti itu: sesi yang sudah kamu punya akan dilewati, dan sesimu tidak akan pernah dihapus (sesi yang tidak muat tidak dimasukkan). Hanya {max} sesi terbaru yang disimpan: kalau lebih dari itu, setiap sesi baru akan menghapus sesi tertua.",
+    "Sesimu tersimpan otomatis di perangkat ini. Ekspor salinannya sebelum kamu ganti HP atau menghapus data browser. Ekspor menyimpan semua sesi, tanda cuaca batin, dan kapsul waktumu sebagai file .json. Impor menambahkan yang baru dari file seperti itu: yang sudah kamu punya tetap seperti semula, dan sesimu tidak akan pernah dihapus (sesi yang tidak muat tidak dimasukkan). Hanya {max} sesi terbaru yang disimpan: kalau lebih dari itu, setiap sesi baru akan menghapus sesi tertua.",
   "history.export": "Ekspor riwayat",
   "history.import": "Impor riwayat",
   "history.backToTimer": "← Kembali ke timer",
@@ -430,7 +482,6 @@ I18N_TEXTS.id = {
   "capsule.openFailed": "Pesan tidak bisa dibuka: browser-mu tidak mengizinkan perubahan ini.",
   "capsule.deleteFailed": "Pesan tidak bisa dihapus: browser-mu tidak mengizinkan perubahan ini.",
   "capsule.deleted": "Pesan dihapus.",
-  "capsule.exportNote": "Kapsul waktu belum ikut masuk ke file ekspor.",
   "capsule.summaryReady": "Ada kapsul waktu yang siap dibuka di riwayatmu.",
   "capsule.badgeSetupLabel": { other: "Riwayatmu, {count} pesan siap dibuka" },
   "capsule.badgeSummaryLabel": { other: "Lihat riwayatmu, {count} pesan siap dibuka" },
@@ -486,6 +537,28 @@ I18N_TEXTS.id = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "7 hari terakhir",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Kapan terasa paling mudah",
+  "ease.hoursLabel": "Jam dalam sehari",
+  "ease.gridLabel": "Hari dan jam",
+  "ease.best": { other: "Sekitar pukul {time} terasa paling mudah bagimu: {score}\u00a0/\u00a05 dari {count} sesi." },
+  "ease.empty": "Tandai suasana hatimu di akhir beberapa sesi, dan peta ini akan terisi, menunjukkan kapan semuanya terasa lebih mudah.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { other: "{when}: {count} sesi, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { other: "{when}: {count} sesi, perlu {need} agar dihitung" },
+  "ease.slotNone": "{when}: belum ada data",
+  "ease.cell": { other: "{score}\u00a0/\u00a05, {count} sesi" },
+  "ease.cellNeeds": { other: "{count} sesi, perlu {need}" },
+  "ease.noData": "Tidak ada data",
+  "ease.harder": "Lebih sulit",
+  "ease.easier": "Lebih mudah",
+  "ease.note": "Dari tandamu sendiri, bukan hasil pengukuran.",
+  "ease.tableHours": "Kemudahan per jam (5 = paling mudah)",
+  "ease.tableGrid": "Kemudahan per hari dan jam (5 = paling mudah)",
+  "ease.tableHour": "Jam",
+  "ease.tableDay": "Hari",
+  "ease.tableEase": "Kemudahan",
+
   // ---------- export / import ----------
   "import.exported": { other: "{count} sesi diekspor." },
   "import.exportInvalid": { other: " {count} sesi di file ini tidak akan bisa diimpor ({why})." },
@@ -498,6 +571,18 @@ I18N_TEXTS.id = {
   "import.nothing": "Tidak ada yang diimpor.",
   "import.nothingNew": "Tidak ada yang baru untuk diimpor: kamu sudah punya semua sesi di file ini ({count}).",
   "import.nothingNewValid": "Tidak ada yang baru untuk diimpor: kamu sudah punya semua sesi yang valid di file ini ({count}).",
+  "import.exportedMoods": { other: " Termasuk {count} tanda cuaca batin." },
+  "import.exportedCapsules": { other: " Termasuk {count} kapsul waktu." },
+  "import.exportBadMoods": { other: " {count} tanda cuaca batin di file ini tidak akan bisa diimpor." },
+  "import.exportBadCapsules": { other: " {count} kapsul waktu di file ini tidak akan bisa diimpor." },
+  "import.exportDamaged": { other: " {count} sesi yang rusak tidak disertakan (masih tersimpan di perangkat ini)." },
+  "import.fullNoSessions": "Tidak ada sesi yang diimpor: riwayatmu sudah penuh ({max} sesi).",
+  "import.noNewSessions": "Tidak ada sesi baru.",
+  "import.nothingNewEmpty": "Tidak ada yang baru untuk diimpor.",
+  "import.moodsAdded": { other: " {count} tanda cuaca batin ditambahkan." },
+  "import.capsulesAdded": { other: " {count} kapsul waktu ditambahkan." },
+  "import.capsulesBroken": { other: " {count} kapsul waktu yang rusak dilewati." },
+  "import.extrasSaveFailed": " Tanda cuaca batin atau kapsul waktu tidak bisa disimpan: penyimpanan browser ini penuh atau diblokir.",
   "import.invalid": { other: " {count} sesi tidak valid dilewati ({why})." },
   // One reason with its count inside the brackets of import.invalid: "(bukan sesi: 2, mode tidak dikenal: 1)".
   "import.reasonCount": "{reason}: {count}",
@@ -530,6 +615,19 @@ I18N_TEXTS.id = {
   "import.reason.awayLength": "durasi distraksi saat pergi di luar rentang",
   "import.reason.awayLevel": "tingkat distraksi saat pergi tidak cocok dengan durasinya",
   "import.reason.advancedLength": "durasi distraksi mode Rinci di luar rentang",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Sebagian data tersimpan tidak bisa dibaca. Data itu tetap disimpan di perangkat ini apa adanya, jadi tidak ada yang hilang.",
+  "savedData.damagedSessions": { other: "{count} sesi tersimpan tidak bisa dibaca, jadi tidak ditampilkan atau dihitung. Sesi itu tetap tersimpan di perangkat ini." },
+  "savedData.damagedOther": "Sebagian karakter, kapsul waktu, atau tanda cuaca batin yang tersimpan tidak bisa dibaca. Semuanya tetap tersimpan di perangkat ini.",
+  "savedData.download": "Unduh data yang tidak terbaca",
+  "savedData.remove": "Hapus",
+  "savedData.removeTitle": "Hapus data yang tidak terbaca?",
+  "savedData.removeText": "Salinan data yang tidak bisa dibaca akan dihapus dari perangkat ini. Unduh dulu kalau mungkin kamu membutuhkannya.",
+  "savedData.removeConfirm": "Hapus",
+  "savedData.removed": "Sudah dihapus.",
+  "savedData.removeFailed": "Tidak bisa dihapus: browser-mu tidak mengizinkannya.",
+  "savedData.downloaded": "Sudah diunduh. File ini berisi data persis seperti saat disimpan.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Karaktermu · ConcenTraining",

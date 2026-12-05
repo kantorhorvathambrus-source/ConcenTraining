@@ -150,6 +150,7 @@ I18N_TEXTS.fr = {
   "custom.nameTooLong": "Le nom peut contenir jusqu'à {max} caractères.",
   "custom.nameTaken": "Tu as déjà un personnage avec ce nom.",
   "custom.saveFailed": "Impossible d'enregistrer ton personnage. Ton navigateur ne permet pas à ce site de stocker des données.",
+  "custom.copyInTheWay": "Impossible d'enregistrer ton personnage\u202f: d'anciennes données de personnages illisibles bloquent l'enregistrement. Sur la page de l'historique, télécharge les données illisibles et supprime l'ancienne copie, puis enregistre à nouveau.",
   "custom.deletedElsewhere": "Ce personnage a été supprimé dans un autre onglet, il ne peut donc pas être enregistré.",
   "custom.ghostName": "Personnage personnalisé",
   "custom.timeLeft": "Temps restant pour modifier\u202f: {time}",
@@ -175,7 +176,6 @@ I18N_TEXTS.fr = {
   "session.stop": "Stop",
   "session.endSession": "Terminer la séance",
   "session.pausedTitle": "En pause · ConcenTraining",
-  "session.saveFirstPartFailed": "Impossible d'enregistrer la première partie dans ton historique\u202f: ton navigateur ne l'a pas permis.",
 
   "distraction.simple.1": "À peine",
   "distraction.simple.2": "Un peu",
@@ -214,6 +214,18 @@ I18N_TEXTS.fr = {
   "restart.lengthTitle": "Combien de temps doit durer la nouvelle séance\u202f?",
   "restart.save": "Enregistrer la première partie ({duration}) dans l'historique",
   "restart.startNew": "Lancer une nouvelle séance",
+  "firstPart.title": "Impossible d'enregistrer la première partie",
+  "firstPart.text":
+    "Ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées. Réessaie, ou télécharge-la pour l'importer plus tard sur la page de l'historique. Si tu lances la nouvelle séance sans elle, elle n'est pas conservée.",
+  "firstPart.download": "Télécharger la première partie",
+  "unsaved.title": "Ta dernière séance n'est pas encore enregistrée",
+  "unsaved.text":
+    "Si tu lances une nouvelle séance, elle sera perdue. Reviens pour réessayer ou la télécharger.",
+  "unsaved.start": "Lancer quand même",
+  "unsaved.back": "Y revenir",
+  "unsaved.planTitle": "Ton dernier plan n'est pas encore entièrement enregistré",
+  "unsaved.planText":
+    "Si tu lances une nouvelle séance, les blocs non enregistrés seront perdus. Reviens pour réessayer ou les télécharger.",
 
   "end.titleRunning": "Tu t'arrêtes un moment\u202f?",
   "end.titlePaused": "Terminer cette séance maintenant\u202f?",
@@ -237,6 +249,22 @@ I18N_TEXTS.fr = {
   "elsewhere.text": "Une séance ne peut tourner que dans un onglet à la fois.",
   "elsewhere.continue": "Continuer ici",
 
+  "older.title": "Tu as une séance inachevée",
+  "older.planTitle": "Tu as un plan inachevé",
+  "older.endedTitle": "Ta dernière séance s'est terminée pendant ton absence",
+  "older.text": "{name}, {length}, encore {left}.",
+  "older.textPaused": "{name}, {length}, en pause, encore {left}.",
+  "older.textEnded": "{name}, {length}, terminée {ago}.",
+  "older.textBlock": "{name}, plan, bloc {n} sur {total}, encore {left}.",
+  "older.textBlockPaused": "{name}, plan, bloc {n} sur {total}, en pause, encore {left}.",
+  "older.textBlockEnded": "{name}, plan, le bloc {n} sur {total} s'est terminé {ago}.",
+  "older.textBreak": "{name}, plan, pause après le bloc {n} sur {total}, encore {left}.",
+  "older.textNext": "{name}, plan, prochain bloc\u202f: {n} sur {total}.",
+  "older.continue": "Continuer",
+  "older.endAndStart": "Terminer et lancer ton nouveau choix",
+  "older.show": "La voir",
+  "older.startNew": "Lancer ton nouveau choix",
+
   // ---------- summary ----------
   "summary.title.great": "Belle séance\u202f!",
   "summary.title.okay": "Bel effort\u202f!",
@@ -245,7 +273,34 @@ I18N_TEXTS.fr = {
   "summary.title.short": "C'était rapide",
   "summary.shortNote": "Les séances de moins d'une minute ne sont pas enregistrées dans ton historique.",
   "summary.saveError":
-    "Impossible d'enregistrer cette séance dans ton historique\u202f: ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées.",
+    "Impossible d'enregistrer cette séance dans ton historique\u202f: ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées. Elle est toujours là\u202f: réessaie, ou télécharge-la pour l'importer plus tard sur la page de l'historique.",
+  "summary.retry": "Réessayer",
+  "summary.download": "Télécharger cette séance",
+  "summary.downloaded":
+    "Téléchargée. Pour l'ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
+  "summary.retrySaved": "Enregistrée dans ton historique.",
+  "save.copyInTheWay": "Impossible d'enregistrer dans ton historique\u202f: d'anciennes données enregistrées illisibles bloquent l'enregistrement. Rien n'est perdu. Sur la page de l'historique, télécharge les données illisibles et supprime l'ancienne copie, puis reviens ici et touche «\u202fRéessayer\u202f».",
+  "save.openHistory": "Ouvrir la page de l'historique dans un nouvel onglet",
+  "summary.blocksSaveError": {
+    one: "Le bloc {n} n'est pas enregistré dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-le pour l'importer plus tard sur la page de l'historique.",
+    many: "{count} blocs ne sont pas enregistrés dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-les pour les importer plus tard sur la page de l'historique.",
+    other: "{count} blocs ne sont pas enregistrés dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-les pour les importer plus tard sur la page de l'historique.",
+  },
+  "summary.downloadBlocks": {
+    one: "Télécharger ce bloc",
+    many: "Télécharger ces blocs",
+    other: "Télécharger ces blocs",
+  },
+  "summary.blocksDownloaded": {
+    one: "Téléchargé. Pour l'ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
+    many: "Téléchargés. Pour les ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
+    other: "Téléchargés. Pour les ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
+  },
+  "summary.blocksSaved": {
+    one: "Enregistré dans ton historique.",
+    many: "Enregistrés dans ton historique.",
+    other: "Enregistrés dans ton historique.",
+  },
   "summary.percent": "{percent}\u202f% de concen\u00adtration",
   // French "one" also covers 0 ("0 distraction notée"); "many" (1 000 000) is the same as "other".
   "summary.logged": {
@@ -311,6 +366,13 @@ I18N_TEXTS.fr = {
   "session.nextBlock": "Ensuite\u202f: bloc {n}/{total}",
   "session.focusChip": "{minutes}\u00a0min de concentration",
   "session.startNow": "Lancer maintenant",
+  "session.rescueLine": {
+    one: "Le bloc {n} n'a pas pu être enregistré.",
+    many: "{count} blocs n'ont pas pu être enregistrés.",
+    other: "{count} blocs n'ont pas pu être enregistrés.",
+  },
+  "session.rescueDownload": "Télécharger",
+  "session.rescueDownloaded": "Téléchargé",
   "session.breakOverTitle": "La pause est finie",
   "session.breakOverText": "Quand tu es de retour, lance le bloc suivant.",
   "session.readyText": "Lance le bloc suivant quand tu veux.",
@@ -410,7 +472,7 @@ I18N_TEXTS.fr = {
 
   "history.backupTitle": "Sauvegarde",
   "history.backupText":
-    "Tes séances sont enregistrées automatiquement sur cet appareil. Exporte une copie avant de changer de téléphone ou d'effacer les données de ton navigateur. L'export enregistre toutes tes séances dans un fichier .json. L'import ajoute les séances d'un tel fichier : celles que tu as déjà sont ignorées, et il ne supprime jamais aucune des tiennes (celles qui ne rentrent pas sont laissées de côté). Seules les {max} séances les plus récentes sont conservées : au-delà, chaque nouvelle séance supprime la plus ancienne.",
+    "Tes séances sont enregistrées automatiquement sur cet appareil. Exporte une copie avant de changer de téléphone ou d'effacer les données de ton navigateur. L'export enregistre toutes tes séances, tes notes de météo intérieure et tes capsules temporelles dans un fichier .json. L'import ajoute ce qui est nouveau dans un tel fichier : ce que tu as déjà reste tel quel, et il ne supprime jamais aucune de tes séances (celles qui ne rentrent pas sont laissées de côté). Seules les {max} séances les plus récentes sont conservées : au-delà, chaque nouvelle séance supprime la plus ancienne.",
   "history.export": "Exporter l'historique",
   "history.import": "Importer l'historique",
   "history.backToTimer": "← Retour au minuteur",
@@ -444,7 +506,6 @@ I18N_TEXTS.fr = {
   "capsule.openFailed": "Impossible d'ouvrir le message\u202f: ton navigateur n'a pas permis la modification.",
   "capsule.deleteFailed": "Impossible de supprimer le message\u202f: ton navigateur n'a pas permis la modification.",
   "capsule.deleted": "Message supprimé.",
-  "capsule.exportNote": "Les capsules temporelles ne sont pas encore dans le fichier d'export.",
   "capsule.summaryReady": "Une capsule temporelle est prête à être ouverte dans ton historique.",
   "capsule.badgeSetupLabel": { one: "Ton historique, {count} message à ouvrir", many: "Ton historique, {count} messages à ouvrir", other: "Ton historique, {count} messages à ouvrir" },
   "capsule.badgeSummaryLabel": { one: "Voir ton historique, {count} message à ouvrir", many: "Voir ton historique, {count} messages à ouvrir", other: "Voir ton historique, {count} messages à ouvrir" },
@@ -500,6 +561,28 @@ I18N_TEXTS.fr = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "7 derniers jours",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Quand c'est le plus facile",
+  "ease.hoursLabel": "Heures de la journée",
+  "ease.gridLabel": "Jour de la semaine et heure",
+  "ease.best": { one: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séance.", many: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séances.", other: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séances." },
+  "ease.empty": "Note ton ressenti à la fin de quelques séances et cette carte se remplira, pour montrer quand c'est plus facile.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}\u202f: {count} séance, {score}\u00a0/\u00a05", many: "{when}\u202f: {count} séances, {score}\u00a0/\u00a05", other: "{when}\u202f: {count} séances, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}\u202f: {count} séance, il en faut {need}", many: "{when}\u202f: {count} séances, il en faut {need}", other: "{when}\u202f: {count} séances, il en faut {need}" },
+  "ease.slotNone": "{when}\u202f: pas encore de données",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} séance", many: "{score}\u00a0/\u00a05, {count} séances", other: "{score}\u00a0/\u00a05, {count} séances" },
+  "ease.cellNeeds": { one: "{count} séance, il en faut {need}", many: "{count} séances, il en faut {need}", other: "{count} séances, il en faut {need}" },
+  "ease.noData": "Pas de données",
+  "ease.harder": "Plus dur",
+  "ease.easier": "Plus facile",
+  "ease.note": "D'après la façon dont tu as noté tes séances, pas une mesure.",
+  "ease.tableHours": "Facilité par heure de la journée (5 = le plus facile)",
+  "ease.tableGrid": "Facilité par jour de la semaine et heure (5 = le plus facile)",
+  "ease.tableHour": "Heure",
+  "ease.tableDay": "Jour",
+  "ease.tableEase": "Facilité",
+
   // ---------- export / import ----------
   "import.exported": { one: "{count} séance exportée.", many: "{count} séances exportées.", other: "{count} séances exportées." },
   "import.exportInvalid": {
@@ -524,6 +607,18 @@ I18N_TEXTS.fr = {
   "import.nothing": "Rien n'a été importé.",
   "import.nothingNew": "Rien de nouveau à importer\u202f: tu as déjà toutes les séances de ce fichier ({count}).",
   "import.nothingNewValid": "Rien de nouveau à importer\u202f: tu as déjà toutes les séances valides de ce fichier ({count}).",
+  "import.exportedMoods": { one: " Avec {count} note de météo intérieure.", many: " Avec {count} notes de météo intérieure.", other: " Avec {count} notes de météo intérieure." },
+  "import.exportedCapsules": { one: " Avec {count} capsule temporelle.", many: " Avec {count} capsules temporelles.", other: " Avec {count} capsules temporelles." },
+  "import.exportBadMoods": { one: " {count} note de météo intérieure du fichier ne pourrait pas être importée.", many: " {count} notes de météo intérieure du fichier ne pourraient pas être importées.", other: " {count} notes de météo intérieure du fichier ne pourraient pas être importées." },
+  "import.exportBadCapsules": { one: " {count} capsule temporelle du fichier ne pourrait pas être importée.", many: " {count} capsules temporelles du fichier ne pourraient pas être importées.", other: " {count} capsules temporelles du fichier ne pourraient pas être importées." },
+  "import.exportDamaged": { one: " {count} séance endommagée a été laissée de côté (elle reste enregistrée sur cet appareil).", many: " {count} séances endommagées ont été laissées de côté (elles restent enregistrées sur cet appareil).", other: " {count} séances endommagées ont été laissées de côté (elles restent enregistrées sur cet appareil)." },
+  "import.fullNoSessions": "Aucune séance importée\u202f: ton historique est plein ({max} séances).",
+  "import.noNewSessions": "Aucune nouvelle séance.",
+  "import.nothingNewEmpty": "Rien de nouveau à importer.",
+  "import.moodsAdded": { one: " {count} note de météo intérieure ajoutée.", many: " {count} notes de météo intérieure ajoutées.", other: " {count} notes de météo intérieure ajoutées." },
+  "import.capsulesAdded": { one: " {count} capsule temporelle ajoutée.", many: " {count} capsules temporelles ajoutées.", other: " {count} capsules temporelles ajoutées." },
+  "import.capsulesBroken": { one: " {count} capsule temporelle abîmée ignorée.", many: " {count} capsules temporelles abîmées ignorées.", other: " {count} capsules temporelles abîmées ignorées." },
+  "import.extrasSaveFailed": " Impossible d'enregistrer les notes de météo intérieure ou les capsules temporelles\u202f: le stockage de ce navigateur est plein ou bloqué.",
   "import.invalid": {
     one: " {count} séance invalide ignorée ({why}).",
     many: " {count} séances invalides ignorées ({why}).",
@@ -560,6 +655,19 @@ I18N_TEXTS.fr = {
   "import.reason.awayLength": "durée de distraction pendant une absence hors limites",
   "import.reason.awayLevel": "niveau de distraction pendant une absence incohérent avec sa durée",
   "import.reason.advancedLength": "durée de distraction en mode Détaillé hors limites",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Certaines données enregistrées n'ont pas pu être lues. Elles sont gardées telles quelles sur cet appareil, donc rien n'est perdu.",
+  "savedData.damagedSessions": { one: "{count} séance enregistrée n'a pas pu être lue, elle n'est donc ni affichée ni comptée. Elle reste enregistrée sur cet appareil.", many: "{count} séances enregistrées n'ont pas pu être lues, elles ne sont donc ni affichées ni comptées. Elles restent enregistrées sur cet appareil.", other: "{count} séances enregistrées n'ont pas pu être lues, elles ne sont donc ni affichées ni comptées. Elles restent enregistrées sur cet appareil." },
+  "savedData.damagedOther": "Certains personnages, capsules temporelles ou notes de météo intérieure enregistrés n'ont pas pu être lus. Ils restent enregistrés sur cet appareil.",
+  "savedData.download": "Télécharger les données illisibles",
+  "savedData.remove": "Les supprimer",
+  "savedData.removeTitle": "Supprimer les données illisibles\u202f?",
+  "savedData.removeText": "La copie des données qui n'ont pas pu être lues est effacée de cet appareil. Télécharge-la d'abord si tu risques d'en avoir besoin.",
+  "savedData.removeConfirm": "Supprimer",
+  "savedData.removed": "Supprimées.",
+  "savedData.removeFailed": "Impossible de les supprimer\u202f: ton navigateur ne l'a pas permis.",
+  "savedData.downloaded": "Téléchargé. Le fichier contient les données exactement telles qu'elles étaient enregistrées.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Ton personnage · ConcenTraining",

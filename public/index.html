@@ -342,6 +342,20 @@
           </div>
         </div>
 
+        <!-- During a planned break, while blocks of this plan couldn't be saved (showBreakRescue in
+             app.js): one short line, then Try again and Download in one row. Compact, and the character
+             gives up only the height that's missing (fitBreakRescue), so both buttons sit above the bar
+             without scrolling on common phones. Its place is kept until the break ends: after a Try
+             again that worked, the line says "Saved to your history." and the buttons keep their space,
+             invisible, so nothing jumps. -->
+        <div id="breakRescue" class="break-rescue" hidden>
+          <p id="breakRescueText" class="break-rescue-text" role="status"></p>
+          <div id="breakRescueActions" class="break-rescue-actions">
+            <button id="breakRetryButton" type="button" class="btn" data-i18n="summary.retry">Try again</button>
+            <button id="breakDownloadButton" type="button" class="btn" data-i18n="session.rescueDownload">Download</button>
+          </div>
+        </div>
+
         <div id="motivationCard" class="motivation-card" aria-live="polite" hidden>
           <span id="motivationBadge" class="motivation-badge"></span>
           <p id="motivationText"></p>
@@ -398,8 +412,16 @@
         <ul id="summaryBlockList" class="summary-blocks" hidden></ul>
         <p id="summaryPauses" class="summary-text" hidden></p>
         <p id="summaryNote" class="summary-text" hidden></p>
-        <!-- Shown when the browser refused to store the session (renderSummary in app.js). -->
+        <!-- Shown when the browser refused to store the session (showSummarySaveState in app.js), with
+             Try again and Download this session under it; for a plan, the blocks it couldn't save, with
+             Try again and Download these blocks (showPlanSaveState). The status line under them says
+             "Downloaded…" or, after a Try again that worked, "Saved…". -->
         <p id="summarySaveError" class="summary-text error" role="status" hidden></p>
+        <div id="summaryRescue" class="summary-rescue dialog-stack" hidden>
+          <button id="summaryRetryButton" type="button" class="btn wide" data-i18n="summary.retry">Try again</button>
+          <button id="summaryDownloadButton" type="button" class="btn wide" data-i18n="summary.download">Download this session</button>
+        </div>
+        <p id="summaryRescueStatus" class="summary-text" role="status"></p>
         <p id="summaryCategories" class="summary-text" hidden></p>
         <!-- "A time capsule is ready to open in your history.": once per capsule (renderCapsuleNote in
              app.js, js/capsules.js). -->
@@ -531,6 +553,49 @@
     </div>
   </dialog>
 
+  <!-- Start over couldn't save the first part (rescueFirstPart in app.js), before the new session
+       starts. Plain buttons, no form: Try again and Download keep the dialog open. Esc / Back does
+       nothing: only a button answers. The text is also the status line, read again after a Try
+       again that failed; the line under the buttons says "Downloaded…". -->
+  <dialog id="firstPartDialog" aria-labelledby="firstPartTitle" aria-describedby="firstPartText">
+    <h2 id="firstPartTitle" data-i18n="firstPart.title">Couldn't save the first part</h2>
+    <p id="firstPartText" role="status"></p>
+    <div class="dialog-stack">
+      <button type="button" value="retry" class="btn primary wide" data-i18n="summary.retry">Try again</button>
+      <button type="button" value="download" class="btn wide" data-i18n="firstPart.download">Download the first part</button>
+      <button type="button" value="start" class="btn wide" data-i18n="restart.startNew">Start new session</button>
+    </div>
+    <p id="firstPartStatus" class="dialog-status muted" role="status"></p>
+  </dialog>
+
+  <!-- Start while a finished session whose save failed is still held (confirmDropUnsaved in app.js).
+       Esc / Back: "Back to it", its summary again. -->
+  <dialog id="unsavedDialog" aria-labelledby="unsavedTitle" aria-describedby="unsavedText">
+    <form method="dialog">
+      <h2 id="unsavedTitle" data-i18n="unsaved.title">Your last session isn't saved yet</h2>
+      <p id="unsavedText" data-i18n="unsaved.text">Starting a new session drops it. Go back to try again or download it.</p>
+      <div class="dialog-actions">
+        <button value="start" class="btn" data-i18n="unsaved.start">Start anyway</button>
+        <button value="back" class="btn primary" autofocus data-i18n="unsaved.back">Back to it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Start (or Quick start, or a plan's Start) while an older session or plan is saved and no tab
+       runs it any more (askAboutOlder in app.js). Title, text and both labels are set there:
+       "Continue it / End it and start the new one", or "Show it / Start the new one" for a session
+       that ran out meanwhile. Esc / Back: the first button, nothing ends and nothing starts. -->
+  <dialog id="olderDialog" aria-labelledby="olderTitle" aria-describedby="olderText">
+    <form method="dialog">
+      <h2 id="olderTitle"></h2>
+      <p id="olderText"></p>
+      <div class="dialog-stack">
+        <button id="olderContinueButton" value="continue" class="btn primary wide" autofocus></button>
+        <button id="olderNewButton" value="new" class="btn wide"></button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="lateDialog" aria-labelledby="lateTitle" aria-describedby="lateText lateQuestion">
     <form method="dialog">
       <h2 id="lateTitle" data-i18n="late.title">Welcome back!</h2>
@@ -549,6 +614,7 @@
   <script src="js/avatar-parts.js"></script>
   <script src="js/avatar-costumes.js"></script>
   <script src="js/avatar-art.js"></script>
+  <script src="js/saved-data.js"></script>
   <script src="js/custom-characters.js"></script>
   <script src="js/history-store.js"></script>
   <script src="js/plans.js"></script>

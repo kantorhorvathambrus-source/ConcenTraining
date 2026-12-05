@@ -4,8 +4,9 @@
 // (see "Inner weather" in the README). It records a feeling, not performance: no mood is better than
 // another, and a mood never changes a result, a number, a message or a pose.
 // Loaded by index.html (the question on the summary, drawn by app.js) and history.html (the icon in
-// the session list and the "Inner weather" strip, drawn by history.js), after js/history-store.js.
-// It only relies on history-store.js (HISTORY_KEY, sessionDay) and the i18n files (t), never on
+// the session list, the "Inner weather" strip and the "When it goes easiest" map, drawn by
+// history.js), after js/history-store.js.
+// It only relies on history-store.js (HISTORY_KEY, sessionDay, sessionClock) and the i18n files (t), never on
 // history.js or app.js, and it touches no DOM when it loads.
 //
 // Saved data:
@@ -13,8 +14,11 @@
 //   The key is a history entry's startedAt (the session's id), the value one of MOOD_IDS.
 // Reading never throws: unknown ids and broken entries are skipped, not the whole list. Every write
 // reads the saved moods fresh first, so another tab's pick is never lost, and drops the moods whose
-// session is no longer in the history, so the key can't grow forever.
-// Not in the history export yet: imported sessions have no mood.
+// session is no longer in the history, so the key can't grow forever; never when the history
+// couldn't be read (see writeMoods). Writing never loses anything else (careful loading, see
+// js/saved-data.js): an entry with an unknown id or an odd name is written back exactly as it was, and
+// text that can't be read at all is copied to ct_moods_v1_unreadable before anything is written over it.
+// In the history export from version 9 ("moods": [{ startedAt, mood }], see importMoods).
 
 const MOOD_KEY = "ct_moods_v1";
 
@@ -45,6 +49,13 @@ const MOOD_TEST_SITE = (() => {
 // Whether Inner weather is on in this page: every check uses this.
 const MOOD_ON = MOOD_ENABLED || MOOD_TEST_SITE;
 
+// The switch for "When it goes easiest", the ease map on the history page (see "When it goes
+// easiest" in the README). It is true: on in production. Like MOOD_ENABLED, the test sites keep it
+// on whatever it says. It only ever shows while Inner weather itself is on (MOOD_ON). It saves
+// nothing, so switching it off only hides the section.
+const MOOD_TIMES_ENABLED = true;
+const MOOD_TIMES_ON = MOOD_ON && (MOOD_TIMES_ENABLED || MOOD_TEST_SITE);
+
 // "Rainy: it was hard going": a mood's name and meaning, as every screen shows and reads it (the
 // summary's line and buttons, the history page's icons and strip).
 function moodText(id) {
@@ -68,6 +79,23 @@ function readMoodsRaw() {
   }
 }
 
+// The saved data's top-level shape: { moods: { … } }.
+const isMoodsShape = (data) => isPlainObject(data) && isPlainObject(data.moods);
+
+// The saved entries that aren't used: [{ position, entry }] (position: the entry's name in "moods").
+function damagedMoods(data) {
+  return Object.entries(data.moods)
+    .filter(([key, id]) => !(isMoodKey(key) && isMoodId(id)))
+    .map(([key, id]) => ({ position: key, entry: id }));
+}
+
+// The saved moods as they're stored: { state, raw, damaged } (for the History page's notice and its
+// "Download the unreadable data").
+function readSavedMoods() {
+  const saved = readSaved(MOOD_KEY, isMoodsShape);
+  return { ...saved, damaged: saved.state === "ok" ? damagedMoods(saved.data) : [] };
+}
+
 // The saved moods as a Map of startedAt (a number) → mood id. Never throws: anything broken is
 // skipped.
 function loadMoods() {
@@ -86,9 +114,13 @@ function loadMoods() {
 }
 
 // The startedAt of every session in the history, or null if the history couldn't be read (broken
-// JSON, storage blocked). null means "don't know": then no mood is dropped, so one bad read can't
-// wipe them all. No history saved at all is an empty history: every mood is dropped then.
+// JSON, storage blocked, not a list, or a non-empty list without one readable start time). null
+// means "don't know": then no mood is dropped, so one bad read can't wipe them all. Only no history
+// saved at all (the key is missing) or an empty list is an empty history: every mood is dropped then.
+// While a copy of unreadable history is kept (ct_history_v1_unreadable, see js/saved-data.js) it's
+// "don't know" too: the sessions in that copy may still come back, with their moods.
 function historyStartTimes() {
+  if (readUnreadableCopy(HISTORY_KEY) !== null) return null;
   let raw;
   try {
     raw = localStorage.getItem(HISTORY_KEY);
@@ -99,7 +131,10 @@ function historyStartTimes() {
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return null;
-    return new Set(parsed.filter((entry) => entry && Number.isFinite(entry.startedAt)).map((entry) => entry.startedAt));
+    const times = new Set(parsed.filter((entry) => entry && Number.isFinite(entry.startedAt)).map((entry) => entry.startedAt));
+    // Saved sessions, but not one readable start time: damaged data, not an empty history.
+    if (times.size === 0 && parsed.length > 0) return null;
+    return times;
   } catch {
     return null;
   }
@@ -107,26 +142,26 @@ function historyStartTimes() {
 
 // ---------- writing ----------
 
-// The one way moods are written. Reads the saved moods fresh, gives each startedAt in startedAts
-// the mood id (or removes its mood when id is null), drops the moods whose session is no longer in
-// the history, and writes. Returns false when the write failed (storage blocked or full), or when
-// a mood was to be set and none of its sessions is in the history any more (deleted in another
-// tab): the caller then keeps showing what was there before.
-function setMood(startedAts, id) {
-  if (id !== null && !isMoodId(id)) return false;
-  const moods = loadMoods();
-  for (const startedAt of startedAts) {
-    if (id === null) moods.delete(startedAt);
-    else moods.set(startedAt, id);
-  }
-  const inHistory = historyStartTimes();
+// The one place moods are written (setMood and importMoods both end here). moods: the Map to save.
+// inHistory: historyStartTimes(), read by the caller. Moods whose session isn't in it are dropped
+// first, so the key can't grow forever. When inHistory is null (the history couldn't be read)
+// nothing is dropped: a failed read never deletes a mood. Returns false when the browser refused to
+// store it (storage blocked or full): then nothing changed.
+// The saved entries that aren't used (an unknown id or an odd name) are written back exactly as they
+// were. Text that can't be read at all is copied to ct_moods_v1_unreadable first; if that isn't
+// possible nothing is written (false).
+function writeMoods(moods, inHistory) {
+  const stored = readSaved(MOOD_KEY, isMoodsShape);
+  if (!mayWriteOver(MOOD_KEY, stored)) return false;
   if (inHistory) {
     for (const startedAt of [...moods.keys()]) {
       if (!inHistory.has(startedAt)) moods.delete(startedAt);
     }
-    if (id !== null && !startedAts.some((startedAt) => inHistory.has(startedAt))) return false;
   }
   const saved = {};
+  if (stored.state === "ok") {
+    for (const { position, entry } of damagedMoods(stored.data)) saved[position] = entry;
+  }
   for (const [startedAt, moodId] of moods) saved[String(startedAt)] = moodId;
   try {
     localStorage.setItem(MOOD_KEY, JSON.stringify({ v: 1, moods: saved }));
@@ -136,9 +171,61 @@ function setMood(startedAts, id) {
   }
 }
 
+// Reads the saved moods fresh, gives each startedAt in startedAts the mood id (or removes its mood
+// when id is null), and writes (writeMoods). Returns false when the write failed (storage blocked
+// or full), or when a mood was to be set and none of its sessions is in the history any more
+// (deleted in another tab): the caller then keeps showing what was there before.
+function setMood(startedAts, id) {
+  if (id !== null && !isMoodId(id)) return false;
+  const moods = loadMoods();
+  for (const startedAt of startedAts) {
+    if (id === null) moods.delete(startedAt);
+    else moods.set(startedAt, id);
+  }
+  const inHistory = historyStartTimes();
+  if (inHistory && id !== null && !startedAts.some((startedAt) => inHistory.has(startedAt))) return false;
+  return writeMoods(moods, inHistory);
+}
+
 // A session deleted on the history page: its mood goes too. Returns what setMood returns.
 function removeMood(startedAt) {
   return setMood([startedAt], null);
+}
+
+// ---------- export and import (version 9 files, see "Export and import" in the README) ----------
+
+// One entry of an export file's "moods" list as { startedAt, mood }, or null if it's broken (not an
+// object, a startedAt that isn't a whole positive number, an unknown mood id). Used by the import
+// and by the export's self-test, so both check the same way.
+function cleanFileMood(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const { startedAt, mood } = raw;
+  if (!Number.isSafeInteger(startedAt) || !isMoodKey(String(startedAt)) || !isMoodId(mood)) return null;
+  return { startedAt, mood };
+}
+
+// Adds the moods of an import file (its "moods" list, as it is in the file), after its sessions were
+// merged into the history. A mood is added only when its session is in the history now and this
+// device has no mood for it yet: a mood you have is never overwritten. Broken entries and unknown
+// ids are skipped (not counted); a startedAt that appears twice keeps the first. The moods and the
+// history are read fresh here. If the history can't be read, nothing is added (and nothing is
+// dropped, see writeMoods). Works whatever the setup checkbox "Ask how it felt at the end" says
+// (it only hides the question). Returns { added, saved }: saved is false if the browser refused to
+// store them (then nothing changed and added is 0).
+function importMoods(list) {
+  const inHistory = historyStartTimes();
+  if (!inHistory || !Array.isArray(list) || list.length === 0) return { added: 0, saved: true };
+  const moods = loadMoods();
+  let added = 0;
+  for (const raw of list) {
+    const entry = cleanFileMood(raw);
+    if (!entry || moods.has(entry.startedAt) || !inHistory.has(entry.startedAt)) continue;
+    moods.set(entry.startedAt, entry.mood);
+    added++;
+  }
+  if (added === 0) return { added: 0, saved: true };
+  const saved = writeMoods(moods, inHistory);
+  return { added: saved ? added : 0, saved };
 }
 
 // ---------- the 7-day strip ----------
@@ -178,6 +265,53 @@ function weekMoods(history, moods, now = new Date()) {
     }
     return { day, mood: best ? best.id : null };
   });
+}
+
+// ---------- when it goes easiest (the ease map) ----------
+
+// Each mood's score, from easiest to hardest: sunny 5, partly 4, cloudy 3, drizzle 2, rain 1,
+// storm 0 (MOOD_IDS is in that order). Only for the ease map: it averages the user's own marks,
+// never a measurement, and never with focus %, distractions or results.
+const MOOD_SCORES = Object.fromEntries(MOOD_IDS.map((id, index) => [id, MOOD_IDS.length - 1 - index]));
+
+// The ease map's numbers, in one pass over the history: { hours, cells, total }.
+//   hours[h]: { count, sum } of the sessions that started in hour h (0-23), any weekday.
+//   cells[d][h]: the same per weekday d (0 = Monday … 6 = Sunday) and hour h.
+//   total: how many sessions counted.
+// A session counts when it has a mood and its day (sessionDay) is fromDay or later (history.js
+// passes the Monday of the first of the 12 weeks the other charts show). Its hour and weekday are
+// those of its START on the device's clock then (sessionClock, the same rule as sessionHour and
+// sessionDay): a session from 23:50 to 00:30 counts for 23:00 of its start day. A mood whose session
+// isn't in the history isn't seen at all (only history entries are looked at). Broken entries count
+// nothing.
+function moodTimes(history, moods, fromDay) {
+  const slot = () => ({ count: 0, sum: 0 });
+  const hours = Array.from({ length: 24 }, slot);
+  const cells = Array.from({ length: 7 }, () => Array.from({ length: 24 }, slot));
+  let total = 0;
+  const from = fromDay.getTime();
+  for (const entry of history) {
+    if (!entry || !Number.isFinite(entry.startedAt)) continue;
+    const id = moods.get(entry.startedAt);
+    if (!id || !(id in MOOD_SCORES)) continue;
+    let hour, weekday;
+    try {
+      if (sessionDay(entry).getTime() < from) continue;
+      const { date, timeZone } = sessionClock(entry);
+      hour = timeZone ? date.getUTCHours() : date.getHours();
+      weekday = ((timeZone ? date.getUTCDay() : date.getDay()) + 6) % 7; // Monday first
+    } catch {
+      continue;
+    }
+    if (!Number.isInteger(hour) || !Number.isInteger(weekday)) continue;
+    const score = MOOD_SCORES[id];
+    hours[hour].count += 1;
+    hours[hour].sum += score;
+    cells[weekday][hour].count += 1;
+    cells[weekday][hour].sum += score;
+    total += 1;
+  }
+  return { hours, cells, total };
 }
 
 // ===== MOOD ART (placeholder, to be replaced by real artwork) =====

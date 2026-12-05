@@ -229,14 +229,11 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   history stats like any other session. Unticked, the abandoned part is thrown away. **Continue**
   (also after going Back from step 2) ignores the checkbox. Under 1 minute there's no checkbox and nothing is saved, as before.
   If the box was ticked but the browser refused to store the part (storage full or site data
-  blocked), the new session starts as usual and a red line under the session info says "Couldn't save
-  the first part to your history: your browser didn't allow it." (`role="status"`, so a screen reader
-  reads it once). After 10 s (`SAVE_ERROR_NOTE_MS` in `public/js/app.js`) it turns invisible but
-  keeps its space, so nothing on the screen moves while a distraction button may be tapped; the next
-  session removes it completely. If the browser doesn't let the site save anything at all, the new
-  session's own note ("This session won't be saved…", see
-  [When the browser won't save](#when-the-browser-wont-save)) shows in that spot instead: only one
-  line fits, and it covers the lost first part too.
+  blocked), a dialog comes before the new session starts: "Couldn't save the first part", with
+  **Try again**, **Download the first part** and **Start new session** (see
+  [When a save fails](#when-a-save-fails)). If the browser doesn't let the site save anything at all,
+  the new session then shows its own note ("This session won't be saved…", see
+  [When the browser won't save](#when-the-browser-wont-save)).
 - **Stop** (the right button of the bottom bar, where End session used to be: same place, style and
   size) asks "Stop for now?". Because the dialog covers the timer, a line right under the title shows
   that the clock keeps running: a small static amber dot (`--color-accent-text`), muted "Timer still running · "
@@ -403,14 +400,76 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
 - **Couldn't save:** if the browser refused to store a finished session (storage full or site data
   blocked; usually the setup and session screens already said so, see
   [When the browser won't save](#when-the-browser-wont-save)), the summary adds one red line under the details: "Couldn't save this session to your
-  history: your browser didn't allow it. Full storage or blocked site data can cause this."
-  (`role="status"`, read once by a screen reader; the title still gets focus). Everything else on the
-  summary stays the same. It's never shown for a session under 1 minute (not saved on purpose), for a
+  history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still
+  here: try again, or download it and import it later on the History page." (`role="status"`, read
+  once by a screen reader; the title still gets focus), with **Try again** and **Download this
+  session** under it. The session isn't lost: see [When a save fails](#when-a-save-fails).
+  Everything else on the summary stays the same. It's never shown for a session under 1 minute (not saved on purpose), for a
   session that was already in the history (same start time, e.g. finished again after a reload), or
   when "Save this session to your history" was unticked (no summary then). Every summary starts
   without it, so an old error never shows after a later successful save.
   `saveFinishedSession` in `public/js/history-store.js` returns `"saved"`, `"exists"`, `"short"` or
   `"failed"`; persistent storage is only requested after `"saved"` or `"exists"`, as before.
+
+### When a save fails
+
+When `saveFinishedSession` returns `"failed"` (storage full, or site data blocked during the session),
+the session is never dropped without a choice (`app.js`, "a finished session whose save failed").
+No new stored data and no new storage key: the session is held in the tab's memory, and the copy in
+`ct_session_v1` is kept, marked finished.
+
+- **On the summary** (a single session): the "Couldn't save" line, then two buttons:
+  - **Try again** calls `saveFinishedSession` again for the same session (you may have freed space or
+    allowed site data meanwhile). `"saved"` or `"exists"`: the line and the buttons go, the summary
+    turns into the normal saved one (the Inner weather question appears), "Saved to your history."
+    shows under it, and the copy in `ct_session_v1` is removed (only if it still holds this session:
+    another tab may have started a new one). `"failed"`: nothing changes, the line is read out again.
+    It can never be saved twice: a session with the same start time already in the history is
+    `"exists"`, which counts as saved (also when its downloaded file was imported meanwhile).
+  - **Download this session** writes a normal export file (same format and version as **Export**,
+    built by the same `buildHistoryExport`) with exactly this one session, as the history would have
+    stored it (`historyEntry` in `history-store.js`: distractions with categories, breaks, a custom
+    character's name), and empty `moods` and `capsules` lists:
+    `concentraining-session-YYYY-MM-DD-HHMM.json` (the session's start). It's built from memory, so it
+    works while site data is blocked. Then: "Downloaded. To add it to your history, use Import
+    history on the History page." **Import** adds it like any export ("Imported 1 session").
+- **Start over's first part:** a dialog before the new session starts, "Couldn't save the first
+  part", with **Try again** (it worked: the dialog closes and the new session starts, the part is in
+  the history; it didn't: the dialog stays and its text is read out again), **Download the first
+  part** (the same file, `endedBy: "startOver"`; the dialog stays) and **Start new session** (starts
+  without it; in a plan the part is then listed as "Not saved" and left out of the totals). Only a button answers: Esc and Android Back do nothing, so the part is never dropped
+  by an accidental Back (if the browser closes the dialog anyway, it opens again). The old session
+  stops while the dialog is open, so its timer can't run out behind it; `ct_session_v1` keeps it as
+  it was until the new session starts, so a reload brings the old session back, as during the
+  continue/restart question.
+- **Starting again while it's held:** **Start another session** goes to the setup screen as usual,
+  but the session stays held in the tab. **Start** (also Quick start and a plan's Start) then asks
+  first: "Your last session isn't saved yet. Starting a new session drops it. Go back to try again or
+  download it." (for a plan's blocks: "Your last plan isn't fully saved yet. Starting a new session
+  drops the blocks that aren't saved. Go back to try again or download them.") **Back to it** (also
+  Esc) shows its summary again with both buttons; **Start anyway** drops it, and the new session
+  overwrites its copy in `ct_session_v1`. `stillUnsaved` checks the history first: what got in
+  meanwhile (its file imported in another tab) is no longer held, and nothing is asked for it.
+- **The copy in `ct_session_v1`:** written with `endedAt` set and without `pausedAt`, `leftAt` and
+  `restartPending`. If even that doesn't fit (storage full to the last byte: `endedAt` makes the
+  copy a few characters longer), the copy that was already stored is marked finished the same way,
+  which makes it shorter than before, so it fits (distractions logged after storage filled up are
+  then only in the tab's memory and in the download). `savedRunningSession` ignores a copy with
+  `endedAt`, so the start-up restore, another tab's Start and "open in another tab" notice
+  (`onStorage`, `canShowElsewhere`) all see no running session: a reload never brings it back as a
+  running session, and another tab never starts it again. While site data is blocked nothing can be
+  written; if the browser kept the running copy from before the block, it can come back as a
+  running session after site data is allowed again and the page is reloaded without Try again.
+- **Leaving or reloading without choosing:** the session held in memory and its buttons are gone.
+  The finished copy stays in `ct_session_v1` until the next Start overwrites it; nothing reads it
+  until then (an automatic retry at start-up may come later, audit C7 part 3).
+- **A plan's blocks:** see [A block that couldn't be saved](#a-block-that-couldnt-be-saved) under
+  Plans: the same Try again and Download, on the break screen and the plan's summary.
+- **Older unreadable data in the way:** when `ct_history_v1` can't be read and an earlier, different
+  rescue copy is kept, the save is skipped on purpose and every "Couldn't save" line says why and
+  what to do, with a link to the History page (see [Saved data that can't be read](#saved-data-that-cant-be-read)).
+- **Saving throws:** if building the entry throws (damaged data), it counts as `"failed"`: the
+  summary shows with the line and both buttons, never a missing screen.
 
 ### Summary result
 
@@ -825,11 +884,16 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
 - **A tab on the setup screen switches to the notice by itself** as soon as another tab runs a
   session, so you don't have to tap Start to find out. Two things trigger it:
   - the `storage` event for `ct_session_v1` or `ct_plan_v1` (the browser sends it to the other tabs
-    whenever saved data changes), if a running session (or a running plan, also in its break) is saved;
+    whenever saved data changes), if a running session (or a running plan, also in its break) is saved
+    **and** another tab still holds the lock about a second later (`followSessionLockSoon`, asking
+    the browser with `navigator.locks.query()`). Closing a tab saves its session one last time (the
+    leave time) and frees the lock only a moment later, so without this second look the other tabs
+    would show the notice for a session nothing runs any more (audit C6). The notice therefore comes
+    about a second after a session starts in another tab;
   - the tab being shown again (`visibilitychange`, or `pageshow` after the back/forward cache), because
-    Android can freeze a background tab so it misses the event. Here it also asks the browser
-    (`navigator.locks.query()`) whether another tab holds the lock: a saved session whose tab was
-    closed doesn't switch, and Start resumes it, as before.
+    Android can freeze a background tab so it misses the event. Here too it asks the browser whether
+    another tab holds the lock: a saved session whose tab was closed doesn't switch, and Start asks
+    about it (see "Start while an older session is still saved" below).
 
   It only switches from the plain setup screen: never from the summary, the "Welcome back" question,
   the ragebait warning or any other open dialog, and never while this tab is starting a session
@@ -838,9 +902,13 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
   Nothing on the setup screen is lost: the character, mode, typed Custom minutes and checkboxes stay
   as they were (this tab's own choices, not the other tab's), and when the notice goes again the
   scroll position and the focused element come back too (`setupView` in `public/js/app.js`, in memory
-  only). Closing the other tab saves its session one last time, so the notice can come up just as
-  that tab goes away; when this tab is shown again and no tab holds the lock, a notice that came by
-  itself goes back to the setup screen.
+  only).
+- **The notice goes again** as soon as no tab runs the session: when it ends in the other tab
+  (finished or discarded), and when no tab holds the lock any more (that tab was closed or crashed).
+  The lock is asked about on every `storage` event while the notice shows (at once and again a second
+  later) and when the tab is shown again. This holds for every notice, also one that came from Start,
+  at start-up or from another tab's Continue here. Back on the setup screen, Start then asks about the
+  session that's still saved.
 - **Continue here** takes the lock from the other tab first, then reads the latest saved session, so
   everything logged in the other tab is there. From then on it works like a reload of that tab: the
   timer carries on, a waiting continue/restart question is asked, and a session whose time ran out
@@ -856,8 +924,47 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
 - **Session ended in the other tab:** a tab showing the notice goes back to the setup screen by itself
   (the `storage` event). If the notice had come by itself, the setup screen looks as it was left.
 - **Start session while another tab runs a session:** there's only one saved running session, so it's
-  never replaced. If its tab is still open, the notice shows. If its tab was closed, Start continues
-  that session instead of starting a new one (like a reload would).
+  never replaced without asking. If its tab is still open (it holds the lock), the notice shows.
+- **Start while an older session is still saved** (its tab was closed, so no tab holds the lock; audit
+  C2): Start, Quick start and a plan's Start ask first, in a small dialog (`askAboutOlder` in
+  `public/js/app.js`), before anything is started or counted. This tab takes the lock first, so
+  nothing else can take the older session over or end it while the question is open.
+  - **Running or paused:** "You have an unfinished session", with "Grandma, 25 min, 12 min left."
+    (paused: "Grandma, 25 min, paused, 12 min left."; the time still to go, rounded up to whole
+    minutes: the clock kept running after its tab was closed, unless it was paused). **Continue it**
+    continues it exactly like a reload would (time away card and all); the new choice isn't started.
+    **End it and start the new one** ends it the normal way and saves it if it counts (1 minute or
+    more): it ends when its tab went away (`leftAt`), or now if that isn't known; a paused one where
+    its break started. Then exactly the chosen session (or plan) starts, without the older one's
+    summary.
+  - **Ran out meanwhile** (under or over 30 minutes ago): "Your last session ended while you were
+    away", with "Grandma, 25 min, ended 40 min ago." **Show it** is what happened before this
+    question existed: its time away card or "Welcome back", then its summary. **Start the new one**
+    asks the same questions about it first ("Welcome back" if it ended over 30 minutes ago, the time
+    away card if its tab was left 15 s or more before the end), saves it once (or not, after
+    Discard), then starts the chosen session.
+  - **A plan:** "You have an unfinished plan", with "Grandma, plan, block 2 of 4, 12 min left." (also
+    "…, paused, …", "…block 2 of 4 ended 40 min ago.", "…break after block 1 of 4, 3 min left." and
+    "…block 2 of 4 is next."). Continue it carries the plan on; End it and start the new one ends it
+    like End plan (its running block as above, the questions of a block that ran out first), then
+    starts the chosen session.
+  - **Esc / Android Back** is always the first button (Continue it / Show it): nothing ends and
+    nothing starts. A reload while the question is open ends nothing and starts nothing either (the
+    lock is freed, and the reload picks the older session up as always).
+  - **Order of the questions:** a finished session (or plan blocks) whose save failed and that's still
+    held in this tab comes first ("isn't saved yet", see
+    [When a save fails](#when-a-save-fails)); then this question;
+    then, only after End it and start the new one, the ragebait warning for the new character
+    (Continue it never shows it, and Pick someone else ends nothing).
+  - **If the older one can't be saved** (storage full or blocked), its rescue comes before the new
+    session: "Your last session isn't saved yet" (or "…plan isn't fully saved yet"). **Start anyway**
+    starts the new one; **Back to it** shows its summary with Try again and Download.
+  - **Pick counter:** the new session (or plan) is counted once, when it actually starts; never for
+    Continue it, Show it, a cancelled warning or Back to it.
+  - The older session's summary (and its Inner weather question) is skipped when the new one starts.
+    The lock stays with this tab from the question to the new session, so no other tab can start in
+    between. If another tab takes the older session over meanwhile (Continue here there), the question
+    closes, this tab shows the notice, and nothing ends or starts here.
 - **No Web Locks** (very old browsers, or `index.html` opened as a local file, because locks need
   HTTPS): every tab runs the session on its own, as before this existed.
 - **Prefs and history in several tabs:** the setup screen, `history.html` and `stats.html` can be open
@@ -1036,7 +1143,7 @@ a native `<select>`, whose system list ignores the app's design on Android and o
 One summary for the whole plan, on the summary screen:
 
 - **Which blocks count:** the ones that went into the history (or were meant to and the browser
-  refused: "Couldn't save every block to your history…" then shows). A block under 1 minute
+  refused: see [A block that couldn't be saved](#a-block-that-couldnt-be-saved)). A block under 1 minute
   ("Under 1 minute, not saved"), one ended with "Save this session" unticked or discarded in "Welcome
   back" ("Not saved") is listed, but left out of every total. Nothing is estimated.
 - **Result:** the session rules (`resultOf` in `public/js/history-store.js`) on the totals:
@@ -1059,10 +1166,67 @@ One summary for the whole plan, on the summary screen:
   summary, when at least one block is in the history (`saved` or `exists`). One tap saves the mood for
   every such block, each its own session (see [Inner weather](#inner-weather)).
 
+### A block that couldn't be saved
+
+When a block's save returns `"failed"` (storage full, or site data blocked during the block), the
+block is never dropped without a choice (`app.js`, "a plan's blocks whose save failed"), the same
+approach as a single session's (see [When a save fails](#when-a-save-fails)). No new storage key, no
+change to `ct_plan_v1` or to the export format.
+
+- **Held in memory:** the block is kept as its history entry (`historyEntry`: categories, breaks, a
+  custom character's name and the UTC offset are kept) in a list for this plan. Its part in the plan
+  keeps the status `"failed"`, so it still counts in the totals. The plan carries on as usual: its
+  break starts and the next block can start. Nothing blocks you mid-plan.
+- **On the break screen**, when the break starts with blocks held: one short red line, "Block 1
+  couldn't be saved." ("2 blocks couldn't be saved." for several), with **Try again** and
+  **Download** in one row (compact, but 44px tall), both for every held block. After Download the
+  button says "Downloaded" (screen readers hear "Downloaded. To add it to your history, use Import
+  history on the History page."). After a Try again that worked, the line says "Saved to your
+  history." and the buttons turn invisible but keep their place until the break ends.
+- **Fitting it in portrait without scrolling** (`fitBreakRescue`; checked at 360×640, 390×800 and
+  412×915, Simple and Advanced, light and dark, all 9 languages at 360×640): the break card appears
+  at the same moment, so it's laid out for the line: at the top of the distraction block, with
+  "Next: block 2/2" and the chip on one row. The line and buttons go into the block's free space
+  under it (the block keeps the hidden distraction buttons' height). The page above the bar keeps
+  exactly its height (free space is added to the bar's 24px margin; height it still needs comes out
+  of it, down to 4px), so **the bar, the timer and the character don't move**. Only if the
+  buttons would still be under the bar (very short screens or long texts), the character gives up
+  that height, if that's enough (never under 64px). Otherwise, as with very large text, the page
+  scrolls, and its end shows both buttons above the bar. Measured once when the line appears and
+  again only when the width changes (the phone turned), never when the address bar shows or hides.
+  In the two-column layouts (landscape phones, wide screens) the line and buttons sit under the bar
+  instead, the whole width.
+- **On the plan's summary:** the full line, "Block 1 isn't saved to your history: your browser didn't
+  allow it. Try again, or download it to import later on the History page." ("2 blocks aren't
+  saved…"), with **Try again** and **Download this block** / **Download these blocks**, instead of
+  "Couldn't save every block".
+- **Try again** saves every held block again (`saveHistoryEntry` in `history-store.js`). `"saved"` and
+  `"exists"` leave the list and their part becomes `"saved"` / `"exists"` (so the Inner weather
+  question includes them; in a running plan `ct_plan_v1` is saved again); `"failed"` ones stay and the
+  line is read out again. Once none are held the line and buttons go, "Saved to your history." shows,
+  and the summary is the normal saved one. A block can never be saved twice: one with the same start
+  time already in the history is `"exists"`. Try again writes only the history (and a running plan),
+  never `ct_session_v1`, so a session another tab started meanwhile is left alone.
+- **Download** writes one normal export file (as **Export**, version 9) with every held block, built
+  from memory, so it works while site data is blocked: `concentraining-plan-YYYY-MM-DD-HHMM.json` (the
+  plan's start). **Import** adds them ("Imported 2 sessions").
+- **Start while blocks are held** (after the summary): the same "isn't saved yet" dialog as for a
+  single session, worded for the plan; **Back to it** shows the plan's summary with both buttons,
+  **Start anyway** drops them.
+- **The block's copy in `ct_session_v1`** is removed at the block's end, as for a saved block (unlike
+  a single session, no finished copy is kept): the next block overwrites it anyway, and with storage
+  full its space is exactly what the plan's progress needs.
+- **Leaving or reloading during the plan or on its summary:** the held blocks and their buttons are
+  gone. Their parts still say `"failed"`, so the plan's summary then shows "Couldn't save every block
+  to your history…" without buttons. Blocks that were saved stay saved and are never added twice. An
+  automatic retry at start-up may come later (audit C7 part 3).
+
 ### Storage, reloads and tabs
 
 - **`ct_plan_v1`** holds the running plan (see [Browser storage keys](#browser-storage-keys)) and is
-  removed when its summary shows. Its blocks hold plain whole minutes (custom values too). A length
+  removed when its summary shows. A saved plan that can't be read (or has the wrong shape) is moved
+  aside to `ct_plan_v1_unreadable` at start-up, and the setup screen shows (see
+  [Saved data that can't be read](#saved-data-that-cant-be-read)). Its blocks hold plain whole minutes (custom values too). A length
   or break outside the limits (1–240, 0–120; only possible in edited data) is moved to the nearest
   limit when it's read (`cleanStoredPlan`), and a running single block or session longer than 240
   min (or shorter than 1) is set to the limit once when it's picked up (`resumeSavedSession`), so
@@ -1072,13 +1236,20 @@ One summary for the whole plan, on the summary screen:
   `startedAt` is the plan's `blockStartedAt`; otherwise the saved session runs as a single block.
 - **Write order** at the end of a block: the history, then the plan (now in its break), then the
   session is removed, so a reload at any moment comes back to the same place, and a block is never
-  counted twice (blocks are keyed by their start time, like the history).
+  counted twice (blocks are keyed by their start time, like the history). If the plan can't be saved
+  because storage is full (it grows by one part), the block's copy in `ct_session_v1` is removed
+  first, which frees its space, and the plan is saved again; otherwise `ct_plan_v1` would still say the
+  finished block runs, and a reload during the break would find no plan.
 - **"Break over" isn't saved:** it's the break's start plus its length in the past. So a reload, an
   Android tab discard, reopening the app or **Continue here** comes back to the same place: mid-block
   (as always), mid-break (the countdown continues from the saved start), or break over (no sound then).
 - **One tab at a time** covers the whole plan: the lock is held from the first block to the summary,
   breaks and "break over" included. Other tabs show "This session is open in another tab." (also during
   a break, through the `storage` event for `ct_plan_v1`), and **Continue here** takes the plan over.
+- **A plan whose tab was closed:** Start (or Quick start) in another tab asks first: "You have an
+  unfinished plan" (Continue it / End it and start the new one), see
+  [Several tabs](#several-tabs-one-tab-at-a-time). End it ends the plan like End plan, without its
+  summary, and the chosen session or plan starts.
 
 ### Edge cases
 
@@ -1096,6 +1267,10 @@ One summary for the whole plan, on the summary screen:
   over" keeps waiting.
 - **A block under 1 minute, or with "Save this session" unticked:** the plan goes on; the summary lists
   it as not saved and leaves it out of the totals.
+- **Start over in a block whose first part couldn't be saved:** the first part dialog (see
+  [When a save fails](#when-a-save-fails)). Try again that works: the part is in the plan as
+  "started over" and counts. **Start new session** without it: the part's status is `"unsaved"` (the
+  status an unticked Save already uses), so it's listed as "1. Not saved" and doesn't count.
 - **The switch off with a plan saved in the prefs:** ignored; the single-block picker shows.
 - **Language switch on the setup screen:** the rows are built again in the new language, the plan is
   kept.
@@ -1317,7 +1492,9 @@ are up, only renames it: see [The 10-minute rule](#the-10-minute-rule)). It's a 
   runs the normal card tap: it's just selected, a ragebait one asks on Start). An edit goes back to
   the setup screen (`./`). **Cancel** goes back without saving. If the browser doesn't let the site store data, the editor shows the same note
   as the setup screen and still works; **Save** then says "Couldn't save your character. Your
-  browser isn't letting this site save data." Editing a character that another tab deleted
+  browser isn't letting this site save data." When saved character data can't be read and an earlier
+  rescue copy is in the way, it says why and links to the History page (see
+  [Saved data that can't be read](#saved-data-that-cant-be-read)). Editing a character that another tab deleted
   meanwhile says "This character was deleted in another tab, so it can't be saved."
 - **During a session:** the editor can only be opened from the setup screen, so not from a running
   session in the same tab. In another tab it can: the running session keeps the character as it
@@ -1698,11 +1875,15 @@ never requests hundreds of files that don't exist.
 
 Every finished session (timer ran out, or **Stop** → **End session**) that ran at least 1 minute is saved
 on the device, except one ended with "Save this session to your history" unticked, and one you chose to **Discard** after coming back long after it ended (see above). A session abandoned with **Start over** is saved too, unless its "Save the first …
-to history" checkbox was unticked (see above). The page shows:
+to history" checkbox was unticked (see above). If the browser refuses to store a session, the summary
+offers **Try again** and **Download this session** (see [When a save fails](#when-a-save-fails)). The page shows:
 
 - **Current and longest streak:** days with at least one finished session, by the day each session
   started (see [Which day a session counts on](#which-day-a-session-counts-on)).
   The current streak stays alive until today is over, even if you haven't finished a session yet today.
+- **When it goes easiest:** a map of the hours (and the hours of each weekday) when sessions felt
+  easiest, from your own Inner weather marks over the last 12 weeks, never from focus % (see
+  [When it goes easiest](#when-it-goes-easiest)). Directly under the streak cards.
 - **Time per week:** an SVG bar chart of the time spent in sessions (Simple and Advanced) in the
   same 12 weeks as the focus trend, by the week of the day a session counts on. The axis is in minutes while the
   busiest week is under 2 hours, in hours above that. This week's bar is full color, earlier weeks
@@ -1728,8 +1909,10 @@ to history" checkbox was unticked (see above). The page shows:
 - **Time capsule:** a message to your future self, sealed until a day or more session time (see
   [Time capsule](#time-capsule)). Ready messages show at the very top of the page.
 - **Backup:** "Your sessions are saved automatically on this device. Export a copy before you
-  switch phones or clear your browser data. …", then Export and Import buttons (see
-  [Export and import](#export-and-import)). The text names the history limit, written the way the
+  switch phones or clear your browser data. Export saves all your sessions, inner weather marks and
+  time capsules as a .json file. …", then Export and Import buttons (see
+  [Export and import](#export-and-import)). Export is enabled when there are sessions **or** time
+  capsules (a capsule needs no sessions, so someone with only capsules can still back them up). The text names the history limit, written the way the
   language writes numbers ("5,000" in English, "5000" in Hungarian, "5.000" in German), so
   `history.js` fills it (`renderBackupText`) instead of `data-i18n`; `history.html` has the English
   text for a page without script.
@@ -1785,7 +1968,8 @@ For a session that shouldn't count (timer left running, a test, an accidental sa
 After a delete every number on the page is drawn again from the saved history, the next older
 session moves up into the list, and a line under the list says "Session deleted." Edit mode stays
 on, so you can delete several in a row; **Done** turns it off. Deleting the last session shows the
-empty state, as on a first visit (Export is disabled then).
+empty state, as on a first visit (Export is disabled then, unless there are time capsules to back
+up).
 
 - **Only the newest 30 sessions** can be deleted, because only these are listed.
 - **An export brings it back:** Import adds every session whose start time isn't in the history, so
@@ -1835,13 +2019,14 @@ page again after nothing happened draws nothing, and an Import only draws once (
 
 | Key | What's in it |
 |---|---|
-| `ct_session_v1` | The session that's running right now (removed when it ends). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it |
+| `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save a single session to the history, kept marked finished with `endedAt` until the next Start, see [When a save fails](#when-a-save-fails); a plan's block is removed as usual). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it |
 | `ct_history_v1` | Finished sessions, sorted by start time (newest first), max. 5000: a new session over the limit removes the oldest one, an import never removes any |
-| `ct_custom_characters_v1` | Characters made in the editor: `{ v: 1, characters: [ { id, name, personality, createdAt, look: { gender, skin, hairColor, hairStyle, face, outfit, eyewear, earrings, necklace, facialHair, headwear, mask, earsHorns, costumeBeard, costumeOutfit, back, held, pet } } ] }`. The 8 costume fields are optional: characters saved before costumes don't have them, which means None. `id` is `custom-` plus 10 random letters/digits, never reused (a new id also avoids every id in the history). `personality` is the style its sessions run in. `createdAt`: `Date.now()` at the first Save, never changed by an edit; the look and personality can be changed for 10 minutes after it (see [The 10-minute rule](#the-10-minute-rule)), and 0 or a missing value means final. Reading never fails: a broken entry is skipped (not the whole list), an unknown look value gets the default. See [Custom characters](#custom-characters) |
-| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 3; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
-| `ct_plan_v1` | The running plan (see [Plans](#plans)), removed when its summary shows: `{ v: 1, startedAt, characterId, characterName?, style, mode, blocks: [{ minutes, breakMinutes }], index, phase, blockStartedAt, breakStartedAt, parts }`. `index`: the block that runs (`phase: "block"`, whose session in `ct_session_v1` has `startedAt` = `blockStartedAt`) or the next one (`phase: "break"`, the break after block `index − 1`, started at `breakStartedAt`). `parts`: what each finished block measured, for the plan's summary (`{ block, startedAt, plannedMs, elapsedMs, distractedMs, focusPercent, distractions: [{ level, category }], pauses, status, startedOver? }`, `status` `"saved"`, `"exists"`, `"failed"`, `"short"`, `"unsaved"` or `"discarded"`). Never copied into the history. Ignored and cleared while plans are off |
-| `ct_capsules_v1` | Time capsule messages (see [Time capsule](#time-capsule)): `{ v: 1, capsules: [ { id, createdAt, text, opensAt?, opensAfterMs?, readyAt?, announced?, openedAt? } ] }`. `id` is `cap-` plus 10 random letters/digits. `text`: the message, trimmed, 1 to 500 characters. Exactly one of `opensAt` (a timestamp in ms: the local day and time picked in the day and time sheet; ready when `Date.now() >= opensAt`) or `opensAfterMs` (counted session time in ms). Capsules from earlier test builds have `opensOn` (`"YYYY-MM-DD"`) instead: it's read as `opensAt` = local midnight of that day and saved as `opensAt` with the next change (if both are there, `opensAt` wins). `readyAt`: when it was first seen ready; from then on it stays ready. `announced: true` once the summary line was shown for it. `openedAt`: when **Open** was tapped (the first one is kept). Reading never fails: a broken entry is skipped (not the whole list), unknown fields are dropped. Not in the export file yet. Ignored but kept while `CAPSULES_ON` is false |
-| `ct_moods_v1` | Inner weather (see [Inner weather](#inner-weather)): `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the history entry's `startedAt`; the id is `sunny`, `partly`, `cloudy`, `drizzle`, `rain` or `storm`. Reading never fails: unknown ids (such as `fog` from an earlier test build) and broken entries are skipped. Every write reads the key fresh first and drops the moods whose session is no longer in the history. The history entries themselves have no mood field. Not in the export file yet. Ignored but kept while `MOOD_ON` is false |
+| `ct_custom_characters_v1` | Characters made in the editor: `{ v: 1, characters: [ { id, name, personality, createdAt, look: { gender, skin, hairColor, hairStyle, face, outfit, eyewear, earrings, necklace, facialHair, headwear, mask, earsHorns, costumeBeard, costumeOutfit, back, held, pet } } ] }`. The 8 costume fields are optional: characters saved before costumes don't have them, which means None. `id` is `custom-` plus 10 random letters/digits, never reused (a new id also avoids every id in the history). `personality` is the style its sessions run in. `createdAt`: `Date.now()` at the first Save, never changed by an edit; the look and personality can be changed for 10 minutes after it (see [The 10-minute rule](#the-10-minute-rule)), and 0 or a missing value means final. Reading never fails: a broken entry (one that fails `cleanCustomCharacter`, e.g. an unknown personality) is skipped (not the whole list) but stays saved where it is, an unknown look value gets the default. See [Custom characters](#custom-characters) and [Saved data that can't be read](#saved-data-that-cant-be-read) |
+| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 3; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
+| `ct_plan_v1` | The running plan (see [Plans](#plans)), removed when its summary shows: `{ v: 1, startedAt, characterId, characterName?, style, mode, blocks: [{ minutes, breakMinutes }], index, phase, blockStartedAt, breakStartedAt, parts }`. `index`: the block that runs (`phase: "block"`, whose session in `ct_session_v1` has `startedAt` = `blockStartedAt`) or the next one (`phase: "break"`, the break after block `index − 1`, started at `breakStartedAt`). `parts`: what each finished block measured, for the plan's summary (`{ block, startedAt, plannedMs, elapsedMs, distractedMs, focusPercent, distractions: [{ level, category }], pauses, status, startedOver? }`, `status` `"saved"`, `"exists"`, `"failed"`, `"short"`, `"unsaved"` (Save unticked, or a Start over first part that couldn't be saved and was left out) or `"discarded"`; a `"failed"` block saved later with Try again becomes `"saved"` or `"exists"`). Never copied into the history. Ignored and cleared while plans are off |
+| `ct_capsules_v1` | Time capsule messages (see [Time capsule](#time-capsule)): `{ v: 1, capsules: [ { id, createdAt, text, opensAt?, opensAfterMs?, readyAt?, announced?, openedAt? } ] }`. `id` is `cap-` plus 10 random letters/digits. `text`: the message, trimmed, 1 to 500 characters. Exactly one of `opensAt` (a timestamp in ms: the local day and time picked in the day and time sheet; ready when `Date.now() >= opensAt`) or `opensAfterMs` (counted session time in ms). Capsules from earlier test builds have `opensOn` (`"YYYY-MM-DD"`) instead: it's read as `opensAt` = local midnight of that day and saved as `opensAt` with the next change (if both are there, `opensAt` wins). `readyAt`: when it was first seen ready; from then on it stays ready. `announced: true` once the summary line was shown for it. `openedAt`: when **Open** was tapped (the first one is kept). Reading never fails: a broken entry is skipped (not the whole list) but stays saved where it is, unknown fields of a usable capsule are dropped. In the export file from version 9 (`capsules`). Ignored but kept while `CAPSULES_ON` is false |
+| `ct_moods_v1` | Inner weather (see [Inner weather](#inner-weather)): `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the history entry's `startedAt`; the id is `sunny`, `partly`, `cloudy`, `drizzle`, `rain` or `storm`. Reading never fails: unknown ids (such as `fog` from an earlier test build) and broken entries are skipped, but every write keeps them as they are. Every write reads the key fresh first and drops the moods whose session is no longer in the history (never when the history couldn't be read). The history entries themselves have no mood field. In the export file from version 9 (`moods`). Ignored but kept while `MOOD_ON` is false |
+| `<key>_unreadable` | A rescue copy: the saved text of `ct_history_v1`, `ct_custom_characters_v1`, `ct_moods_v1`, `ct_capsules_v1`, `ct_plan_v1` or `ct_session_v1` exactly as it was, copied once when it couldn't be read (doesn't parse, or the wrong shape) and something was about to replace it. Never overwritten; removed only with **Remove it** on the History page. See [Saved data that can't be read](#saved-data-that-cant-be-read) |
 
 Each history entry: `startedAt`, `endedAt` (timestamps in ms), `utcOffsetMin` (the device's offset
 from UTC in minutes when the session started, a whole number from −720 to 840; entries saved before
@@ -1880,7 +2065,8 @@ the app says so before a session, not only on the summary:
   data is allowed, and appear on the next check if it's blocked while the page is open). Other tabs
   get a `storage` event for the test key, which all their listeners ignore. Storage that is only
   nearly full can pass the 1-byte test and still refuse a session: then the summary's "Couldn't
-  save" line is the only hint, as before.
+  save" line (with Try again and Download, see [When a save fails](#when-a-save-fails)), or for a
+  plan's block the line on its break screen, is the first hint.
 - **Setup screen:** a red line right under the header, above the Quick start card: "Your browser
   isn't letting this site save data, so sessions won't go into your history and your settings won't
   be remembered. You can allow it in your browser's site settings." Only while the check fails;
@@ -1888,7 +2074,7 @@ the app says so before a session, not only on the summary:
   before. If the page is scrolled down when the line appears or goes, the page is scrolled by its
   height, so what's on screen stays put.
 - **Session screen:** when a session starts and the check fails, the red line under the session info
-  says "This session won't be saved: your browser isn't letting this site save data." Like the "Couldn't save the first part" line it turns invisible after 10 s
+  says "This session won't be saved: your browser isn't letting this site save data." It turns invisible after 10 s
   (`SAVE_ERROR_NOTE_MS`), keeping its space, and the next session removes it. A session resumed after
   a reload doesn't check again.
 - **History page:** while the check fails, "Your browser isn't letting this site save data, so no
@@ -1898,6 +2084,75 @@ the app says so before a session, not only on the summary:
 - All three notes are `role="status"` and their text is set only when they appear, so a screen reader
   reads them once, not on every check. The texts are in `public/js/data/messages.js` (which
   `history.html` loads too).
+
+### Saved data that can't be read
+
+Saved data can be damaged (an old test build, a browser bug, hand-edited data, a full disk at the
+wrong moment). The app never loses it because it couldn't read it, and one damaged entry never
+breaks a page or the end of a session. The rules are in `public/js/saved-data.js`, loaded first on
+`index.html`, `history.html` and `avatar.html`; nothing here is ever sent anywhere.
+
+- **Four states** for every list the app writes back (the history, custom characters, Inner weather
+  marks, time capsules, the running plan and the running session), from `readSaved`:
+  - nothing saved: written as usual;
+  - the browser refused to read it (site data blocked): **never written**;
+  - unreadable (the text doesn't parse, or has the wrong top-level shape, e.g. `{oops` in
+    `ct_history_v1`, or an object where a list belongs): treated as empty for showing, but before
+    anything replaces it, its text is copied once to `<key>_unreadable` (`keepUnreadableCopy`);
+  - readable: used.
+- **One copy per key, never overwritten (strict):** if `<key>_unreadable` already holds a
+  *different* earlier text, or the copy can't be written (storage full), the write that would
+  replace the unreadable text is **skipped** instead. Then:
+  - a session's summary (and a plan's break screen and summary, and Start over's first part dialog)
+    shows the usual "Couldn't save" line with **Try again** and **Download**, but its text says why
+    and what to do: "Couldn't save to your history: older saved data that couldn't be read is in the
+    way. Nothing is lost. On the History page, download the unreadable data and remove the old copy,
+    then come back here and tap Try again." followed by a link, "Open the History page in a new
+    tab" (a new tab, so the held session stays here);
+  - the character editor's **Save** says "Couldn't save your character: older character data that
+    couldn't be read is in the way. On the History page, download the unreadable data and remove the
+    old copy, then save again." with the same link;
+  - Inner weather marks and time capsules just aren't saved (as when storage is full).
+- **Damaged entries in a readable list:** each list has one check for a usable entry
+  (`isUsableEntry` in `history-store.js` for a session: start and end times, lengths, mode, focus %,
+  distractions and breaks of the right types; `cleanCustomCharacter`; `cleanCapsule`; a known mood id
+  under a start time). Readers skip an entry that fails it, so a `null` or broken session is not drawn,
+  counted, exported or used for streaks. Writers keep it untouched **at its position**
+  (`mergeKeepingDamaged`), so saving a new session, deleting one, an import, a new character or a
+  sealed capsule never drops it.
+- **History page:** while anything above exists, a note shows above the sessions: "Some saved data
+  couldn't be read. It's kept on this device as it was, so nothing is lost." (unreadable text), "1
+  saved session couldn't be read, so it isn't shown or counted. It stays saved on this device."
+  (damaged sessions) and "Some saved characters, time capsules or inner weather marks couldn't be
+  read. They stay saved on this device." (other damaged entries), each only when it applies, with:
+  - **Download the unreadable data:** `concentraining-unreadable-data-YYYY-MM-DD.json`, built on the
+    page, nothing stored or sent: `{ app: "ConcenTraining", type: "unreadable-data", exportedAt,
+    texts: [{ key, storedAs, text }], damagedEntries: [{ key, position, entry }] }`. `texts`: every
+    rescue copy (`storedAs` = `<key>_unreadable`) and unreadable text not copied yet (`storedAs` =
+    the key), exactly as saved. `damagedEntries`: the damaged entries of the readable lists, each
+    with its key and its position (the index in the list; for the moods, the start time it's saved
+    under). Import refuses this file ("isn't a ConcenTraining history export"): it's for keeping, or
+    for help with restoring by hand.
+  - **Remove it** (only while there's a rescue copy): asks first, "Remove the unreadable data?" (Cancel
+    / Remove), then deletes every `<key>_unreadable` copy. The data itself, damaged entries and
+    unreadable text without a copy, stays.
+  - The note follows other tabs (`storage` events for the rescue keys too).
+- **The running session and plan** (`ct_session_v1`, `ct_plan_v1`): at start-up and before another
+  tab's Start, a saved session or plan with the wrong shape (e.g. no start time, an unknown mode or
+  character, broken distractions or breaks) is moved aside to its `<key>_unreadable` copy and removed,
+  so the setup screen shows instead of a broken session (if the copy slot already holds a different
+  text, it's left where it is and ignored). If resuming a saved session fails anyway, it's moved aside
+  the same way and the setup screen shows: never a blank page.
+- **The end of a session never fails silently:** if building the history entry throws (damaged data
+  in memory), the summary still shows, with the "Couldn't save" line, **Try again** and **Download
+  this session** (see [When a save fails](#when-a-save-fails)).
+- **Prefs** (`ct_prefs_v1`) get no copy: a field with the wrong type goes back to its default (see the
+  table above), and unknown fields are kept.
+- **Export** leaves damaged sessions out and says so in red: "Exported 120 sessions. 2 damaged
+  sessions were left out (they're still saved on this device)." Export never fails because of them.
+- **Import and the 5000 limit:** damaged sessions count toward the limit (they take space), so an import
+  adds at most `5000 − saved entries`. A new session over the limit removes the oldest *usable*
+  session; damaged ones are never removed. Duplicates are checked against the usable sessions only.
 
 ### iPhone storage and the Home Screen app
 
@@ -1968,32 +2223,87 @@ doesn't do this.
 
 ### Export and import
 
-- **Export** downloads `concentraining-history-YYYY-MM-DD.json`:
+- **Export** downloads `concentraining-history-YYYY-MM-DD.json` (and the summary's **Download this
+  session**, after a save that failed, downloads the same kind of file with that one session:
+  `concentraining-session-YYYY-MM-DD-HHMM.json`, see [When a save fails](#when-a-save-fails); a
+  plan's **Download these blocks**, on its break screen or summary, the same kind of file with every
+  block of the plan that couldn't be saved: `concentraining-plan-YYYY-MM-DD-HHMM.json`, named after
+  the plan's start, see [A block that couldn't be saved](#a-block-that-couldnt-be-saved)). These
+  rescue files have empty `moods` and `capsules` lists and import like any export:
 
   ```json
   {
     "app": "ConcenTraining",
     "type": "session-history",
-    "version": 8,
-    "exportedAt": "2026-10-28T09:00:00.000Z",
-    "sessions": [ /* history entries, newest first */ ]
+    "version": 9,
+    "exportedAt": "2026-12-04T09:00:00.000Z",
+    "sessions": [ /* history entries, newest first */ ],
+    "moods": [ { "startedAt": 1790549400000, "mood": "rain" } ],
+    "capsules": [
+      { "id": "cap-a1b2c3d4e5", "createdAt": 1790000000000, "text": "Hi, future me!",
+        "opensAt": 1800000000000 },
+      { "id": "cap-f6g7h8i9j0", "createdAt": 1790100000000, "text": "Well done.",
+        "opensAfterMs": 18000000, "readyAt": 1790900000000, "openedAt": 1790950000000 }
+    ]
   }
   ```
 
+  - `moods`: the Inner weather mark of each session in the file that has one (sessions without a
+    mark aren't listed), newest first like the sessions. `mood` is one of the six ids.
+  - `capsules`: every time capsule, sealed and opened, in its saved shape (see `ct_capsules_v1` in
+    [Browser storage keys](#browser-storage-keys)), oldest first.
+  - Custom characters and settings are **not** in the file. Custom characters will come later,
+    server-side with accounts, so a hand-edited file can never create one.
+  - Only the code switches (`MOOD_ON`, `CAPSULES_ON`) leave a list empty. The setup checkbox "Ask
+    how it felt at the end" doesn't: marks are always exported and imported.
+  - Export is enabled when there are sessions or time capsules. The status line also says what
+    else went in: "Exported 120 sessions. Included 30 inner weather marks. Included 2 time
+    capsules." (each part only when it isn't 0).
+
+- **Damaged sessions** (ones that fail `isUsableEntry`, see [Saved data that can't be read](#saved-data-that-cant-be-read))
+  are left out of the file, and the status line says so in red: "… 2 damaged sessions were left out
+  (they're still saved on this device)." They're in **Download the unreadable data** instead.
 - **Export checks its own file:** every exported session runs through the same check as an import
   (`exportProblems` in `public/js/history-store.js`). Sessions that fail are still written to the
   file, but the status line turns red and says how many wouldn't import and why, e.g. "Exported 120
   sessions. 2 sessions in the file wouldn't import (2 break outside the session)." So a problem
-  shows up at export time, not when you restore.
+  shows up at export time, not when you restore. The same self-test checks the `moods` list (each
+  entry must pass the import's check, `cleanFileMood`, and belong to a session in the file) and the
+  `capsules` list (each must pass `cleanCapsule`): "… 1 time capsule in the file wouldn't import."
 - **Import** reads such a file and **adds** its sessions to the history. It **never removes a
   session you have.** A session whose start time is already in the history, or appears twice in the
   file, is skipped ("Skipped 2 duplicates or sessions you already had"). The new sessions are
-  added newest first while the history has room under the limit of 5000; the rest are left out
+  added newest first while the history has room under the limit of 5000 (damaged saved entries take
+  room too); the rest are left out
   ("5 older sessions from the file didn't fit (max. 5,000)"). With a full history nothing is
   written: "Nothing was imported: your history is full (5,000 sessions)." `mergeIntoHistory` reads
   the saved history again in the same step as the write, so a session saved meanwhile in another
   tab is never lost, and if the browser refuses the write nothing changes ("Couldn't save the
   imported sessions: …").
+- **Moods and capsules (version 9)** are merged after the sessions:
+  - **Moods** (`importMoods` in `public/js/mood.js`): a mood is added only when its session is in
+    the history now (so sessions that didn't fit get none) and this device has no mood for it yet:
+    **a mood you have is never overwritten.** Broken entries and unknown mood ids are skipped
+    without a count; a `startedAt` listed twice keeps the first. If the history can't be read,
+    nothing is added.
+  - **Capsules** (`importCapsules` in `public/js/capsules.js`): merged by `id`. Each entry goes
+    through `cleanCapsule`; a broken one is skipped and counted ("Skipped 1 broken time capsule").
+    A capsule whose `id` is already here is **kept exactly as it is** (this device wins, so an
+    `openedAt` is never undone, and a capsule opened here but still sealed in the file stays
+    opened). New ones are added as they are (`readyAt`, `announced`, `openedAt` included), even if
+    that makes more than 3 sealed: the limit only blocks writing new ones. A sealed capsule whose
+    opening time has already passed shows as ready on the next draw.
+  - The result line adds "Added 2 inner weather marks." and "Added 1 time capsule." only when
+    there are any. With no new sessions but new marks or capsules, the first sentence is "No new
+    sessions." (or "No sessions were imported: your history is full (5,000 sessions).") instead
+    of "Nothing was imported". A file without sessions that brings nothing new says "Nothing new to
+    import." If the browser refuses to store the marks or capsules: "Couldn't save the inner
+    weather marks or time capsules: …" (red).
+  - Importing the same file twice adds nothing: sessions, moods and capsules are all already there,
+    and the line says "Nothing new to import: you already have every session in this file (N)."
+  - Version 1–8 files have neither list, which means none: they import exactly as before, with the
+    same messages. A `moods` or `capsules` field in such a file is ignored. In a version 9 file a
+    missing list (or one that isn't a list) is simply empty, not an error.
 - The file itself must have the right `app`, `type` and `version`, otherwise nothing is imported
   and the page says what's wrong. Max. file size: 5 MB.
 - Each session is checked on its own. An invalid session is skipped and the rest still import;
@@ -2071,8 +2381,11 @@ doesn't do this.
   `pauses` field in them is dropped, and `elapsedMs` must be `endedAt − startedAt`. Version 8 adds
   each session's `utcOffsetMin` (see [Which day a session counts on](#which-day-a-session-counts-on)).
   Version 1–7 files import exactly as before (a `utcOffsetMin` field in them is dropped). An older
-  app can't keep the field, so the new number makes it say "made by a newer version".
-- If the session fields ever change again, raise `EXPORT_VERSION` in `public/js/history-store.js`,
+  app can't keep the field, so the new number makes it say "made by a newer version". Version 9
+  adds the top-level `moods` and `capsules` lists (the sessions are exactly as in version 8).
+  Version 1–8 files import exactly as before. An older app would silently drop the two lists, so
+  the new number makes it say "made by a newer version" instead.
+- If the session fields (or the file's lists) ever change again, raise `EXPORT_VERSION` in `public/js/history-store.js`,
   add the new number to `IMPORT_VERSIONS`, and teach the import how to read the older files.
 
 ## Time capsule
@@ -2094,8 +2407,7 @@ and `ct_capsules_v1` is ignored but kept, so switching it on again brings every 
 ### Writing and sealing
 
 - The section sits above **Backup**, outside the session part of the page, so it also shows with
-  no sessions. Intro text, the sealed messages, **Write a message**, the "Opened messages" list and a
-  muted line "Time capsules aren't in the export file yet."
+  no sessions. Intro text, the sealed messages, **Write a message** and the "Opened messages" list.
 - **Write a message** opens an inline form (not a dialog): "Your message" (up to 500 characters,
   counter "{count}/500"; the trimmed text can't be empty) and **Opens**, a two-way toggle:
   - **At a day and time:** a visible label "Day and time" (hu "Nap és időpont") above a field-like button
@@ -2194,8 +2506,9 @@ local date-key helper (`capsuleDateKey`), because `history.js`'s `dayKey` isn't 
 - **Tabs:** every change reads the saved list fresh and changes only that capsule, so another tab's
   change is never lost. A capsule sealed, opened or deleted in another tab shows up on the next
   redraw (see [Changes from other tabs](#changes-from-other-tabs)).
-- **Clearing site data** deletes the messages, like the history. They aren't in the export file yet
-  (a later change to the export format adds them).
+- **Clearing site data** deletes the messages, like the history. They are in the history export
+  (version 9), so Export before and Import after brings them back, sealed or opened, exactly as they
+  were. See **Import** in [Export and import](#export-and-import) for how they're merged.
 
 ### The ready badge
 
@@ -2304,7 +2617,7 @@ and never judged, and a mood never changes a result, a number, a message or a ch
 `MOOD_ENABLED` at the top of `public/js/mood.js` is **`true`**. Like plans and time capsules, Inner
 weather is also **always on** on Netlify's test sites (`deploy-preview-…`, `main--…`) and on
 `localhost` / `127.0.0.1` (`MOOD_TEST_SITE`); the code checks `MOOD_ON`, never the switch alone. Set
-to `false`: no setup checkbox, no question on the summary, no icons or section on the history page,
+to `false`: no setup checkbox, no question on the summary, no icons or sections on the history page,
 and `ct_moods_v1` is ignored but kept (nothing reads or writes it, so nothing is dropped), so switching
 it on again brings every mood back.
 
@@ -2312,7 +2625,8 @@ it on again brings every mood back.
 
 The setup checkbox **Ask how it felt at the end** (`moodQuestion` in `ct_prefs_v1`, on by default;
 prefs saved before it existed count as on). Off: the summary doesn't ask. Moods already marked still
-show on the history page.
+show on the history page. The "When it goes easiest" map then shows only while a session of the
+last 12 weeks has a mood (see [When it goes easiest](#when-it-goes-easiest)).
 
 ### The six moods: one scale
 
@@ -2366,9 +2680,11 @@ had `fog`: a saved `fog` is skipped as unknown.
 ### Storage
 
 - **`ct_moods_v1`** = `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the session's
-  `startedAt`, the same id the history uses. The history entries, `history-store.js` and the export
-  format are unchanged.
+  `startedAt`, the same id the history uses. The history entries themselves have no mood field; the
+  export file has a separate `moods` list (version 9).
 - **Reading never fails:** unknown ids, keys that aren't a start time, and a broken file are skipped.
+  Every write keeps the skipped entries exactly as they were, and copies a broken file to
+  `ct_moods_v1_unreadable` before replacing it (see [Saved data that can't be read](#saved-data-that-cant-be-read)).
 - **Writing** (`setMood`, the only write): reads the key fresh (so another tab's mood is never lost),
   changes the given sessions, then drops every mood whose session is no longer in the history, so the
   key can't grow forever (sessions over the 5000 limit, or deleted). If the
@@ -2376,8 +2692,16 @@ had `fog`: a saved `fog` is skipped as unknown.
   the moods; no history saved at all drops them all.
 - **Deleting a session** on the history page also removes its mood (also when another tab already
   deleted the session). If that write fails nothing is shown: the next write drops it anyway.
-- **Import:** imported sessions have no mood, because moods aren't in the export file yet (a later
-  change to the export format adds them).
+- **Export and import** (version 9 files): the moods of the exported sessions are in the file's
+  `moods` list. Import adds a mood only to a session that is in the history after the import, and
+  never overwrites a mood this device already has (see `importMoods` and
+  [Export and import](#export-and-import)). Export and Import ignore the setup checkbox "Ask how it
+  felt at the end": it only hides the question, so marks are always exported and imported. Only
+  `MOOD_ON` (the code switch) leaves them out.
+- **A failed read never deletes a mood:** `setMood` and `importMoods` both write through
+  `writeMoods`, which drops the moods of sessions that are gone only when the history was read
+  successfully. If it couldn't be read (storage blocked, broken JSON, not a list, a non-empty
+  list without a single readable start time, or while `ct_history_v1_unreadable` is kept), nothing is dropped.
 
 ### On the history page
 
@@ -2395,6 +2719,69 @@ had `fog`: a saved `fog` is skipped as unknown.
   tapping it again clears the line. The line keeps its height while empty, and the picked day stays
   picked through redraws while it's still one of the 7. The note under it: "How your sessions felt,
   as you marked them after each one."
+- **When it goes easiest:** the ease map directly under the streak cards (see
+  [When it goes easiest](#when-it-goes-easiest)).
+
+### When it goes easiest
+
+A section of the history page, directly under the streak cards, that shows at which hours, and at
+which hours of which weekday, sessions went easiest for the user. It is built **only from the user's
+own Inner weather marks**: never from a measurement, and never mixed with focus %, distractions or
+results ("Best time of day", which is about focus %, stays as it was). The numbers come from
+`moodTimes` in `public/js/mood.js` (one pass over the history, so 5000 sessions stay fast), the
+drawing from `renderEase` in `public/js/history.js`. Nothing new is saved: no new key, no export change.
+
+- **Switch:** `MOOD_TIMES_ENABLED` in `mood.js` (**`true`**). Like the other switches, the test sites
+  and `localhost` keep it on whatever it says (`MOOD_TIMES_ON`), and it only ever shows while Inner
+  weather itself is on (`MOOD_ON`).
+- **When it shows:** while the setup checkbox **Ask how it felt at the end** is on, **or** at least one
+  session of the 12-week window has a mood (so old marks stay visible, like the 7-day strip). Hidden
+  only when the checkbox is off **and** the window has no moods, so nobody is asked to mark moods
+  while they can't. A change of the checkbox in another tab shows at once. Like the rest of the page,
+  it needs at least one session in the history.
+- **Scores:** sunny 5, partly cloudy 4, cloudy 3, drizzle 2, rainy 1, stormy 0 (`MOOD_SCORES`, from
+  the order of `MOOD_IDS`).
+- **Which sessions count:** sessions in the history whose day is in the same 12 weeks as "Time per
+  week" and "Weekly focus" (this week and the 11 before it, weeks start on Monday) and that have a
+  mood in `ct_moods_v1`, matched by `startedAt`. A mood whose session is gone is ignored. Simple and
+  Advanced count the same.
+- **Hour and weekday:** those of the session's **start** on the device's clock then, by the same rule
+  as everything else (`sessionClock`, with `utcOffsetMin`; see
+  [Which day a session counts on](#which-day-a-session-counts-on)). A session that runs over several
+  hours counts only for its start hour: one started at 23:50 counts for 23:00 of its start day.
+- **Ease of a slot:** the sum of its scores ÷ its number of sessions (0 to 5), rounded to one decimal.
+  A slot needs at least 3 sessions (`MIN_SESSIONS_FOR_EASE` in `history.js`); with fewer it shows
+  as "no data".
+- **Colour levels** (one hue, the app's amber; stronger = easier, never red or green), worked out
+  from the rounded number so the colour always matches the number shown: level 1 under 1.5
+  (hardest), 2 from 1.5, 3 from 2.5, 4 from 3.5, 5 from 4.5 (easiest). The tokens are
+  `--color-ease-1` … `--color-ease-5` (see [Design system](#design-system)). **No data** has no fill
+  and a **dashed** outline (`--color-field-border`); a filled square has no outline, so "no data" can
+  never be taken for level 1.
+- **Part A, hours of the day:** 24 squares in 4 rows of 6 (0–5, 6–11, 12–17, 18–23), each with its
+  hour (Intl's hour, as in the language's own time format), at least 44 px at 320 px (2.75rem
+  tall). On a wide screen the six columns stop at 24rem, so the squares stay about 60 px. Above them
+  one headline for the easiest hour with data: "Around 9:00 goes easiest for you: 4.3 / 5 from 7
+  sessions." A tie goes to the hour with more sessions, then the earlier hour. No headline about the
+  hardest hour. Until an hour has 3 sessions the headline's place says "Mark your mood at the end of
+  a few sessions and this map fills in, showing when things go easier."
+- **Part B, weekday × hour:** small rounded squares like a contribution graph. Phone: 7 columns
+  (Monday to Sunday, short names from Intl, narrow names once the section is narrow in rem) × 24
+  rows, cells as wide as their column (at most 2rem tall, at least 1.5rem), hour labels every 3
+  hours, so 320 px needs no sideways scrolling. Wide screens (viewport 720 px or more **and** a
+  section at least 34rem wide, so not at a large text size): 24 hour columns × 7 weekday rows, cells
+  about 20 × 24 px in the 600 px page column. Each square and label has its row and column for both
+  layouts (`--pr`/`--pc` and `--lr`/`--lc`), so one set of buttons serves both.
+- **Tapping:** every square is a button. A tap, or Enter / Space, shows one detail line under its
+  part ("Tuesday 21:00: 4 sessions, 1.8 / 5", "Tuesday 21:00: 2 sessions, needs 3 to count" or
+  "Tuesday 21:00: no data yet"); the other part's line is cleared, so only one shows at a time.
+  Tapping the same square again clears it. The tapped square gets a ring in the text colour. The
+  lines keep their height, so nothing moves; there is no animation.
+- **Legend and note:** "Harder" five squares "Easier", the dashed square "No data", and "From how you
+  marked your sessions, not a measurement."
+- **Accessibility:** colour is never the only information. Each square's accessible name is its
+  detail line, and two visually hidden tables (by hour, and by weekday × hour) give the same numbers
+  to screen readers. Numbers use the language's decimal mark ("4,3" in Hungarian).
 
 ### The mood art (placeholder)
 
@@ -2900,6 +3287,24 @@ sheet's look, the setup screen's chips); the timeline's blocks are `--color-acce
 of `--color-track` and `--color-paused`, and its fills grow with `transform: scaleX()` (no width
 animation).
 
+**The ease map** ("When it goes easiest", see [When it goes easiest](#when-it-goes-easiest)) has five
+levels of one amber hue, stronger = easier, as `--color-ease-1` … `--color-ease-5` (primitives
+`--amber-150/400/600/800/900` by day, `--ember-1` … `--ember-5` by night). "No data" is a dashed
+outline with no fill. The section sits on the page background:
+
+| Level | Light | vs page | Dark | vs page |
+|---|---|---|---|---|
+| 1 (hardest) | `#F3D2AE` | 1.23 | `#5A3C1E` | 1.77 |
+| 2 | `#E09A5E` | 2.02 | `#93592A` | 3.13 |
+| 3 | `#B4541A` (the accent) | 4.28 | `#E8963A` | 7.48 |
+| 4 | `#7F370B` | 7.37 | `#FFBD52` | 10.69 |
+| 5 (easiest) | `#4A2005` | 12.05 | `#FFF2CC` | 15.91 |
+
+Neighbouring levels differ by 1.64 / 2.12 / 1.72 / 1.64 (light) and 1.76 / 2.39 / 1.43 / 1.49
+(dark). The dark level 3 is a little dimmer than the lamp amber, so levels 4 and 5 can stand out
+above it. The hour inside a square of part A is `--color-ease-on-low` on levels 1–2 (espresso / cream)
+and `--color-ease-on-high` on 3–5 (white / dark ink), at least 4.5:1 everywhere.
+
 **Cues that don't rely on colour:** a picked character, mode or editor option gets a ring, a tint and
 a check mark. The five distraction buttons are tinted from yellow to red and also have a band under
 the word that grows from Barely to Completely (yellow can't be told from white by colour alone).
@@ -3193,7 +3598,7 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/avatar.js` | The editor on `avatar.html` |
 | `public/js/plans.js` | Plans: the switch `PLANS_ENABLED` (and `PLANS_ON`, also true on Netlify's test sites and localhost), the block and break presets and limits, the default break, cleaning saved plans (`cleanPlanRows`, `cleanStoredPlan`), the plan builder in step 3 and the segmented timeline (see [Plans](#plans)) |
 | `public/js/capsules.js` | Time capsule data and rules: the switch `CAPSULES_ENABLED` (and `CAPSULES_ON`, also true on Netlify's test sites and localhost), reading and writing `ct_capsules_v1`, the counted session time rule (`countedSessionMs`, `COUNTED_MAX_PER_DAY_MS`), when a capsule is ready, the summary line's check (`announceReadyCapsules`), the ready badge's count (`readyUnopenedCount`, read-only) and the placeholder envelope art (`envelopeArt`). Loaded by `history.html` and `index.html`; uses only `history-store.js` and the i18n files, and touches no DOM when it loads (see [Time capsule](#time-capsule)) |
-| `public/js/mood.js` | Inner weather data and rules: the switch `MOOD_ENABLED` (and `MOOD_ON`, also true on Netlify's test sites and localhost), the mood ids, reading and writing `ct_moods_v1` (`loadMoods`, `setMood`, `removeMood`, dropping moods of sessions no longer in the history), the 7-day strip rule (`weekMoods`) and the placeholder mood art (`moodArt`). Loaded by `index.html` and `history.html`; uses only `history-store.js` and the i18n files, and touches no DOM when it loads (see [Inner weather](#inner-weather)) |
+| `public/js/mood.js` | Inner weather data and rules: the switch `MOOD_ENABLED` (and `MOOD_ON`, also true on Netlify's test sites and localhost), the ease map's switch `MOOD_TIMES_ENABLED` and its numbers (`moodTimes`, see [When it goes easiest](#when-it-goes-easiest)), the mood ids, reading and writing `ct_moods_v1` (`loadMoods`, `setMood`, `removeMood`, dropping moods of sessions no longer in the history), the 7-day strip rule (`weekMoods`) and the placeholder mood art (`moodArt`). Loaded by `index.html` and `history.html`; uses only `history-store.js` and the i18n files, and touches no DOM when it loads (see [Inner weather](#inner-weather)) |
 | `public/js/date-sheet.js` | The day and time sheet: the bottom sheet behind the time capsule's "Pick a day and time" field (month grid starting on Monday, ‹ › months, dimmed days without an allowed minute, the Time row in 15-minute steps, Set; see [The day and time sheet](#the-day-and-time-sheet)). Loaded by `history.html` |
 | `public/js/time-sheet.js` | The custom time sheet: the bottom sheet behind the time capsule's **Custom** chip (Hours and Minutes with − / + and typing, the 15 min – 999 h range, Set; see [The custom time sheet](#the-custom-time-sheet)). Loaded by `history.html` |
 | `public/js/duration-sheet.js` | The duration sheet: the bottom sheet a plan row's length and break buttons open (presets, Custom with −/+ and Set; see [The duration sheet](#the-duration-sheet)) |
@@ -3201,8 +3606,9 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/focus-sound-worklet.js` | The audio-thread part of the focus sound (an AudioWorklet module, loaded by `focus-sound.js`): Fan and Vacuum generated live, the recordings' 16-bit loop store and gapless loop player, and the limiter on the mix |
 | `public/audio/` | The focus sound recordings (`<id>-v1.m4a`, AAC-LC, CC0 from freesound.org; see [Sound credits](#sound-credits)), downloaded only when needed and cached by `sw.js` |
 | `public/js/app.js` | Running a plan (blocks, planned breaks, the plan's summary), timer, reaction engine, distraction category picker, Undo, Stop and breaks (Take a break / Resume), disabled Advanced lengths, time away card, leave reminder notification, motivation rotation, the picker and card in the distraction buttons' place on landscape phones, end chime, when the focus sound plays (its setup row, Preview and the mute button), screen wake lock and the "screen may turn off" note, summary, How it works card, iPhone Home Screen tip, persistent storage request, one tab at a time (Web Locks), the time capsule summary line and ready badge (`renderCapsuleNote`, `renderHistoryBadges`), the summary's "What was the weather like inside?" question (`renderMoodRow`) |
+| `public/js/saved-data.js` | Careful loading of saved data: the four read states, rescue copies (`<key>_unreadable`), keeping damaged entries in place, the History page's download file and the "Couldn't save" link (see [Saved data that can't be read](#saved-data-that-cant-be-read)). Loaded first by `index.html`, `history.html` and `avatar.html`; touches no DOM when it loads |
 | `public/js/history-store.js` | Saving/loading history, focus % and summary result (with their thresholds; `resultOf` also judges a plan's totals), break totals and the "Paused …" line, distraction categories, export/import checks, iPhone/iPad and iPhone Safari checks, the "can this browser save?" test (`storageWorks`) (used by both pages) |
-| `public/js/history.js` | Streaks, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), and Inner weather's 7-day strip and list icons (`renderMoods`) |
+| `public/js/history.js` | Streaks, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), Inner weather's 7-day strip and list icons (`renderMoods`), and the "When it goes easiest" map (`renderEase`) |
 | `netlify/functions/picks.mjs` | `POST /api/picks`: counts one session started with a character |
 | `netlify/functions/stats.mjs` | `GET /api/stats`: popularity + which characters are paid |
 | `netlify/lib/characters.mjs` | The characters whose picks are counted (id + name); a new character must be added here |

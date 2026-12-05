@@ -149,6 +149,7 @@ I18N_TEXTS.de = {
   "custom.nameTooLong": "Namen dürfen höchstens {max} Zeichen lang sein.",
   "custom.nameTaken": "Du hast schon eine Figur mit diesem Namen.",
   "custom.saveFailed": "Deine Figur konnte nicht gespeichert werden. Dein Browser erlaubt dieser Website nicht, Daten zu speichern.",
+  "custom.copyInTheWay": "Deine Figur konnte nicht gespeichert werden: Ältere Figurendaten, die nicht gelesen werden konnten, sind im Weg. Lade auf der Verlaufsseite die unlesbaren Daten herunter und entferne die alte Kopie. Speichere danach noch einmal.",
   "custom.deletedElsewhere": "Diese Figur wurde in einem anderen Tab gelöscht und kann deshalb nicht gespeichert werden.",
   "custom.ghostName": "Eigene Figur",
   "custom.timeLeft": "Noch änderbar: {time}",
@@ -174,7 +175,6 @@ I18N_TEXTS.de = {
   "session.stop": "Stopp",
   "session.endSession": "Beenden",
   "session.pausedTitle": "Pausiert · ConcenTraining",
-  "session.saveFirstPartFailed": "Der erste Teil konnte nicht in deinem Verlauf gespeichert werden: Dein Browser hat es nicht erlaubt.",
 
   "distraction.simple.1": "Kaum",
   "distraction.simple.2": "Etwas",
@@ -213,6 +213,18 @@ I18N_TEXTS.de = {
   "restart.lengthTitle": "Wie lange soll die neue Runde dauern?",
   "restart.save": "Die ersten {duration} im Verlauf speichern",
   "restart.startNew": "Neue Runde starten",
+  "firstPart.title": "Der erste Teil konnte nicht gespeichert werden",
+  "firstPart.text":
+    "Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen. Versuch es noch einmal oder lade ihn herunter, um ihn später auf der Verlaufsseite zu importieren. Wenn du die neue Runde ohne ihn startest, wird er nicht behalten.",
+  "firstPart.download": "Ersten Teil herunterladen",
+  "unsaved.title": "Deine letzte Runde ist noch nicht gespeichert",
+  "unsaved.text":
+    "Wenn du eine neue Runde startest, geht sie verloren. Geh zurück, um es noch einmal zu versuchen oder sie herunterzuladen.",
+  "unsaved.start": "Trotzdem starten",
+  "unsaved.back": "Zurück zur Runde",
+  "unsaved.planTitle": "Dein letzter Plan ist noch nicht ganz gespeichert",
+  "unsaved.planText":
+    "Wenn du eine neue Runde startest, gehen die nicht gespeicherten Blöcke verloren. Geh zurück, um es noch einmal zu versuchen oder sie herunterzuladen.",
 
   "end.titleRunning": "Kurz anhalten?",
   "end.titlePaused": "Runde jetzt beenden?",
@@ -236,6 +248,22 @@ I18N_TEXTS.de = {
   "elsewhere.text": "Eine Runde kann immer nur in einem Tab laufen.",
   "elsewhere.continue": "Hier weitermachen",
 
+  "older.title": "Du hast eine nicht beendete Runde",
+  "older.planTitle": "Du hast einen nicht beendeten Plan",
+  "older.endedTitle": "Deine letzte Runde ist zu Ende gegangen, während du weg warst",
+  "older.text": "{name}, {length}, noch {left} übrig.",
+  "older.textPaused": "{name}, {length}, pausiert, noch {left} übrig.",
+  "older.textEnded": "{name}, {length}, {ago} zu Ende gegangen.",
+  "older.textBlock": "{name}, Plan, Block {n} von {total}, noch {left} übrig.",
+  "older.textBlockPaused": "{name}, Plan, Block {n} von {total}, pausiert, noch {left} übrig.",
+  "older.textBlockEnded": "{name}, Plan, Block {n} von {total} ist {ago} zu Ende gegangen.",
+  "older.textBreak": "{name}, Plan, Pause nach Block {n} von {total}, noch {left} übrig.",
+  "older.textNext": "{name}, Plan, als Nächstes Block {n} von {total}.",
+  "older.continue": "Fortsetzen",
+  "older.endAndStart": "Beenden und das Neue starten",
+  "older.show": "Ansehen",
+  "older.startNew": "Das Neue starten",
+
   // ---------- summary ----------
   "summary.title.great": "Starke Runde!",
   "summary.title.okay": "Guter Einsatz!",
@@ -244,7 +272,30 @@ I18N_TEXTS.de = {
   "summary.title.short": "Das ging schnell",
   "summary.shortNote": "Runden unter 1\u00a0Minute werden nicht in deinem Verlauf gespeichert.",
   "summary.saveError":
-    "Diese Runde konnte nicht in deinem Verlauf gespeichert werden: Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen.",
+    "Diese Runde konnte nicht in deinem Verlauf gespeichert werden: Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen. Sie ist noch da: Versuch es noch einmal oder lade sie herunter und importiere sie später auf der Verlaufsseite.",
+  "summary.retry": "Noch einmal versuchen",
+  "summary.download": "Diese Runde herunterladen",
+  "summary.downloaded":
+    "Heruntergeladen. Um sie deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
+  "summary.retrySaved": "In deinem Verlauf gespeichert.",
+  "save.copyInTheWay": "Konnte nicht in deinem Verlauf gespeichert werden: Ältere gespeicherte Daten, die nicht gelesen werden konnten, sind im Weg. Es ist nichts verloren. Lade auf der Verlaufsseite die unlesbaren Daten herunter und entferne die alte Kopie. Komm dann hierher zurück und tippe auf „Noch einmal versuchen“.",
+  "save.openHistory": "Verlaufsseite in einem neuen Tab öffnen",
+  "summary.blocksSaveError": {
+    one: "Block {n} ist nicht in deinem Verlauf gespeichert: Dein Browser hat es nicht erlaubt. Versuch es noch einmal oder lade ihn herunter, um ihn später auf der Verlaufsseite zu importieren.",
+    other: "{count} Blöcke sind nicht in deinem Verlauf gespeichert: Dein Browser hat es nicht erlaubt. Versuch es noch einmal oder lade sie herunter, um sie später auf der Verlaufsseite zu importieren.",
+  },
+  "summary.downloadBlocks": {
+    one: "Diesen Block herunterladen",
+    other: "Diese Blöcke herunterladen",
+  },
+  "summary.blocksDownloaded": {
+    one: "Heruntergeladen. Um ihn deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
+    other: "Heruntergeladen. Um sie deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
+  },
+  "summary.blocksSaved": {
+    one: "In deinem Verlauf gespeichert.",
+    other: "In deinem Verlauf gespeichert.",
+  },
   "summary.percent": "{percent}\u00a0% Fokus",
   "summary.logged": { one: "mit einer erfassten Ablenkung.", other: "mit {count} erfassten Ablenkungen." },
   "summary.planned": " ({duration} geplant)",
@@ -301,6 +352,12 @@ I18N_TEXTS.de = {
   "session.nextBlock": "Als Nächstes: Block {n}/{total}",
   "session.focusChip": "{minutes}\u00a0Min. Fokus",
   "session.startNow": "Jetzt starten",
+  "session.rescueLine": {
+    one: "Block {n} konnte nicht gespeichert werden.",
+    other: "{count} Blöcke konnten nicht gespeichert werden.",
+  },
+  "session.rescueDownload": "Herunterladen",
+  "session.rescueDownloaded": "Heruntergeladen",
   "session.breakOverTitle": "Die Pause ist vorbei",
   "session.breakOverText": "Wenn du zurück bist, starte den nächsten Block.",
   "session.readyText": "Starte den nächsten Block, sobald du so weit bist.",
@@ -399,7 +456,7 @@ I18N_TEXTS.de = {
 
   "history.backupTitle": "Sicherung",
   "history.backupText":
-    "Deine Runden werden automatisch auf diesem Gerät gespeichert. Exportiere eine Kopie, bevor du das Handy wechselst oder deine Browserdaten löschst. Beim Exportieren werden alle deine Runden als .json-Datei gespeichert. Beim Importieren werden die Runden aus so einer Datei hinzugefügt: Runden, die du schon hast, werden übersprungen, und von deinen Runden wird nie eine entfernt (was keinen Platz mehr hat, bleibt draußen). Nur die neuesten {max} Runden bleiben erhalten: Sind es mehr, entfernt jede neue Runde die älteste.",
+    "Deine Runden werden automatisch auf diesem Gerät gespeichert. Exportiere eine Kopie, bevor du das Handy wechselst oder deine Browserdaten löschst. Beim Exportieren werden alle deine Runden, Markierungen für das innere Wetter und Zeitkapseln als .json-Datei gespeichert. Beim Importieren wird aus so einer Datei hinzugefügt, was neu ist: Was du schon hast, bleibt, wie es ist, und von deinen Runden wird nie eine entfernt (was keinen Platz mehr hat, bleibt draußen). Nur die neuesten {max} Runden bleiben erhalten: Sind es mehr, entfernt jede neue Runde die älteste.",
   "history.export": "Verlauf exportieren",
   "history.import": "Verlauf importieren",
   "history.backToTimer": "← Zurück zum Timer",
@@ -433,7 +490,6 @@ I18N_TEXTS.de = {
   "capsule.openFailed": "Die Nachricht konnte nicht geöffnet werden: Dein Browser hat die Änderung nicht erlaubt.",
   "capsule.deleteFailed": "Die Nachricht konnte nicht gelöscht werden: Dein Browser hat die Änderung nicht erlaubt.",
   "capsule.deleted": "Nachricht gelöscht.",
-  "capsule.exportNote": "Zeitkapseln sind noch nicht in der Exportdatei.",
   "capsule.summaryReady": "In deinem Verlauf kannst du eine Zeitkapsel öffnen.",
   "capsule.badgeSetupLabel": { one: "Dein Verlauf, {count} Nachricht zum Öffnen bereit", other: "Dein Verlauf, {count} Nachrichten zum Öffnen bereit" },
   "capsule.badgeSummaryLabel": { one: "Zum Verlauf, {count} Nachricht zum Öffnen bereit", other: "Zum Verlauf, {count} Nachrichten zum Öffnen bereit" },
@@ -489,6 +545,28 @@ I18N_TEXTS.de = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Letzte 7 Tage",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Wann es am leichtesten geht",
+  "ease.hoursLabel": "Stunden des Tages",
+  "ease.gridLabel": "Wochentag und Stunde",
+  "ease.best": { one: "Gegen {time} geht es dir am leichtesten: {score}\u00a0/\u00a05 aus {count} Runde.", other: "Gegen {time} geht es dir am leichtesten: {score}\u00a0/\u00a05 aus {count} Runden." },
+  "ease.empty": "Markiere am Ende einiger Runden, wie es sich angefühlt hat. Dann füllt sich diese Karte und zeigt, wann es leichter geht.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} Runde, {score}\u00a0/\u00a05", other: "{when}: {count} Runden, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} Runde, zählt ab {need}", other: "{when}: {count} Runden, zählt ab {need}" },
+  "ease.slotNone": "{when}: noch keine Daten",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} Runde", other: "{score}\u00a0/\u00a05, {count} Runden" },
+  "ease.cellNeeds": { one: "{count} Runde, zählt ab {need}", other: "{count} Runden, zählt ab {need}" },
+  "ease.noData": "Keine Daten",
+  "ease.harder": "Schwerer",
+  "ease.easier": "Leichter",
+  "ease.note": "Nach deinen eigenen Markierungen, keine Messung.",
+  "ease.tableHours": "Leichtigkeit nach Stunde (5 = am leichtesten)",
+  "ease.tableGrid": "Leichtigkeit nach Wochentag und Stunde (5 = am leichtesten)",
+  "ease.tableHour": "Stunde",
+  "ease.tableDay": "Tag",
+  "ease.tableEase": "Leichtigkeit",
+
   // ---------- export / import ----------
   "import.exported": { one: "{count} Runde exportiert.", other: "{count} Runden exportiert." },
   "import.exportInvalid": {
@@ -510,6 +588,18 @@ I18N_TEXTS.de = {
   "import.nothing": "Nichts importiert.",
   "import.nothingNew": "Nichts Neues zum Importieren: Du hast schon alle Runden aus dieser Datei ({count}).",
   "import.nothingNewValid": "Nichts Neues zum Importieren: Du hast schon alle gültigen Runden aus dieser Datei ({count}).",
+  "import.exportedMoods": { one: " Auch enthalten: {count} Markierung für das innere Wetter.", other: " Auch enthalten: {count} Markierungen für das innere Wetter." },
+  "import.exportedCapsules": { one: " Auch enthalten: {count} Zeitkapsel.", other: " Auch enthalten: {count} Zeitkapseln." },
+  "import.exportBadMoods": { one: " {count} Markierung für das innere Wetter in der Datei ließe sich nicht importieren.", other: " {count} Markierungen für das innere Wetter in der Datei ließen sich nicht importieren." },
+  "import.exportBadCapsules": { one: " {count} Zeitkapsel in der Datei ließe sich nicht importieren.", other: " {count} Zeitkapseln in der Datei ließen sich nicht importieren." },
+  "import.exportDamaged": { one: " {count} beschädigte Runde wurde weggelassen (sie bleibt auf diesem Gerät gespeichert).", other: " {count} beschädigte Runden wurden weggelassen (sie bleiben auf diesem Gerät gespeichert)." },
+  "import.fullNoSessions": "Keine Runden importiert: Dein Verlauf ist voll ({max} Runden).",
+  "import.noNewSessions": "Keine neuen Runden.",
+  "import.nothingNewEmpty": "Nichts Neues zum Importieren.",
+  "import.moodsAdded": { one: " {count} Markierung für das innere Wetter hinzugefügt.", other: " {count} Markierungen für das innere Wetter hinzugefügt." },
+  "import.capsulesAdded": { one: " {count} Zeitkapsel hinzugefügt.", other: " {count} Zeitkapseln hinzugefügt." },
+  "import.capsulesBroken": { one: " {count} beschädigte Zeitkapsel übersprungen.", other: " {count} beschädigte Zeitkapseln übersprungen." },
+  "import.extrasSaveFailed": " Die Markierungen für das innere Wetter oder die Zeitkapseln konnten nicht gespeichert werden: Der Speicher dieses Browsers ist voll oder blockiert.",
   "import.invalid": {
     one: " {count} ungültige Runde übersprungen ({why}).",
     other: " {count} ungültige Runden übersprungen ({why}).",
@@ -544,6 +634,19 @@ I18N_TEXTS.de = {
   "import.reason.awayLength": "Dauer einer Abwesenheit außerhalb des gültigen Bereichs",
   "import.reason.awayLevel": "Stufe einer Abwesenheit passt nicht zu ihrer Dauer",
   "import.reason.advancedLength": "Dauer einer Ablenkung im Modus „Detailliert“ außerhalb des gültigen Bereichs",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Einige gespeicherte Daten konnten nicht gelesen werden. Sie bleiben unverändert auf diesem Gerät, es ist also nichts verloren.",
+  "savedData.damagedSessions": { one: "{count} gespeicherte Runde konnte nicht gelesen werden und wird deshalb weder angezeigt noch gezählt. Sie bleibt auf diesem Gerät gespeichert.", other: "{count} gespeicherte Runden konnten nicht gelesen werden und werden deshalb weder angezeigt noch gezählt. Sie bleiben auf diesem Gerät gespeichert." },
+  "savedData.damagedOther": "Einige gespeicherte Figuren, Zeitkapseln oder Markierungen für das innere Wetter konnten nicht gelesen werden. Sie bleiben auf diesem Gerät gespeichert.",
+  "savedData.download": "Unlesbare Daten herunterladen",
+  "savedData.remove": "Entfernen",
+  "savedData.removeTitle": "Unlesbare Daten entfernen?",
+  "savedData.removeText": "Die Kopie der Daten, die nicht gelesen werden konnten, wird von diesem Gerät gelöscht. Lade sie vorher herunter, falls du sie brauchen könntest.",
+  "savedData.removeConfirm": "Entfernen",
+  "savedData.removed": "Entfernt.",
+  "savedData.removeFailed": "Konnte nicht entfernt werden: Dein Browser hat es nicht erlaubt.",
+  "savedData.downloaded": "Heruntergeladen. Die Datei enthält die Daten genau so, wie sie gespeichert waren.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Deine Figur · ConcenTraining",

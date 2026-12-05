@@ -100,6 +100,7 @@ const SECTIONS = [
   ["history", "History page"],
   ["capsule", "Time capsule (history page, its date and time sheets, its line on the summary and the ready badge)"],
   ["mood", "Inner weather (the summary's question, the setup checkbox and the history page's 7-day strip)"],
+  ["ease", "When it goes easiest (the ease map on the history page, from Inner weather marks)"],
   ["import", "Export and import messages"],
   ["editor", "Character editor"],
   ["editor-base", "Editor options: base (gender, skin, hair, face)"],
@@ -113,7 +114,7 @@ const BASE_FIELDS = ["gender", "skin", "hairColor", "hairStyle", "headShape", "n
 const CLOTHES_FIELDS = ["outfit"];
 const ACCESSORY_FIELDS = ["eyewear", "earrings", "necklace", "facialHair"];
 const COSTUME_FIELDS = ["theme", "preset", "presetDescription", "headwear", "mask", "earsHorns", "costumeBeard", "costumeOutfit", "back", "held", "pet"];
-const EDITOR_MESSAGES = ["custom.nameMissing", "custom.nameTooLong", "custom.nameTaken", "custom.saveFailed", "custom.deletedElsewhere"];
+const EDITOR_MESSAGES = ["custom.nameMissing", "custom.nameTooLong", "custom.nameTaken", "custom.saveFailed", "custom.copyInTheWay", "custom.deletedElsewhere"];
 
 // The section of a key. The more specific rules come first.
 function sectionOf(key, notes) {
@@ -133,11 +134,12 @@ function sectionOf(key, notes) {
     return "characters"; // character.<id>.name / .tagline
   }
   if (["session", "distraction", "category", "announce", "motivation", "notification"].includes(area)) return "session";
-  if (["restart", "end", "away", "late", "elsewhere"].includes(area)) return "dialogs";
-  if (["summary", "pauses"].includes(area)) return "summary";
-  if (["history", "dayPart"].includes(area)) return "history";
+  if (["restart", "firstPart", "unsaved", "end", "away", "late", "elsewhere", "older"].includes(area)) return "dialogs";
+  if (["summary", "pauses", "save"].includes(area)) return "summary"; // save.*: the "Couldn't save" lines
+  if (["history", "dayPart", "savedData"].includes(area)) return "history";
   if (["capsule", "dateSheet", "timeSheet"].includes(area)) return "capsule";
   if (area === "mood") return "mood";
+  if (area === "ease") return "ease";
   if (area === "import") return "import";
   if (area === "avatar") {
     if (BASE_FIELDS.includes(second)) return "editor-base";

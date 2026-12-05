@@ -149,6 +149,7 @@ I18N_TEXTS.pl = {
   "custom.nameTooLong": "Imię może mieć maksymalnie {max} znaków.",
   "custom.nameTaken": "Masz już postać o tym imieniu.",
   "custom.saveFailed": "Nie udało się zapisać postaci. Twoja przeglądarka nie pozwala tej witrynie przechowywać danych.",
+  "custom.copyInTheWay": "Nie udało się zapisać postaci: przeszkadzają starsze dane postaci, których nie dało się odczytać. Na stronie historii pobierz nieczytelne dane i usuń starą kopię, a potem zapisz ponownie.",
   "custom.deletedElsewhere": "Ta postać została usunięta w innej karcie, więc nie można jej zapisać.",
   "custom.ghostName": "Własna postać",
   "custom.timeLeft": "Czas na zmiany: {time}",
@@ -174,7 +175,6 @@ I18N_TEXTS.pl = {
   "session.stop": "Stop",
   "session.endSession": "Zakończ sesję",
   "session.pausedTitle": "Wstrzymano · ConcenTraining",
-  "session.saveFirstPartFailed": "Nie udało się zapisać pierwszej części w historii: przeglądarka na to nie pozwoliła.",
 
   // Simple mode's 5 buttons answer "Jak bardzo?", so they're adverbs that clearly increase.
   "distraction.simple.1": "Ledwo",
@@ -216,6 +216,17 @@ I18N_TEXTS.pl = {
   "restart.lengthTitle": "Jak długa ma być nowa sesja?",
   "restart.save": "Zapisz w historii dotychczasowy czas ({duration})",
   "restart.startNew": "Rozpocznij nową sesję",
+  "firstPart.title": "Nie udało się zapisać pierwszej części",
+  "firstPart.text":
+    "Przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny. Spróbuj ponownie albo pobierz ją, aby zaimportować później na stronie historii. Jeśli zaczniesz nową sesję bez niej, nie zostanie zachowana.",
+  "firstPart.download": "Pobierz pierwszą część",
+  "unsaved.title": "Twoja ostatnia sesja nie jest jeszcze zapisana",
+  "unsaved.text": "Jeśli zaczniesz nową sesję, przepadnie. Wróć, aby spróbować ponownie lub ją pobrać.",
+  "unsaved.start": "Zacznij mimo to",
+  "unsaved.back": "Wróć do niej",
+  "unsaved.planTitle": "Twój ostatni plan nie jest jeszcze w pełni zapisany",
+  "unsaved.planText":
+    "Jeśli zaczniesz nową sesję, niezapisane bloki przepadną. Wróć, aby spróbować ponownie lub je pobrać.",
 
   "end.titleRunning": "Zatrzymać na chwilę?",
   "end.titlePaused": "Zakończyć sesję teraz?",
@@ -240,6 +251,22 @@ I18N_TEXTS.pl = {
   "elsewhere.text": "Sesja może działać tylko w jednej karcie naraz.",
   "elsewhere.continue": "Kontynuuj tutaj",
 
+  "older.title": "Masz niedokończoną sesję",
+  "older.planTitle": "Masz niedokończony plan",
+  "older.endedTitle": "Twoja ostatnia sesja zakończyła się, gdy cię nie było",
+  "older.text": "{name}, {length}, zostało {left}.",
+  "older.textPaused": "{name}, {length}, wstrzymana, zostało {left}.",
+  "older.textEnded": "{name}, {length}, zakończona {ago}.",
+  "older.textBlock": "{name}, plan, blok {n} z {total}, zostało {left}.",
+  "older.textBlockPaused": "{name}, plan, blok {n} z {total}, wstrzymany, zostało {left}.",
+  "older.textBlockEnded": "{name}, plan, blok {n} z {total} zakończył się {ago}.",
+  "older.textBreak": "{name}, plan, przerwa po bloku {n} z {total}, zostało {left}.",
+  "older.textNext": "{name}, plan, następny blok: {n} z {total}.",
+  "older.continue": "Kontynuuj",
+  "older.endAndStart": "Zakończ i zacznij nowe",
+  "older.show": "Pokaż",
+  "older.startNew": "Zacznij nowe",
+
   // ---------- summary ----------
   "summary.title.great": "Świetna sesja!",
   "summary.title.okay": "Nieźle poszło!",
@@ -248,7 +275,37 @@ I18N_TEXTS.pl = {
   "summary.title.short": "Szybko poszło",
   "summary.shortNote": "Sesje krótsze niż 1 minuta nie są zapisywane w historii.",
   "summary.saveError":
-    "Nie udało się zapisać tej sesji w historii: przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny.",
+    "Nie udało się zapisać tej sesji w historii: przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny. Sesja nadal tu jest: spróbuj ponownie albo pobierz ją i zaimportuj później na stronie historii.",
+  "summary.retry": "Spróbuj ponownie",
+  "summary.download": "Pobierz tę sesję",
+  "summary.downloaded": "Pobrano. Aby dodać ją do historii, użyj „Importuj historię” na stronie historii.",
+  "summary.retrySaved": "Zapisano w historii.",
+  "save.copyInTheWay": "Nie udało się zapisać w historii: przeszkadzają starsze zapisane dane, których nie dało się odczytać. Nic nie zginęło. Na stronie historii pobierz nieczytelne dane i usuń starą kopię, a potem wróć tutaj i stuknij „Spróbuj ponownie”.",
+  "save.openHistory": "Otwórz stronę historii w nowej karcie",
+  "summary.blocksSaveError": {
+    one: "Nie udało się zapisać bloku {n} w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz go i zaimportuj później na stronie historii.",
+    few: "Nie udało się zapisać {count} bloki w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie historii.",
+    many: "Nie udało się zapisać {count} bloków w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie historii.",
+    other: "Nie udało się zapisać {count} bloku w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie historii.",
+  },
+  "summary.downloadBlocks": {
+    one: "Pobierz ten blok",
+    few: "Pobierz te bloki",
+    many: "Pobierz te bloki",
+    other: "Pobierz te bloki",
+  },
+  "summary.blocksDownloaded": {
+    one: "Pobrano. Aby dodać go do historii, użyj „Importuj historię” na stronie historii.",
+    few: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie historii.",
+    many: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie historii.",
+    other: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie historii.",
+  },
+  "summary.blocksSaved": {
+    one: "Zapisano w historii.",
+    few: "Zapisano w historii.",
+    many: "Zapisano w historii.",
+    other: "Zapisano w historii.",
+  },
   "summary.percent": "{percent}% skupienia",
   // The end of summary.advancedLine / summary.simpleLine.
   "summary.logged": {
@@ -322,6 +379,14 @@ I18N_TEXTS.pl = {
   "session.nextBlock": "Następny: blok {n}/{total}",
   "session.focusChip": "{minutes} min skupienia",
   "session.startNow": "Zacznij teraz",
+  "session.rescueLine": {
+    one: "Nie udało się zapisać bloku {n}.",
+    few: "Nie udało się zapisać {count} bloki.",
+    many: "Nie udało się zapisać {count} bloków.",
+    other: "Nie udało się zapisać {count} bloku.",
+  },
+  "session.rescueDownload": "Pobierz",
+  "session.rescueDownloaded": "Pobrano",
   "session.breakOverTitle": "Przerwa się skończyła",
   "session.breakOverText": "Po powrocie zacznij następny blok.",
   "session.readyText": "Zacznij następny blok, kiedy zechcesz.",
@@ -434,7 +499,7 @@ I18N_TEXTS.pl = {
 
   "history.backupTitle": "Kopia zapasowa",
   "history.backupText":
-    "Twoje sesje zapisują się automatycznie na tym urządzeniu. Wyeksportuj kopię, zanim zmienisz telefon albo wyczyścisz dane przeglądarki. Eksport zapisuje wszystkie sesje w pliku .json. Import dodaje sesje z takiego pliku: te, które już masz, są pomijane, a żadna z twoich sesji nigdy nie zostanie usunięta (sesje, które się nie zmieszczą, nie zostaną dodane). Przechowywanych jest tylko {max} najnowszych sesji: gdy jest ich więcej, każda nowa sesja usuwa najstarszą.",
+    "Twoje sesje zapisują się automatycznie na tym urządzeniu. Wyeksportuj kopię, zanim zmienisz telefon albo wyczyścisz dane przeglądarki. Eksport zapisuje wszystkie sesje, oznaczenia wewnętrznej pogody i kapsuły czasu w pliku .json. Import dodaje z takiego pliku to, co nowe: to, co już masz, zostaje bez zmian, a żadna z twoich sesji nigdy nie zostanie usunięta (sesje, które się nie zmieszczą, nie zostaną dodane). Przechowywanych jest tylko {max} najnowszych sesji: gdy jest ich więcej, każda nowa sesja usuwa najstarszą.",
   "history.export": "Eksportuj historię",
   "history.import": "Importuj historię",
   "history.backToTimer": "← Wróć do minutnika",
@@ -468,7 +533,6 @@ I18N_TEXTS.pl = {
   "capsule.openFailed": "Nie udało się otworzyć wiadomości: przeglądarka nie pozwoliła na zmianę.",
   "capsule.deleteFailed": "Nie udało się usunąć wiadomości: przeglądarka nie pozwoliła na zmianę.",
   "capsule.deleted": "Usunięto wiadomość.",
-  "capsule.exportNote": "Kapsuły czasu nie trafiają jeszcze do pliku eksportu.",
   "capsule.summaryReady": "W historii czeka kapsuła czasu gotowa do otwarcia.",
   "capsule.badgeSetupLabel": { one: "Twoja historia, {count} wiadomość do otwarcia", few: "Twoja historia, {count} wiadomości do otwarcia", many: "Twoja historia, {count} wiadomości do otwarcia", other: "Twoja historia, {count} wiadomości do otwarcia" },
   "capsule.badgeSummaryLabel": { one: "Zobacz historię, {count} wiadomość do otwarcia", few: "Zobacz historię, {count} wiadomości do otwarcia", many: "Zobacz historię, {count} wiadomości do otwarcia", other: "Zobacz historię, {count} wiadomości do otwarcia" },
@@ -524,6 +588,28 @@ I18N_TEXTS.pl = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Ostatnie 7 dni",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Kiedy idzie najłatwiej",
+  "ease.hoursLabel": "Godziny dnia",
+  "ease.gridLabel": "Dzień tygodnia i godzina",
+  "ease.best": { one: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", few: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", many: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", other: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji." },
+  "ease.empty": "Zaznacz, jak się czujesz, na koniec kilku sesji, a ta mapa się wypełni i pokaże, kiedy idzie ci łatwiej.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} sesja, {score}\u00a0/\u00a05", few: "{when}: {count} sesje, {score}\u00a0/\u00a05", many: "{when}: {count} sesji, {score}\u00a0/\u00a05", other: "{when}: {count} sesji, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} sesja, liczy się od {need}", few: "{when}: {count} sesje, liczy się od {need}", many: "{when}: {count} sesji, liczy się od {need}", other: "{when}: {count} sesji, liczy się od {need}" },
+  "ease.slotNone": "{when}: jeszcze brak danych",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} sesja", few: "{score}\u00a0/\u00a05, {count} sesje", many: "{score}\u00a0/\u00a05, {count} sesji", other: "{score}\u00a0/\u00a05, {count} sesji" },
+  "ease.cellNeeds": { one: "{count} sesja, liczy się od {need}", few: "{count} sesje, liczy się od {need}", many: "{count} sesji, liczy się od {need}", other: "{count} sesji, liczy się od {need}" },
+  "ease.noData": "Brak danych",
+  "ease.harder": "Trudniej",
+  "ease.easier": "Łatwiej",
+  "ease.note": "Na podstawie twoich oznaczeń, to nie jest pomiar.",
+  "ease.tableHours": "Łatwość według godziny (5 = najłatwiej)",
+  "ease.tableGrid": "Łatwość według dnia tygodnia i godziny (5 = najłatwiej)",
+  "ease.tableHour": "Godzina",
+  "ease.tableDay": "Dzień",
+  "ease.tableEase": "Łatwość",
+
   // ---------- export / import ----------
   "import.exported": {
     one: "Wyeksportowano {count} sesję.",
@@ -561,6 +647,18 @@ I18N_TEXTS.pl = {
   "import.nothing": "Nic nie zaimportowano.",
   "import.nothingNew": "Brak nowych sesji do importu: masz już wszystkie sesje z tego pliku ({count}).",
   "import.nothingNewValid": "Brak nowych sesji do importu: masz już wszystkie prawidłowe sesje z tego pliku ({count}).",
+  "import.exportedMoods": { one: " Dołączono {count} oznaczenie wewnętrznej pogody.", few: " Dołączono {count} oznaczenia wewnętrznej pogody.", many: " Dołączono {count} oznaczeń wewnętrznej pogody.", other: " Dołączono {count} oznaczeń wewnętrznej pogody." },
+  "import.exportedCapsules": { one: " Dołączono {count} kapsułę czasu.", few: " Dołączono {count} kapsuły czasu.", many: " Dołączono {count} kapsuł czasu.", other: " Dołączono {count} kapsuł czasu." },
+  "import.exportBadMoods": { one: " Nie dałoby się zaimportować {count} oznaczenia wewnętrznej pogody z pliku.", few: " Nie dałoby się zaimportować {count} oznaczeń wewnętrznej pogody z pliku.", many: " Nie dałoby się zaimportować {count} oznaczeń wewnętrznej pogody z pliku.", other: " Nie dałoby się zaimportować {count} oznaczeń wewnętrznej pogody z pliku." },
+  "import.exportBadCapsules": { one: " Nie dałoby się zaimportować {count} kapsuły czasu z pliku.", few: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku.", many: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku.", other: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku." },
+  "import.exportDamaged": { one: " Pominięto {count} uszkodzoną sesję (nadal jest zapisana na tym urządzeniu).", few: " Pominięto {count} uszkodzone sesje (nadal są zapisane na tym urządzeniu).", many: " Pominięto {count} uszkodzonych sesji (nadal są zapisane na tym urządzeniu).", other: " Pominięto {count} uszkodzonych sesji (nadal są zapisane na tym urządzeniu)." },
+  "import.fullNoSessions": "Nie zaimportowano żadnych sesji: twoja historia jest pełna ({max} sesji).",
+  "import.noNewSessions": "Brak nowych sesji.",
+  "import.nothingNewEmpty": "Nic nowego do zaimportowania.",
+  "import.moodsAdded": { one: " Dodano {count} oznaczenie wewnętrznej pogody.", few: " Dodano {count} oznaczenia wewnętrznej pogody.", many: " Dodano {count} oznaczeń wewnętrznej pogody.", other: " Dodano {count} oznaczeń wewnętrznej pogody." },
+  "import.capsulesAdded": { one: " Dodano {count} kapsułę czasu.", few: " Dodano {count} kapsuły czasu.", many: " Dodano {count} kapsuł czasu.", other: " Dodano {count} kapsuł czasu." },
+  "import.capsulesBroken": { one: " Pominięto {count} uszkodzoną kapsułę czasu.", few: " Pominięto {count} uszkodzone kapsuły czasu.", many: " Pominięto {count} uszkodzonych kapsuł czasu.", other: " Pominięto {count} uszkodzonych kapsuł czasu." },
+  "import.extrasSaveFailed": " Nie udało się zapisać oznaczeń wewnętrznej pogody ani kapsuł czasu: pamięć tej przeglądarki jest pełna lub zablokowana.",
   "import.invalid": {
     one: " Pominięto {count} nieprawidłową sesję ({why}).",
     few: " Pominięto {count} nieprawidłowe sesje ({why}).",
@@ -600,6 +698,19 @@ I18N_TEXTS.pl = {
   "import.reason.awayLength": "długość nieobecności poza zakresem",
   "import.reason.awayLevel": "poziom nieobecności nie pasuje do jej długości",
   "import.reason.advancedLength": "długość rozproszenia z trybu Szczegółowego poza zakresem",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Nie udało się odczytać części zapisanych danych. Zostają na tym urządzeniu w niezmienionej postaci, więc nic nie zginęło.",
+  "savedData.damagedSessions": { one: "Nie udało się odczytać {count} zapisanej sesji, więc nie jest pokazywana ani liczona. Nadal jest zapisana na tym urządzeniu.", few: "Nie udało się odczytać {count} zapisanych sesji, więc nie są pokazywane ani liczone. Nadal są zapisane na tym urządzeniu.", many: "Nie udało się odczytać {count} zapisanych sesji, więc nie są pokazywane ani liczone. Nadal są zapisane na tym urządzeniu.", other: "Nie udało się odczytać {count} zapisanych sesji, więc nie są pokazywane ani liczone. Nadal są zapisane na tym urządzeniu." },
+  "savedData.damagedOther": "Nie udało się odczytać części zapisanych postaci, kapsuł czasu lub oznaczeń wewnętrznej pogody. Nadal są zapisane na tym urządzeniu.",
+  "savedData.download": "Pobierz nieczytelne dane",
+  "savedData.remove": "Usuń je",
+  "savedData.removeTitle": "Usunąć nieczytelne dane?",
+  "savedData.removeText": "Kopia danych, których nie dało się odczytać, zostanie usunięta z tego urządzenia. Jeśli może ci się przydać, najpierw ją pobierz.",
+  "savedData.removeConfirm": "Usuń",
+  "savedData.removed": "Usunięto.",
+  "savedData.removeFailed": "Nie udało się ich usunąć: przeglądarka na to nie pozwoliła.",
+  "savedData.downloaded": "Pobrano. Plik zawiera dane dokładnie w takiej postaci, w jakiej zostały zapisane.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Twoja postać · ConcenTraining",

@@ -90,6 +90,22 @@
          like the empty state. -->
     <p id="historyStorageNote" class="error storage-warning" role="status" tabindex="-1" hidden></p>
 
+    <!-- Saved data that couldn't be read (js/saved-data.js, renderSavedDataNote in history.js): one
+         factual line for unreadable text (kept as a copy, or where it is), one for damaged sessions
+         in the history (not shown or counted), one for other damaged entries. Download saves all of
+         it as a .json file; Remove it asks first, then deletes the copies. Outside #historyContent,
+         so it also shows with no usable sessions. The texts are set by history.js. -->
+    <div id="savedDataNote" class="storage-note saved-data-note" tabindex="-1" hidden>
+      <p id="savedDataUnreadable" hidden></p>
+      <p id="savedDataDamaged" hidden></p>
+      <p id="savedDataOther" hidden></p>
+      <div class="saved-data-actions">
+        <button id="savedDataDownload" type="button" class="btn compact" data-i18n="savedData.download">Download the unreadable data</button>
+        <button id="savedDataRemove" type="button" class="btn compact" data-i18n="savedData.remove">Remove it</button>
+      </div>
+    </div>
+    <p id="savedDataStatus" class="delete-status saved-data-status" role="status" tabindex="-1"></p>
+
     <!-- Time capsule (js/capsules.js, drawn by history.js): messages whose day or session time has
          come, oldest first, each with an Open button. Outside #historyContent, so they also show
          with no sessions. A sealed message's text is never put on the page, only after Open. -->
@@ -118,6 +134,36 @@
           </div>
         </div>
         <p class="muted small" data-i18n="history.streakNote">A streak counts days with at least one finished session.</p>
+      </section>
+
+      <!-- When it goes easiest (moodTimes in js/mood.js, drawn by renderEase in history.js; "When it
+           goes easiest" in the README): the average of the user's own Inner weather marks per hour
+           of the day (part A, 6 x 4 squares) and per weekday and hour (part B, 7 x 24 on a phone,
+           24 x 7 on a wide screen). Never focus %. Each square is a button: tapping it shows its
+           numbers in the line under its part. The hidden tables give the same numbers to screen
+           readers. Shown while MOOD_TIMES_ON and either "Ask how it felt at the end" is on or a
+           session of the last 12 weeks has a mood. -->
+      <section id="easeSection" class="history-section ease-section" aria-labelledby="easeTitle" hidden>
+        <h2 id="easeTitle" data-i18n="ease.title">When it goes easiest</h2>
+        <p id="easeHeadline"></p>
+        <div id="easeHours" class="ease-hours" role="group" aria-label="Hours of the day" data-i18n-attr="aria-label:ease.hoursLabel"></div>
+        <p id="easeHoursLine" class="ease-line"></p>
+        <div id="easeGrid" class="ease-grid" role="group" aria-label="Weekday and hour" data-i18n-attr="aria-label:ease.gridLabel"></div>
+        <p id="easeGridLine" class="ease-line"></p>
+        <!-- The legend: aria-hidden, the squares' names and the tables carry the numbers. -->
+        <div class="ease-legend" aria-hidden="true">
+          <span class="ease-legend-scale">
+            <span data-i18n="ease.harder">Harder</span>
+            <span class="ease-swatch" data-level="1"></span><span class="ease-swatch" data-level="2"></span><span class="ease-swatch" data-level="3"></span><span class="ease-swatch" data-level="4"></span><span class="ease-swatch" data-level="5"></span>
+            <span data-i18n="ease.easier">Easier</span>
+          </span>
+          <span class="ease-legend-none">
+            <span class="ease-swatch" data-level="0"></span>
+            <span data-i18n="ease.noData">No data</span>
+          </span>
+        </div>
+        <p class="muted small" data-i18n="ease.note">From how you marked your sessions, not a measurement.</p>
+        <div id="easeTables" class="visually-hidden"></div>
       </section>
 
       <section class="history-section">
@@ -231,12 +277,11 @@
         <ul id="capsuleOpenedList" class="capsule-list"></ul>
       </div>
       <p id="capsuleStatus" class="delete-status capsule-status" role="status"></p>
-      <p class="muted small" data-i18n="capsule.exportNote">Time capsules aren't in the export file yet.</p>
     </section>
 
     <section id="backup" class="history-section">
       <h2 data-i18n="history.backupTitle">Backup</h2>
-      <p id="backupText" class="muted small">Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions as a .json file. Import adds the sessions from such a file: sessions you already have are skipped, and it never removes any of yours (sessions that don't fit are left out). Only the newest 5,000 sessions are kept: once there are more, each new session removes the oldest one.</p>
+      <p id="backupText" class="muted small">Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest 5,000 sessions are kept: once there are more, each new session removes the oldest one.</p>
       <div class="backup-actions">
         <button id="exportButton" type="button" class="btn" data-i18n="history.export">Export history</button>
         <button id="importButton" type="button" class="btn" data-i18n="history.import">Import history</button>
@@ -264,6 +309,19 @@
     </form>
   </dialog>
 
+  <!-- Opened by "Remove it" in the saved data note. Cancel first, so it has the focus; Esc and Back
+       close it like Cancel. -->
+  <dialog id="savedDataDialog" aria-labelledby="savedDataDialogTitle" aria-describedby="savedDataDialogText">
+    <form method="dialog">
+      <h2 id="savedDataDialogTitle" data-i18n="savedData.removeTitle">Remove the unreadable data?</h2>
+      <p id="savedDataDialogText" data-i18n="savedData.removeText">The copy of the data that couldn't be read is deleted from this device. Download it first if you might need it.</p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn" data-i18n="common.cancel">Cancel</button>
+        <button value="remove" class="btn danger" data-i18n="savedData.removeConfirm">Remove</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Opened by a time capsule's Delete button (sealed or opened). Like the session dialog: Cancel
        first, so it has the focus; Esc and Back close it like Cancel. The text is set by history.js. -->
   <dialog id="capsuleDeleteDialog" aria-labelledby="capsuleDeleteTitle" aria-describedby="capsuleDeleteText">
@@ -281,6 +339,7 @@
   <script src="js/data/messages.js"></script>
   <script src="js/avatar-parts.js"></script>
   <script src="js/avatar-costumes.js"></script>
+  <script src="js/saved-data.js"></script>
   <script src="js/custom-characters.js"></script>
   <script src="js/history-store.js"></script>
   <script src="js/capsules.js"></script>

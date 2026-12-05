@@ -143,6 +143,7 @@ I18N_TEXTS.hu = {
   "custom.nameTooLong": "A név legfeljebb {max} karakter lehet.",
   "custom.nameTaken": "Már van ilyen nevű karaktered.",
   "custom.saveFailed": "Nem sikerült menteni a karakteredet. A böngésződ nem engedi, hogy ez az oldal adatokat tároljon.",
+  "custom.copyInTheWay": "Nem sikerült menteni a karakteredet: egy korábbi, olvashatatlan karakteradat van útban. Az Előzmények oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán mentsd újra.",
   "custom.deletedElsewhere": "Ezt a karaktert egy másik lapon törölted, ezért nem menthető.",
   "custom.ghostName": "Saját karakter",
   "custom.timeLeft": "Módosításra hátra: {time}",
@@ -168,7 +169,6 @@ I18N_TEXTS.hu = {
   "session.stop": "Stop",
   "session.endSession": "Befejezés",
   "session.pausedTitle": "Szünet · ConcenTraining",
-  "session.saveFirstPartFailed": "Az első részt nem sikerült menteni az előzményeidbe: a böngésződ nem engedte.",
 
   "distraction.simple.1": "Alig",
   "distraction.simple.2": "Kicsit",
@@ -207,6 +207,17 @@ I18N_TEXTS.hu = {
   "restart.lengthTitle": "Mennyi ideig fókuszálsz most?",
   "restart.save": "Az eddigi {duration} mentése az előzményekbe",
   "restart.startNew": "Kezdés",
+  "firstPart.title": "Az első részt nem sikerült menteni",
+  "firstPart.text":
+    "A böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon. Ha nélküle kezded az új munkamenetet, nem marad meg.",
+  "firstPart.download": "Az első rész letöltése",
+  "unsaved.title": "Az előző munkameneted még nincs mentve",
+  "unsaved.text": "Ha újat kezdesz, elvész. Menj vissza, és próbáld újra, vagy töltsd le.",
+  "unsaved.start": "Kezdés így is",
+  "unsaved.back": "Vissza hozzá",
+  "unsaved.planTitle": "Az előző terved még nincs teljesen mentve",
+  "unsaved.planText":
+    "Ha újat kezdesz, a nem mentett blokkok elvesznek. Menj vissza, és próbáld újra, vagy töltsd le őket.",
 
   "end.titleRunning": "Megállsz egy kicsit?",
   "end.titlePaused": "Befejezed most?",
@@ -230,6 +241,22 @@ I18N_TEXTS.hu = {
   "elsewhere.text": "Egyszerre csak egy lapon futhat munkamenet.",
   "elsewhere.continue": "Folytatás itt",
 
+  "older.title": "Van egy befejezetlen munkameneted",
+  "older.planTitle": "Van egy befejezetlen terved",
+  "older.endedTitle": "Az előző munkameneted véget ért, amíg távol voltál",
+  "older.text": "{name}, {length}, még {left}.",
+  "older.textPaused": "{name}, {length}, szüneteltetve, még {left}.",
+  "older.textEnded": "{name}, {length}, {ago} ért véget.",
+  "older.textBlock": "{name}, terv, {n}/{total}. blokk, még {left}.",
+  "older.textBlockPaused": "{name}, terv, {n}/{total}. blokk, szüneteltetve, még {left}.",
+  "older.textBlockEnded": "{name}, terv, {n}/{total}. blokk, {ago} ért véget.",
+  "older.textBreak": "{name}, terv, szünet ({n}/{total}. blokk után), még {left}.",
+  "older.textNext": "{name}, terv, a következő: {n}/{total}. blokk.",
+  "older.continue": "Folytatom",
+  "older.endAndStart": "Befejezem, és indítom az újat",
+  "older.show": "Megnézem",
+  "older.startNew": "Indítom az újat",
+
   // ---------- summary ----------
   "summary.title.great": "Szép munka!",
   "summary.title.okay": "Jó próbálkozás!",
@@ -238,7 +265,30 @@ I18N_TEXTS.hu = {
   "summary.title.short": "Ez gyors volt",
   "summary.shortNote": "Az 1 percnél rövidebb munkamenetek nem kerülnek az előzményeidbe.",
   "summary.saveError":
-    "Ezt a munkamenetet nem sikerült menteni az előzményeidbe: a böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják.",
+    "Ezt a munkamenetet nem sikerült menteni az előzményeidbe: a böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Még itt van: próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon.",
+  "summary.retry": "Újrapróbálás",
+  "summary.download": "Munkamenet letöltése",
+  "summary.downloaded":
+    "Letöltve. Ha hozzá akarod adni az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
+  "summary.retrySaved": "Elmentve az előzményeidbe.",
+  "save.copyInTheWay": "Nem sikerült menteni az előzményeidbe: egy korábbi, olvashatatlan mentett adat van útban. Semmi sem veszett el. Az Előzmények oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán gyere vissza ide, és koppints az Újrapróbálás gombra.",
+  "save.openHistory": "Az Előzmények oldal megnyitása új lapon",
+  "summary.blocksSaveError": {
+    one: "Egy blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon.",
+    other: "{count} blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le őket, és később importáld az Előzmények oldalon.",
+  },
+  "summary.downloadBlocks": {
+    one: "Blokk letöltése",
+    other: "Blokkok letöltése",
+  },
+  "summary.blocksDownloaded": {
+    one: "Letöltve. Ha hozzá akarod adni az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
+    other: "Letöltve. Ha hozzá akarod adni őket az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
+  },
+  "summary.blocksSaved": {
+    one: "Elmentve az előzményeidbe.",
+    other: "Elmentve az előzményeidbe.",
+  },
   "summary.percent": "{percent}% fókusz",
   "summary.logged": { one: "{count} rögzített elkalandozással.", other: "{count} rögzített elkalandozással." },
   "summary.planned": " ({duration} volt a terv)",
@@ -295,6 +345,12 @@ I18N_TEXTS.hu = {
   "session.nextBlock": "Következő: {n}/{total}. blokk",
   "session.focusChip": "{minutes} perc fókusz",
   "session.startNow": "Kezdés most",
+  "session.rescueLine": {
+    one: "Egy blokkot nem sikerült menteni.",
+    other: "{count} blokkot nem sikerült menteni.",
+  },
+  "session.rescueDownload": "Letöltés",
+  "session.rescueDownloaded": "Letöltve",
   "session.breakOverTitle": "Lejárt a szünet",
   "session.breakOverText": "Ha visszaértél, indíthatod a következő blokkot.",
   "session.readyText": "Ha készen állsz, indíthatod a következő blokkot.",
@@ -393,7 +449,7 @@ I18N_TEXTS.hu = {
 
   "history.backupTitle": "Biztonsági mentés",
   "history.backupText":
-    "A munkameneteid automatikusan mentődnek ezen az eszközön. Exportálj egy másolatot, mielőtt telefont cserélsz vagy törlöd a böngészőadataidat. Az exportálás az összes munkamenetedet egy .json fájlba menti. Az importálás hozzáadja egy ilyen fájl munkameneteit: a már meglévőket kihagyja, és a tieidből soha nem töröl (ami már nem fér el, az kimarad). Csak a legújabb {max} munkamenet marad meg: ha több lesz, minden új munkamenet a legrégebbit törli.",
+    "A munkameneteid automatikusan mentődnek ezen az eszközön. Exportálj egy másolatot, mielőtt telefont cserélsz vagy törlöd a böngészőadataidat. Az exportálás az összes munkamenetedet, belső időjárás-jelölésedet és időkapszuládat egy .json fájlba menti. Az importálás hozzáadja egy ilyen fájlból azt, ami új: ami már megvan, az változatlan marad, és a munkameneteidből soha nem töröl (ami már nem fér el, az kimarad). Csak a legújabb {max} munkamenet marad meg: ha több lesz, minden új munkamenet a legrégebbit törli.",
   "history.export": "Exportálás",
   "history.import": "Importálás",
   "history.backToTimer": "← Vissza az időzítőhöz",
@@ -427,7 +483,6 @@ I18N_TEXTS.hu = {
   "capsule.openFailed": "Nem sikerült kinyitni az üzenetet: a böngésződ nem engedte a módosítást.",
   "capsule.deleteFailed": "Nem sikerült törölni az üzenetet: a böngésződ nem engedte a módosítást.",
   "capsule.deleted": "Üzenet törölve.",
-  "capsule.exportNote": "Az időkapszulák még nem kerülnek bele az exportfájlba.",
   "capsule.summaryReady": "Egy időkapszulád kinyitható az Előzményekben.",
   "capsule.badgeSetupLabel": { one: "Előzmények, {count} kinyitható üzenet", other: "Előzmények, {count} kinyitható üzenet" },
   "capsule.badgeSummaryLabel": { one: "Előzmények, {count} kinyitható üzenet", other: "Előzmények, {count} kinyitható üzenet" },
@@ -483,6 +538,28 @@ I18N_TEXTS.hu = {
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Az elmúlt 7 nap",
 
+  // ---------- when it goes easiest (history page) ----------
+  "ease.title": "Mikor megy könnyebben",
+  "ease.hoursLabel": "A nap órái",
+  "ease.gridLabel": "A hét napjai és az órák",
+  "ease.best": { one: "{time} körül megy a legkönnyebben: {score}\u00a0/\u00a05, {count} munkamenet alapján.", other: "{time} körül megy a legkönnyebben: {score}\u00a0/\u00a05, {count} munkamenet alapján." },
+  "ease.empty": "Jelöld meg a hangulatod pár munkamenet végén, és itt kirajzolódik, mikor megy könnyebben.",
+  "ease.dayHour": "{day} {time}",
+  "ease.slot": { one: "{when}: {count} munkamenet, {score}\u00a0/\u00a05", other: "{when}: {count} munkamenet, {score}\u00a0/\u00a05" },
+  "ease.slotNeeds": { one: "{when}: {count} munkamenet, legalább {need} kell", other: "{when}: {count} munkamenet, legalább {need} kell" },
+  "ease.slotNone": "{when}: még nincs adat",
+  "ease.cell": { one: "{score}\u00a0/\u00a05, {count} munkamenet", other: "{score}\u00a0/\u00a05, {count} munkamenet" },
+  "ease.cellNeeds": { one: "{count} munkamenet, {need} kell", other: "{count} munkamenet, {need} kell" },
+  "ease.noData": "Nincs adat",
+  "ease.harder": "Nehezebb",
+  "ease.easier": "Könnyebb",
+  "ease.note": "A saját jelöléseid alapján, nem mérés.",
+  "ease.tableHours": "Könnyűség a nap órái szerint (5 = a legkönnyebb)",
+  "ease.tableGrid": "Könnyűség napok és órák szerint (5 = a legkönnyebb)",
+  "ease.tableHour": "Óra",
+  "ease.tableDay": "Nap",
+  "ease.tableEase": "Könnyűség",
+
   // ---------- export / import ----------
   "import.exported": { one: "{count} munkamenet exportálva.", other: "{count} munkamenet exportálva." },
   "import.exportInvalid": {
@@ -504,6 +581,18 @@ I18N_TEXTS.hu = {
   "import.nothing": "Semmi sem lett importálva.",
   "import.nothingNew": "Nincs új importálnivaló: a fájl minden munkamenete megvan már ({count}).",
   "import.nothingNewValid": "Nincs új importálnivaló: a fájl minden érvényes munkamenete megvan már ({count}).",
+  "import.exportedMoods": { one: " {count} belső időjárás-jelölés is bekerült.", other: " {count} belső időjárás-jelölés is bekerült." },
+  "import.exportedCapsules": { one: " {count} időkapszula is bekerült.", other: " {count} időkapszula is bekerült." },
+  "import.exportBadMoods": { one: " A fájlban {count} belső időjárás-jelölés nem lenne importálható.", other: " A fájlban {count} belső időjárás-jelölés nem lenne importálható." },
+  "import.exportBadCapsules": { one: " A fájlban {count} időkapszula nem lenne importálható.", other: " A fájlban {count} időkapszula nem lenne importálható." },
+  "import.exportDamaged": { one: " {count} sérült munkamenet kimaradt (továbbra is megvan ezen az eszközön).", other: " {count} sérült munkamenet kimaradt (továbbra is megvannak ezen az eszközön)." },
+  "import.fullNoSessions": "Munkamenet nem került be: az előzményeid megteltek ({max} munkamenet).",
+  "import.noNewSessions": "Nincs új munkamenet.",
+  "import.nothingNewEmpty": "Nincs új importálnivaló.",
+  "import.moodsAdded": { one: " {count} belső időjárás-jelölés hozzáadva.", other: " {count} belső időjárás-jelölés hozzáadva." },
+  "import.capsulesAdded": { one: " {count} időkapszula hozzáadva.", other: " {count} időkapszula hozzáadva." },
+  "import.capsulesBroken": { one: " {count} hibás időkapszula kihagyva.", other: " {count} hibás időkapszula kihagyva." },
+  "import.extrasSaveFailed": " Nem sikerült menteni a belső időjárás-jelöléseket vagy az időkapszulákat: a böngésző tárhelye megtelt vagy le van tiltva.",
   "import.invalid": {
     one: " {count} érvénytelen munkamenet kihagyva ({why}).",
     other: " {count} érvénytelen munkamenet kihagyva ({why}).",
@@ -538,6 +627,19 @@ I18N_TEXTS.hu = {
   "import.reason.awayLength": "a távollét hossza a megengedett tartományon kívül esik",
   "import.reason.awayLevel": "a távollét szintje nem egyezik a hosszával",
   "import.reason.advancedLength": "a Részletes módú elkalandozás hossza a megengedett tartományon kívül esik",
+
+  // ---------- saved data that couldn't be read ----------
+  "savedData.unreadable": "Néhány mentett adatot nem sikerült beolvasni. Változatlanul megmaradt ezen az eszközön, így semmi sem veszett el.",
+  "savedData.damagedSessions": { one: "{count} mentett munkamenetet nem sikerült beolvasni, ezért nem jelenik meg, és nem számít bele semmibe. Továbbra is el van mentve ezen az eszközön.", other: "{count} mentett munkamenetet nem sikerült beolvasni, ezért nem jelennek meg, és nem számítanak bele semmibe. Továbbra is el vannak mentve ezen az eszközön." },
+  "savedData.damagedOther": "Néhány mentett karaktert, időkapszulát vagy belső időjárás-jelölést nem sikerült beolvasni. Továbbra is el vannak mentve ezen az eszközön.",
+  "savedData.download": "Az olvashatatlan adatok letöltése",
+  "savedData.remove": "Eltávolítás",
+  "savedData.removeTitle": "Eltávolítod az olvashatatlan adatokat?",
+  "savedData.removeText": "Az olvashatatlan adatok másolata törlődik erről az eszközről. Ha szükséged lehet rá, előbb töltsd le.",
+  "savedData.removeConfirm": "Eltávolítás",
+  "savedData.removed": "Eltávolítva.",
+  "savedData.removeFailed": "Nem sikerült eltávolítani: a böngésződ nem engedte.",
+  "savedData.downloaded": "Letöltve. A fájlban pontosan úgy vannak az adatok, ahogy el lettek mentve.",
 
   // ---------- character editor (avatar.html) ----------
   "avatar.pageTitle": "Saját karakter · ConcenTraining",
