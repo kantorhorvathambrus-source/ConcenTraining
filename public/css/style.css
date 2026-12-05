@@ -5071,9 +5071,12 @@ dialog {
   }
 
   /* A planned break's Try again / Download (blocks that couldn't be saved): one under the other,
-     each the whole width. */
+     each the whole width, with 8px side padding (was 12px), so "Heruntergeladen" fits inside a
+     full-width button even at 200% page zoom on a 320px phone. */
   .break-rescue-actions > .btn {
     flex: 1 1 100%;
+    padding-left: 8px;
+    padding-right: 8px;
   }
 
   /* Distraction buttons and categories: as many per row as fit their longest word. */

@@ -3550,7 +3550,8 @@ these rules and keep the normal layout; nothing else depends on them.
   phones the category picker over the distraction block gets 2 categories per row and Skip on its
   own row, and scrolls inside the block if it's taller.
 - A planned break's **Try again** / **Download** (blocks that couldn't be saved): one under the
-  other, each the whole width. Outside the query the row wraps when the two don't fit side by side
+  other, each the whole width, with 8px side padding (was 12px), so "Heruntergeladen" fits even at
+  200% page zoom on a 320px phone. Outside the query the row wraps when the two don't fit side by side
   (each button at least as wide as its longest word), so it's safe without container queries too.
 - Quick start: Start under the line, full width. Test sound under its checkbox text. The hints
   under the setup checkboxes lose their indent.
