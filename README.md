@@ -844,12 +844,27 @@ An optional system notification that brings you back when you leave the app duri
   It also closes when the session ends while you're away, and when the app starts (e.g. after the
   browser discarded the page and the tap reloaded it). The time away card then works exactly as
   before (still only after 15 s or more away). The notification itself never logs anything.
-- **Tapping it:** the service worker closes it and brings back the open app page (`notificationclick`
-  in `public/sw.js`), or opens the app if no app page is open (or if bringing it back fails, as on
-  some iOS versions). That picks the session up like a reload. The address comes from the service
-  worker's scope, so it works at the domain root and under `/ConcenTraining/`. It's shown through the
-  service worker (`registration.showNotification`), because `new Notification()` doesn't work on
-  Android Chrome.
+- **Tapping it:** the service worker closes it and brings back **the window that runs the session**
+  (`notificationclick` in `public/sw.js`), even when another app window (a second tab, or a Chrome
+  tab next to the installed app) was looked at more recently. Every app tab and the installed app
+  have the same address, so the address can't tell them apart (audit C5, known bug F8). Instead:
+  - When the app starts, the page asks the service worker "who am I?" (a `ct-whoami` message with a
+    `MessageChannel` reply port, `askClientId` in `public/js/app.js`). The service worker answers
+    with the page's **client id**: the browser's random id for that open tab. The page keeps it in
+    memory only; it's never saved. It asks again when a new service worker takes over
+    (`controllerchange`) if it has no answer yet.
+  - The reminder carries that id (`data: { clientId }` in `showNotification`). The browser keeps it
+    with the notification, so the tap works even if the service worker was stopped in between or
+    the tab is frozen in the background.
+  - On a tap, the service worker looks up the window with that id (`clients.get`) and brings it to
+    the front.
+  - **Fallback**, exactly as before: if there's no id, no window with that id (the tab was closed,
+    or the browser discarded and reloaded it, which gives it a new id) or bringing it back fails,
+    it brings back the first open app page, or opens the app if no app page is open (or if
+    bringing it back fails, as on some iOS versions). That picks the session up like a reload.
+  - The address comes from the service worker's scope, so it works at the domain root and under
+    `/ConcenTraining/`. It's shown through the service worker (`registration.showNotification`),
+    because `new Notification()` doesn't work on Android Chrome.
 - **How reliable it is:** no timer, no push, no backend. It's shown inside the page's own "hidden"
   event, so it doesn't depend on timers in a background page (Android slows those down a lot, which
   made the earlier 15 s delay come late or not at all).
@@ -863,7 +878,9 @@ An optional system notification that brings you back when you leave the app duri
 - **Right after an update:** a page that is still controlled by an older service worker (without the
   tap handler) for the first few seconds after a new version is deployed still shows the reminder.
   Tapping it then doesn't open the app; coming back by hand closes it. The new service worker takes
-  over on its own (see [Offline use](#offline-use)).
+  over on its own (see [Offline use](#offline-use)). An older service worker also doesn't answer the
+  "who am I?" question: a reminder shown before the new one takes over has no id and a tap uses the
+  fallback above. The page asks again as soon as the new service worker takes over.
 
 ### Several tabs (one tab at a time)
 
@@ -3167,9 +3184,12 @@ works online exactly as before.
   deleted. They're fetched with `fetch()` from the same site, which the CSP's `connect-src 'self'`
   already allows.
 - **Notification taps:** the service worker also handles taps on the
-  [leave reminder](#leave-reminder) (`notificationclick`): it focuses the open app page or opens the
-  app at its scope. This needed no new file, so `PRECACHE` and `CACHE_VERSION` didn't change: any
-  change to `sw.js` makes the browser install the new version anyway.
+  [leave reminder](#leave-reminder) (`notificationclick`): it focuses the window that showed it
+  (by the client id in the notification), else the first open app page, else it opens the app at
+  its scope. It also answers one message from pages, `{ type: "ct-whoami" }`, with the asking page's
+  client id; every other message is ignored. This needed no new file, so `PRECACHE` and
+  `CACHE_VERSION` didn't change: any change to `sw.js` makes the browser install the new version
+  anyway.
 - **Never handled by the service worker:** `api/*` and `.netlify/*`, anything that isn't `GET`
   (so `POST api/picks` goes straight to the network: a pick sent offline is simply lost, as
   before), other sites, and `Range` requests.

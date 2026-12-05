@@ -3368,7 +3368,8 @@ const LEAVE_REMINDER_ON_IOS = true;
 // unloading: set by pagehide. It comes before the visibilitychange of a reload, a closed tab or a
 // link to another page, and these never get a reminder: the session carries on as before and is
 // picked up on the next open. Cleared by pageshow (back from the back/forward cache).
-const leaveReminder = { registration: null, unloading: false };
+// clientId: this tab's id as the service worker knows it (see askClientId), or null. In memory only.
+const leaveReminder = { registration: null, unloading: false, clientId: null };
 
 // iPhones and iPads: only in the Home Screen app. Safari tabs have no web notifications at all
 // (there the checks below are false anyway: iOS only turns these APIs on for Home Screen apps).
@@ -3404,15 +3405,43 @@ function initLeaveReminder() {
 // worker is already set up. On a first visit it isn't yet (sw-register.js registers it after this
 // load), so ready fills it in as soon as the worker is active. The object stays the same after an
 // update (its active worker changes), so this is only needed once per page.
+// Each time, this tab also asks the worker for its client id (askClientId), and once more when a
+// new worker takes over (controllerchange): an old worker from before this feature never answers.
 function keepLeaveReminderRegistration() {
   const keep = (registration) => {
-    if (registration) leaveReminder.registration = registration;
+    if (!registration) return;
+    leaveReminder.registration = registration;
+    askClientId(registration);
   };
   try {
     navigator.serviceWorker.getRegistration().then(keep, () => {});
     navigator.serviceWorker.ready.then(keep, () => {});
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (leaveReminder.registration) askClientId(leaveReminder.registration);
+    });
   } catch {
     // not supported: no reminder
+  }
+}
+
+// Asks the active service worker "who am I?" ("ct-whoami" in sw.js) and keeps the answer: this tab's
+// client id, which showLeaveReminder puts in the notification so a tap brings back this window and
+// not just any app window (audit C5, known bug F8). The id belongs to the tab, not to the worker,
+// so once known it isn't asked again. No answer (no active worker yet, or an old one without the
+// question): it stays null, and a tap uses the service worker's fallback (the first app window).
+function askClientId(registration) {
+  if (leaveReminder.clientId || !registration.active) return;
+  try {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = (event) => {
+      const answer = event.data;
+      const id = answer && answer.type === "ct-whoami" ? answer.clientId : null;
+      if (typeof id === "string" && id && id.length <= 200) leaveReminder.clientId = id;
+      channel.port1.close();
+    };
+    registration.active.postMessage({ type: "ct-whoami" }, [channel.port2]);
+  } catch {
+    // not supported: no id, the fallback applies
   }
 }
 
@@ -3463,6 +3492,7 @@ function leaveReminderWanted() {
 // it; it only throws with an empty tag, and the tag here is never empty.
 // Its text is in this page's language (t): the service worker only handles the tap, so it never
 // needs to know the language (it can't read the saved prefs anyway).
+// data.clientId: this tab's id (see askClientId), or null; the tap brings back this window.
 function showLeaveReminder() {
   if (!leaveReminderWanted()) return;
   const registration = leaveReminder.registration;
@@ -3474,6 +3504,7 @@ function showLeaveReminder() {
       icon: "icons/icon-192.png",
       tag: LEAVE_REMINDER_TAG,
       renotify: true,
+      data: { clientId: leaveReminder.clientId },
     });
   } catch {
     return; // unsupported: the session carries on without it
