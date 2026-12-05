@@ -187,7 +187,7 @@ function countCharacterPick(character) {
 // homeScreenTipDismissed: "Got it" was tapped on the iPhone Home Screen tip.
 // persistRequested: persistent storage was asked for (or skipped, in Firefox).
 // howItWorksDismissed: "Got it" was tapped on the How it works card.
-// usePlan / plan: "Plan" picked in step 3 and the plan built there (see js/plans.js). Ignored while
+// usePlan / plan: "Plan" picked in step 2 and the plan built there (see js/plans.js). Ignored while
 // plans are off (PLANS_ON).
 // ragebaitAccepted: the ids of the characters whose ragebait warning was accepted on Start
 // (see confirmRagebait).
@@ -218,7 +218,7 @@ function savedPrefs() {
 
 // Checks each field this file owns (careful loading, audit C12): mode, minutes (a number, through
 // clampMinutes), the true/false settings, characterId, ragebaitAccepted (a list of ids; other items are
-// dropped) and the plan built in step 3 ({ rows: [...] }). A field with the wrong type or an unknown
+// dropped) and the plan built in step 2 ({ rows: [...] }). A field with the wrong type or an unknown
 // value is put back to its default, or, with drop, removed (savePrefs: then this page's clean value
 // takes its place). The plan is always removed then, so it counts as never saved. Missing fields stay
 // missing. Fields owned by other files (theme, language, and the focus sound fields, which have their
@@ -311,7 +311,7 @@ function showScreen(id) {
   if (id === "setupScreen") {
     updateHowItWorks();
     updateHomeScreenTip();
-    refreshQuickStart();
+    refreshProgressTab();
     if (planChosen()) setupPlan.refreshTime();
   }
   if (id !== "setupScreen") stopPreview();
@@ -542,7 +542,7 @@ function announceEnd() {
 // and Vacuum are generated, the other Ambient sounds are recordings downloaded when needed. It plays only while a block is running on the session screen: never during a break (Take a
 // break or a planned break), on the summary, after giving up, or once another tab has taken the
 // session over. It fades in when focus starts or resumes and out when it stops. Nothing plays on page
-// load: a tap must allow it first (allowed), and only these taps do: Start (and Quick start, and the
+// load: a tap must allow it first (allowed), and only these taps do: Start (and the
 // ragebait warning's Bring it on), Resume, Start now / "Start: 60 min", Continue here and the mute
 // button. After a reload during focus the mix waits for the mute button ("Turn sound on"), Resume or
 // Start now; other taps on the session screen don't start it.
@@ -665,9 +665,10 @@ function buildAmbientTiles() {
   }
 }
 
-// The chips and tiles, a volume row for every layer that's on, then Volume (the master) and
-// Preview, all only while at least one layer is on.
+// Step 3's row ("Brown + Rain" or "Off"), the chips and tiles, a volume row for every layer that's on,
+// then Volume (the master) and Preview, all only while at least one layer is on.
 function syncFocusSoundSetting() {
+  $("#focusSoundSummary").textContent = focusSoundSummary();
   const noise = activeNoise();
   document.querySelectorAll("#focusNoiseChips .chip").forEach((chip) => {
     chip.setAttribute("aria-pressed", String(chip.dataset.sound === noise));
@@ -830,11 +831,11 @@ function stopPreview() {
 }
 
 function initFocusSound() {
-  if (!focusSound.supported) return; // the setting stays hidden, and the mute button too
+  if (!focusSound.supported) return; // step 3 stays hidden, and the mute button too
   focusSound.player = createFocusSoundPlayer(() => audioContext, { onLoadState: onFocusLoadState });
   focusSound.player.setMaster(prefs.focusVolume); // from then on the slider keeps it up to date
   focusSound.player.setMix(currentFocusMix());
-  $("#focusSoundSetting").hidden = false;
+  $("#focusSoundStep").hidden = false; // step 3 (its panel opens with Change)
   $("#focusAmbientGroup").hidden = !focusSound.ambientSupported;
   buildAmbientTiles();
   document.querySelectorAll("#focusNoiseChips .chip").forEach((chip) => {
@@ -1189,18 +1190,17 @@ let setupPicker = { read: () => prefs.minutes, value: () => prefs.minutes, clear
 // The plan builder (planBuilder in js/plans.js), only while plans are on.
 let setupPlan = null;
 
-// "Plan" is picked in step 3 (and plans are on): Start and Quick start start the plan.
+// "Plan" is picked in step 2 (and plans are on): Start starts the plan.
 function planChosen() {
   return Boolean(PLANS_ON && prefs.usePlan && setupPlan);
 }
 
-// Step 3's "Single block | Plan" toggle. While plans are off it stays hidden and the duration
+// Step 2's "Single block | Plan" toggle. While plans are off it stays hidden and the duration
 // picker shows, whatever the prefs say.
 function bindDurationKind() {
   if (!PLANS_ON) return;
   setupPlan = planBuilder($("#planBuilder"), cleanPlanRows(prefs.plan), (rows) => {
     savePrefs({ plan: { rows } });
-    updateQuickStart();
   });
   const toggle = $("#durationKind");
   toggle.hidden = false;
@@ -1210,7 +1210,6 @@ function bindDurationKind() {
       // The first time Plan is picked, the first-time plan is saved too, so it comes back next time.
       savePrefs(usePlan && !prefs.plan ? { usePlan, plan: { rows: setupPlan.rows() } } : { usePlan });
       syncDurationKind();
-      updateQuickStart();
     });
   });
   syncDurationKind();
@@ -1276,40 +1275,124 @@ function dismissHomeScreenTip() {
   $("#homeScreenTip").hidden = true;
 }
 
-// "Quick start" card at the top: starts the current setup (character, mode, duration) without
-// scrolling down to Start session. Only for returning users: a saved character that still exists
-// and at least one session in the history. It always shows what Start session would start, so it
-// follows every change further down. hasHistory: checked when the setup screen is shown (and when
-// the history changes in another tab), not on every keystroke. artKey: the character (and, for a
-// custom one, its look) whose image is shown, so the image is only set again when that changes.
-const quickStart = { hasHistory: false, artKey: null };
+// ---------- setup: the Progress tab's streak ----------
 
-function refreshQuickStart() {
-  quickStart.hasHistory = loadHistory().length > 0;
-  updateQuickStart();
+// The pill on the Progress tab: the current streak, from the same calculation as the Progress page
+// (calcStreaks and renderStreakPill in history-store.js). Drawn when the setup screen shows, when the
+// page is shown again, after a history change in another tab, on a language switch, and just after
+// local midnight while the page stays open (a streak can end, or yesterday's can stop counting).
+let streakMidnightTimer = 0;
+
+function refreshProgressTab() {
+  renderStreakPill(calcStreaks(loadHistory(), Date.now()).current);
+  scheduleStreakMidnight();
 }
 
-// The minutes are setupPicker.value(): what's typed, corrected the way Start corrects it
-// (300 shows 240, an empty field 25), so the line never shows a length that can't start.
-function updateQuickStart() {
+// Like scheduleMidnightRedraw in history.js: one second after the next local midnight. A sleeping
+// phone or a timezone change can make it late or early: showing the page again checks anyway.
+function scheduleStreakMidnight() {
+  clearTimeout(streakMidnightTimer);
+  const nextMidnight = addDays(startOfDay(Date.now()), 1);
+  streakMidnightTimer = setTimeout(() => {
+    if ($("#setupScreen").hidden) scheduleStreakMidnight(); // drawn again when the setup screen shows
+    else refreshProgressTab();
+  }, nextMidnight.getTime() - Date.now() + 1000);
+}
+
+// ---------- setup: the picked character, the focus sound row and Settings ----------
+
+// artKey: the character (and, for a custom one, its look) whose image the row shows, so the image is
+// only set again when that changes.
+const pickedRow = { artKey: null };
+
+// Step 1's row: art, name and personality badge of the picked character. No valid character (a first
+// visit, a deleted custom character, custom characters off): no row, and the grid is open.
+function updatePickedCharacter() {
   const character = characterById(prefs.characterId);
-  const card = $("#quickStart");
-  card.hidden = !character || !quickStart.hasHistory;
-  if (card.hidden) return;
-  const artKey = character.custom ? `${character.id}/${LOOK_FIELDS.map((f) => character.look[f]).join("|")}` : character.id;
-  if (quickStart.artKey !== artKey) {
-    setPoseImage($("#quickStartImg"), character, "initial");
-    quickStart.artKey = artKey;
+  $("#pickedCharacter").hidden = !character;
+  if (!character) {
+    pickedRow.artKey = null;
+    setCharacterGridOpen(true);
+    return;
   }
-  // No-break spaces in the text: a narrow screen wraps after a "·", never before it or inside "25 min".
-  // With Plan picked: the plan instead of the minutes ("Leader · Simple · Plan: 2×30 · 60 · 30").
-  $("#quickStartLine").textContent = planChosen()
-    ? t("plan.quickStart", { name: character.name, mode: modeName(prefs.mode), plan: planShortText(setupPlan.rows()) })
-    : t("quickStart.line", { name: character.name, mode: modeName(prefs.mode), minutes: setupPicker.value() });
+  const artKey = character.custom ? `${character.id}/${LOOK_FIELDS.map((f) => character.look[f]).join("|")}` : character.id;
+  if (pickedRow.artKey !== artKey) {
+    setPoseImage($("#pickedCharacterImg"), character, "initial");
+    pickedRow.artKey = artKey;
+  }
+  $("#pickedCharacterName").textContent = character.name;
+  const badge = $("#pickedCharacterBadge");
+  badge.className = `badge badge-${character.group}`;
+  badge.textContent = GROUPS[character.group].label;
+}
+
+function characterGridOpen() {
+  return !$("#characterGrid").hidden;
+}
+
+// Opens or closes the grid under the row; Change says "Done" while it's open. Without a row (no
+// character picked) the grid is always open.
+function setCharacterGridOpen(open) {
+  const show = open || $("#pickedCharacter").hidden;
+  $("#characterGrid").hidden = !show;
+  const button = $("#characterChange");
+  button.setAttribute("aria-expanded", String(show));
+  button.textContent = t(show ? "common.done" : "setup.change");
+}
+
+// Step 3's row: the names of what's on, noise first, then the Ambient sounds in tile order, joined
+// with " + ": at most 3 names, then "+N" for the rest ("Brown + Rain + Birds +2"). "Off" when nothing is on.
+const FOCUS_SUMMARY_NAMES = 3;
+
+function focusSoundSummary() {
+  const names = [];
+  if (activeNoise() !== "off") names.push(focusSoundName(activeNoise()));
+  for (const id of activeAmbients()) names.push(focusSoundName(id));
+  if (names.length === 0) return t("setup.focusSoundOff");
+  const shown = names.slice(0, FOCUS_SUMMARY_NAMES).join(" + ");
+  return names.length > FOCUS_SUMMARY_NAMES ? `${shown} +${names.length - FOCUS_SUMMARY_NAMES}` : shown;
+}
+
+function focusSoundOpen() {
+  return !$("#focusSoundSetting").hidden;
+}
+
+// Opens or closes the Focus sound panel; Change says "Done" while it's open. Closing it stops a
+// Preview that's playing.
+function setFocusSoundOpen(open) {
+  $("#focusSoundSetting").hidden = !open;
+  const button = $("#focusSoundChange");
+  button.setAttribute("aria-expanded", String(open));
+  button.textContent = t(open ? "common.done" : "setup.change");
+  if (!open) stopPreview();
+}
+
+// The mode on the right of the Settings summary ("Simple" / "Advanced").
+function updateSettingsMode() {
+  $("#settingsMode").textContent = modeName(prefs.mode);
+}
+
+// At start-up: the grid is closed if a character is picked, the Focus sound panel and Settings are
+// closed (Settings is closed by the HTML: <details> without open).
+function bindSetupToggles() {
+  updatePickedCharacter();
+  setCharacterGridOpen(false);
+  setFocusSoundOpen(false);
+  updateSettingsMode();
+  $("#characterChange").addEventListener("click", () => setCharacterGridOpen(!characterGridOpen()));
+  $("#focusSoundChange").addEventListener("click", () => setFocusSoundOpen(!focusSoundOpen()));
+}
+
+// Scrolls an element into view only if it isn't fully on screen already (above the sticky Start: the
+// page's scroll-padding-bottom keeps that space free).
+function bringIntoView(element) {
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  element.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
 }
 
 // A restore from the browser's back/forward cache (e.g. Back from history.html after deleting
-// sessions there) shows the page without showScreen, so the history is checked again here.
+// sessions there) shows the page without showScreen, so the streak on the Progress tab is checked
+// again here.
 // It also checks whether another tab started a session meanwhile (see checkSessionElsewhere), and
 // takes the screen lock back if a session is on screen (see updateWakeLock).
 // Every pageshow ends the "unloading" state set by pagehide (see "leave reminder").
@@ -1319,16 +1402,18 @@ function onPageShow(event) {
   checkStorage(); // site data may have been allowed or blocked meanwhile
   if (!$("#setupScreen").hidden) {
     renderCustomList(); // characters made, edited or deleted on another page meanwhile
-    refreshQuickStart();
+    updatePickedCharacter();
+    refreshProgressTab();
   }
   checkSessionElsewhere();
   updateWakeLock(); // the browser dropped the screen lock while the page was away
 }
 
-// The history changed in another tab (a session saved or deleted there). null: all storage was cleared.
+// The history changed in another tab (a session saved or deleted there): the streak on the
+// Progress tab follows. null: all storage was cleared.
 function onHistoryStorage(event) {
   if (event.key !== HISTORY_KEY && event.key !== null) return;
-  if (!$("#setupScreen").hidden) refreshQuickStart();
+  if (!$("#setupScreen").hidden) refreshProgressTab();
 }
 
 function renderCharacterList() {
@@ -1533,21 +1618,23 @@ async function confirmDeleteCustom(character) {
   if (prefs.characterId === character.id) savePrefs({ characterId: null });
   renderCustomList();
   focusAfterRemoval(character.id, before);
-  updateQuickStart();
+  updatePickedCharacter(); // no row any more if it was the picked one (the grid stays open)
 }
 
-// The custom characters changed in another tab (or the editor): the cards and Quick start follow.
+// The custom characters changed in another tab (or the editor): the cards and the picked row follow
+// (a picked character deleted there: no row, the grid opens).
 // A session running here keeps the character it started with. null: all storage was cleared.
 function onCustomStorage(event) {
   if (event.key !== CUSTOM_KEY && event.key !== null) return;
   if ($("#setupScreen").hidden) return;
   renderCustomList();
-  updateQuickStart();
+  updatePickedCharacter();
 }
 
 // Back from the editor after creating a character (./?picked=custom-…): it's picked like a tap on
-// its card (no warning: a ragebait one asks on Start) and scrolled into view. The address is then
-// cleaned up, so a reload doesn't pick it again.
+// its card (no warning: a ragebait one asks on Start): the row shows it, the grid closes and focus
+// goes to Change, which is scrolled into view. The address is then cleaned up, so a reload doesn't
+// pick it again.
 function pickNewCharacter() {
   const params = new URLSearchParams(location.search);
   const id = params.get("picked");
@@ -1556,12 +1643,8 @@ function pickNewCharacter() {
   if (!CUSTOM_CHARACTERS_ON) return;
   const character = customCharacterById(id);
   if (!character) return;
-  const card = $("#customList").querySelector(`.char-card[data-id="${CSS.escape(id)}"]`);
-  if (card) {
-    card.scrollIntoView({ block: "center" });
-    card.focus({ preventScroll: true });
-  }
   onCharacterTap(character);
+  $("#characterChange").scrollIntoView({ block: "center" });
 }
 
 // Updates the selection in place: rebuilding the cards would move keyboard and screen reader
@@ -1576,11 +1659,16 @@ function updateCharacterCards() {
 }
 
 // A tap on a card just selects it, ragebait ones too: their warning shows on Start (confirmRagebait).
+// The row shows it, the grid closes and focus moves to Change (preventScroll: the row is just above
+// the grid, so the page doesn't jump), so keyboard and screen reader users aren't left on a card that
+// is gone.
 function onCharacterTap(character) {
   savePrefs({ characterId: character.id });
   $("#characterError").hidden = true;
   updateCharacterCards();
-  updateQuickStart();
+  updatePickedCharacter();
+  setCharacterGridOpen(false);
+  $("#characterChange").focus({ preventScroll: true });
 }
 
 function bindChoiceGroups() {
@@ -1593,7 +1681,7 @@ function bindChoiceGroups() {
       button.addEventListener("click", () => {
         savePrefs({ [key]: button.dataset.value });
         sync();
-        updateQuickStart();
+        updateSettingsMode();
       });
     });
     sync();
@@ -1616,17 +1704,11 @@ function scrollToStep(step) {
   step.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
 
-// "Change ↓" on the Quick start card: go to step 1 and move focus to its heading without a second
-// scroll, so a screen reader carries on reading there.
-function onQuickStartChange() {
-  scrollToStep($("#characterStep"));
-  $("#characterStepTitle").focus({ preventScroll: true });
-}
-
-// Start session (fromQuickStart false) and Start on the Quick start card (true) both come here.
-async function onStartClick(fromQuickStart) {
+// Start session.
+async function onStartClick() {
   const character = characterById(prefs.characterId);
   if (!character) {
+    setCharacterGridOpen(true); // always open without a character; kept here in case
     const error = $("#characterError");
     error.hidden = false;
     error.textContent = "";
@@ -1638,9 +1720,10 @@ async function onStartClick(fromQuickStart) {
   if (!usePlan) {
     const minutes = setupPicker.read();
     if (minutes === null) {
-      // This tap corrected the custom field: its message shows first. The Quick start card is
-      // far above it, so the page goes to step 3, where the message is. Focus stays on the button.
-      if (fromQuickStart) scrollToStep($("#durationStep"));
+      // This tap corrected the custom field: its message shows first. The sticky Start can be
+      // tapped from anywhere on the page, so step 2's field and message are brought into view if
+      // they aren't on screen. Focus stays on the button.
+      bringIntoView($("#setupDuration"));
       return;
     }
     // The setup picker is kept, so the message would still be there after the session.
@@ -1837,7 +1920,7 @@ async function startPending(failed) {
   startChosen(choice);
 }
 
-// The ragebait warning shows on Start (and Quick start) until it's accepted for that character:
+// The ragebait warning shows on Start until it's accepted for that character:
 // ragebaitAccepted in ct_prefs_v1, a list of character ids (built-in and custom). Read from the
 // saved prefs, so an acceptance from another tab counts, and a custom character whose personality
 // was changed in the editor (forgetRagebaitAcceptance) asks again. Ids of deleted characters stay
@@ -1853,13 +1936,15 @@ function needsRagebaitWarning(character) {
 }
 
 // The warning. "Bring it on": remembered for this character, and the start goes on (its tap also
-// allows the chime, see bindRagebaitDialog). "Pick someone else" (or Esc): nothing starts, the page
-// goes to step 1 with its heading focused, and the selection stays. Resolves true to start.
+// allows the chime, see bindRagebaitDialog). "Pick someone else" (or Esc): nothing starts, the grid
+// opens and the page goes to step 1 with its heading focused, and the selection stays. Resolves true
+// to start.
 async function confirmRagebait(character) {
   const dialog = $("#ragebaitDialog");
   if (dialog.open) return false;
   $("#ragebaitText").textContent = t("character.ragebaitText", { name: character.name, warning: GROUPS.ragebait.warning });
   if ((await ask(dialog)) !== "ok") {
+    setCharacterGridOpen(true);
     scrollToStep($("#characterStep"));
     $("#characterStepTitle").focus({ preventScroll: true });
     return false;
@@ -1889,7 +1974,7 @@ function migrateRagebaitAccepted() {
 
 // ---------- session ----------
 
-// Start, Quick start and Start new session (Start over). Returns whether this browser can save
+// Start and Start new session (Start over). Returns whether this browser can save
 // (checkStorage): if it can't, the new session's screen says so (after enterSession, which clears
 // that line). It's the only place that creates a session, so every new startedAt gets its
 // utcOffsetMin (the day it counts on, see history-store.js).
@@ -2505,7 +2590,7 @@ function planBreakRunning() {
   return planBreakShown() && Date.now() < planBreakEnd(plan);
 }
 
-// Start (or Quick start) with Plan picked. The character pick was counted once, for the whole plan.
+// Start with Plan picked. The character pick was counted once, for the whole plan.
 function startPlan(character, mode, blocks) {
   unsavedBlocks = null; // Start already asked about blocks of an earlier plan (confirmDropUnsaved)
   plan = {
@@ -2929,16 +3014,14 @@ function renderPlanSummary(p) {
   showPlanSaveState(p);
 }
 
-// The amber circle on "Your history →" (setup) and "See your history" (summary): how many time
-// capsules are ready and not opened yet (readyUnopenedCount in js/capsules.js, read-only). Screen
-// readers get the count in the link's name ("Your history, 1 message ready to open"); the circle is
-// aria-hidden. Drawn on load, when the page is shown again, on storage changes, with every summary
-// and on a language switch. A capsule problem only hides the circles: the screens keep working.
+// The amber circle on the Progress tab (setup) and "See your progress" (summary): how many time
+// capsules are ready and not opened yet (readyUnopenedCount in js/capsules.js, read-only). The circle
+// is aria-hidden. On the tab, screen readers get "1 message ready to open" from a hidden text next to
+// it, so the tab's name keeps its streak ("Progress 3 days 1 message ready to open"); on the summary
+// link it's in the link's name ("See your progress, 1 message ready to open"). Drawn on load, when
+// the page is shown again, on storage changes, with every summary and on a language switch. A
+// capsule problem only hides the circles: the screens keep working.
 function renderHistoryBadges() {
-  const links = [
-    [$("#historyLink"), "capsule.badgeSetupLabel"],
-    [$("#summaryHistoryLink"), "capsule.badgeSummaryLabel"],
-  ];
   let count = 0;
   try {
     count = CAPSULES_ON ? readyUnopenedCount() : 0;
@@ -2946,14 +3029,15 @@ function renderHistoryBadges() {
     console.error(error);
     count = 0;
   }
-  for (const [link, key] of links) {
-    if (!link) continue;
+  for (const link of [$("#progressTab"), $("#summaryHistoryLink")]) {
     const badge = link.querySelector(".capsule-badge");
     badge.textContent = count > 0 ? String(count) : "";
     badge.hidden = count === 0;
-    if (count > 0) link.setAttribute("aria-label", t(key, { count }));
-    else link.removeAttribute("aria-label");
   }
+  $("#progressTab .capsule-badge-text").textContent = count > 0 ? t("capsule.badgeTabLabel", { count }) : "";
+  const summaryLink = $("#summaryHistoryLink");
+  if (count > 0) summaryLink.setAttribute("aria-label", t("capsule.badgeSummaryLabel", { count }));
+  else summaryLink.removeAttribute("aria-label");
 }
 
 // The storage event for the badge: a capsule sealed, opened or deleted in another tab, a session
@@ -3168,7 +3252,7 @@ function onContinueHereClick() {
   continueSavedSession(true);
 }
 
-// Every way to the notice comes here: Start (or Quick start) while another tab runs the session,
+// Every way to the notice comes here: Start while another tab runs the session,
 // start-up with the session running elsewhere, another tab's Continue here (loseControl), and the
 // switch by itself below. The screen before it is hidden now, so focus would be lost: it goes to
 // the heading, which a screen reader then reads. Without scrolling and with no focus outline.
@@ -3213,10 +3297,12 @@ function restoreSetupView() {
   setupView.saved = null;
   if (!saved) return;
   window.scrollTo(0, saved.scrollY);
-  const target = saved.cardId
+  let target = saved.cardId
     ? $("#characterStep").querySelector(`.char-card[data-id="${CSS.escape(saved.cardId)}"]`)
     : saved.focused;
-  if (target && target.isConnected) target.focus({ preventScroll: true });
+  // A card in a grid that is closed now (or anything else no longer shown): Change instead.
+  if (target && target.isConnected && target.getClientRects().length === 0) target = saved.cardId ? $("#characterChange") : null;
+  if (target && target.isConnected && target.getClientRects().length > 0) target.focus({ preventScroll: true });
 }
 
 // The notice is shown (by itself, after Start, at start-up or after another tab's Continue here),
@@ -3972,7 +4058,7 @@ function stillUnsaved() {
   return Boolean(unsaved || unsavedBlocks);
 }
 
-// Start (or Quick start, or a plan's Start) while a session is held unsaved: "Your last session isn't
+// Start (or a plan's Start) while a session is held unsaved: "Your last session isn't
 // saved yet" (or, for blocks of a plan, "Your last plan isn't fully saved yet"). "Start anyway" drops
 // it (the new session overwrites its copy in ct_session_v1) and resolves true. "Back to it" (or Esc):
 // its summary again (the plan's summary for blocks), with Try again and Download.
@@ -4561,7 +4647,11 @@ function onLanguageChange() {
   setupPicker.relabel();
   setupPicker.clearNote(); // a correction message in the old language: it comes back on the next Start
   if (setupPlan) setupPlan.relabel(); // the rows in the new language, the plan kept
-  updateQuickStart();
+  updatePickedCharacter(); // the personality badge's text
+  setCharacterGridOpen(characterGridOpen()); // "Change" / "Done"
+  setFocusSoundOpen(focusSoundOpen());
+  updateSettingsMode();
+  refreshProgressTab(); // "3 days" in the new language
   // Notes that are showing get their text again (they're only set when they appear).
   const storageNote = $("#setupStorageNote");
   if (!storageNote.hidden) storageNote.textContent = t("storage.setupNote");
@@ -4593,13 +4683,8 @@ function init() {
   // Capture phase, so the count goes up before the press moves focus (see pressCount).
   for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, () => pressCount++, true);
 
-  // Wrapped, so the click event doesn't arrive as fromQuickStart.
-  $("#startButton").addEventListener("click", () => onStartClick(false));
-  $("#quickStartButton").addEventListener("click", () => onStartClick(true));
-  $("#quickStartChange").addEventListener("click", onQuickStartChange);
-  // Chips and the Custom field are inside #setupDuration: their events bubble up to it, after
-  // the picker's own handlers have set the value.
-  for (const type of ["click", "input", "change"]) $("#setupDuration").addEventListener(type, updateQuickStart);
+  $("#startButton").addEventListener("click", () => onStartClick());
+  bindSetupToggles();
   $('#restartDialog button[value="restart"]').addEventListener("click", onStartNewSessionClick);
   $("#restartOverButton").addEventListener("click", () => showRestartStep(2));
   $("#restartBackButton").addEventListener("click", () => showRestartStep(1));
@@ -4652,9 +4737,12 @@ function init() {
   window.addEventListener("resize", onRescueResize);
   $("#firstPartDialog").addEventListener("cancel", (event) => event.preventDefault()); // see rescueFirstPart
   $("#moodQuestionRow").hidden = !moodOn(); // the setup checkbox, only while Inner weather is on
-  // The time capsule badge: shown again (a capsule may have become ready meanwhile).
+  // The time capsule badge: shown again (a capsule may have become ready meanwhile). The streak on
+  // the Progress tab too (the day may have changed while the page was hidden).
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) safeRenderHistoryBadges();
+    if (document.hidden) return;
+    safeRenderHistoryBadges();
+    if (!$("#setupScreen").hidden) refreshProgressTab();
   });
   window.addEventListener("pageshow", safeRenderHistoryBadges);
   document.addEventListener("visibilitychange", () => {
@@ -4672,8 +4760,8 @@ function init() {
   // Real images for custom characters' layers (AVATAR_PNG_FILES), once they're loaded.
   loadAvatarPngs(() => {
     renderCustomList();
-    quickStart.artKey = null;
-    updateQuickStart();
+    pickedRow.artKey = null;
+    updatePickedCharacter();
   });
 
   // Resume a session (or a plan, also in its break) that was running when the page was closed or

@@ -19,51 +19,31 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   and coming back is the skill being trained; to step away for a moment, tap **Stop**, then **Take a
   break** (the timer waits, and the break doesn't count against your focus); leaving the app during a
   session brings a "were you distracted?" question; the history is saved automatically on this device, and Export on the
-  history page (linked) moves it to another phone. It's shown on the setup screen until **Got it** is tapped (saved as `howItWorksDismissed` in
+  Progress page (linked) moves it to another phone. It's shown on the setup screen until **Got it** is tapped (saved as `howItWorksDismissed` in
   `ct_prefs_v1`), then never again by itself. Prefs saved before this existed don't have the key, so
-  existing users also see it once. The **How it works** button in the header (next to "Your history
-  →") brings it back any time without changing the pref: the card opens, scrolls into view and
+  existing users also see it once. The **How it works** button in the header (under the tagline)
+  brings it back any time without changing the pref: the card opens, scrolls into view and
   keyboard/screen reader focus moves to its heading. **Got it** moves focus to that header button.
   Shown automatically on page load, it doesn't move focus. If the iPhone Home Screen tip (see
   [iPhone storage](#iphone-storage-and-the-home-screen-app)) shows too, this card comes first: it's
   what a first visit needs, while the tip only appears once there's history and refers to Export,
   which this card introduces. Same look as the tip (`.tip-card`).
-- **Quick start card:** for returning users, a small card right under the header (above How it
-  works and the iPhone tip) starts a session in one tap, without scrolling down to **Start session**.
-  It shows a small image of the character (initial pose, decorative), a grey "Quick start" label,
-  one line like "Boss · Advanced · 25 min" (character · Simple/Advanced · minutes; with Plan picked,
-  "Boss · Advanced · Plan: 2×30 · 60 · 30", see [Plans](#plans)), a small grey
-  underlined **Change ↓** under that line and a **Start** button. **Change ↓** is for anyone who
-  doesn't realise the setup can be changed further down: it scrolls to step 1 (`scrollToStep`, an
-  instant jump with reduced motion) and changes nothing else. The card only shows when the saved
-  character still exists and the history has at least one session, so a brand-new user (or someone
-  who deleted all their history) never sees it. It always shows the current setup, i.e. exactly
-  what **Start session** would start, and follows every change
-  further down at once (character card, mode, chip, Custom field). The minutes are corrected the way
-  Start corrects them: while "300" is typed in the Custom field the card says 240 min, an empty
-  field says 25 min. **Start** runs the same code as **Start session** (`onStartClick(true)` in
-  `public/js/app.js`): same checks, same one-tab-at-a-time rules, the same ragebait warning (only
-  until it's accepted for that character, see **Ragebait warning** below), and a quick double tap
-  starts one session. If the tap corrected the Custom
-  field ("Max. 240 min." etc.), nothing starts and the page scrolls to step 3 so the message is
-  visible (an instant jump with reduced motion); the next tap starts. It's checked again whenever
-  the setup screen is shown (after a session, Discard, End without saving, a reload), when the page
-  comes back from the browser's back/forward cache, and when another tab changes the history. No
-  setting and nothing new saved: it only reads `ct_prefs_v1` and `ct_history_v1`. The image box has
-  a fixed size (56 px wide, 200:240) with `object-fit: contain`, so nothing moves when the image
-  loads and real artwork fits the same slot. At 320 × 568 the header and the whole card fit on the
-  first screen.
-- **Setup:** 1. pick a character, 2. a mode (Simple / Advanced), 3. a focus duration, or (while
-  plans are on, see [Plans](#plans)) a plan of several blocks with planned breaks.
+- **Setup screen:** see [Pages and navigation](#pages-and-navigation) for the order and the tabs.
+  1. **Character**, 2. **How long?** (a focus duration, or, while plans are on, see [Plans](#plans),
+  a plan of several blocks with planned breaks), 3. **Focus sound (optional)**, then **Start
+  session** and the **Settings** card (the mode, Simple / Advanced, and the checkboxes for the
+  session).
   The character decides the personality (see below). While custom characters are on
   (`CUSTOM_CHARACTERS_ENABLED`, now on in production, and always on on Netlify's test sites), the
   last card of step 1 is **Create your own**, and characters you made appear under the grid in
   **Your characters** (see
   [Custom characters](#custom-characters)). Tapping a card just selects it, ragebait characters
-  too (their warning shows on Start, see below). Selecting a card only updates which card is
-  pressed (`aria-pressed`), so keyboard and screen reader focus stays on it. Tapping Start session without a character shows "Pick a character first."
-  under the step 1 heading and scrolls back to the top of step 1 (an instant jump instead of a smooth
-  scroll with reduced motion); there is no default character, so picks are only counted on Start.
+  too (their warning shows on Start, see below). While a character is picked, step 1 shows it in a
+  compact row (art, name, personality badge, **Change**) and the grid is closed; see
+  [Pages and navigation](#pages-and-navigation). Tapping Start session without a character shows
+  "Pick a character first." under the step 1 heading (the grid is open then) and scrolls back to the
+  top of step 1 (an instant jump instead of a smooth scroll with reduced motion); there is no default
+  character, so picks are only counted on Start.
   Duration presets: 5, 10, 15, 25, 35, 45, 60 and 90 min (`DURATION_PRESETS`
   in `public/js/app.js`, default 25), plus a custom field. The 5 and 10 min presets make a session
   easy to start for beginners and on hard days. The presets always sit in 2 rows of 4, both on the
@@ -78,28 +58,29 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   takes no space until it appears, and it goes away as soon as the value is valid again (you type a
   valid number or tap a preset), and when a session starts. If the tap on **Start session** (or **Start new session** in the
   continue/restart dialog) is what corrected the field (you typed 300 and tapped the button without leaving the field
-  first), that tap doesn't start anything: the message shows, and the next tap starts with the
+  first), that tap doesn't start anything: the message shows (step 2 is scrolled into view if it isn't
+  on screen, since the sticky Start can be tapped from anywhere), and the next tap starts with the
   corrected value. So a session never starts with a length you didn't see.
-  Under step 3 there are two checkboxes, both on by default: **Play a sound when time's up** (with a
+  In the **Settings** card, under **Mode**, **During the session** has two checkboxes, both on by default: **Play a sound when time's up** (with a
   small **Test sound** button that plays the chime once, and a hint under it: "Uses your media volume.
   On iPhone, silent mode can mute it.") and **Keep the screen on during the session**.
   See "Sound and screen" below. A third one, **Remind me if I leave the app**, is off by default and
   only shown where it can work (on iPhone and iPad only in the Home Screen app, never in a Safari
   tab); see [Leave reminder](#leave-reminder). A fourth one, **Ask how it felt at the end**, on by
   default, turns the summary's optional mood question on or off (see [Inner weather](#inner-weather)).
-  Below them, **Focus sound**: **Noise** (one choice: Off · Brown · Pink · White · Green) and
+  Step 3, **Focus sound**, opens with its **Change** button: **Noise** (one choice: Off · Brown · Pink · White · Green) and
   **Ambient** (a mixer of toggle tiles: Rain · Thunder · Birds · Wind · Leaves · Fire · Waves · Stream ·
   Crickets · Café · Study hall · Purring · Train · Airplane · Fan · Vacuum, any number on).
   While at least one is on: a volume row per layer, **Volume** (the master) and **Preview**. See
   [Focus sound](#focus-sound).
 - **Ragebait warning:** a ragebait character (built-in or custom) shows "Heads up!" with its
-  warning on **Start session** or Quick start's **Start**, not when its card is tapped, so creating
+  warning on **Start session**, not when its card is tapped, so creating
   a ragebait character or tapping its card never asks. It shows after every check that can stop the
   start (no character, a corrected Custom field), so nobody accepts and then gets an error.
   **Bring it on** remembers the acceptance for that character (`ragebaitAccepted` in `ct_prefs_v1`,
   a list of character ids; ids of deleted characters stay and do nothing) and starts as usual; its
-  tap also allows the end chime. **Pick someone else** (or Esc) starts nothing, scrolls to step 1
-  and focuses its heading; the selection stays. Once accepted, later Starts with that character
+  tap also allows the end chime. **Pick someone else** (or Esc) starts nothing, opens the character
+  grid, scrolls to step 1 and focuses its heading; the selection stays. Once accepted, later Starts with that character
   don't ask. **Start over** and a plan's next block never ask: they continue a start. A custom
   character whose personality is changed in the editor (see [Custom characters](#custom-characters))
   is taken off the list, so a character changed to ragebait asks on its next Start. Prefs saved
@@ -107,12 +88,12 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   accepted if it's ragebait, because the old warning showed when it was picked
   (`migrateRagebaitAccepted`, once at start-up).
 - **Tap targets:** everything you can tap is at least 44 × 44 px (buttons, chips, the Custom field,
-  **Start** on the Quick start card,
-  the header's **How it works** and **Your history →**, **Test sound**, the × on the Motivate me card,
-  **← Back to the timer**, **Edit** / **Done** and **Delete** in the history list, and each checkbox
+  the **Timer | Progress** tabs (48 px tall), **Change** / **Done**, the **Settings** summary,
+  the header's **How it works**, **Test sound**, the × on the Motivate me card,
+  **Edit** / **Done** and **Delete** in the history list, and each checkbox
   together with its text). Where the text is smaller, the
   tappable area around it is bigger than what you see. The only exceptions are links inside a
-  sentence ("Export on the history page →", "Go to Export →", "Start one →"), which stay the height
+  sentence ("Export on the Progress page →", "Go to Export →", "Start one →"), which stay the height
   of their line so the paragraph keeps its normal line spacing.
 - **Screen readers (TalkBack, VoiceOver):** a screen reader user gets what a sighted user sees from
   the characters, with nothing new on screen and no setting for it. Sighted users see and hear no
@@ -140,19 +121,21 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   - **Images:** the session and summary images have the same descriptions as their alt
     ("Grandma, calm and smiling."), following the pose, so you can check the character any time by
     moving to it. Blinks don't change the alt.
-  - **Screens:** when a session starts (Start session, Start on the Quick start card, Start new session, Continue here, or a reload), focus
+  - **Screens:** when a session starts (Start session, Start new session, Continue here, or a reload), focus
     moves to the session info line ("Grandma · Relaxed · Simple · 25 min"); when it ends (Stop →
     End session, timer ran out, Save in "Welcome back"), focus moves to the summary title. Whenever "This session is open in another tab." shows
-    (Start or Quick start while another tab runs the session, opening the app then, another tab's
+    (Start while another tab runs the session, opening the app then, another tab's
     **Continue here**, or the setup screen switching by itself), focus moves to that heading
     (`showElsewhere()` in `public/js/app.js`), so it's read out once. Focus moves
     without scrolling, and these get no focus outline, so nothing changes on screen.
-  - **Quick start:** the card's **Start** button is named by its text plus the setup line
-    (`aria-labelledby`), e.g. "Start Boss · Advanced · 25 min", so it can't be confused with
-    **Start session**, and it still starts with the visible word "Start" for voice control.
-    **Change ↓** is named "Change setup" (`aria-label`), so the arrow isn't read out and "tap Change"
-    still works in voice control. It moves focus to the step 1 heading ("1. Choose your character")
-    without a second scroll and without a focus outline, so a screen reader carries on reading there.
+  - **Change / Done:** each is named by its text plus its step's title ("Change, 1. Character",
+    "Change, 3. Focus sound (optional)"), so the two can't be confused and "tap Change" still works in
+    voice control. They say whether their part is open (`aria-expanded`, `aria-controls`), and the
+    row's text is their description ("Leader", "Brown + Rain"). A tap on a character card moves focus
+    to step 1's **Change**, so focus is never left on a card that was hidden.
+  - **Progress tab:** its name includes the streak ("Progress, 3 days") and, on the setup screen,
+    the ready time capsules ("1 message ready to open", a visually hidden text: the circle itself is
+    hidden from screen readers). The current tab is marked `aria-current="page"`.
   - **Dialogs:** every dialog is labelled by its title (and described by its question), so a screen
     reader reads it when focus moves into it, e.g. "You were away for 2 min 10 sec. Were you distracted?"
 - **Simple mode:** 5 severity buttons (Barely, A little, Quite a bit, A lot, Completely), not
@@ -401,7 +384,7 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   blocked; usually the setup and session screens already said so, see
   [When the browser won't save](#when-the-browser-wont-save)), the summary adds one red line under the details: "Couldn't save this session to your
   history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still
-  here: try again, or download it and import it later on the History page." (`role="status"`, read
+  here: try again, or download it and import it later on the Progress page." (`role="status"`, read
   once by a screen reader; the title still gets focus), with **Try again** and **Download this
   session** under it. The session isn't lost: see [When a save fails](#when-a-save-fails).
   Everything else on the summary stays the same. It's never shown for a session under 1 minute (not saved on purpose), for a
@@ -432,7 +415,7 @@ No new stored data and no new storage key: the session is held in the tab's memo
     character's name), and empty `moods` and `capsules` lists:
     `concentraining-session-YYYY-MM-DD-HHMM.json` (the session's start). It's built from memory, so it
     works while site data is blocked. Then: "Downloaded. To add it to your history, use Import
-    history on the History page." **Import** adds it like any export ("Imported 1 session").
+    history on the Progress page." **Import** adds it like any export ("Imported 1 session").
 - **Start over's first part:** a dialog before the new session starts, "Couldn't save the first
   part", with **Try again** (it worked: the dialog closes and the new session starts, the part is in
   the history; it didn't: the dialog stays and its text is read out again), **Download the first
@@ -443,7 +426,7 @@ No new stored data and no new storage key: the session is held in the tab's memo
   it was until the new session starts, so a reload brings the old session back, as during the
   continue/restart question.
 - **Starting again while it's held:** **Start another session** goes to the setup screen as usual,
-  but the session stays held in the tab. **Start** (also Quick start and a plan's Start) then asks
+  but the session stays held in the tab. **Start** (also a plan's Start) then asks
   first: "Your last session isn't saved yet. Starting a new session drops it. Go back to try again or
   download it." (for a plan's blocks: "Your last plan isn't fully saved yet. Starting a new session
   drops the blocks that aren't saved. Go back to try again or download them.") **Back to it** (also
@@ -467,7 +450,7 @@ No new stored data and no new storage key: the session is held in the tab's memo
   Plans: the same Try again and Download, on the break screen and the plan's summary.
 - **Older unreadable data in the way:** when `ct_history_v1` can't be read and an earlier, different
   rescue copy is kept, the save is skipped on purpose and every "Couldn't save" line says why and
-  what to do, with a link to the History page (see [Saved data that can't be read](#saved-data-that-cant-be-read)).
+  what to do, with a link to the Progress page (see [Saved data that can't be read](#saved-data-that-cant-be-read)).
 - **Saving throws:** if building the entry throws (damaged data), it counts as `"failed"`: the
   summary shows with the line and both buttons, never a missing screen.
 
@@ -497,7 +480,7 @@ Every finished session gets a result. The thresholds are constants at the top of
   under 1:00 is short, 1:00–2:29 is early, from 2:30 it gets great / okay / rough. 10-minute
   session: early from 1:00 to 4:59.
 
-The result is only used on the summary screen. It isn't saved, and the history page and stats
+The result is only used on the summary screen. It isn't saved, and the Progress page and stats
 don't use it. A plan's summary applies the same rules to the totals of its blocks (`resultOf`, see
 [The plan's summary](#the-plans-summary)).
 
@@ -738,7 +721,7 @@ screen, and when the mix plays).
   plays over the fade), giving up, the summary, the "Welcome back" question, and when another tab
   takes the session over (**Continue here** there: the mix moves to that tab).
 - **Taps first:** browsers only allow sound after a tap, and nothing ever plays on page load. These
-  taps allow it: **Start session** and Quick start's **Start** (and **Bring it on** in the ragebait
+  taps allow it: **Start session** (and **Bring it on** in the ragebait
   warning), **Resume**, **Start now** / "Start: 30 min" in a plan, **Continue here**, **Preview** and
   the mute button. After a reload during focus the mix waits: the mute button shows its "Turn sound
   on" state, and only that button, **Resume** or **Start now** starts it (other taps, like a
@@ -840,7 +823,7 @@ An optional system notification that brings you back when you leave the app duri
     and summary come instead), if it ended meanwhile, or in a tab that doesn't run the session (see
     [Several tabs](#several-tabs-one-tab-at-a-time)). Not during the "Welcome back" question either.
   - Not shown when the page itself goes away: a reload, closing the tab, or going to another page
-    (e.g. **Your history →**). The browser fires `pagehide` just before the page is hidden then, and
+    (e.g. the **Progress** tab). The browser fires `pagehide` just before the page is hidden then, and
     the app checks for it. The session carries on as always and is picked up on the next open.
   - It's the app speaking, like the time away card; characters never use text.
 - **Coming back** (by tapping the notification or any other way) closes it if it's still there.
@@ -946,7 +929,7 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
 - **Start session while another tab runs a session:** there's only one saved running session, so it's
   never replaced without asking. If its tab is still open (it holds the lock), the notice shows.
 - **Start while an older session is still saved** (its tab was closed, so no tab holds the lock; audit
-  C2): Start, Quick start and a plan's Start ask first, in a small dialog (`askAboutOlder` in
+  C2): Start and a plan's Start ask first, in a small dialog (`askAboutOlder` in
   `public/js/app.js`), before anything is started or counted. This tab takes the lock first, so
   nothing else can take the older session over or end it while the question is open.
   - **Running or paused:** "You have an unfinished session", with "Grandma, 25 min, 12 min left."
@@ -1016,15 +999,15 @@ never the switch alone.
 
 Setting the switch back to `false` turns plans off on production and the GitHub Pages backup (the
 test sites and localhost keep them on). Then there's no "Single block | Plan" toggle and the app
-works exactly as before plans existed: step 3 shows the duration picker, Quick start shows minutes
-and Start starts one session. A plan saved in the prefs (`usePlan`, `plan`) is ignored but kept, so
+works exactly as before plans existed: step 2 shows the duration picker and Start starts one
+session. A plan saved in the prefs (`usePlan`, `plan`) is ignored but kept, so
 switching plans on again brings it back. A leftover `ct_plan_v1` is ignored and cleared (a block
 that's already running carries on as a normal single session). Nothing else needs to change either
 way.
 
-### Building a plan (setup, step 3)
+### Building a plan (setup, step 2)
 
-- At the top of step 3, a pill-shaped toggle: **Single block** | **Plan** (the picked half is raised
+- At the top of step 2, a pill-shaped toggle: **Single block** | **Plan** (the picked half is raised
   on the card colour; `aria-pressed` says which). It's saved as `usePlan` in `ct_prefs_v1`.
   **Single block** shows today's duration picker, unchanged.
 - **Plan** shows one card per **row**; a row is a group of identical blocks:
@@ -1104,8 +1087,6 @@ a native `<select>`, whose system list ignores the app's design on Android and o
   End move between them, and Enter or Space picks one. (Arrows don't pick, because picking closes
   the sheet.) The field has its visible label, and the limits line is its description. −/+ are
   named "1 minute less" / "1 minute more", × "Close". Every tap target is at least 44px.
-- **Quick start** with Plan picked: "Leader · Simple · Plan: 2×30 · 60 · 30", and **Start** starts
-  the plan.
 - Mode, character and the setup checkboxes apply to every block. The character pick is counted once
   per plan (`countCharacterPick`), not per block.
 - A language switch rebuilds the rows in the new language and keeps the plan and the focused control.
@@ -1180,7 +1161,7 @@ One summary for the whole plan, on the summary screen:
   ("1. 30 min · 2 distractions", Advanced "1. 30 min · 92% focused · 2 distractions", "2. 12 min 30
   sec · 3 distractions · started over"); the breaks taken with Take a break, summed ("Paused twice ·
   4 min"); the top 3 categories.
-- The history page, stats and export are unchanged: each block is already in the history as its own
+- The Progress page, stats and export are unchanged: each block is already in the history as its own
   session (no new history fields, no new `EXPORT_VERSION`).
 - **How it felt:** the optional question "What was the weather like inside?" shows once, under the plan's
   summary, when at least one block is in the history (`saved` or `exists`). One tap saves the mood for
@@ -1204,7 +1185,7 @@ change to `ct_plan_v1` or to the export format.
   width; a button is never narrower than its longest word, so where container queries aren't
   supported the row wraps instead of a label sticking out. After Download the
   button says "Downloaded" (screen readers hear "Downloaded. To add it to your history, use Import
-  history on the History page."). After a Try again that worked, the line says "Saved to your
+  history on the Progress page."). After a Try again that worked, the line says "Saved to your
   history." and the buttons turn invisible but keep their place until the break ends.
 - **Fitting it in portrait without scrolling** (`fitBreakRescue`; checked at 360×640, 390×800 and
   412×915, Simple and Advanced, light and dark, all 9 languages at 360×640): the break card appears
@@ -1220,7 +1201,7 @@ change to `ct_plan_v1` or to the export format.
   In the two-column layouts (landscape phones, wide screens) the line and buttons sit under the bar
   instead, the whole width.
 - **On the plan's summary:** the full line, "Block 1 isn't saved to your history: your browser didn't
-  allow it. Try again, or download it to import later on the History page." ("2 blocks aren't
+  allow it. Try again, or download it to import later on the Progress page." ("2 blocks aren't
   saved…"), with **Try again** and **Download this block** / **Download these blocks**, instead of
   "Couldn't save every block".
 - **Try again** saves every held block again (`saveHistoryEntry` in `history-store.js`). `"saved"` and
@@ -1269,7 +1250,7 @@ change to `ct_plan_v1` or to the export format.
 - **One tab at a time** covers the whole plan: the lock is held from the first block to the summary,
   breaks and "break over" included. Other tabs show "This session is open in another tab." (also during
   a break, through the `storage` event for `ct_plan_v1`), and **Continue here** takes the plan over.
-- **A plan whose tab was closed:** Start (or Quick start) in another tab asks first: "You have an
+- **A plan whose tab was closed:** Start in another tab asks first: "You have an
   unfinished plan" (Continue it / End it and start the new one), see
   [Several tabs](#several-tabs-one-tab-at-a-time). End it ends the plan like End plan, without its
   summary, and the chosen session or plan starts.
@@ -1410,7 +1391,7 @@ While they're off:
   main grid has only the 19 built-in characters. `./?picked=custom-…` (the editor's way back
   after Save) does nothing.
 - **A saved choice of a custom character** (`characterId` in `ct_prefs_v1`) counts as no choice,
-  like a first visit: no card is selected, Quick start doesn't show, and **Start session** says
+  like a first visit: no card is selected, step 1 shows no row and the grid is open, and **Start session** says
   "Pick a character first." The saved choice isn't changed, so switching the feature on again
   brings it back.
 - **The editor** (`avatar.html`, also `avatar.html?id=custom-…`) goes straight back to the app.
@@ -1441,14 +1422,15 @@ saved data, no backend, no service worker version (the file's name stays the sam
   the card; once it's final, **Rename** (read out as "Rename Mia") replaces **Edit**, with the
   same link (see [The 10-minute rule](#the-10-minute-rule)). Tapping the card itself selects it
   exactly like a built-in character: the selection is saved in `ct_prefs_v1` (`characterId`),
-  Quick start and **Start session** use it, and a ragebait character shows the ragebait warning on
+  step 1's row and **Start session** use it, and a ragebait character shows the ragebait warning on
   Start. A card is a frame holding the select button and the
   Edit/Delete row, because a button can't contain other buttons.
 - **Delete** asks "Delete Mia? Your past sessions with this character stay in your history."
   (**Cancel** / **Delete**). If it was the chosen character, nothing is chosen any more (like a
-  first visit, so Quick start hides). Focus moves to the next card, or to **Create your own**.
+  first visit, so step 1's row hides and the grid stays open). Focus moves to the next card, or to
+  **Create your own**.
 - **Other tabs:** saving, editing or deleting in another tab (or in the editor) updates the cards
-  and Quick start at once (the `storage` event), and on a return from the back/forward cache.
+  and step 1's row at once (a picked character deleted there: the row goes and the grid opens) (the `storage` event), and on a return from the back/forward cache.
 
 ### The editor (`avatar.html`)
 
@@ -1516,7 +1498,7 @@ are up, only renames it: see [The 10-minute rule](#the-10-minute-rule)). It's a 
   the setup screen (`./`). **Cancel** goes back without saving. If the browser doesn't let the site store data, the editor shows the same note
   as the setup screen and still works; **Save** then says "Couldn't save your character. Your
   browser isn't letting this site save data." When saved character data can't be read and an earlier
-  rescue copy is in the way, it says why and links to the History page (see
+  rescue copy is in the way, it says why and links to the Progress page (see
   [Saved data that can't be read](#saved-data-that-cant-be-read)). Editing a character that another tab deleted
   meanwhile says "This character was deleted in another tab, so it can't be saved."
 - **During a session:** the editor can only be opened from the setup screen, so not from a running
@@ -1894,7 +1876,69 @@ never requests hundreds of files that don't exist.
   in pure black and 15% thicker, open mouths in a brighter red, and dark brows pure black, so the
   expression stays readable without an outline. Eye whites stay as they are.
 
-## Session history (`history.html`)
+## Pages and navigation
+
+The app has two pages, **Timer** (`index.html`) and **Progress** (`history.html`), with the same
+**Timer | Progress** tabs at the top of both (`.page-tabs` in `style.css`).
+
+- **The tabs:** a `<nav aria-label="Pages">` with two links (`./` and `history.html`, relative, so
+  the GitHub Pages copy works) right under the light/dark and language row, above the title. Each
+  half is the same width and at least 48px tall, with a small icon (stopwatch, bar chart; decorative)
+  and a hairline under the row. The current page has `aria-current="page"`: amber text and a 3px
+  amber line under it; the other tab is muted. On `index.html` they're inside the setup screen, so
+  they never show on the session, summary or "open in another tab" screens.
+- **The streak pill:** the Progress tab shows the current streak ("3 days", `history.days`) only while
+  it's 1 day or more. It's the same calculation as the page's "Current streak" card: `calcStreaks`
+  in `history-store.js`, which both pages load (`renderStreakPill` draws it). On the Timer page it's
+  drawn when the setup screen shows, when the page is shown again or comes back from the
+  back/forward cache, when another tab changes the history, on a language switch, and one second
+  after local midnight while the page stays open (like `scheduleMidnightRedraw` on the Progress page).
+- **The time capsule circle** sits on the Progress tab of the Timer page (see
+  [The ready badge](#the-ready-badge)).
+
+**The setup screen** (Timer page), top to bottom: the light/dark and language row, the tabs, the
+title, the tagline, **How it works**, the storage warning (only when saving is blocked), the How it
+works card, the iPhone Home Screen tip, then:
+
+1. **Character.** While a character is picked, a compact row shows it: its art (56px wide, a fixed
+   box with `object-fit: contain`, so nothing moves while it loads), name, personality badge and
+   **Change**. The grid (the built-in cards, **Create your own**, **Your characters**) is closed
+   whenever a picked character exists on page load. **Change** opens it under the row and becomes
+   **Done**; tapping it again closes it. Tapping a card updates the row, closes the grid and moves
+   focus to **Change**. With no valid character (a first visit, a deleted custom character, custom
+   characters off) there's no row and the grid is open, as before. "Pick a character first." on
+   Start and **Pick someone else** in the ragebait warning open the grid. Coming back from the editor
+   with a new character (`?picked=`) picks it the same way. (`updatePickedCharacter`,
+   `setCharacterGridOpen` in `app.js`.)
+2. **How long?** The duration step: Single block / Plan, the chips and Custom.
+3. **Focus sound (optional).** A row with what's on ("Brown + Rain + Birds +2": the noise, then the
+   Ambient sounds in tile order, at most 3 names, then "+N"; "Off" when nothing is on), the line "Noise
+   and nature sounds, mixable" and **Change**, which opens the Focus sound panel under it (and
+   becomes **Done**). Closed on every page load; closing it stops a Preview. Hidden where the browser
+   has no Web Audio (`focusSoundSummary`, `setFocusSoundOpen` in `app.js`).
+
+Then **Start session**, the **Settings** card and the footer.
+
+- **Start session** is sticky: while its own place is further down the page, it's pinned to the
+  bottom of the screen (with the safe-area inset and a short fade into the page colour above it), so
+  it can be tapped without scrolling; once the page is scrolled to its place, it sits there. Sticky
+  only moves it up from its place, so it never covers Settings or the footer. Only on screens at least
+  500px tall, measured in `em` (`min-height: 31.25em`): on a landscape phone, and on a phone with 200%
+  text, it simply sits in its place. While it's pinned, `scroll-padding-bottom` keeps a field that
+  gets keyboard focus from hiding behind it.
+- **Settings** is a native `<details>` card, closed on every load. Its summary: a gear, "Settings",
+  the current mode on the right (muted: Simple / Advanced) and a chevron. Inside: **Mode** (Simple /
+  Advanced), then **During the session**: the end sound with **Test sound** and its hint, keep the
+  screen on, the leave reminder (and its hint), "Ask how it felt at the end".
+- **Open or closed** is never saved: the grid, the Focus sound panel and Settings may be closed again
+  after a reload; a return from the session, the summary or the back/forward cache keeps what was open.
+- On wide and landscape screens the open grid uses the full width; everything else stays in the
+  600px column (see [Layout](#layout-screen-sizes)).
+
+## Progress page (`history.html`)
+
+The page is called **Progress** in the app ("Your progress"); the file stays `history.html` (and
+`#backup` its Backup section), so old links and Home Screen shortcuts keep working.
 
 Every finished session (timer ran out, or **Stop** → **End session**) that ran at least 1 minute is saved
 on the device, except one ended with "Save this session to your history" unticked, and one you chose to **Discard** after coming back long after it ended (see above). A session abandoned with **Start over** is saved too, unless its "Save the first …
@@ -1975,7 +2019,7 @@ on which it started, by the device's clock at that moment, and that day never ch
   only places that turn a session into a day, an hour or a shown date; `public/js/history.js` uses
   nothing else. Days and weeks are compared by their date (`YYYY-MM-DD`), never by time.
   `startSession()` in `public/js/app.js` is the only place that creates a running session (Start,
-  Quick start and Start over all go through it), so every new session gets `utcOffsetMin`.
+  a plan's blocks and Start over all go through it), so every new session gets `utcOffsetMin`.
 
 ### Deleting a session
 
@@ -2045,11 +2089,11 @@ page again after nothing happened draws nothing, and an Import only draws once (
 | `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save a single session to the history, kept marked finished with `endedAt` until the next Start, see [When a save fails](#when-a-save-fails); a plan's block is removed as usual). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it |
 | `ct_history_v1` | Finished sessions, sorted by start time (newest first), max. 5000: a new session over the limit removes the oldest one, an import never removes any |
 | `ct_custom_characters_v1` | Characters made in the editor: `{ v: 1, characters: [ { id, name, personality, createdAt, look: { gender, skin, hairColor, hairStyle, face, outfit, eyewear, earrings, necklace, facialHair, headwear, mask, earsHorns, costumeBeard, costumeOutfit, back, held, pet } } ] }`. The 8 costume fields are optional: characters saved before costumes don't have them, which means None. `id` is `custom-` plus 10 random letters/digits, never reused (a new id also avoids every id in the history). `personality` is the style its sessions run in. `createdAt`: `Date.now()` at the first Save, never changed by an edit; the look and personality can be changed for 10 minutes after it (see [The 10-minute rule](#the-10-minute-rule)), and 0 or a missing value means final. Reading never fails: a broken entry (one that fails `cleanCustomCharacter`, e.g. an unknown personality) is skipped (not the whole list) but stays saved where it is, an unknown look value gets the default. See [Custom characters](#custom-characters) and [Saved data that can't be read](#saved-data-that-cant-be-read) |
-| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 3; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
+| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 2; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
 | `ct_plan_v1` | The running plan (see [Plans](#plans)), removed when its summary shows: `{ v: 1, startedAt, characterId, characterName?, style, mode, blocks: [{ minutes, breakMinutes }], index, phase, blockStartedAt, breakStartedAt, parts }`. `index`: the block that runs (`phase: "block"`, whose session in `ct_session_v1` has `startedAt` = `blockStartedAt`) or the next one (`phase: "break"`, the break after block `index − 1`, started at `breakStartedAt`). `parts`: what each finished block measured, for the plan's summary (`{ block, startedAt, plannedMs, elapsedMs, distractedMs, focusPercent, distractions: [{ level, category }], pauses, status, startedOver? }`, `status` `"saved"`, `"exists"`, `"failed"`, `"short"`, `"unsaved"` (Save unticked, or a Start over first part that couldn't be saved and was left out) or `"discarded"`; a `"failed"` block saved later with Try again becomes `"saved"` or `"exists"`). Never copied into the history. Ignored and cleared while plans are off |
 | `ct_capsules_v1` | Time capsule messages (see [Time capsule](#time-capsule)): `{ v: 1, capsules: [ { id, createdAt, text, opensAt?, opensAfterMs?, readyAt?, announced?, openedAt? } ] }`. `id` is `cap-` plus 10 random letters/digits. `text`: the message, trimmed, 1 to 500 characters. Exactly one of `opensAt` (a timestamp in ms: the local day and time picked in the day and time sheet; ready when `Date.now() >= opensAt`) or `opensAfterMs` (counted session time in ms). Capsules from earlier test builds have `opensOn` (`"YYYY-MM-DD"`) instead: it's read as `opensAt` = local midnight of that day and saved as `opensAt` with the next change (if both are there, `opensAt` wins). `readyAt`: when it was first seen ready; from then on it stays ready. `announced: true` once the summary line was shown for it. `openedAt`: when **Open** was tapped (the first one is kept). Reading never fails: a broken entry is skipped (not the whole list) but stays saved where it is, unknown fields of a usable capsule are dropped. In the export file from version 9 (`capsules`). Ignored but kept while `CAPSULES_ON` is false |
 | `ct_moods_v1` | Inner weather (see [Inner weather](#inner-weather)): `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the history entry's `startedAt`; the id is `sunny`, `partly`, `cloudy`, `drizzle`, `rain` or `storm`. Reading never fails: unknown ids (such as `fog` from an earlier test build) and broken entries are skipped, but every write keeps them as they are. Every write reads the key fresh first and drops the moods whose session is no longer in the history (never when the history couldn't be read). The history entries themselves have no mood field. In the export file from version 9 (`moods`). Ignored but kept while `MOOD_ON` is false |
-| `<key>_unreadable` | A rescue copy: the saved text of `ct_history_v1`, `ct_custom_characters_v1`, `ct_moods_v1`, `ct_capsules_v1`, `ct_plan_v1` or `ct_session_v1` exactly as it was, copied once when it couldn't be read (doesn't parse, or the wrong shape) and something was about to replace it. Never overwritten; removed only with **Remove it** on the History page. See [Saved data that can't be read](#saved-data-that-cant-be-read) |
+| `<key>_unreadable` | A rescue copy: the saved text of `ct_history_v1`, `ct_custom_characters_v1`, `ct_moods_v1`, `ct_capsules_v1`, `ct_plan_v1` or `ct_session_v1` exactly as it was, copied once when it couldn't be read (doesn't parse, or the wrong shape) and something was about to replace it. Never overwritten; removed only with **Remove it** on the Progress page. See [Saved data that can't be read](#saved-data-that-cant-be-read) |
 
 Each history entry: `startedAt`, `endedAt` (timestamps in ms), `utcOffsetMin` (the device's offset
 from UTC in minutes when the session started, a whole number from −720 to 840; entries saved before
@@ -2070,7 +2114,7 @@ Sessions saved before personalities came from the character keep the style that 
 is saved, with the character's own personality.
 History lives only in this browser: clearing site data or using private mode deletes it, and it
 doesn't show up on other devices.
-The history page says so, too (its storage note at the top: "Use Export below before you switch
+The Progress page says so, too (its storage note at the top: "Use Export below before you switch
 phones or clear your browser data.").
 
 ### When the browser won't save
@@ -2083,24 +2127,24 @@ the app says so before a session, not only on the summary:
 - **How it's checked:** `storageWorks()` in `public/js/history-store.js` writes `ct_storage_test` =
   `"1"` and removes it straight away. If storage is blocked or full the write throws, so nothing is
   ever left behind and no new data is kept. Blocked and full count the same. It runs when
-  `index.html` and `history.html` load, when a session starts (Start, Quick start, Start new
+  `index.html` and `history.html` load, when a session starts (Start, Start new
   session), and whenever the page is shown again (so the notes go away without a reload once site
   data is allowed, and appear on the next check if it's blocked while the page is open). Other tabs
   get a `storage` event for the test key, which all their listeners ignore. Storage that is only
   nearly full can pass the 1-byte test and still refuse a session: then the summary's "Couldn't
   save" line (with Try again and Download, see [When a save fails](#when-a-save-fails)), or for a
   plan's block the line on its break screen, is the first hint.
-- **Setup screen:** a red line right under the header, above the Quick start card: "Your browser
+- **Setup screen:** a red line right under the header, above the How it works card: "Your browser
   isn't letting this site save data, so sessions won't go into your history and your settings won't
   be remembered. You can allow it in your browser's site settings." Only while the check fails;
-  there's no setting for it. The Quick start card, How it works card and iPhone tip show and hide as
+  there's no setting for it. The How it works card and iPhone tip show and hide as
   before. If the page is scrolled down when the line appears or goes, the page is scrolled by its
   height, so what's on screen stays put.
 - **Session screen:** when a session starts and the check fails, the red line under the session info
   says "This session won't be saved: your browser isn't letting this site save data." It turns invisible after 10 s
   (`SAVE_ERROR_NOTE_MS`), keeping its space, and the next session removes it. A session resumed after
   a reload doesn't check again.
-- **History page:** while the check fails, "Your browser isn't letting this site save data, so no
+- **Progress page:** while the check fails, "Your browser isn't letting this site save data, so no
   sessions can be stored here. You can allow it in your browser's site settings." shows instead of
   "No finished sessions yet … Start one →". If sessions can still be read (full storage), they're
   drawn under it. Export and Import keep their own messages.
@@ -2129,11 +2173,11 @@ breaks a page or the end of a session. The rules are in `public/js/saved-data.js
   - a session's summary (and a plan's break screen and summary, and Start over's first part dialog)
     shows the usual "Couldn't save" line with **Try again** and **Download**, but its text says why
     and what to do: "Couldn't save to your history: older saved data that couldn't be read is in the
-    way. Nothing is lost. On the History page, download the unreadable data and remove the old copy,
-    then come back here and tap Try again." followed by a link, "Open the History page in a new
+    way. Nothing is lost. On the Progress page, download the unreadable data and remove the old copy,
+    then come back here and tap Try again." followed by a link, "Open the Progress page in a new
     tab" (a new tab, so the held session stays here);
   - the character editor's **Save** says "Couldn't save your character: older character data that
-    couldn't be read is in the way. On the History page, download the unreadable data and remove the
+    couldn't be read is in the way. On the Progress page, download the unreadable data and remove the
     old copy, then save again." with the same link;
   - Inner weather marks and time capsules just aren't saved (as when storage is full).
 - **Damaged entries in a readable list:** each list has one check for a usable entry
@@ -2143,7 +2187,7 @@ breaks a page or the end of a session. The rules are in `public/js/saved-data.js
   counted, exported or used for streaks. Writers keep it untouched **at its position**
   (`mergeKeepingDamaged`), so saving a new session, deleting one, an import, a new character or a
   sealed capsule never drops it.
-- **History page:** while anything above exists, a note shows above the sessions: "Some saved data
+- **Progress page:** while anything above exists, a note shows above the sessions: "Some saved data
   couldn't be read. It's kept on this device as it was, so nothing is lost." (unreadable text), "1
   saved session couldn't be read, so it isn't shown or counted. It stays saved on this device."
   (damaged sessions) and "Some saved characters, time capsules or inner weather marks couldn't be
@@ -2194,7 +2238,7 @@ doesn't do this.
 - **Home Screen tip** (setup screen): a small card with why (the 7-day rule), how ("tap Share (or
   ••• → Share), then Add to Home Screen") and the catch: **the Home Screen app has its own separate
   storage on iPhone**, so the current history doesn't move over by itself. Export it in Safari first,
-  then Import it in the Home Screen app (the card links to the Backup section of the history page).
+  then Import it in the Home Screen app (the card links to the Backup section of the Progress page).
   It's only shown when all of these are true:
   - iPhone or iPad (an iPad in desktop mode, which says it's a Mac, counts if it has a touch screen),
   - Safari, not Chrome, Firefox, Edge, Opera or the Google app on iOS, and not an in-app browser,
@@ -2206,7 +2250,7 @@ doesn't do this.
   It's never shown during a session or on the summary screen. If the How it works card shows too,
   the tip comes right under it. The check is `iosSafariNotInstalled()`
   in `public/js/history-store.js`.
-- **History page:** under the same conditions (except the history and Got it rules), the storage note
+- **Progress page:** under the same conditions (except the history and Got it rules), the storage note
   gets one more sentence about the 7-day rule and the Home Screen app.
 - **Persistent storage:** once per device, right after a session is saved to the history, the app
   calls `navigator.storage.persist()`, which asks the browser to mark this site's storage as
@@ -2231,8 +2275,9 @@ doesn't do this.
 
 **In the Home Screen app** (standalone mode: no address bar and no browser Back button):
 
-- Every page can be reached and left with links in the page: setup → "Your history →", summary →
-  "See your history" / "Start another session", history → "← Back to the timer". `stats.html` isn't
+- Every page can be reached and left with links in the page: the **Timer | Progress** tabs at the
+  top of the setup screen and of the Progress page, and on the summary "See your progress" / "Start
+  another session". `stats.html` isn't
   linked from the app (it's for the site owner) but has its own back link.
 - The end chime, vibration and Screen Wake Lock work as in the browser (see
   [Sound and screen](#sound-and-screen)), with these known differences:
@@ -2413,9 +2458,9 @@ doesn't do this.
 
 ## Time capsule
 
-A **Time capsule** section on the history page: you write a short message to your future self and
+A **Time capsule** section on the Progress page: you write a short message to your future self and
 seal it. It stays sealed until a day and time you pick, or until you've spent a chosen amount of further time
-in sessions; then it can be opened on the history page. The data and rules are in
+in sessions; then it can be opened on the Progress page. The data and rules are in
 `public/js/capsules.js`, the drawing in `public/js/history.js`, the summary line in `public/js/app.js`
 (`renderCapsuleNote`).
 
@@ -2472,7 +2517,7 @@ and `ct_capsules_v1` is ignored but kept, so switching it on again brings every 
 
 Each sealed card shows the envelope, "Sealed on {date}" and "Opens: {when}" (the field's format with
 "today" / "tomorrow" in lower case: "Opens: tomorrow, 8:00", hu "Kinyílik: holnap, 8:00") or "Opens
-after {time} more in sessions". The remaining time is formatted like the history page's totals (X h Y
+after {time} more in sessions". The remaining time is formatted like the Progress page's totals (X h Y
 min) but **rounded up** to whole minutes, so it never says "0 min". "Sealed on" uses the history
 page's Intl date format, with the year when it isn't the current year. **A sealed message's text is never put
 on the page**, not even hidden, so it can't be read early. A sealed message can be deleted (dialog
@@ -2493,18 +2538,18 @@ local date-key helper (`capsuleDateKey`), because `history.js`'s `dayKey` isn't 
 ### Ready, opening and the summary line
 
 - **Ready:** a date capsule when `Date.now() >= opensAt`; a time capsule when the counted time
-  reaches `opensAfterMs`. While the history page is open, a timer draws it again half a second after
+  reaches `opensAfterMs`. While the Progress page is open, a timer draws it again half a second after
   the next sealed capsule's `opensAt` (`scheduleCapsuleRedraw`; times more than 24 days away are
   checked again after 24 days, the longest a browser timer can wait), so it opens on time without a
   reload. The midnight redraw stays. The page's "did anything change?" check also counts the
   capsules whose time has passed (`dueCapsuleCount`), so one that opened while the phone slept is
   drawn as soon as the page is shown again. The setup screen's badge updates when that page is shown
   again. A capsule opens at the moment that was picked: after a time zone change it opens at the
-  same moment, so the clock time it shows moves with the zone. The first time a capsule is seen ready (history page or
+  same moment, so the clock time it shows moves with the zone. The first time a capsule is seen ready (Progress page or
   summary), `readyAt` is saved, and from then on it counts as ready forever, even if sessions are
   deleted later. A failed write of `readyAt` or `announced` is silent: readiness is still worked out
   from the condition.
-- **Opening:** ready messages show at the very top of the history page, under the storage notes,
+- **Opening:** ready messages show at the very top of the Progress page, under the storage notes,
   oldest first: envelope, "A message from your past self", "Sealed on {date}", **Open**. Open saves
   `openedAt` first (if another tab already opened it, its `openedAt` is kept), then the envelope's
   flap folds open (about 400 ms, none with reduced motion) and the message shows in place and gets
@@ -2536,25 +2581,28 @@ local date-key helper (`capsuleDateKey`), because `history.js`'s `dayKey` isn't 
 ### The ready badge
 
 A small amber circle with the number of time capsules that are **ready and not opened yet**, next to
-**Your history →** on the setup screen and on the summary's **See your history** button (only while
+the **Progress** tab on the setup screen and on the summary's **See your progress** button (only while
 `CAPSULES_ON`). It uses the design tokens (`--color-accent` fill, `--color-on-accent` number), so
 it follows light and dark.
 
 - **The count:** `readyUnopenedCount()` in `capsules.js`, with the same readiness rule as everything
   else (`isCapsuleReady`). It's read-only: the badge never saves `readyAt` or `announced`. So
-  visiting the history page doesn't change it; it only goes down when a message is **opened** (or
+  visiting the Progress page doesn't change it; it only goes down when a message is **opened** (or
   deleted).
 - **When it's drawn** (`renderHistoryBadges()` in `app.js`): when the page loads, when it's shown
   again (`visibilitychange`, `pageshow`), on the `storage` event for `ct_capsules_v1`, for
   `ct_history_v1` (a session saved in another tab can make a time capsule ready) and with no key
   (all site data cleared), with every summary (single session and plan), and on a language switch.
-- **Screen readers:** the circle is `aria-hidden`; the link gets the count in its name, e.g. "Your
-  history, 1 message ready to open" / "See your history, 2 messages ready to open"
-  (`capsule.badgeSetupLabel`, `capsule.badgeSummaryLabel`, with plural forms). With no ready
-  message the `aria-label` is removed and the link reads as before.
+- **Screen readers:** the circle is `aria-hidden`. On the Progress tab a visually hidden text next
+  to it says "1 message ready to open" (`capsule.badgeTabLabel`, with plural forms), so the tab's
+  name keeps its streak ("Progress, 3 days, 1 message ready to open"). The summary link gets the
+  count in its name, e.g. "See your progress, 2 messages ready to open" (`capsule.badgeSummaryLabel`);
+  with no ready message the `aria-label` is removed and the link reads as before.
+- **Only on the Timer page:** the Progress page has no circle on its own tab: the ready messages
+  show at the top of that page.
 - **Never breaks a screen:** the count is worked out inside `try`/`catch`; on any problem the circles
   are hidden and the setup screen and summary work as usual.
-- The link texts sit in their own `<span data-i18n>`, because the translation system replaces the
+- The link and tab texts sit in their own `<span data-i18n>`, because the translation system replaces the
   whole text of an element with `data-i18n`, which would remove the circle.
 - No badge on the Home Screen icon: the Badging API isn't supported on Android.
 
@@ -2628,11 +2676,11 @@ artwork, replace those two blocks; nothing else depends on the drawing.
 
 ## Inner weather
 
-After a session the user can mark, optionally, how it felt inside, as weather. The history page shows
+After a session the user can mark, optionally, how it felt inside, as weather. The Progress page shows
 the marks as a small weather diary. It records a feeling, not performance: a stormy session is fine
 and never judged, and a mood never changes a result, a number, a message or a character's pose
 (characters react only to the session, never to the mood). The data and rules are in
-`public/js/mood.js`, the question in `public/js/app.js` (`renderMoodRow`), the history page's parts in
+`public/js/mood.js`, the question in `public/js/app.js` (`renderMoodRow`), the Progress page's parts in
 `public/js/history.js` (`renderMoods`, the icon in `renderSessionList`).
 
 ### The switch (`MOOD_ENABLED`)
@@ -2640,7 +2688,7 @@ and never judged, and a mood never changes a result, a number, a message or a ch
 `MOOD_ENABLED` at the top of `public/js/mood.js` is **`true`**. Like plans and time capsules, Inner
 weather is also **always on** on Netlify's test sites (`deploy-preview-…`, `main--…`) and on
 `localhost` / `127.0.0.1` (`MOOD_TEST_SITE`); the code checks `MOOD_ON`, never the switch alone. Set
-to `false`: no setup checkbox, no question on the summary, no icons or sections on the history page,
+to `false`: no setup checkbox, no question on the summary, no icons or sections on the Progress page,
 and `ct_moods_v1` is ignored but kept (nothing reads or writes it, so nothing is dropped), so switching
 it on again brings every mood back.
 
@@ -2648,7 +2696,7 @@ it on again brings every mood back.
 
 The setup checkbox **Ask how it felt at the end** (`moodQuestion` in `ct_prefs_v1`, on by default;
 prefs saved before it existed count as on). Off: the summary doesn't ask. Moods already marked still
-show on the history page. The "When it goes easiest" map then shows only while a session of the
+show on the Progress page. The "When it goes easiest" map then shows only while a session of the
 last 12 weeks has a mood (see [When it goes easiest](#when-it-goes-easiest)).
 
 ### The six moods: one scale
@@ -2696,7 +2744,7 @@ had `fog`: a saved `fog` is skipped as unknown.
 - **Plans:** the question shows once on the plan's summary; a tap saves the same mood for every block
   that is in the history (each block is its own session).
 - **Other tabs:** if `ct_moods_v1` changes in another tab while the question shows (a session deleted
-  on the history page), the buttons show what is saved now.
+  on the Progress page), the buttons show what is saved now.
 - The call is wrapped in `try`/`catch`, and `app.js` checks that `js/mood.js` is there (`moodOn()`),
   so a mood problem or a mixed-version cache only leaves the question out.
 
@@ -2713,7 +2761,7 @@ had `fog`: a saved `fog` is skipped as unknown.
   key can't grow forever (sessions over the 5000 limit, or deleted). If the
   history can't be read (broken data, storage blocked), nothing is dropped, so one bad read can't wipe
   the moods; no history saved at all drops them all.
-- **Deleting a session** on the history page also removes its mood (also when another tab already
+- **Deleting a session** on the Progress page also removes its mood (also when another tab already
   deleted the session). If that write fails nothing is shown: the next write drops it anyway.
 - **Export and import** (version 9 files): the moods of the exported sessions are in the file's
   `moods` list. Import adds a mood only to a session that is in the history after the import, and
@@ -2726,7 +2774,7 @@ had `fog`: a saved `fog` is skipped as unknown.
   successfully. If it couldn't be read (storage blocked, broken JSON, not a list, a non-empty
   list without a single readable start time, or while `ct_history_v1_unreadable` is kept), nothing is dropped.
 
-### On the history page
+### On the Progress page
 
 - **Session list:** a small weather icon at the end of a session's first line, when it has a mood
   (`role="img"` named "Rainy: it was hard going").
@@ -2747,7 +2795,7 @@ had `fog`: a saved `fog` is skipped as unknown.
 
 ### When it goes easiest
 
-A section of the history page, directly under the streak cards, that shows at which hours, and at
+A section of the Progress page, directly under the streak cards, that shows at which hours, and at
 which hours of which weekday, sessions went easiest for the user. It is built **only from the user's
 own Inner weather marks**: never from a measurement, and never mixed with focus %, distractions or
 results ("Best time of day", which is about focus %, stays as it was). The numbers come from
@@ -2878,7 +2926,7 @@ scripts.
 | `public/js/i18n/hu.js` | Every key in Hungarian: the UI texts and the data files' texts (below). |
 | `public/js/i18n/es.js`, `pt-BR.js`, `id.js`, `fr.js`, `de.js`, `it.js`, `pl.js` | Every key in Spanish, Brazilian Portuguese, Indonesian, French, German, Italian and Polish (beta: not yet reviewed by a native speaker). |
 | `public/js/i18n.js` | The system: picks the language, `t(key, values)`, plurals, dates and relative times via Intl, translating the page while it's built, switching (`setLanguage`), the dev check. |
-| `public/js/language-picker.js` | The language button and its bottom sheet (setup screen and history page). |
+| `public/js/language-picker.js` | The language button and its bottom sheet (setup screen and Progress page). |
 
 **Data files keep their English next to their data:** characters, groups and pose descriptions
 (`js/data/characters.js`), motivations and the Simple summary sentences (`js/data/messages.js`),
@@ -2905,7 +2953,7 @@ plain values instead of the getters. Every place that does this (checked for thi
 fresh copy each time it draws, so nothing stays in an old language:
 
 - `countCategories` (`history-store.js`) spreads a category (`{ ...category, count }`), used at once
-  for the summary or the history page.
+  for the summary or the Progress page.
 - `calcDayParts` (`history.js`) spreads a part of the day; the labels come from `dayPart.<id>` anyway.
 - `FUNNY` (`avatar-parts.js`) spreads `makeFace(…)` while building the list, before its label getter
   is added; `buildHead` replaces every head shape with a built copy while the file loads, also before
@@ -2935,7 +2983,7 @@ and the **export file is exactly the same in every language**. Import problems a
 
 ### The language button and sheet
 
-- A pill at the top right of the setup screen's header and the history page's header: a globe icon,
+- A pill at the top right of the setup screen's header and the Progress page's header: a globe icon,
   the code ("EN", "HU") and a small chevron, on the card colour with the cards' soft shadow, no
   outline, fully rounded, 44px tall. Screen readers hear "Language: English" / "Nyelv: magyar". It
   sits in a row of its own above the title, right-aligned, to the right of the light/dark switch
@@ -2954,9 +3002,10 @@ and the **export file is exactly the same in every language**. Import problems a
   English name A–Z. So removing a language's `beta` flag moves it up by itself. With today's
   languages: English, Magyar, then (beta) Español, Português (Brasil), Bahasa Indonesia, Français,
   Deutsch, Italiano, Polski. Only languages that exist in `LANGUAGES` are listed.
-- **Switching** happens at once, in place: the page's own text, the character cards, Quick start, the
+- **Switching** happens at once, in place: the page's own text, the character cards, step 1's row,
+  step 3's row, the mode in the Settings summary, the streak pill, the
   duration chips (the typed minutes stay), the category buttons, any note that's showing, the
-  history page with its charts (edit mode stays), `<html lang>` and the page title. Everything else
+  Progress page with its charts (edit mode stays), `<html lang>` and the page title. Everything else
   (the session screen, the summary, the dialogs) is built in the current language whenever it's next
   shown. A session can't be running on screen while the button is visible; a session in another tab
   keeps its language until that tab is loaded again (it resumes in the new language, its data has no
@@ -3018,7 +3067,7 @@ informal "you", the same across the whole app:
 | Language | "You" | Notes |
 |---|---|---|
 | English | you | The source. |
-| Hungarian | te (tegeződés) | Names, modes and durations in a text never get a case ending ("Törlöd: {name}?"), because custom names can be anything. "Munkamenet" (session) only where nothing more natural fits: buttons and headings use verbs or no noun ("Kezdés", "Még egy kör"). Terms: elkalandozás (distraction), fókusz, sorozat (streak), szünet (break), Egyszerű / Részletes (Simple / Advanced), Alig / Kicsit / Eléggé / Nagyon / Teljesen (the Simple levels), Laza / Határozott / Szigorú / Ragebait (groups), Tudtad? / Lendület (Brain fact / Boost). The Stop button keeps its English name, "Stop". The storage note on the history page names the Export button exactly as the button says it ("Exportálás"; the checks compare them). |
+| Hungarian | te (tegeződés) | Names, modes and durations in a text never get a case ending ("Törlöd: {name}?"), because custom names can be anything. "Munkamenet" (session) only where nothing more natural fits: buttons and headings use verbs or no noun ("Kezdés", "Még egy kör"). Terms: elkalandozás (distraction), fókusz, sorozat (streak), szünet (break), Egyszerű / Részletes (Simple / Advanced), Alig / Kicsit / Eléggé / Nagyon / Teljesen (the Simple levels), Laza / Határozott / Szigorú / Ragebait (groups), Tudtad? / Lendület (Brain fact / Boost). The Stop button keeps its English name, "Stop". The storage note on the Progress page names the Export button exactly as the button says it ("Exportálás"; the checks compare them). |
 | Spanish | tú (never vosotros; ustedes if a plural is ever needed) | Neutral international Spanish for Latin America and Spain ("teléfono", "temporizador", no regional slang). Gender-neutral: no adjective or participle about the user (listo, cansado, bienvenido); verbs and nouns instead ("¡Hola de nuevo!"). Terms: sesión, distracción ("¿Te distrajiste? ¿Cuánto?"), concentración, racha, descanso, Parar, Simple / Detallado, Apenas / Un poco / Bastante / Mucho / Por completo, Amable / Firme / Inflexible / Ragebait (invariable, so they fit any character), ¿Lo sabías? / Impulso. |
 | Brazilian Portuguese | você | Brazilian vocabulary and spelling (tela, celular, modo anônimo). Gender-neutral: no pronto, cansado, bem-vindo, obrigado about the user ("Que bom te ver de novo!"). Terms: sessão, distração ("Se distraiu? Quanto?"), foco, sequência, pausa, Parar, Simples / Detalhado, Quase nada / Um pouco / Mais ou menos / Muito / Totalmente, Gentil / Firme / Inflexível / Ragebait, Você sabia? / Impulso, "timer" (the Brazilian word). |
 | Indonesian | kamu | No grammatical gender; no gendered address (Mas/Mbak, Kak). Terms: sesi, distraksi ("Terdistraksi? Seberapa banyak?"), fokus, hari beruntun (streak), istirahat, Berhenti, Sederhana / Rinci, Hampir tidak / Sedikit / Lumayan / Banyak / Sepenuhnya, Santai / Tegas / Ketat / Ragebait, Tahukah kamu? / Penyemangat; "timer", "browser" and "HP" are the everyday words. |
@@ -3177,7 +3226,7 @@ works online exactly as before.
 - **One address per page:** Netlify's Pretty URLs can serve `history.html` as `/history` (redirecting
   `/history.html` there and rewriting links to it). The service worker saves and looks up every copy
   under one address (`cacheKey` in `sw.js`): `/index.html` → `/`, `/history` → `/history.html`, and the
-  `?query` is ignored. So the history page opens offline whichever address is used, even if it was
+  `?query` is ignored. So the Progress page opens offline whichever address is used, even if it was
   never opened online. Redirect responses themselves are never saved; a page reached through one is
   saved without the redirect, because Chrome won't show a redirected response as a page.
 - **Focus sound recordings** (`public/audio/*.m4a`, see [Focus sound](#focus-sound)): **cache
@@ -3344,7 +3393,7 @@ stand out from the page in both themes, and new art needs no background of its o
 
 | Family | Used for | Files (`public/fonts/…`) | Size |
 |---|---|---|---|
-| **Fraunces 600** | Headings only (`h1`–`h3`, the character names, the Quick start line, "Paused", the language names) | `fraunces/fraunces-latin-600-normal.woff2`, `fraunces/fraunces-latin-ext-600-normal.woff2` | 17.7 KB + 16.9 KB |
+| **Fraunces 600** | Headings only (`h1`–`h3`, the character names, the name in step 1's and step 3's rows, "Paused", the language names) | `fraunces/fraunces-latin-600-normal.woff2`, `fraunces/fraunces-latin-ext-600-normal.woff2` | 17.7 KB + 16.9 KB |
 | **Figtree** (variable: one file holds every weight) | Everything else: text, buttons, the timer and all other digits | `figtree/figtree-latin-wght-normal.woff2`, `figtree/figtree-latin-ext-wght-normal.woff2` | 19.7 KB + 10.0 KB |
 
 - **Self-hosted:** the files are part of the site (`public/fonts/`), not loaded from a font service,
@@ -3359,7 +3408,7 @@ stand out from the page in both themes, and new art needs no background of its o
   Every page preloads the two Latin files (`<link rel="preload">` in `<head>`: the browser fetches
   them right away instead of after reading the stylesheet), which keeps that moment short.
 - **Offline:** all four files are in the service worker's `PRECACHE` list.
-- **Not in the fonts:** the arrows (→ ← ↓ in "Your history →", "← Back", "Change ↓") come from the
+- **Not in the fonts:** the arrows (→ ← in "Go to Export →", "← Back") come from the
   system font. Neither font has the French narrow no-break space (U+202F); the app doesn't use it.
 - Digits that change (timer, counters, percentages) use `font-variant-numeric: tabular-nums`, so
   every digit is equally wide and nothing wobbles.
@@ -3376,7 +3425,7 @@ browser's text size setting.
 | `--fs-12` | 12px | Badges, "restarted", the label on the motivation card |
 | `--fs-13` | 13px | Costume names, the smallest step of the motivation card on landscape phones |
 | `--fs-14` | 14px | Small text: taglines, hints, notes, Test sound |
-| `--fs-15` | 15px | The language button, the Quick start line, compact buttons on landscape phones |
+| `--fs-15` | 15px | The language button, "(optional)" and the mode in the Settings summary, compact buttons on landscape phones |
 | `--fs-16` | 16px | Body text and buttons (the default), character names |
 | `--fs-18` | 18px | `h2`, the big Start button, "Paused" |
 | `--fs-20` | 20px | The editor's group titles, the focus % in the session list |
@@ -3398,7 +3447,7 @@ summary's focus %); see [Large text](#large-text).
 - **The switch** is a pill (84×44px) with a sun on the left and a moon on the right, and an amber
   knob (36px) behind the icon of the theme that's showing; a tap anywhere on it flips the theme, and
   the knob slides 40px (200 ms, no movement with "reduce motion"). It's on the setup screen and the
-  history page, in a row of its own above the title, right-aligned: the switch, 8px, the language
+  Progress page, in a row of its own above the title, right-aligned: the switch, 8px, the language
   button. Not on the session, summary, editor or privacy screens (they follow the theme too).
   The pair is about 183px wide and the widest title ("La tua cronologia", 251px) is centred in a
   column of at most 600px, so the pair can never sit beside the title without touching it: it has
@@ -3508,10 +3557,11 @@ which one wins (`showPicker`), where focus goes (`closePicker`) and the card's t
 Dialogs get less padding, and anything taller than the screen (step 2 of the continue/restart
 dialog on the smallest phones) scrolls inside the dialog.
 
-**Setup screen, two columns.** Step 1 (the character grid) uses the full width (up to 1200px), with
+**Setup screen, two columns.** Step 1's open character grid uses the full width (up to 1200px), with
 as many cards per row as fit at 150px or more each: 7 on a typical laptop (3 rows for 20 cards),
-5 on a landscape phone. Everything else on the setup screen (header, Quick start, the tip cards, steps 2
-and 3, the settings and Start session) keeps the 600px column, centred, so lines of text stay short.
+5 on a landscape phone. Everything else on the setup screen (header and tabs, step 1's title and row,
+the tip cards, steps 2 and 3, Start session and Settings) keeps the 600px column, centred, so lines
+of text stay short.
 The summary and the "open in another tab" notice also keep the 600px column.
 
 **Plans** add two short lines around the timer (the "BREAK" label line and "Block 2/4 · …" under the
@@ -3553,12 +3603,15 @@ these rules and keep the normal layout; nothing else depends on them.
   other, each the whole width, with 8px side padding (was 12px), so "Heruntergeladen" fits even at
   200% page zoom on a 320px phone. Outside the query the row wraps when the two don't fit side by side
   (each button at least as wide as its longest word), so it's safe without container queries too.
-- Quick start: Start under the line, full width. Test sound under its checkbox text. The hints
+- Step 1's and step 3's rows: **Change** / **Done** under the text, full width. The tabs: the label
+  and the streak pill wrap inside their half (a word wider than the half is hyphenated where the
+  language allows). The Settings summary: the mode and chevron move under "Settings". Test sound
+  under its checkbox text. The hints
   under the setup checkboxes lose their indent.
 - History: Edit / Done under the title, a session's focus % under its text (in edit mode always),
   a time capsule's text under its envelope, a "Best time of day" or category value under its name.
 - Tip cards: 12px padding, the How it works bullets inside the text column. The import and
-  delete messages on the history page: 8px side padding.
+  delete messages on the Progress page: 8px side padding.
 - The motivation card's message uses the whole card width (the × sits next to the badge line),
   with 12px side padding.
 - The editor's picture is 72px wide, so Preview reactions / Randomize have room. The "No costume"
@@ -3619,14 +3672,14 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/i18n/languages.js` | The languages (code, names, speakers, beta flag, file, Intl settings) and the sheet's order rule (see [Languages](#languages)) |
 | `public/js/i18n/en.js`, `public/js/i18n/hu.js`, `es.js`, `pt-BR.js`, `id.js`, `fr.js`, `de.js`, `it.js`, `pl.js` | The texts: English (the UI texts; the data files keep their own English) and every other language (everything) |
 | `public/js/i18n.js` | Translation system: language detection, `t()`, plurals, Intl dates, translating the page while it loads, switching |
-| `public/js/language-picker.js` | The language button and bottom sheet on the setup screen and the history page |
+| `public/js/language-picker.js` | The language button and bottom sheet on the setup screen and the Progress page |
 | `public/js/placeholder-art.js` | Built-in placeholder drawings (kind, firm, strict and ragebait faces, plus each character's look) for characters without real art; its eyes, brows, mouths and extras are shared with custom characters |
 | `public/js/avatar-parts.js` | Custom characters' parts: head shapes (`buildHead`), each gender's faces, hairstyles, outfits and accessories, the shared skin tones, hair colours and funny faces, how each is drawn, starting looks, Randomize, and `AVATAR_PNG_FILES` |
 | `public/js/avatar-costumes.js` | Costumes: every costume list (headwear, masks, beards, ears and horns, costume outfits, back, held items, pets) and how each is drawn, clashes, Randomize's costume part, and the costume presets |
 | `public/js/avatar-art.js` | Draws a custom character from its layers (SVG, or listed PNGs with skin/hair tint) |
 | `public/js/custom-characters.js` | Saving and reading `ct_custom_characters_v1`, name rules, the 10 limit, `CUSTOM_PAID`, the feature switch `CUSTOM_CHARACTERS_ENABLED` (and `CUSTOM_CHARACTERS_ON`, which is also true on Netlify's test sites), stand-in for deleted characters (used by all three pages and `stats.html`) |
 | `public/js/avatar.js` | The editor on `avatar.html` |
-| `public/js/plans.js` | Plans: the switch `PLANS_ENABLED` (and `PLANS_ON`, also true on Netlify's test sites and localhost), the block and break presets and limits, the default break, cleaning saved plans (`cleanPlanRows`, `cleanStoredPlan`), the plan builder in step 3 and the segmented timeline (see [Plans](#plans)) |
+| `public/js/plans.js` | Plans: the switch `PLANS_ENABLED` (and `PLANS_ON`, also true on Netlify's test sites and localhost), the block and break presets and limits, the default break, cleaning saved plans (`cleanPlanRows`, `cleanStoredPlan`), the plan builder in step 2 and the segmented timeline (see [Plans](#plans)) |
 | `public/js/capsules.js` | Time capsule data and rules: the switch `CAPSULES_ENABLED` (and `CAPSULES_ON`, also true on Netlify's test sites and localhost), reading and writing `ct_capsules_v1`, the counted session time rule (`countedSessionMs`, `COUNTED_MAX_PER_DAY_MS`), when a capsule is ready, the summary line's check (`announceReadyCapsules`), the ready badge's count (`readyUnopenedCount`, read-only) and the placeholder envelope art (`envelopeArt`). Loaded by `history.html` and `index.html`; uses only `history-store.js` and the i18n files, and touches no DOM when it loads (see [Time capsule](#time-capsule)) |
 | `public/js/mood.js` | Inner weather data and rules: the switch `MOOD_ENABLED` (and `MOOD_ON`, also true on Netlify's test sites and localhost), the ease map's switch `MOOD_TIMES_ENABLED` and its numbers (`moodTimes`, see [When it goes easiest](#when-it-goes-easiest)), the mood ids, reading and writing `ct_moods_v1` (`loadMoods`, `setMood`, `removeMood`, dropping moods of sessions no longer in the history), the 7-day strip rule (`weekMoods`) and the placeholder mood art (`moodArt`). Loaded by `index.html` and `history.html`; uses only `history-store.js` and the i18n files, and touches no DOM when it loads (see [Inner weather](#inner-weather)) |
 | `public/js/date-sheet.js` | The day and time sheet: the bottom sheet behind the time capsule's "Pick a day and time" field (month grid starting on Monday, ‹ › months, dimmed days without an allowed minute, the Time row in 15-minute steps, Set; see [The day and time sheet](#the-day-and-time-sheet)). Loaded by `history.html` |
@@ -3636,9 +3689,9 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/focus-sound-worklet.js` | The audio-thread part of the focus sound (an AudioWorklet module, loaded by `focus-sound.js`): Fan and Vacuum generated live, the recordings' 16-bit loop store and gapless loop player, and the limiter on the mix |
 | `public/audio/` | The focus sound recordings (`<id>-v1.m4a`, AAC-LC, CC0 from freesound.org; see [Sound credits](#sound-credits)), downloaded only when needed and cached by `sw.js` |
 | `public/js/app.js` | Running a plan (blocks, planned breaks, the plan's summary), timer, reaction engine, distraction category picker, Undo, Stop and breaks (Take a break / Resume), disabled Advanced lengths, time away card, leave reminder notification, motivation rotation, the picker and card in the distraction buttons' place on landscape phones, end chime, when the focus sound plays (its setup row, Preview and the mute button), screen wake lock and the "screen may turn off" note, summary, How it works card, iPhone Home Screen tip, persistent storage request, one tab at a time (Web Locks), the time capsule summary line and ready badge (`renderCapsuleNote`, `renderHistoryBadges`), the summary's "What was the weather like inside?" question (`renderMoodRow`) |
-| `public/js/saved-data.js` | Careful loading of saved data: the four read states, rescue copies (`<key>_unreadable`), keeping damaged entries in place, the History page's download file and the "Couldn't save" link (see [Saved data that can't be read](#saved-data-that-cant-be-read)). Loaded first by `index.html`, `history.html` and `avatar.html`; touches no DOM when it loads |
-| `public/js/history-store.js` | Saving/loading history, focus % and summary result (with their thresholds; `resultOf` also judges a plan's totals), break totals and the "Paused …" line, distraction categories, export/import checks, iPhone/iPad and iPhone Safari checks, the "can this browser save?" test (`storageWorks`) (used by both pages) |
-| `public/js/history.js` | Streaks, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), Inner weather's 7-day strip and list icons (`renderMoods`), and the "When it goes easiest" map (`renderEase`) |
+| `public/js/saved-data.js` | Careful loading of saved data: the four read states, rescue copies (`<key>_unreadable`), keeping damaged entries in place, the Progress page's download file and the "Couldn't save" link (see [Saved data that can't be read](#saved-data-that-cant-be-read)). Loaded first by `index.html`, `history.html` and `avatar.html`; touches no DOM when it loads |
+| `public/js/history-store.js` | Saving/loading history, the day helpers and the streak calculation (`calcStreaks`, shared by the Progress page and the Timer page's Progress tab, which `renderStreakPill` draws), focus % and summary result (with their thresholds; `resultOf` also judges a plan's totals), break totals and the "Paused …" line, distraction categories, export/import checks, iPhone/iPad and iPhone Safari checks, the "can this browser save?" test (`storageWorks`) (used by both pages) |
+| `public/js/history.js` | The streak cards, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), Inner weather's 7-day strip and list icons (`renderMoods`), and the "When it goes easiest" map (`renderEase`) |
 | `netlify/functions/picks.mjs` | `POST /api/picks`: counts one session started with a character |
 | `netlify/functions/stats.mjs` | `GET /api/stats`: popularity + which characters are paid |
 | `netlify/lib/characters.mjs` | The characters whose picks are counted (id + name); a new character must be added here |

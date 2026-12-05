@@ -46,12 +46,11 @@ I18N_TEXTS.id = {
   // ---------- setup screen ----------
   "setup.tagline": "Pilih teman, pasang timer, lalu mulai fokus.",
   "setup.howItWorks": "Cara kerjanya",
-  "setup.historyLink": "Riwayatmu →",
-  "quickStart.label": "Mulai cepat",
-  "quickStart.change": "Ubah ↓",
-  "quickStart.changeLabel": "Ubah pengaturan",
-  "quickStart.start": "Mulai",
-  "quickStart.line": "{name} · {mode} · {minutes} menit",
+  // The "Timer | Progress" tabs on the setup screen and the Progress page (history.html). label: what
+  // screen readers call the row.
+  "tabs.label": "Halaman",
+  "tabs.timer": "Timer",
+  "tabs.progress": "Kemajuan",
 
   "how.title": "Cara kerjanya",
   "how.item1": "Pilih karakter dan durasi timer, lalu mulai fokus.",
@@ -61,7 +60,7 @@ I18N_TEXTS.id = {
     "Perlu menjauh sebentar? Ketuk Berhenti, lalu Istirahat sebentar. Timer akan menunggumu, dan waktu istirahat tidak mengurangi fokusmu.",
   "how.item4": "Kalau kamu keluar dari aplikasi selama sesi, saat kamu kembali aplikasi akan bertanya apakah tadi kamu terdistraksi.",
   "how.item5": "Riwayatmu tersimpan otomatis di perangkat ini. Untuk memindahkannya ke HP lain, gunakan",
-  "how.item5Link": "Ekspor di halaman riwayat →",
+  "how.item5Link": "Ekspor di halaman Kemajuan →",
 
   "tip.title": "Jaga riwayatmu tetap aman di iPhone",
   "tip.text": "Safari bisa menghapus riwayat dan hari beruntunmu kalau kamu tidak membuka ConcenTraining selama 7 hari. Aplikasi di Layar Utama tetap menyimpannya.",
@@ -72,20 +71,23 @@ I18N_TEXTS.id = {
     "aplikasi di Layar Utama punya penyimpanan sendiri yang terpisah, jadi riwayatmu yang sekarang tidak akan pindah dengan sendirinya. Ekspor riwayatmu dulu, lalu impor di aplikasi Layar Utama.",
   "tip.exportLink": "Buka Ekspor →",
 
-  "setup.step1": "1. Pilih karaktermu",
+  "setup.stepCharacter": "1. Karakter",
   "setup.pickFirst": "Pilih karakter dulu.",
   "setup.yourCharacters": "Karaktermu",
-  "setup.step2": "2. Pilih mode",
   "setup.simpleText": "Tunjukkan seberapa terdistraksi kamu lewat 5 tombol.",
   "setup.advancedText": "Catat berapa lama kamu terdistraksi dan lihat persentase fokusmu di akhir.",
-  "setup.step3": "3. Berapa lama kamu mau fokus?",
+  "setup.stepDuration": "2. Berapa lama?",
   "setup.endSound": "Bunyikan suara saat waktu habis",
   "setup.testSound": "Tes suara",
   "setup.soundHint": "Memakai volume media. Di iPhone, mode senyap bisa membuatnya tidak terdengar.",
   "setup.keepScreenOn": "Biarkan layar tetap menyala selama sesi",
   "setup.leaveReminder": "Ingatkan aku kalau aku keluar dari aplikasi",
   "setup.leaveReminderBlocked": "Notifikasi diblokir untuk situs ini. Kamu bisa mengizinkannya di pengaturan situs browser-mu.",
-  "setup.focusSound": "Suara latar",
+  "setup.stepSound": "3. Suara latar",
+  "setup.optional": "(opsional)",
+  "setup.focusSoundSub": "Bising dan suara alam, bisa dicampur",
+  // Change on the rows of steps 1 and 3; while open they say common.done.
+  "setup.change": "Ubah",
   "setup.focusSoundNoise": "Bising",
   "setup.focusSoundAmbient": "Suasana",
   "setup.focusSoundOff": "Mati",
@@ -117,6 +119,10 @@ I18N_TEXTS.id = {
   "setup.preview": "Dengarkan",
   "setup.previewStop": "Hentikan",
   "setup.start": "Mulai sesi",
+  // The Settings card under Start session: its title, then the two parts inside it.
+  "setup.settings": "Pengaturan",
+  "setup.mode": "Mode",
+  "setup.duringSession": "Selama sesi",
 
   "duration.chip": "{minutes} mnt",
   "duration.customBefore": "Atur sendiri:",
@@ -146,7 +152,7 @@ I18N_TEXTS.id = {
   "custom.nameTooLong": "Panjang nama maksimal {max} karakter.",
   "custom.nameTaken": "Kamu sudah punya karakter dengan nama ini.",
   "custom.saveFailed": "Karaktermu tidak bisa disimpan. Browser-mu tidak mengizinkan situs ini menyimpan data.",
-  "custom.copyInTheWay": "Karaktermu tidak bisa disimpan: ada data karakter lama yang tidak bisa dibaca dan menghalangi. Di halaman Riwayat, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian simpan lagi.",
+  "custom.copyInTheWay": "Karaktermu tidak bisa disimpan: ada data karakter lama yang tidak bisa dibaca dan menghalangi. Di halaman Kemajuan, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian simpan lagi.",
   "custom.deletedElsewhere": "Karakter ini sudah dihapus di tab lain, jadi tidak bisa disimpan.",
   "custom.ghostName": "Karakter buatanmu",
   "custom.timeLeft": "Masih bisa diubah: {time}",
@@ -212,7 +218,7 @@ I18N_TEXTS.id = {
   "restart.startNew": "Mulai sesi baru",
   "firstPart.title": "Bagian pertama tidak bisa disimpan",
   "firstPart.text":
-    "Browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Coba lagi, atau unduh untuk diimpor nanti di halaman Riwayat. Kalau kamu memulai sesi baru tanpanya, bagian ini tidak disimpan.",
+    "Browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Coba lagi, atau unduh untuk diimpor nanti di halaman Kemajuan. Kalau kamu memulai sesi baru tanpanya, bagian ini tidak disimpan.",
   "firstPart.download": "Unduh bagian pertama",
   "unsaved.title": "Sesi terakhirmu belum disimpan",
   "unsaved.text":
@@ -269,22 +275,22 @@ I18N_TEXTS.id = {
   "summary.title.short": "Singkat sekali",
   "summary.shortNote": "Sesi yang kurang dari 1 menit tidak disimpan ke riwayatmu.",
   "summary.saveError":
-    "Sesi ini tidak bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Sesinya masih ada di sini: coba lagi, atau unduh lalu impor nanti di halaman Riwayat.",
+    "Sesi ini tidak bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Sesinya masih ada di sini: coba lagi, atau unduh lalu impor nanti di halaman Kemajuan.",
   "summary.retry": "Coba lagi",
   "summary.download": "Unduh sesi ini",
   "summary.downloaded":
-    "Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Riwayat.",
+    "Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Kemajuan.",
   "summary.retrySaved": "Tersimpan di riwayatmu.",
-  "save.copyInTheWay": "Tidak bisa menyimpan ke riwayatmu: ada data tersimpan lama yang tidak bisa dibaca dan menghalangi. Tidak ada yang hilang. Di halaman Riwayat, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian kembali ke sini dan ketuk Coba lagi.",
-  "save.openHistory": "Buka halaman Riwayat di tab baru",
+  "save.copyInTheWay": "Tidak bisa menyimpan ke riwayatmu: ada data tersimpan lama yang tidak bisa dibaca dan menghalangi. Tidak ada yang hilang. Di halaman Kemajuan, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian kembali ke sini dan ketuk Coba lagi.",
+  "save.openHistory": "Buka halaman Kemajuan di tab baru",
   "summary.blocksSaveError": {
-    other: "{count} blok belum tersimpan di riwayatmu: browser-mu tidak mengizinkannya. Coba lagi, atau unduh lalu impor nanti di halaman Riwayat.",
+    other: "{count} blok belum tersimpan di riwayatmu: browser-mu tidak mengizinkannya. Coba lagi, atau unduh lalu impor nanti di halaman Kemajuan.",
   },
   "summary.downloadBlocks": {
     other: "Unduh blok yang belum tersimpan",
   },
   "summary.blocksDownloaded": {
-    other: "Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Riwayat.",
+    other: "Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Kemajuan.",
   },
   "summary.blocksSaved": {
     other: "Tersimpan di riwayatmu.",
@@ -297,7 +303,7 @@ I18N_TEXTS.id = {
   "summary.categories": { other: "Distraksi paling sering: {list}" },
   "summary.categoryCount": "{label} ({count})",
   "summary.again": "Mulai sesi lagi",
-  "summary.history": "Lihat riwayatmu",
+  "summary.history": "Lihat kemajuanmu",
 
   "pauses.line": { other: "Dijeda {count} kali · {duration}" },
 
@@ -322,7 +328,6 @@ I18N_TEXTS.id = {
   "plan.removeRow": "Hapus baris {n}",
   "plan.lengthLabel": "Durasi baris {n}",
   "plan.breakLabel": "Istirahat setelah baris {n}",
-  "plan.quickStart": "{name} · {mode} · Rencana: {plan}",
   "plan.pillLabel": "{label}: {value}",
 
   "durationSheet.focusTitle": "Durasi fokus",
@@ -377,8 +382,8 @@ I18N_TEXTS.id = {
   "summary.planSaveError": "Tidak semua blok bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir.",
 
   // ---------- history page ----------
-  "history.pageTitle": "Riwayatmu · ConcenTraining",
-  "history.title": "Riwayatmu",
+  "history.pageTitle": "Kemajuanmu · ConcenTraining",
+  "history.title": "Kemajuanmu",
   "history.subtitle": "Sesi yang sudah selesai dan tersimpan di perangkat ini.",
   "history.storageBefore":
     "Riwayatmu hanya tersimpan di browser ini. Menghapus data situs atau memakai mode privat akan menghapusnya, dan riwayat ini tidak muncul di perangkat lain. Gunakan",
@@ -451,7 +456,6 @@ I18N_TEXTS.id = {
     "Sesimu tersimpan otomatis di perangkat ini. Ekspor salinannya sebelum kamu ganti HP atau menghapus data browser. Ekspor menyimpan semua sesi, tanda cuaca batin, dan kapsul waktumu sebagai file .json. Impor menambahkan yang baru dari file seperti itu: yang sudah kamu punya tetap seperti semula, dan sesimu tidak akan pernah dihapus (sesi yang tidak muat tidak dimasukkan). Hanya {max} sesi terbaru yang disimpan: kalau lebih dari itu, setiap sesi baru akan menghapus sesi tertua.",
   "history.export": "Ekspor riwayat",
   "history.import": "Impor riwayat",
-  "history.backToTimer": "← Kembali ke timer",
 
   // ---------- time capsule ----------
   "capsule.title": "Kapsul waktu",
@@ -483,8 +487,9 @@ I18N_TEXTS.id = {
   "capsule.deleteFailed": "Pesan tidak bisa dihapus: browser-mu tidak mengizinkan perubahan ini.",
   "capsule.deleted": "Pesan dihapus.",
   "capsule.summaryReady": "Ada kapsul waktu yang siap dibuka di riwayatmu.",
-  "capsule.badgeSetupLabel": { other: "Riwayatmu, {count} pesan siap dibuka" },
-  "capsule.badgeSummaryLabel": { other: "Lihat riwayatmu, {count} pesan siap dibuka" },
+  // For screen readers, after "Progress" (and the streak) on the Progress tab: the amber circle's number.
+  "capsule.badgeTabLabel": { other: "{count} pesan siap dibuka" },
+  "capsule.badgeSummaryLabel": { other: "Lihat kemajuanmu, {count} pesan siap dibuka" },
   "dateSheet.prevMonth": "Bulan sebelumnya",
   "dateSheet.nextMonth": "Bulan berikutnya",
   "dateSheet.close": "Tutup",

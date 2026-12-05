@@ -49,25 +49,27 @@ How to read it:
 | `language.report` | `Report a translation issue` | `Fordítási hiba jelzése` |
 | `darkMode.label` | `Dark mode` | `Sötét mód` |
 
+## Page tabs (Timer | Progress, at the top of the setup screen and the Progress page)
+
+| Key | English | Magyar |
+|---|---|---|
+| `tabs.label` | `Pages` | `Oldalak` |
+| `tabs.timer` | `Timer` | `Időzítő` |
+| `tabs.progress` | `Progress` | `Haladás` |
+
 ## Setup screen
 
 | Key | English | Magyar |
 |---|---|---|
 | `setup.tagline` | `Pick a buddy, set a timer, and get focused.` | `Válassz társat, állítsd be az időt, és fókuszálj.` |
 | `setup.howItWorks` | `How it works` | `Így működik` |
-| `setup.historyLink` | `Your history →` | `Előzmények →` |
-| `quickStart.label` | `Quick start` | `Gyorsindítás` |
-| `quickStart.change` | `Change ↓` | `Módosítás ↓` |
-| `quickStart.changeLabel` | `Change setup` | `Beállítások módosítása` |
-| `quickStart.start` | `Start` | `Kezdés` |
-| `quickStart.line` | `{name}~· {mode}~· {minutes}~min` | `{name}~· {mode}~· {minutes}~perc` |
 | `how.title` | `How it works` | `Így működik` |
 | `how.item1` | `Pick a character and set the timer, then start focusing.` | `Válassz karaktert és időtartamot, aztán kezdj el fókuszálni.` |
 | `how.item2` | `When you notice your mind has wandered, tap how much (Simple) or how long (Advanced). Your character reacts with a pose, never with words. Noticing and coming back is the skill you're training.` | `Amikor észreveszed, hogy elkalandoztál, koppints rá, mennyire (Egyszerű) vagy mennyi ideig (Részletes). A karaktered egy pózzal reagál, sosem szavakkal. Észrevenni és visszatérni: ez az a képesség, amit edzel.` |
 | `how.item3` | `Need to step away for a moment? Tap Stop, then Take a break. The timer waits for you, and the break doesn't count against your focus.` | `Szükséged van egy kis szünetre? Koppints a Stop, majd a Szünet gombra. Az időzítő megvár, és a szünet nem számít bele a fókuszodba.` |
 | `how.item4` | `If you leave the app during a session, it asks when you're back whether you were distracted.` | `Ha fókuszálás közben kilépsz az alkalmazásból, visszatéréskor megkérdezi, hogy elkalandoztál-e.` |
 | `how.item5` | `Your history is saved automatically on this device. To move it to another phone, use` | `Az előzményeid automatikusan mentődnek ezen az eszközön. Ha át szeretnéd vinni őket egy másik telefonra, használd ezt:` |
-| `how.item5Link` | `Export on the history page →` | `Exportálás az előzmények oldalon →` |
+| `how.item5Link` | `Export on the Progress page →` | `Exportálás a Haladás oldalon →` |
 | `tip.title` | `Keep your history safe on iPhone` | `Óvd meg az előzményeidet iPhone-on` |
 | `tip.text` | `Safari may erase your history and streak if you don't open ConcenTraining for 7 days. Apps on your Home Screen keep them.` | `Ha 7 napig nem nyitod meg a ConcenTraining appot, a Safari törölheti az előzményeidet és a sorozatodat. A Főképernyőre tett appnál ez nem történik meg.` |
 | `tip.howLabel` | `How:` | `Hogyan:` |
@@ -75,20 +77,22 @@ How to read it:
 | `tip.importantLabel` | `Important:` | `Fontos:` |
 | `tip.important` | `the Home Screen app has its own separate storage, so your current history won't move over by itself. Export your history first, then Import it in the Home Screen app.` | `a Főképernyőn lévő alkalmazásnak saját, külön tárhelye van, így a mostani előzményeid nem kerülnek át maguktól. Előbb exportáld az előzményeidet, aztán importáld őket a Főképernyőn lévő alkalmazásban.` |
 | `tip.exportLink` | `Go to Export →` | `Ugrás az exportáláshoz →` |
-| `setup.step1` | `1. Choose your character` | `1. Válassz karaktert` |
+| `setup.stepCharacter` | `1. Character` | `1. Karakter` |
 | `setup.pickFirst` | `Pick a character first.` | `Előbb válassz karaktert.` |
 | `setup.yourCharacters` | `Your characters` | `Saját karaktereid` |
-| `setup.step2` | `2. Choose a mode` | `2. Válassz módot` |
 | `setup.simpleText` | `Tap one of 5 buttons to say how distracted you were.` | `5 gombbal jelzed, mennyire kalandoztál el.` |
 | `setup.advancedText` | `Log how long you were distracted and see your focus % at the end.` | `Rögzíted, mennyi ideig kalandoztál el, és a végén látod, hány százalékban fókuszáltál.` |
-| `setup.step3` | `3. How long do you want to focus?` | `3. Mennyi ideig szeretnél fókuszálni?` |
+| `setup.stepDuration` | `2. How long?` | `2. Mennyi ideig?` |
 | `setup.endSound` | `Play a sound when time's up` | `Hangjelzés, amikor lejár az idő` |
 | `setup.testSound` | `Test sound` | `Hangpróba` |
 | `setup.soundHint` | `Uses your media volume. On iPhone, silent mode can mute it.` | `A médiahangerőt használja. iPhone-on a néma mód elnémíthatja.` |
 | `setup.keepScreenOn` | `Keep the screen on during the session` | `Maradjon bekapcsolva a képernyő fókuszálás közben` |
 | `setup.leaveReminder` | `Remind me if I leave the app` | `Emlékeztess, ha kilépek az alkalmazásból` |
 | `setup.leaveReminderBlocked` | `Notifications are blocked for this site. You can allow them in your browser's site settings.` | `Az értesítések le vannak tiltva ennél az oldalnál. A böngésző webhelybeállításaiban engedélyezheted őket.` |
-| `setup.focusSound` | `Focus sound` | `Háttérzaj` |
+| `setup.stepSound` | `3. Focus sound` | `3. Háttérzaj` |
+| `setup.optional` | `(optional)` | `(nem kötelező)` |
+| `setup.focusSoundSub` | `Noise and nature sounds, mixable` | `Zajok és természethangok, keverhetők` |
+| `setup.change` | `Change` | `Módosítás` |
 | `setup.focusSoundNoise` | `Noise` | `Zajok` |
 | `setup.focusSoundAmbient` | `Ambient` | `Hangulatok` |
 | `setup.focusSoundOff` | `Off` | `Ki` |
@@ -120,6 +124,9 @@ How to read it:
 | `setup.preview` | `Preview` | `Meghallgatás` |
 | `setup.previewStop` | `Stop` | `Leállítás` |
 | `setup.start` | `Start session` | `Kezdés` |
+| `setup.settings` | `Settings` | `Beállítások` |
+| `setup.mode` | `Mode` | `Mód` |
+| `setup.duringSession` | `During the session` | `Fókuszálás közben` |
 | `duration.chip` | `{minutes} min` | `{minutes} perc` |
 | `duration.customBefore` | `Custom:` | `Egyéni:` |
 | `duration.customAfter` | `min` | `perc` |
@@ -156,7 +163,6 @@ How to read it:
 | `plan.removeRow` | `Remove row {n}` | `{n}. sor törlése` |
 | `plan.lengthLabel` | `Length of row {n}` | `{n}. sor hossza` |
 | `plan.breakLabel` | `Break after row {n}` | `{n}. sor: szünet utána` |
-| `plan.quickStart` | `{name}~· {mode}~· Plan: {plan}` | `{name}~· {mode}~· Terv: {plan}` |
 | `plan.pillLabel` | `{label}: {value}` | `{label}, {value}` |
 | `durationSheet.focusTitle` | `Focus length` | `Fókuszidő` |
 | `durationSheet.breakTitle` | `Break length` | `Szünet hossza` |
@@ -430,7 +436,7 @@ How to read it:
 | `restart.save` | `Save the first {duration} to your history` | `Az eddigi {duration} mentése az előzményekbe` |
 | `restart.startNew` | `Start new session` | `Kezdés` |
 | `firstPart.title` | `Couldn't save the first part` | `Az első részt nem sikerült menteni` |
-| `firstPart.text` | `Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the History page. If you start the new session without it, it isn't kept.` | `A böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon. Ha nélküle kezded az új munkamenetet, nem marad meg.` |
+| `firstPart.text` | `Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the Progress page. If you start the new session without it, it isn't kept.` | `A böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Próbáld újra, vagy töltsd le, és később importáld a Haladás oldalon. Ha nélküle kezded az új munkamenetet, nem marad meg.` |
 | `firstPart.download` | `Download the first part` | `Az első rész letöltése` |
 | `unsaved.title` | `Your last session isn't saved yet` | `Az előző munkameneted még nincs mentve` |
 | `unsaved.text` | `Starting a new session drops it. Go back to try again or download it.` | `Ha újat kezdesz, elvész. Menj vissza, és próbáld újra, vagy töltsd le.` |
@@ -486,16 +492,16 @@ How to read it:
 | `summary.title.early` | `Ended early` | `Korán befejezted` |
 | `summary.title.short` | `That was quick` | `Ez gyors volt` |
 | `summary.shortNote` | `Sessions shorter than 1 minute aren't saved to your history.` | `Az 1 percnél rövidebb munkamenetek nem kerülnek az előzményeidbe.` |
-| `summary.saveError` | `Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the History page.` | `Ezt a munkamenetet nem sikerült menteni az előzményeidbe: a böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Még itt van: próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon.` |
+| `summary.saveError` | `Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the Progress page.` | `Ezt a munkamenetet nem sikerült menteni az előzményeidbe: a böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Még itt van: próbáld újra, vagy töltsd le, és később importáld a Haladás oldalon.` |
 | `summary.retry` | `Try again` | `Újrapróbálás` |
 | `summary.download` | `Download this session` | `Munkamenet letöltése` |
-| `summary.downloaded` | `Downloaded. To add it to your history, use Import history on the History page.` | `Letöltve. Ha hozzá akarod adni az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.` |
+| `summary.downloaded` | `Downloaded. To add it to your history, use Import history on the Progress page.` | `Letöltve. Ha hozzá akarod adni az előzményeidhez, használd a Haladás oldalon az Importálás gombot.` |
 | `summary.retrySaved` | `Saved to your history.` | `Elmentve az előzményeidbe.` |
-| `save.copyInTheWay` | `Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the History page, download the unreadable data and remove the old copy, then come back here and tap Try again.` | `Nem sikerült menteni az előzményeidbe: egy korábbi, olvashatatlan mentett adat van útban. Semmi sem veszett el. Az Előzmények oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán gyere vissza ide, és koppints az Újrapróbálás gombra.` |
-| `save.openHistory` | `Open the History page in a new tab` | `Az Előzmények oldal megnyitása új lapon` |
-| `summary.blocksSaveError` | one: `Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the History page.`<br>other: `{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the History page.` | one: `Egy blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon.`<br>other: `{count} blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le őket, és később importáld az Előzmények oldalon.` |
+| `save.copyInTheWay` | `Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the Progress page, download the unreadable data and remove the old copy, then come back here and tap Try again.` | `Nem sikerült menteni az előzményeidbe: egy korábbi, olvashatatlan mentett adat van útban. Semmi sem veszett el. A Haladás oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán gyere vissza ide, és koppints az Újrapróbálás gombra.` |
+| `save.openHistory` | `Open the Progress page in a new tab` | `A Haladás oldal megnyitása új lapon` |
+| `summary.blocksSaveError` | one: `Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the Progress page.`<br>other: `{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the Progress page.` | one: `Egy blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le, és később importáld a Haladás oldalon.`<br>other: `{count} blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le őket, és később importáld a Haladás oldalon.` |
 | `summary.downloadBlocks` | one: `Download this block`<br>other: `Download these blocks` | one: `Blokk letöltése`<br>other: `Blokkok letöltése` |
-| `summary.blocksDownloaded` | one: `Downloaded. To add it to your history, use Import history on the History page.`<br>other: `Downloaded. To add them to your history, use Import history on the History page.` | one: `Letöltve. Ha hozzá akarod adni az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.`<br>other: `Letöltve. Ha hozzá akarod adni őket az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.` |
+| `summary.blocksDownloaded` | one: `Downloaded. To add it to your history, use Import history on the Progress page.`<br>other: `Downloaded. To add them to your history, use Import history on the Progress page.` | one: `Letöltve. Ha hozzá akarod adni az előzményeidhez, használd a Haladás oldalon az Importálás gombot.`<br>other: `Letöltve. Ha hozzá akarod adni őket az előzményeidhez, használd a Haladás oldalon az Importálás gombot.` |
 | `summary.blocksSaved` | one: `Saved to your history.`<br>other: `Saved to your history.` | one: `Elmentve az előzményeidbe.`<br>other: `Elmentve az előzményeidbe.` |
 | `summary.percent` | `{percent}% focused` | `{percent}% fókusz` |
 | `summary.logged` | one: `with {count} distraction logged.`<br>other: `with {count} distractions logged.` | one: `{count} rögzített elkalandozással.`<br>other: `{count} rögzített elkalandozással.` |
@@ -505,7 +511,7 @@ How to read it:
 | `summary.categories` | one: `Most common distraction: {list}`<br>other: `Most common distractions: {list}` | one: `Leggyakoribb ok: {list}`<br>other: `Leggyakoribb okok: {list}` |
 | `summary.categoryCount` | `{label} ({count})` | `{label} ({count})` |
 | `summary.again` | `Start another session` | `Még egy kör` |
-| `summary.history` | `See your history` | `Előzmények` |
+| `summary.history` | `See your progress` | `Haladásod` |
 | `pauses.line` | one: `Paused once · {duration}`<br>other: `Paused {count} times · {duration}` | one: `Egy szünet · {duration}`<br>other: `{count} szünet · {duration}` |
 | `summary.blocks` | one: `{count} block`<br>other: `{count} blocks` | one: `{count} blokk`<br>other: `{count} blokk` |
 | `summary.blocksOf` | `{done} of {total} blocks` | `{done}/{total} blokk` |
@@ -534,13 +540,13 @@ How to read it:
 | `summary.simple.early.3` | `You called it early. Next time, pick a length that fits the task.` | `Korán lezártad. Legközelebb válassz a feladathoz illő hosszt.` |
 | `summary.simple.early.4` | `Shorter than planned. What matters is what you got done.` | `Rövidebb lett a tervezettnél. Az számít, amit elvégeztél.` |
 
-## History page
+## Progress page (history.html)
 
 | Key | English | Magyar |
 |---|---|---|
 | `storage.historyNote` | `Your browser isn't letting this site save data, so no sessions can be stored here. You can allow it in your browser's site settings.` | `A böngésződ nem engedi, hogy ez az oldal adatokat mentsen, így itt egy munkamenet sem tárolható. A böngésző webhelybeállításaiban engedélyezheted.` |
-| `history.pageTitle` | `Your History · ConcenTraining` | `Előzmények · ConcenTraining` |
-| `history.title` | `Your history` | `Előzmények` |
+| `history.pageTitle` | `Your Progress · ConcenTraining` | `Haladásod · ConcenTraining` |
+| `history.title` | `Your progress` | `Haladásod` |
 | `history.subtitle` | `Finished sessions saved on this device.` | `Az ezen az eszközön mentett, befejezett munkamenetek.` |
 | `history.storageBefore` | `Your history is stored only in this browser. Clearing site data or using private mode deletes it, and it doesn't show up on other devices. Use` | `Az előzményeid csak ebben a böngészőben vannak. Ha törlöd a webhelyadatokat, vagy privát módban használod az appot, elvesznek, másik eszközön pedig nem látszanak. Telefoncsere vagy adattörlés előtt használd lent az` |
 | `history.storageExport` | `Export history` | `Exportálás` |
@@ -601,7 +607,6 @@ How to read it:
 | `history.backupText` | `Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.` | `A munkameneteid automatikusan mentődnek ezen az eszközön. Exportálj egy másolatot, mielőtt telefont cserélsz vagy törlöd a böngészőadataidat. Az exportálás az összes munkamenetedet, belső időjárás-jelölésedet és időkapszuládat egy .json fájlba menti. Az importálás hozzáadja egy ilyen fájlból azt, ami új: ami már megvan, az változatlan marad, és a munkameneteidből soha nem töröl (ami már nem fér el, az kimarad). Csak a legújabb {max} munkamenet marad meg: ha több lesz, minden új munkamenet a legrégebbit törli.` |
 | `history.export` | `Export history` | `Exportálás` |
 | `history.import` | `Import history` | `Importálás` |
-| `history.backToTimer` | `← Back to the timer` | `← Vissza az időzítőhöz` |
 | `savedData.unreadable` | `Some saved data couldn't be read. It's kept on this device as it was, so nothing is lost.` | `Néhány mentett adatot nem sikerült beolvasni. Változatlanul megmaradt ezen az eszközön, így semmi sem veszett el.` |
 | `savedData.damagedSessions` | one: `{count} saved session couldn't be read, so it isn't shown or counted. It stays saved on this device.`<br>other: `{count} saved sessions couldn't be read, so they aren't shown or counted. They stay saved on this device.` | one: `{count} mentett munkamenetet nem sikerült beolvasni, ezért nem jelenik meg, és nem számít bele semmibe. Továbbra is el van mentve ezen az eszközön.`<br>other: `{count} mentett munkamenetet nem sikerült beolvasni, ezért nem jelennek meg, és nem számítanak bele semmibe. Továbbra is el vannak mentve ezen az eszközön.` |
 | `savedData.damagedOther` | `Some saved characters, time capsules or inner weather marks couldn't be read. They stay saved on this device.` | `Néhány mentett karaktert, időkapszulát vagy belső időjárás-jelölést nem sikerült beolvasni. Továbbra is el vannak mentve ezen az eszközön.` |
@@ -614,7 +619,7 @@ How to read it:
 | `savedData.removeFailed` | `Couldn't remove it: your browser didn't allow it.` | `Nem sikerült eltávolítani: a böngésződ nem engedte.` |
 | `savedData.downloaded` | `Downloaded. The file holds the data exactly as it was saved.` | `Letöltve. A fájlban pontosan úgy vannak az adatok, ahogy el lettek mentve.` |
 
-## Time capsule (history page, its date and time sheets, its line on the summary and the ready badge)
+## Time capsule (Progress page, its date and time sheets, its line on the summary and the ready badge)
 
 | Key | English | Magyar |
 |---|---|---|
@@ -647,8 +652,8 @@ How to read it:
 | `capsule.deleteFailed` | `Couldn't delete the message: your browser didn't allow the change.` | `Nem sikerült törölni az üzenetet: a böngésződ nem engedte a módosítást.` |
 | `capsule.deleted` | `Message deleted.` | `Üzenet törölve.` |
 | `capsule.summaryReady` | `A time capsule is ready to open in your history.` | `Egy időkapszulád kinyitható az Előzményekben.` |
-| `capsule.badgeSetupLabel` | one: `Your history, {count} message ready to open`<br>other: `Your history, {count} messages ready to open` | one: `Előzmények, {count} kinyitható üzenet`<br>other: `Előzmények, {count} kinyitható üzenet` |
-| `capsule.badgeSummaryLabel` | one: `See your history, {count} message ready to open`<br>other: `See your history, {count} messages ready to open` | one: `Előzmények, {count} kinyitható üzenet`<br>other: `Előzmények, {count} kinyitható üzenet` |
+| `capsule.badgeTabLabel` | one: `{count} message ready to open`<br>other: `{count} messages ready to open` | one: `{count} kinyitható üzenet`<br>other: `{count} kinyitható üzenet` |
+| `capsule.badgeSummaryLabel` | one: `See your progress, {count} message ready to open`<br>other: `See your progress, {count} messages ready to open` | one: `Haladásod, {count} kinyitható üzenet`<br>other: `Haladásod, {count} kinyitható üzenet` |
 | `dateSheet.prevMonth` | `Previous month` | `Előző hónap` |
 | `dateSheet.nextMonth` | `Next month` | `Következő hónap` |
 | `dateSheet.close` | `Close` | `Bezárás` |
@@ -676,7 +681,7 @@ How to read it:
 | `dateSheet.later` | `15 minutes later` | `15 perccel később` |
 | `dateSheet.hint` | `At least 15 minutes from now, up to 2 years ahead.` | `Legalább 15 perccel későbbi időpont, legfeljebb 2 évre előre.` |
 
-## Inner weather (the summary's question, the setup checkbox and the history page's 7-day strip)
+## Inner weather (the summary's question, the setup checkbox and the Progress page's 7-day strip)
 
 | Key | English | Magyar |
 |---|---|---|
@@ -704,7 +709,7 @@ How to read it:
 | `mood.dayLabel` | `{day}, {mood}` | `{day}, {mood}` |
 | `mood.stripLabel` | `Last 7 days` | `Az elmúlt 7 nap` |
 
-## When it goes easiest (the ease map on the history page, from Inner weather marks)
+## When it goes easiest (the ease map on the Progress page, from Inner weather marks)
 
 | Key | English | Magyar |
 |---|---|---|
@@ -796,7 +801,7 @@ How to read it:
 | `custom.nameTooLong` | `Names can be up to {max} characters.` | `A név legfeljebb {max} karakter lehet.` |
 | `custom.nameTaken` | `You already have a character with this name.` | `Már van ilyen nevű karaktered.` |
 | `custom.saveFailed` | `Couldn't save your character. Your browser isn't letting this site save data.` | `Nem sikerült menteni a karakteredet. A böngésződ nem engedi, hogy ez az oldal adatokat tároljon.` |
-| `custom.copyInTheWay` | `Couldn't save your character: older character data that couldn't be read is in the way. On the History page, download the unreadable data and remove the old copy, then save again.` | `Nem sikerült menteni a karakteredet: egy korábbi, olvashatatlan karakteradat van útban. Az Előzmények oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán mentsd újra.` |
+| `custom.copyInTheWay` | `Couldn't save your character: older character data that couldn't be read is in the way. On the Progress page, download the unreadable data and remove the old copy, then save again.` | `Nem sikerült menteni a karakteredet: egy korábbi, olvashatatlan karakteradat van útban. A Haladás oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán mentsd újra.` |
 | `custom.deletedElsewhere` | `This character was deleted in another tab, so it can't be saved.` | `Ezt a karaktert egy másik lapon törölted, ezért nem menthető.` |
 | `avatar.pageTitle` | `Your Character · ConcenTraining` | `Saját karakter · ConcenTraining` |
 | `avatar.pageTitleEdit` | `Edit Your Character · ConcenTraining` | `Karakter szerkesztése · ConcenTraining` |

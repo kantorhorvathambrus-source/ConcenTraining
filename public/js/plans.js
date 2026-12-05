@@ -6,7 +6,7 @@
 // (blocks, planned breaks, the summary, reloads and tabs) is in app.js.
 //
 // Saved data:
-//   ct_prefs_v1.usePlan: true while "Plan" is picked in step 3 (missing: false, "Single block").
+//   ct_prefs_v1.usePlan: true while "Plan" is picked in step 2 (missing: false, "Single block").
 //   ct_prefs_v1.plan = { rows: [ { minutes, count, breakMinutes, breakPicked } ] }: the plan as
 //     built on the setup screen. minutes: any whole number from PLAN_MIN_MINUTES to
 //     PLAN_MAX_MINUTES; breakMinutes: 0 ("No break") or 1 to PLAN_MAX_BREAK (presets or custom).
@@ -19,7 +19,7 @@ const PLAN_KEY = "ct_plan_v1";
 
 // The switch for the whole feature. It is true: plans are on in production
 // (https://concentraining.com) and on the GitHub Pages backup, and work as described in the README.
-// Setting it back to false turns them off there: no "Single block | Plan" toggle in step 3, the app
+// Setting it back to false turns them off there: no "Single block | Plan" toggle in step 2, the app
 // works exactly as before plans existed, a plan saved in the prefs is ignored but kept, and a
 // leftover ct_plan_v1 is ignored and cleared. The test sites below keep plans on either way.
 const PLANS_ENABLED = true;
@@ -113,11 +113,6 @@ function formatPlanMinutes(minutes) {
   return rest ? t("plan.hMin", { hours, minutes: rest }) : t("plan.h", { hours });
 }
 
-// "2×30 · 60 · 30" (Quick start). No-break spaces, so it only wraps after a "·".
-function planShortText(rows) {
-  return rows.map((row) => (row.count > 1 ? `${row.count}×${row.minutes}` : `${row.minutes}`)).join(" · ");
-}
-
 // ---------- the running plan (ct_plan_v1) ----------
 
 // { v: 1, startedAt, characterId, characterName?, style, mode, blocks: [{ minutes, breakMinutes }],
@@ -203,7 +198,7 @@ function updateTimeline(bar, current, fraction) {
   }
 }
 
-// ---------- the plan builder (setup screen, step 3) ----------
+// ---------- the plan builder (setup screen, step 2) ----------
 
 const PLAN_SVG_NS = "http://www.w3.org/2000/svg";
 

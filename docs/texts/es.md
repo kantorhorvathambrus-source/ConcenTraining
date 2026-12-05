@@ -49,25 +49,27 @@ How to read it:
 | `language.report` | `Report a translation issue` | `Avisar de un error de traducción` |
 | `darkMode.label` | `Dark mode` | `Modo oscuro` |
 
+## Page tabs (Timer | Progress, at the top of the setup screen and the Progress page)
+
+| Key | English | Español |
+|---|---|---|
+| `tabs.label` | `Pages` | `Páginas` |
+| `tabs.timer` | `Timer` | `Temporizador` |
+| `tabs.progress` | `Progress` | `Progreso` |
+
 ## Setup screen
 
 | Key | English | Español |
 |---|---|---|
 | `setup.tagline` | `Pick a buddy, set a timer, and get focused.` | `Elige quién te acompaña, pon el temporizador y concéntrate.` |
 | `setup.howItWorks` | `How it works` | `Cómo funciona` |
-| `setup.historyLink` | `Your history →` | `Tu historial →` |
-| `quickStart.label` | `Quick start` | `Inicio rápido` |
-| `quickStart.change` | `Change ↓` | `Cambiar ↓` |
-| `quickStart.changeLabel` | `Change setup` | `Cambiar la configuración` |
-| `quickStart.start` | `Start` | `Empezar` |
-| `quickStart.line` | `{name}~· {mode}~· {minutes}~min` | `{name}~· {mode}~· {minutes}~min` |
 | `how.title` | `How it works` | `Cómo funciona` |
 | `how.item1` | `Pick a character and set the timer, then start focusing.` | `Elige un personaje y un tiempo, y empieza a concentrarte.` |
 | `how.item2` | `When you notice your mind has wandered, tap how much (Simple) or how long (Advanced). Your character reacts with a pose, never with words. Noticing and coming back is the skill you're training.` | `Cuando notes que tu mente se fue a otra parte, toca cuánto (Simple) o cuánto tiempo (Detallado). Tu personaje reacciona con una pose, nunca con palabras. Darte cuenta y volver: esa es la habilidad que entrenas.` |
 | `how.item3` | `Need to step away for a moment? Tap Stop, then Take a break. The timer waits for you, and the break doesn't count against your focus.` | `¿Necesitas apartarte un momento? Toca Parar y luego Tomar un descanso. El temporizador te espera, y el descanso no cuenta en contra de tu concentración.` |
 | `how.item4` | `If you leave the app during a session, it asks when you're back whether you were distracted.` | `Si sales de la app durante una sesión, al volver te pregunta si te distrajiste.` |
 | `how.item5` | `Your history is saved automatically on this device. To move it to another phone, use` | `Tu historial se guarda automáticamente en este dispositivo. Para pasarlo a otro teléfono, usa` |
-| `how.item5Link` | `Export on the history page →` | `Exportar en la página del historial →` |
+| `how.item5Link` | `Export on the Progress page →` | `Exportar en la página Progreso →` |
 | `tip.title` | `Keep your history safe on iPhone` | `Protege tu historial en iPhone` |
 | `tip.text` | `Safari may erase your history and streak if you don't open ConcenTraining for 7 days. Apps on your Home Screen keep them.` | `Safari puede borrar tu historial y tu racha si no abres ConcenTraining durante 7 días. Las apps de la pantalla de inicio lo conservan.` |
 | `tip.howLabel` | `How:` | `Cómo:` |
@@ -75,20 +77,22 @@ How to read it:
 | `tip.importantLabel` | `Important:` | `Importante:` |
 | `tip.important` | `the Home Screen app has its own separate storage, so your current history won't move over by itself. Export your history first, then Import it in the Home Screen app.` | `la app de la pantalla de inicio tiene su propio almacenamiento, así que tu historial actual no se pasará automáticamente. Primero exporta tu historial y luego impórtalo en la app de la pantalla de inicio.` |
 | `tip.exportLink` | `Go to Export →` | `Ir a Exportar →` |
-| `setup.step1` | `1. Choose your character` | `1. Elige tu personaje` |
+| `setup.stepCharacter` | `1. Character` | `1. Personaje` |
 | `setup.pickFirst` | `Pick a character first.` | `Primero elige un personaje.` |
 | `setup.yourCharacters` | `Your characters` | `Tus personajes` |
-| `setup.step2` | `2. Choose a mode` | `2. Elige un modo` |
 | `setup.simpleText` | `Tap one of 5 buttons to say how distracted you were.` | `Indica con 5 botones cuánto te distrajiste.` |
 | `setup.advancedText` | `Log how long you were distracted and see your focus % at the end.` | `Anota cuánto tiempo te distrajiste y al final verás tu % de concentración.` |
-| `setup.step3` | `3. How long do you want to focus?` | `3. ¿Cuánto tiempo quieres concentrarte?` |
+| `setup.stepDuration` | `2. How long?` | `2. ¿Cuánto tiempo?` |
 | `setup.endSound` | `Play a sound when time's up` | `Avisar con un sonido cuando acabe el tiempo` |
 | `setup.testSound` | `Test sound` | `Probar sonido` |
 | `setup.soundHint` | `Uses your media volume. On iPhone, silent mode can mute it.` | `Usa el volumen multimedia. En iPhone, puede no oírse en modo silencio.` |
 | `setup.keepScreenOn` | `Keep the screen on during the session` | `Mantener la pantalla encendida durante la sesión` |
 | `setup.leaveReminder` | `Remind me if I leave the app` | `Avisarme si salgo de la app` |
 | `setup.leaveReminderBlocked` | `Notifications are blocked for this site. You can allow them in your browser's site settings.` | `Las notificaciones están bloqueadas para este sitio. Puedes permitirlas en la configuración del sitio de tu navegador.` |
-| `setup.focusSound` | `Focus sound` | `Ruido de fondo` |
+| `setup.stepSound` | `3. Focus sound` | `3. Ruido de fondo` |
+| `setup.optional` | `(optional)` | `(opcional)` |
+| `setup.focusSoundSub` | `Noise and nature sounds, mixable` | `Ruidos y sonidos de la naturaleza, combinables` |
+| `setup.change` | `Change` | `Cambiar` |
 | `setup.focusSoundNoise` | `Noise` | `Ruidos` |
 | `setup.focusSoundAmbient` | `Ambient` | `Ambientes` |
 | `setup.focusSoundOff` | `Off` | `Apagado` |
@@ -120,6 +124,9 @@ How to read it:
 | `setup.preview` | `Preview` | `Escuchar` |
 | `setup.previewStop` | `Stop` | `Detener` |
 | `setup.start` | `Start session` | `Empezar sesión` |
+| `setup.settings` | `Settings` | `Ajustes` |
+| `setup.mode` | `Mode` | `Modo` |
+| `setup.duringSession` | `During the session` | `Durante la sesión` |
 | `duration.chip` | `{minutes} min` | `{minutes} min` |
 | `duration.customBefore` | `Custom:` | `Personalizado:` |
 | `duration.customAfter` | `min` | `min` |
@@ -156,7 +163,6 @@ How to read it:
 | `plan.removeRow` | `Remove row {n}` | `Quitar la fila {n}` |
 | `plan.lengthLabel` | `Length of row {n}` | `Duración de la fila {n}` |
 | `plan.breakLabel` | `Break after row {n}` | `Descanso después de la fila {n}` |
-| `plan.quickStart` | `{name}~· {mode}~· Plan: {plan}` | `{name} · {mode} · Plan: {plan}` |
 | `plan.pillLabel` | `{label}: {value}` | `{label}: {value}` |
 | `durationSheet.focusTitle` | `Focus length` | `Tiempo de concentración` |
 | `durationSheet.breakTitle` | `Break length` | `Duración del descanso` |
@@ -430,7 +436,7 @@ How to read it:
 | `restart.save` | `Save the first {duration} to your history` | `Guardar la primera parte ({duration}) en el historial` |
 | `restart.startNew` | `Start new session` | `Empezar nueva sesión` |
 | `firstPart.title` | `Couldn't save the first part` | `No se pudo guardar la primera parte` |
-| `firstPart.text` | `Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the History page. If you start the new session without it, it isn't kept.` | `Tu navegador no lo permitió. Puede pasar si el almacenamiento está lleno o los datos del sitio están bloqueados. Inténtalo de nuevo o descárgala para importarla más tarde en la página del historial. Si empiezas la nueva sesión sin ella, no se conserva.` |
+| `firstPart.text` | `Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the Progress page. If you start the new session without it, it isn't kept.` | `Tu navegador no lo permitió. Puede pasar si el almacenamiento está lleno o los datos del sitio están bloqueados. Inténtalo de nuevo o descárgala para importarla más tarde en la página Progreso. Si empiezas la nueva sesión sin ella, no se conserva.` |
 | `firstPart.download` | `Download the first part` | `Descargar la primera parte` |
 | `unsaved.title` | `Your last session isn't saved yet` | `Tu última sesión aún no está guardada` |
 | `unsaved.text` | `Starting a new session drops it. Go back to try again or download it.` | `Si empiezas una nueva sesión, se pierde. Vuelve para intentarlo de nuevo o descargarla.` |
@@ -486,16 +492,16 @@ How to read it:
 | `summary.title.early` | `Ended early` | `Terminaste antes de tiempo` |
 | `summary.title.short` | `That was quick` | `Una sesión muy corta` |
 | `summary.shortNote` | `Sessions shorter than 1 minute aren't saved to your history.` | `Las sesiones de menos de 1 minuto no se guardan en tu historial.` |
-| `summary.saveError` | `Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the History page.` | `No se pudo guardar esta sesión en tu historial: tu navegador no lo permitió. Puede pasar si el almacenamiento está lleno o los datos del sitio están bloqueados. Sigue aquí: inténtalo de nuevo o descárgala para importarla más tarde en la página del historial.` |
+| `summary.saveError` | `Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the Progress page.` | `No se pudo guardar esta sesión en tu historial: tu navegador no lo permitió. Puede pasar si el almacenamiento está lleno o los datos del sitio están bloqueados. Sigue aquí: inténtalo de nuevo o descárgala para importarla más tarde en la página Progreso.` |
 | `summary.retry` | `Try again` | `Intentar de nuevo` |
 | `summary.download` | `Download this session` | `Descargar esta sesión` |
-| `summary.downloaded` | `Downloaded. To add it to your history, use Import history on the History page.` | `Descargada. Para añadirla a tu historial, usa «Importar historial» en la página del historial.` |
+| `summary.downloaded` | `Downloaded. To add it to your history, use Import history on the Progress page.` | `Descargada. Para añadirla a tu historial, usa «Importar historial» en la página Progreso.` |
 | `summary.retrySaved` | `Saved to your history.` | `Guardada en tu historial.` |
-| `save.copyInTheWay` | `Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the History page, download the unreadable data and remove the old copy, then come back here and tap Try again.` | `No se pudo guardar en tu historial: hay datos guardados anteriores que no se pudieron leer y bloquean el guardado. No se ha perdido nada. En la página del historial, descarga los datos ilegibles y elimina la copia antigua; después, vuelve aquí y toca «Intentar de nuevo».` |
-| `save.openHistory` | `Open the History page in a new tab` | `Abrir la página del historial en una pestaña nueva` |
-| `summary.blocksSaveError` | one: `Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the History page.`<br>other: `{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the History page.` | one: `El bloque {n} no está guardado en tu historial: tu navegador no lo permitió. Inténtalo de nuevo o descárgalo para importarlo más tarde en la página del historial.`<br>many: `{count} bloques no están guardados en tu historial: tu navegador no lo permitió. Inténtalo de nuevo o descárgalos para importarlos más tarde en la página del historial.`<br>other: `{count} bloques no están guardados en tu historial: tu navegador no lo permitió. Inténtalo de nuevo o descárgalos para importarlos más tarde en la página del historial.` |
+| `save.copyInTheWay` | `Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the Progress page, download the unreadable data and remove the old copy, then come back here and tap Try again.` | `No se pudo guardar en tu historial: hay datos guardados anteriores que no se pudieron leer y bloquean el guardado. No se ha perdido nada. En la página Progreso, descarga los datos ilegibles y elimina la copia antigua; después, vuelve aquí y toca «Intentar de nuevo».` |
+| `save.openHistory` | `Open the Progress page in a new tab` | `Abrir la página Progreso en una pestaña nueva` |
+| `summary.blocksSaveError` | one: `Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the Progress page.`<br>other: `{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the Progress page.` | one: `El bloque {n} no está guardado en tu historial: tu navegador no lo permitió. Inténtalo de nuevo o descárgalo para importarlo más tarde en la página Progreso.`<br>many: `{count} bloques no están guardados en tu historial: tu navegador no lo permitió. Inténtalo de nuevo o descárgalos para importarlos más tarde en la página Progreso.`<br>other: `{count} bloques no están guardados en tu historial: tu navegador no lo permitió. Inténtalo de nuevo o descárgalos para importarlos más tarde en la página Progreso.` |
 | `summary.downloadBlocks` | one: `Download this block`<br>other: `Download these blocks` | one: `Descargar este bloque`<br>many: `Descargar estos bloques`<br>other: `Descargar estos bloques` |
-| `summary.blocksDownloaded` | one: `Downloaded. To add it to your history, use Import history on the History page.`<br>other: `Downloaded. To add them to your history, use Import history on the History page.` | one: `Descargado. Para añadirlo a tu historial, usa «Importar historial» en la página del historial.`<br>many: `Descargados. Para añadirlos a tu historial, usa «Importar historial» en la página del historial.`<br>other: `Descargados. Para añadirlos a tu historial, usa «Importar historial» en la página del historial.` |
+| `summary.blocksDownloaded` | one: `Downloaded. To add it to your history, use Import history on the Progress page.`<br>other: `Downloaded. To add them to your history, use Import history on the Progress page.` | one: `Descargado. Para añadirlo a tu historial, usa «Importar historial» en la página Progreso.`<br>many: `Descargados. Para añadirlos a tu historial, usa «Importar historial» en la página Progreso.`<br>other: `Descargados. Para añadirlos a tu historial, usa «Importar historial» en la página Progreso.` |
 | `summary.blocksSaved` | one: `Saved to your history.`<br>other: `Saved to your history.` | one: `Guardado en tu historial.`<br>many: `Guardados en tu historial.`<br>other: `Guardados en tu historial.` |
 | `summary.percent` | `{percent}% focused` | `{percent}% de concen·tración` |
 | `summary.logged` | one: `with {count} distraction logged.`<br>other: `with {count} distractions logged.` | one: `con {count} distracción registrada.`<br>many: `con {count} distracciones registradas.`<br>other: `con {count} distracciones registradas.` |
@@ -505,7 +511,7 @@ How to read it:
 | `summary.categories` | one: `Most common distraction: {list}`<br>other: `Most common distractions: {list}` | one: `Distracción más común: {list}`<br>many: `Distracciones más comunes: {list}`<br>other: `Distracciones más comunes: {list}` |
 | `summary.categoryCount` | `{label} ({count})` | `{label} ({count})` |
 | `summary.again` | `Start another session` | `Empezar otra sesión` |
-| `summary.history` | `See your history` | `Ver tu historial` |
+| `summary.history` | `See your progress` | `Ver tu progreso` |
 | `pauses.line` | one: `Paused once · {duration}`<br>other: `Paused {count} times · {duration}` | one: `Un descanso · {duration}`<br>many: `{count} descansos · {duration}`<br>other: `{count} descansos · {duration}` |
 | `summary.blocks` | one: `{count} block`<br>other: `{count} blocks` | one: `{count} bloque`<br>many: `{count} bloques`<br>other: `{count} bloques` |
 | `summary.blocksOf` | `{done} of {total} blocks` | `{done} de {total} bloques` |
@@ -534,13 +540,13 @@ How to read it:
 | `summary.simple.early.3` | `You called it early. Next time, pick a length that fits the task.` | `Lo dejaste antes. La próxima vez, elige una duración que encaje con la tarea.` |
 | `summary.simple.early.4` | `Shorter than planned. What matters is what you got done.` | `Duró menos de lo previsto. Lo que importa es lo que hiciste.` |
 
-## History page
+## Progress page (history.html)
 
 | Key | English | Español |
 |---|---|---|
 | `storage.historyNote` | `Your browser isn't letting this site save data, so no sessions can be stored here. You can allow it in your browser's site settings.` | `Tu navegador no permite que este sitio guarde datos, así que aquí no se puede guardar ninguna sesión. Puedes permitirlo en la configuración del sitio de tu navegador.` |
-| `history.pageTitle` | `Your History · ConcenTraining` | `Tu historial · ConcenTraining` |
-| `history.title` | `Your history` | `Tu historial` |
+| `history.pageTitle` | `Your Progress · ConcenTraining` | `Tu progreso · ConcenTraining` |
+| `history.title` | `Your progress` | `Tu progreso` |
 | `history.subtitle` | `Finished sessions saved on this device.` | `Sesiones terminadas guardadas en este dispositivo.` |
 | `history.storageBefore` | `Your history is stored only in this browser. Clearing site data or using private mode deletes it, and it doesn't show up on other devices. Use` | `Tu historial solo se guarda en este navegador. Si borras los datos del sitio o usas el modo privado, se elimina, y no aparece en otros dispositivos. Usa` |
 | `history.storageExport` | `Export history` | `Exportar historial` |
@@ -601,7 +607,6 @@ How to read it:
 | `history.backupText` | `Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.` | `Tus sesiones se guardan automáticamente en este dispositivo. Exporta una copia antes de cambiar de teléfono o borrar los datos del navegador. Exportar guarda todas tus sesiones, marcas de clima interior y cápsulas del tiempo en un archivo .json. Importar añade lo nuevo de un archivo así: lo que ya tienes se queda como está, y nunca elimina ninguna de tus sesiones (las que no caben se quedan fuera). Solo se conservan las {max} sesiones más recientes: cuando hay más, cada sesión nueva elimina la más antigua.` |
 | `history.export` | `Export history` | `Exportar historial` |
 | `history.import` | `Import history` | `Importar historial` |
-| `history.backToTimer` | `← Back to the timer` | `← Volver al temporizador` |
 | `savedData.unreadable` | `Some saved data couldn't be read. It's kept on this device as it was, so nothing is lost.` | `Algunos datos guardados no se pudieron leer. Se conservan en este dispositivo tal como estaban, así que no se ha perdido nada.` |
 | `savedData.damagedSessions` | one: `{count} saved session couldn't be read, so it isn't shown or counted. It stays saved on this device.`<br>other: `{count} saved sessions couldn't be read, so they aren't shown or counted. They stay saved on this device.` | one: `{count} sesión guardada no se pudo leer, así que no se muestra ni se cuenta. Sigue guardada en este dispositivo.`<br>many: `{count} sesiones guardadas no se pudieron leer, así que no se muestran ni se cuentan. Siguen guardadas en este dispositivo.`<br>other: `{count} sesiones guardadas no se pudieron leer, así que no se muestran ni se cuentan. Siguen guardadas en este dispositivo.` |
 | `savedData.damagedOther` | `Some saved characters, time capsules or inner weather marks couldn't be read. They stay saved on this device.` | `Algunos personajes, cápsulas del tiempo o marcas de clima interior guardados no se pudieron leer. Siguen guardados en este dispositivo.` |
@@ -614,7 +619,7 @@ How to read it:
 | `savedData.removeFailed` | `Couldn't remove it: your browser didn't allow it.` | `No se pudieron eliminar: tu navegador no lo permitió.` |
 | `savedData.downloaded` | `Downloaded. The file holds the data exactly as it was saved.` | `Descargado. El archivo contiene los datos exactamente como se guardaron.` |
 
-## Time capsule (history page, its date and time sheets, its line on the summary and the ready badge)
+## Time capsule (Progress page, its date and time sheets, its line on the summary and the ready badge)
 
 | Key | English | Español |
 |---|---|---|
@@ -647,8 +652,8 @@ How to read it:
 | `capsule.deleteFailed` | `Couldn't delete the message: your browser didn't allow the change.` | `No se pudo eliminar el mensaje: tu navegador no permitió el cambio.` |
 | `capsule.deleted` | `Message deleted.` | `Mensaje eliminado.` |
 | `capsule.summaryReady` | `A time capsule is ready to open in your history.` | `Tienes una cápsula del tiempo lista para abrir en tu historial.` |
-| `capsule.badgeSetupLabel` | one: `Your history, {count} message ready to open`<br>other: `Your history, {count} messages ready to open` | one: `Tu historial, {count} mensaje listo para abrir`<br>many: `Tu historial, {count} mensajes listos para abrir`<br>other: `Tu historial, {count} mensajes listos para abrir` |
-| `capsule.badgeSummaryLabel` | one: `See your history, {count} message ready to open`<br>other: `See your history, {count} messages ready to open` | one: `Ver tu historial, {count} mensaje listo para abrir`<br>many: `Ver tu historial, {count} mensajes listos para abrir`<br>other: `Ver tu historial, {count} mensajes listos para abrir` |
+| `capsule.badgeTabLabel` | one: `{count} message ready to open`<br>other: `{count} messages ready to open` | one: `{count} mensaje listo para abrir`<br>many: `{count} mensajes listos para abrir`<br>other: `{count} mensajes listos para abrir` |
+| `capsule.badgeSummaryLabel` | one: `See your progress, {count} message ready to open`<br>other: `See your progress, {count} messages ready to open` | one: `Ver tu progreso, {count} mensaje listo para abrir`<br>many: `Ver tu progreso, {count} mensajes listos para abrir`<br>other: `Ver tu progreso, {count} mensajes listos para abrir` |
 | `dateSheet.prevMonth` | `Previous month` | `Mes anterior` |
 | `dateSheet.nextMonth` | `Next month` | `Mes siguiente` |
 | `dateSheet.close` | `Close` | `Cerrar` |
@@ -676,7 +681,7 @@ How to read it:
 | `dateSheet.later` | `15 minutes later` | `15 minutos después` |
 | `dateSheet.hint` | `At least 15 minutes from now, up to 2 years ahead.` | `Al menos 15 minutos a partir de ahora y hasta 2 años después.` |
 
-## Inner weather (the summary's question, the setup checkbox and the history page's 7-day strip)
+## Inner weather (the summary's question, the setup checkbox and the Progress page's 7-day strip)
 
 | Key | English | Español |
 |---|---|---|
@@ -704,7 +709,7 @@ How to read it:
 | `mood.dayLabel` | `{day}, {mood}` | `{day}, {mood}` |
 | `mood.stripLabel` | `Last 7 days` | `Últimos 7 días` |
 
-## When it goes easiest (the ease map on the history page, from Inner weather marks)
+## When it goes easiest (the ease map on the Progress page, from Inner weather marks)
 
 | Key | English | Español |
 |---|---|---|
@@ -796,7 +801,7 @@ How to read it:
 | `custom.nameTooLong` | `Names can be up to {max} characters.` | `El nombre puede tener hasta {max} caracteres.` |
 | `custom.nameTaken` | `You already have a character with this name.` | `Ya tienes un personaje con este nombre.` |
 | `custom.saveFailed` | `Couldn't save your character. Your browser isn't letting this site save data.` | `No se pudo guardar tu personaje. Tu navegador no permite que este sitio guarde datos.` |
-| `custom.copyInTheWay` | `Couldn't save your character: older character data that couldn't be read is in the way. On the History page, download the unreadable data and remove the old copy, then save again.` | `No se pudo guardar tu personaje: hay datos de personajes anteriores que no se pudieron leer y bloquean el guardado. En la página del historial, descarga los datos ilegibles y elimina la copia antigua; después, vuelve a guardar.` |
+| `custom.copyInTheWay` | `Couldn't save your character: older character data that couldn't be read is in the way. On the Progress page, download the unreadable data and remove the old copy, then save again.` | `No se pudo guardar tu personaje: hay datos de personajes anteriores que no se pudieron leer y bloquean el guardado. En la página Progreso, descarga los datos ilegibles y elimina la copia antigua; después, vuelve a guardar.` |
 | `custom.deletedElsewhere` | `This character was deleted in another tab, so it can't be saved.` | `Este personaje se eliminó en otra pestaña, así que no se puede guardar.` |
 | `avatar.pageTitle` | `Your Character · ConcenTraining` | `Tu personaje · ConcenTraining` |
 | `avatar.pageTitleEdit` | `Edit Your Character · ConcenTraining` | `Editar tu personaje · ConcenTraining` |

@@ -46,22 +46,10 @@ const DAY_PARTS = [
   { id: "night", hours: "22:00–5:00", matches: (h) => h >= 22 || h < 5 },
 ];
 
-// ---------- dates ----------
+// ---------- dates and streaks ----------
 
-function startOfDay(time) {
-  const d = new Date(time);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
-
-// Calendar-based (not "+ 24 hours"), so daylight saving changes can't skip a day.
-function addDays(date, days) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
-function dayKey(date) {
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
+// startOfDay, addDays, dayKey and calcStreaks are in history-store.js: the Timer page's Progress tab
+// shows the same current streak, from the same calculation.
 
 // Weeks start on Monday.
 function startOfWeek(time) {
@@ -70,38 +58,6 @@ function startOfWeek(time) {
 }
 
 // ---------- calculations ----------
-
-// A day counts once it has at least one finished session (on the day it started, see sessionDay).
-// Days are compared by their date (dayKey), never by time.
-function calcStreaks(history, now) {
-  const days = new Map();
-  for (const entry of history) {
-    const day = sessionDay(entry);
-    days.set(dayKey(day), day);
-  }
-
-  // Current streak: count back from today. If nothing is finished today yet,
-  // yesterday's streak is still alive until the day is over.
-  let day = startOfDay(now);
-  if (!days.has(dayKey(day))) day = addDays(day, -1);
-  let current = 0;
-  while (days.has(dayKey(day))) {
-    current++;
-    day = addDays(day, -1);
-  }
-
-  // Longest streak: walk the days in order and count consecutive runs.
-  let longest = 0;
-  let run = 0;
-  let previous = null;
-  for (const key of [...days.keys()].sort()) {
-    run = previous && dayKey(addDays(previous, 1)) === key ? run + 1 : 1;
-    longest = Math.max(longest, run);
-    previous = days.get(key);
-  }
-
-  return { current, longest };
-}
 
 // Focus % across several sessions: total focused time / total time, so a
 // 90-minute session weighs more than a 5-minute one. Simple-mode sessions
@@ -586,6 +542,8 @@ function render() {
   document.getElementById("historyContent").hidden = empty;
   // Export also works without sessions while there are time capsules to back up.
   document.getElementById("exportButton").disabled = empty && exportedCapsules().length === 0;
+  // The pill on the Progress tab: the same current streak as the card below (calcStreaks).
+  renderStreakPill(empty ? 0 : calcStreaks(history, Date.now()).current);
   if (empty) {
     editing = false;
     return;
