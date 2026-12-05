@@ -1199,7 +1199,10 @@ change to `ct_plan_v1` or to the export format.
   break starts and the next block can start. Nothing blocks you mid-plan.
 - **On the break screen**, when the break starts with blocks held: one short red line, "Block 1
   couldn't be saved." ("2 blocks couldn't be saved." for several), with **Try again** and
-  **Download** in one row (compact, but 44px tall), both for every held block. After Download the
+  **Download** in one row (compact, but 44px tall), both for every held block. With large text
+  (see [Large text](#large-text)) the two buttons stack, Try again above Download, each the whole
+  width; a button is never narrower than its longest word, so where container queries aren't
+  supported the row wraps instead of a label sticking out. After Download the
   button says "Downloaded" (screen readers hear "Downloaded. To add it to your history, use Import
   history on the History page."). After a Try again that worked, the line says "Saved to your
   history." and the buttons turn invisible but keep their place until the break ends.
@@ -3546,6 +3549,10 @@ these rules and keep the normal layout; nothing else depends on them.
 - Motivate me (or Undo, Resume, Start now) above Stop; Start now may take two lines. On landscape
   phones the category picker over the distraction block gets 2 categories per row and Skip on its
   own row, and scrolls inside the block if it's taller.
+- A planned break's **Try again** / **Download** (blocks that couldn't be saved): one under the
+  other, each the whole width, with 8px side padding (was 12px), so "Heruntergeladen" fits even at
+  200% page zoom on a 320px phone. Outside the query the row wraps when the two don't fit side by side
+  (each button at least as wide as its longest word), so it's safe without container queries too.
 - Quick start: Start under the line, full width. Test sound under its checkbox text. The hints
   under the setup checkboxes lose their indent.
 - History: Edit / Done under the title, a session's focus % under its text (in edit mode always),
