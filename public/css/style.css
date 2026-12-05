@@ -395,7 +395,7 @@ h2,
 h3,
 .paused-title,
 .char-name,
-.quick-start-line,
+.picked-row-title,
 .language-native {
   font-family: var(--font-display);
   font-weight: var(--weight-display);
@@ -451,10 +451,9 @@ h2 {
   margin-bottom: 28px;
 }
 
-/* Start without a character scrolls to step 1, and a Quick start tap that corrected the Custom
-   field to step 3 (onStartClick); keep a little space above the heading. */
-#characterStep,
-#durationStep {
+/* Start without a character (and "Pick someone else" in the ragebait warning) scrolls to step 1
+   (onStartClick); keep a little space above the heading. */
+#characterStep {
   scroll-margin-top: 16px;
 }
 
@@ -2211,13 +2210,98 @@ a {
   margin-top: 4px;
 }
 
-/* "Quick start" card under the header (updateQuickStart in app.js). The image box has a fixed
-   size before the image loads, so nothing moves; any artwork fits inside it (object-fit). */
-.quick-start {
+/* ---------- the "Timer | Progress" tabs (index.html setup screen, history.html) ---------- */
+
+/* Right under the light/dark and language row, above the title: two links, each half the width, at
+   least 48px tall, a hairline under the row. The current page (aria-current="page") is amber with a
+   3px amber line under it, the other one muted. With large text a label and its pill wrap inside
+   their half (flex-wrap), so the row never gets wider than the screen. "Pages and navigation" in
+   the README. */
+.page-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 20px;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.page-tab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 6px;
+  margin-bottom: -1px; /* the underline of the current tab sits on the hairline */
+  border-bottom: 3px solid transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: break-word; /* only a word wider than the whole half breaks, */
+  hyphens: auto; /* with a hyphen where the language allows ("Fort-schritt") */
+}
+
+/* The label is a flex item: max-width lets a too-long word break inside the half (last resort). */
+.page-tab > span {
+  max-width: 100%;
+}
+
+.page-tab[aria-current="page"] {
+  color: var(--color-accent-text);
+  border-bottom-color: var(--color-accent);
+}
+
+@media (hover: hover) {
+  .page-tab:not([aria-current="page"]):hover {
+    color: var(--color-text);
+  }
+}
+
+.page-tab-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The current streak on the Progress tab ("3 days"): a small pill on the control colour. */
+.streak-pill {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-control);
+  color: var(--color-text);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The time capsule circle sits in the flex row: the gap spaces it. */
+.page-tab .capsule-badge {
+  margin-left: 0;
+}
+
+/* ---------- setup: the steps' rows (1. Character, 3. Focus sound) ---------- */
+
+/* "(optional)" after "3. Focus sound": quieter than the title. */
+.step-optional {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--fs-15);
+  color: var(--color-text-muted);
+}
+
+/* What the step is set to (the picked character, the sounds that are on) and Change / Done. The art
+   box has a fixed size before the image loads, so nothing moves; any artwork fits inside it. */
+.picked-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 28px;
   padding: 12px;
   background: var(--color-surface);
   border: 1.5px solid transparent;
@@ -2225,50 +2309,198 @@ a {
   box-shadow: var(--shadow-card);
 }
 
-.quick-start-img {
+.picked-row-art {
   flex: none;
   width: 56px;
   aspect-ratio: 200 / 240;
   object-fit: contain;
 }
 
-.quick-start-text {
-  flex: 1;
+.picked-row-text {
+  flex: 1 1 0;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  overflow-wrap: break-word;
 }
 
-.quick-start-text p {
+.picked-row-text p {
   margin: 0;
+  max-width: 100%;
 }
 
-.quick-start-label {
+.picked-row-title {
+  font-size: var(--fs-16);
+}
+
+.picked-row-sub {
   font-size: var(--fs-14);
 }
 
-.quick-start-line {
-  font-size: var(--fs-15);
-}
-
-/* Less side padding than .btn, so the line has room on a 320px screen. Still 44x44px or more. */
-.quick-start-btn {
+.picked-row-btn {
   flex: none;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 10px 14px;
 }
 
-/* "Change ↓" under the line: .footer-link on a <button> (it scrolls, it doesn't go anywhere), so no
-   button look, underlined like the link. The negative margin cancels .footer-link's side padding,
-   so the word lines up with the text above it. */
-.quick-start-change {
-  margin-left: -8px;
-  border: none;
-  background: none;
-  text-decoration: underline;
+/* Step 3's speaker in the art's place: a round tint, the same width as the character art. */
+.sound-row-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.sound-row-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The open grid and the open Focus sound panel sit under their row. */
+.picked-row + .character-grid,
+.picked-row + .focus-sound-setting {
+  margin-top: 16px;
+}
+
+/* ---------- setup: Start session (sticky) ---------- */
+
+/* Right after step 3. The top padding is a fade into the page colour: while the bar sits in its own
+   place it's page colour on page colour (invisible); while it's pinned it softens what scrolls under it. */
+.start-bar {
+  padding: 0 0 16px;
+}
+
+/* Pinned to the bottom of the screen while its own place is further down, only on screens at least
+   500px tall (on a landscape phone it would cover too much). In em, so it follows the browser's text
+   size: at 200% text the screen must be 1000px tall, so on a phone with large text Start simply sits
+   in its place and never covers the steps. Sticky only moves it up from its place, so it can never
+   cover Settings or the footer, which come after it. z-index: above the steps it passes over. */
+@media (min-height: 31.25em) {
+  .start-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: -12px;
+    padding: 24px 0 calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, var(--color-bg) 24px);
+  }
+
+  /* A field that gets keyboard focus (or that the page scrolls to) is never left hidden behind the
+     pinned Start: the browser keeps this much room free at the bottom. :has(): only while the
+     setup screen shows. */
+  html:has(#setupScreen:not([hidden])) {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- setup: Settings ---------- */
+
+/* A native <details>, closed on every page load: gear, "Settings", the current mode (muted) on the
+   right, and a chevron that turns while it's open. */
+.settings-card {
+  margin-top: 8px;
+  background: var(--color-surface);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.settings-summary {
+  display: flex;
+  flex-wrap: wrap; /* large text: the mode and the chevron move under the title */
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border-radius: var(--radius-card);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none; /* no built-in triangle: the chevron on the right says it */
+}
+
+.settings-summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.settings-icon,
+.settings-chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-icon {
+  color: var(--color-text-muted);
+}
+
+.settings-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.settings-mode {
+  max-width: 100%;
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: var(--fs-15);
+  overflow-wrap: break-word;
+}
+
+.settings-chevron {
+  color: var(--color-text-muted);
+  transition: transform var(--dur) var(--ease);
+}
+
+.settings-card[open] .settings-chevron {
+  transform: rotate(180deg);
+}
+
+.settings-body {
+  padding: 4px 16px 16px;
+}
+
+/* "Mode" and "During the session". */
+.settings-label {
+  margin: 8px 0 10px;
+  font-weight: 600;
+}
+
+.settings-body .choice-group + .settings-label {
+  margin-top: 20px;
+}
+
+/* Inside the card the mode choices sit on the sunken colour, so they stand out from it. */
+.settings-body .choice:not([aria-pressed="true"]) {
+  background: var(--color-surface-sunken);
+  box-shadow: none;
+}
+
+.settings-body .session-settings > .check-row:last-child,
+.settings-body .session-settings > .setting-hint:last-child {
+  margin-bottom: 0;
 }
 
 /* "How it works" in the header: a button (it opens the card, it doesn't go anywhere) that looks
-   like the "Your history" link next to it. */
+   like a link. */
 .text-btn {
   border: none;
   background: none;
@@ -2276,11 +2508,6 @@ a {
   font-weight: 600;
   color: var(--color-accent-text);
   text-decoration: underline;
-}
-
-.header-sep {
-  margin: 0 8px;
-  color: var(--color-text-muted);
 }
 
 /* Opened from the header button (openHowItWorks): keep a little space above the card. */
@@ -2682,9 +2909,9 @@ a {
   margin: 0 0 16px;
 }
 
-/* The ready badge on "Your history →" (setup) and "See your history" (summary): an amber circle
-   with the number of time capsules that are ready to open (app.js). aria-hidden: the link's name
-   says it for screen readers. */
+/* The ready badge on the Progress tab (setup) and "See your progress" (summary): an amber circle
+   with the number of time capsules that are ready to open (app.js). aria-hidden: a hidden text (the
+   tab) or the link's name (the summary) says it for screen readers. */
 .capsule-badge {
   display: inline-flex;
   align-items: center;
@@ -4242,10 +4469,11 @@ a {
     max-width: 1200px;
   }
 
-  /* Setup: only step 1 (the character grid) uses the full width. Everything else keeps today's
-     600px column, centred, so lines of text don't get long. Same for the summary and the
+  /* Setup: only step 1's open character grid uses the full width. Everything else (step 1's title
+     and row too) keeps the 600px column, centred, so lines of text don't get long. Same for the summary and the
      "open in another tab" notice. */
   #setupScreen > :not(#characterStep),
+  #characterStep > :not(#characterGrid),
   #summaryScreen,
   #elsewhereScreen {
     max-width: 600px;
@@ -4975,8 +5203,7 @@ dialog {
 }
 
 /* Long text in a row shrinks instead of pushing the row's other part off the screen. */
-.session-item-main,
-.quick-start-text {
+.session-item-main {
   min-width: 0;
 }
 
@@ -5057,16 +5284,12 @@ dialog {
     margin-left: 0;
   }
 
-  /* Quick start: the Start button under the line, full width. */
-  .quick-start {
+  /* The steps' rows: Change / Done under the text, full width. */
+  .picked-row {
     flex-wrap: wrap;
   }
 
-  .quick-start-text {
-    flex: 1 1 0;
-  }
-
-  .quick-start-btn {
+  .picked-row-btn {
     flex: 1 1 100%;
   }
 
@@ -5281,6 +5504,7 @@ dialog {
   }
 
   .editor-group > summary::after,
+  .settings-chevron,
   .btn,
   .chip,
   .segmented-option,

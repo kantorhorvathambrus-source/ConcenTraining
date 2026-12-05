@@ -43,12 +43,11 @@ I18N_TEXTS.hu = {
   // ---------- setup screen ----------
   "setup.tagline": "Válassz társat, állítsd be az időt, és fókuszálj.",
   "setup.howItWorks": "Így működik",
-  "setup.historyLink": "Előzmények →",
-  "quickStart.label": "Gyorsindítás",
-  "quickStart.change": "Módosítás ↓",
-  "quickStart.changeLabel": "Beállítások módosítása",
-  "quickStart.start": "Kezdés",
-  "quickStart.line": "{name}\u00a0· {mode}\u00a0· {minutes}\u00a0perc",
+  // The "Timer | Progress" tabs on the setup screen and the Progress page (history.html). label: what
+  // screen readers call the row.
+  "tabs.label": "Oldalak",
+  "tabs.timer": "Időzítő",
+  "tabs.progress": "Haladás",
 
   "how.title": "Így működik",
   "how.item1": "Válassz karaktert és időtartamot, aztán kezdj el fókuszálni.",
@@ -58,7 +57,7 @@ I18N_TEXTS.hu = {
     "Szükséged van egy kis szünetre? Koppints a Stop, majd a Szünet gombra. Az időzítő megvár, és a szünet nem számít bele a fókuszodba.",
   "how.item4": "Ha fókuszálás közben kilépsz az alkalmazásból, visszatéréskor megkérdezi, hogy elkalandoztál-e.",
   "how.item5": "Az előzményeid automatikusan mentődnek ezen az eszközön. Ha át szeretnéd vinni őket egy másik telefonra, használd ezt:",
-  "how.item5Link": "Exportálás az előzmények oldalon →",
+  "how.item5Link": "Exportálás a Haladás oldalon →",
 
   "tip.title": "Óvd meg az előzményeidet iPhone-on",
   "tip.text": "Ha 7 napig nem nyitod meg a ConcenTraining appot, a Safari törölheti az előzményeidet és a sorozatodat. A Főképernyőre tett appnál ez nem történik meg.",
@@ -69,20 +68,23 @@ I18N_TEXTS.hu = {
     "a Főképernyőn lévő alkalmazásnak saját, külön tárhelye van, így a mostani előzményeid nem kerülnek át maguktól. Előbb exportáld az előzményeidet, aztán importáld őket a Főképernyőn lévő alkalmazásban.",
   "tip.exportLink": "Ugrás az exportáláshoz →",
 
-  "setup.step1": "1. Válassz karaktert",
+  "setup.stepCharacter": "1. Karakter",
   "setup.pickFirst": "Előbb válassz karaktert.",
   "setup.yourCharacters": "Saját karaktereid",
-  "setup.step2": "2. Válassz módot",
   "setup.simpleText": "5 gombbal jelzed, mennyire kalandoztál el.",
   "setup.advancedText": "Rögzíted, mennyi ideig kalandoztál el, és a végén látod, hány százalékban fókuszáltál.",
-  "setup.step3": "3. Mennyi ideig szeretnél fókuszálni?",
+  "setup.stepDuration": "2. Mennyi ideig?",
   "setup.endSound": "Hangjelzés, amikor lejár az idő",
   "setup.testSound": "Hangpróba",
   "setup.soundHint": "A médiahangerőt használja. iPhone-on a néma mód elnémíthatja.",
   "setup.keepScreenOn": "Maradjon bekapcsolva a képernyő fókuszálás közben",
   "setup.leaveReminder": "Emlékeztess, ha kilépek az alkalmazásból",
   "setup.leaveReminderBlocked": "Az értesítések le vannak tiltva ennél az oldalnál. A böngésző webhelybeállításaiban engedélyezheted őket.",
-  "setup.focusSound": "Háttérzaj",
+  "setup.stepSound": "3. Háttérzaj",
+  "setup.optional": "(nem kötelező)",
+  "setup.focusSoundSub": "Zajok és természethangok, keverhetők",
+  // Change on the rows of steps 1 and 3; while open they say common.done.
+  "setup.change": "Módosítás",
   "setup.focusSoundNoise": "Zajok",
   "setup.focusSoundAmbient": "Hangulatok",
   "setup.focusSoundOff": "Ki",
@@ -114,6 +116,10 @@ I18N_TEXTS.hu = {
   "setup.preview": "Meghallgatás",
   "setup.previewStop": "Leállítás",
   "setup.start": "Kezdés",
+  // The Settings card under Start session: its title, then the two parts inside it.
+  "setup.settings": "Beállítások",
+  "setup.mode": "Mód",
+  "setup.duringSession": "Fókuszálás közben",
 
   "duration.chip": "{minutes} perc",
   "duration.customBefore": "Egyéni:",
@@ -143,7 +149,7 @@ I18N_TEXTS.hu = {
   "custom.nameTooLong": "A név legfeljebb {max} karakter lehet.",
   "custom.nameTaken": "Már van ilyen nevű karaktered.",
   "custom.saveFailed": "Nem sikerült menteni a karakteredet. A böngésződ nem engedi, hogy ez az oldal adatokat tároljon.",
-  "custom.copyInTheWay": "Nem sikerült menteni a karakteredet: egy korábbi, olvashatatlan karakteradat van útban. Az Előzmények oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán mentsd újra.",
+  "custom.copyInTheWay": "Nem sikerült menteni a karakteredet: egy korábbi, olvashatatlan karakteradat van útban. A Haladás oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán mentsd újra.",
   "custom.deletedElsewhere": "Ezt a karaktert egy másik lapon törölted, ezért nem menthető.",
   "custom.ghostName": "Saját karakter",
   "custom.timeLeft": "Módosításra hátra: {time}",
@@ -209,7 +215,7 @@ I18N_TEXTS.hu = {
   "restart.startNew": "Kezdés",
   "firstPart.title": "Az első részt nem sikerült menteni",
   "firstPart.text":
-    "A böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon. Ha nélküle kezded az új munkamenetet, nem marad meg.",
+    "A böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Próbáld újra, vagy töltsd le, és később importáld a Haladás oldalon. Ha nélküle kezded az új munkamenetet, nem marad meg.",
   "firstPart.download": "Az első rész letöltése",
   "unsaved.title": "Az előző munkameneted még nincs mentve",
   "unsaved.text": "Ha újat kezdesz, elvész. Menj vissza, és próbáld újra, vagy töltsd le.",
@@ -265,25 +271,25 @@ I18N_TEXTS.hu = {
   "summary.title.short": "Ez gyors volt",
   "summary.shortNote": "Az 1 percnél rövidebb munkamenetek nem kerülnek az előzményeidbe.",
   "summary.saveError":
-    "Ezt a munkamenetet nem sikerült menteni az előzményeidbe: a böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Még itt van: próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon.",
+    "Ezt a munkamenetet nem sikerült menteni az előzményeidbe: a böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják. Még itt van: próbáld újra, vagy töltsd le, és később importáld a Haladás oldalon.",
   "summary.retry": "Újrapróbálás",
   "summary.download": "Munkamenet letöltése",
   "summary.downloaded":
-    "Letöltve. Ha hozzá akarod adni az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
+    "Letöltve. Ha hozzá akarod adni az előzményeidhez, használd a Haladás oldalon az Importálás gombot.",
   "summary.retrySaved": "Elmentve az előzményeidbe.",
-  "save.copyInTheWay": "Nem sikerült menteni az előzményeidbe: egy korábbi, olvashatatlan mentett adat van útban. Semmi sem veszett el. Az Előzmények oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán gyere vissza ide, és koppints az Újrapróbálás gombra.",
-  "save.openHistory": "Az Előzmények oldal megnyitása új lapon",
+  "save.copyInTheWay": "Nem sikerült menteni az előzményeidbe: egy korábbi, olvashatatlan mentett adat van útban. Semmi sem veszett el. A Haladás oldalon töltsd le az olvashatatlan adatokat, és távolítsd el a régi másolatot, aztán gyere vissza ide, és koppints az Újrapróbálás gombra.",
+  "save.openHistory": "A Haladás oldal megnyitása új lapon",
   "summary.blocksSaveError": {
-    one: "Egy blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le, és később importáld az Előzmények oldalon.",
-    other: "{count} blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le őket, és később importáld az Előzmények oldalon.",
+    one: "Egy blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le, és később importáld a Haladás oldalon.",
+    other: "{count} blokk nincs mentve az előzményeidbe: a böngésződ nem engedte. Próbáld újra, vagy töltsd le őket, és később importáld a Haladás oldalon.",
   },
   "summary.downloadBlocks": {
     one: "Blokk letöltése",
     other: "Blokkok letöltése",
   },
   "summary.blocksDownloaded": {
-    one: "Letöltve. Ha hozzá akarod adni az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
-    other: "Letöltve. Ha hozzá akarod adni őket az előzményeidhez, használd az Előzmények oldalon az Importálás gombot.",
+    one: "Letöltve. Ha hozzá akarod adni az előzményeidhez, használd a Haladás oldalon az Importálás gombot.",
+    other: "Letöltve. Ha hozzá akarod adni őket az előzményeidhez, használd a Haladás oldalon az Importálás gombot.",
   },
   "summary.blocksSaved": {
     one: "Elmentve az előzményeidbe.",
@@ -297,7 +303,7 @@ I18N_TEXTS.hu = {
   "summary.categories": { one: "Leggyakoribb ok: {list}", other: "Leggyakoribb okok: {list}" },
   "summary.categoryCount": "{label} ({count})",
   "summary.again": "Még egy kör",
-  "summary.history": "Előzmények",
+  "summary.history": "Haladásod",
 
   "pauses.line": { one: "Egy szünet · {duration}", other: "{count} szünet · {duration}" },
 
@@ -322,7 +328,6 @@ I18N_TEXTS.hu = {
   "plan.removeRow": "{n}. sor törlése",
   "plan.lengthLabel": "{n}. sor hossza",
   "plan.breakLabel": "{n}. sor: szünet utána",
-  "plan.quickStart": "{name}\u00a0· {mode}\u00a0· Terv: {plan}",
   "plan.pillLabel": "{label}, {value}",
 
   "durationSheet.focusTitle": "Fókuszidő",
@@ -378,8 +383,8 @@ I18N_TEXTS.hu = {
   "summary.planSaveError": "Nem minden blokk került az előzményeidbe: a böngésződ nem engedte. Ezt teli tárhely vagy letiltott webhelyadatok okozhatják.",
 
   // ---------- history page ----------
-  "history.pageTitle": "Előzmények · ConcenTraining",
-  "history.title": "Előzmények",
+  "history.pageTitle": "Haladásod · ConcenTraining",
+  "history.title": "Haladásod",
   "history.subtitle": "Az ezen az eszközön mentett, befejezett munkamenetek.",
   "history.storageBefore":
     "Az előzményeid csak ebben a böngészőben vannak. Ha törlöd a webhelyadatokat, vagy privát módban használod az appot, elvesznek, másik eszközön pedig nem látszanak. Telefoncsere vagy adattörlés előtt használd lent az",
@@ -452,7 +457,6 @@ I18N_TEXTS.hu = {
     "A munkameneteid automatikusan mentődnek ezen az eszközön. Exportálj egy másolatot, mielőtt telefont cserélsz vagy törlöd a böngészőadataidat. Az exportálás az összes munkamenetedet, belső időjárás-jelölésedet és időkapszuládat egy .json fájlba menti. Az importálás hozzáadja egy ilyen fájlból azt, ami új: ami már megvan, az változatlan marad, és a munkameneteidből soha nem töröl (ami már nem fér el, az kimarad). Csak a legújabb {max} munkamenet marad meg: ha több lesz, minden új munkamenet a legrégebbit törli.",
   "history.export": "Exportálás",
   "history.import": "Importálás",
-  "history.backToTimer": "← Vissza az időzítőhöz",
 
   // ---------- time capsule ----------
   "capsule.title": "Időkapszula",
@@ -484,8 +488,9 @@ I18N_TEXTS.hu = {
   "capsule.deleteFailed": "Nem sikerült törölni az üzenetet: a böngésződ nem engedte a módosítást.",
   "capsule.deleted": "Üzenet törölve.",
   "capsule.summaryReady": "Egy időkapszulád kinyitható az Előzményekben.",
-  "capsule.badgeSetupLabel": { one: "Előzmények, {count} kinyitható üzenet", other: "Előzmények, {count} kinyitható üzenet" },
-  "capsule.badgeSummaryLabel": { one: "Előzmények, {count} kinyitható üzenet", other: "Előzmények, {count} kinyitható üzenet" },
+  // For screen readers, after "Progress" (and the streak) on the Progress tab: the amber circle's number.
+  "capsule.badgeTabLabel": { one: "{count} kinyitható üzenet", other: "{count} kinyitható üzenet" },
+  "capsule.badgeSummaryLabel": { one: "Haladásod, {count} kinyitható üzenet", other: "Haladásod, {count} kinyitható üzenet" },
   "dateSheet.prevMonth": "Előző hónap",
   "dateSheet.nextMonth": "Következő hónap",
   "dateSheet.close": "Bezárás",

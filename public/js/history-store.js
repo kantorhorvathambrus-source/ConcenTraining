@@ -255,6 +255,66 @@ function sessionHour(entry) {
   return timeZone ? date.getUTCHours() : date.getHours();
 }
 
+// ---------- days and streaks (the Progress page and the Timer page's Progress tab) ----------
+
+// Local midnight of the day `time` falls on.
+function startOfDay(time) {
+  const d = new Date(time);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+// Calendar-based (not "+ 24 hours"), so daylight saving changes can't skip a day.
+function addDays(date, days) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+function dayKey(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+// A day counts once it has at least one finished session (on the day it started, see sessionDay).
+// Days are compared by their date (dayKey), never by time. The one calculation of the streak: the
+// Progress page's cards and the Progress tab's pill (on both pages) both come from here.
+function calcStreaks(history, now) {
+  const days = new Map();
+  for (const entry of history) {
+    const day = sessionDay(entry);
+    days.set(dayKey(day), day);
+  }
+
+  // Current streak: count back from today. If nothing is finished today yet,
+  // yesterday's streak is still alive until the day is over.
+  let day = startOfDay(now);
+  if (!days.has(dayKey(day))) day = addDays(day, -1);
+  let current = 0;
+  while (days.has(dayKey(day))) {
+    current++;
+    day = addDays(day, -1);
+  }
+
+  // Longest streak: walk the days in order and count consecutive runs.
+  let longest = 0;
+  let run = 0;
+  let previous = null;
+  for (const key of [...days.keys()].sort()) {
+    run = previous && dayKey(addDays(previous, 1)) === key ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    previous = days.get(key);
+  }
+
+  return { current, longest };
+}
+
+// The pill on the "Progress" tab (index.html and history.html): the current streak ("3 days",
+// history.days), only while it is 1 or more. Does nothing on a page without the tabs.
+function renderStreakPill(current) {
+  const pill = document.getElementById("progressStreak");
+  if (!pill) return;
+  pill.textContent = current > 0 ? t("history.days", { count: current }) : "";
+  pill.hidden = current < 1;
+}
+
 // ---------- reading the saved history (careful loading, see js/saved-data.js) ----------
 
 // The usable-entry check: whether a saved history entry can be shown and counted. Every shape the app

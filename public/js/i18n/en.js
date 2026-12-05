@@ -53,13 +53,11 @@ I18N_TEXTS.en = {
   // ---------- setup screen ----------
   "setup.tagline": "Pick a buddy, set a timer, and get focused.",
   "setup.howItWorks": "How it works",
-  "setup.historyLink": "Your history →",
-  "quickStart.label": "Quick start",
-  "quickStart.change": "Change ↓",
-  "quickStart.changeLabel": "Change setup",
-  "quickStart.start": "Start",
-  // No-break spaces: a narrow screen wraps after a "·", never before it or inside "25 min".
-  "quickStart.line": "{name}\u00a0· {mode}\u00a0· {minutes}\u00a0min",
+  // The "Timer | Progress" tabs on the setup screen and the Progress page (history.html). label: what
+  // screen readers call the row.
+  "tabs.label": "Pages",
+  "tabs.timer": "Timer",
+  "tabs.progress": "Progress",
 
   "how.title": "How it works",
   "how.item1": "Pick a character and set the timer, then start focusing.",
@@ -69,7 +67,7 @@ I18N_TEXTS.en = {
     "Need to step away for a moment? Tap Stop, then Take a break. The timer waits for you, and the break doesn't count against your focus.",
   "how.item4": "If you leave the app during a session, it asks when you're back whether you were distracted.",
   "how.item5": "Your history is saved automatically on this device. To move it to another phone, use",
-  "how.item5Link": "Export on the history page →",
+  "how.item5Link": "Export on the Progress page →",
 
   "tip.title": "Keep your history safe on iPhone",
   "tip.text": "Safari may erase your history and streak if you don't open ConcenTraining for 7 days. Apps on your Home Screen keep them.",
@@ -80,20 +78,23 @@ I18N_TEXTS.en = {
     "the Home Screen app has its own separate storage, so your current history won't move over by itself. Export your history first, then Import it in the Home Screen app.",
   "tip.exportLink": "Go to Export →",
 
-  "setup.step1": "1. Choose your character",
+  "setup.stepCharacter": "1. Character",
   "setup.pickFirst": "Pick a character first.",
   "setup.yourCharacters": "Your characters",
-  "setup.step2": "2. Choose a mode",
   "setup.simpleText": "Tap one of 5 buttons to say how distracted you were.",
   "setup.advancedText": "Log how long you were distracted and see your focus % at the end.",
-  "setup.step3": "3. How long do you want to focus?",
+  "setup.stepDuration": "2. How long?",
   "setup.endSound": "Play a sound when time's up",
   "setup.testSound": "Test sound",
   "setup.soundHint": "Uses your media volume. On iPhone, silent mode can mute it.",
   "setup.keepScreenOn": "Keep the screen on during the session",
   "setup.leaveReminder": "Remind me if I leave the app",
   "setup.leaveReminderBlocked": "Notifications are blocked for this site. You can allow them in your browser's site settings.",
-  "setup.focusSound": "Focus sound",
+  "setup.stepSound": "3. Focus sound",
+  "setup.optional": "(optional)",
+  "setup.focusSoundSub": "Noise and nature sounds, mixable",
+  // Change on the rows of steps 1 and 3; while open they say common.done.
+  "setup.change": "Change",
   "setup.focusSoundNoise": "Noise",
   "setup.focusSoundAmbient": "Ambient",
   "setup.focusSoundOff": "Off",
@@ -125,6 +126,10 @@ I18N_TEXTS.en = {
   "setup.preview": "Preview",
   "setup.previewStop": "Stop",
   "setup.start": "Start session",
+  // The Settings card under Start session: its title, then the two parts inside it.
+  "setup.settings": "Settings",
+  "setup.mode": "Mode",
+  "setup.duringSession": "During the session",
 
   // The duration picker (setup screen and the Start over dialog).
   "duration.chip": "{minutes} min",
@@ -157,7 +162,7 @@ I18N_TEXTS.en = {
   "custom.nameTooLong": "Names can be up to {max} characters.",
   "custom.nameTaken": "You already have a character with this name.",
   "custom.saveFailed": "Couldn't save your character. Your browser isn't letting this site save data.",
-  "custom.copyInTheWay": "Couldn't save your character: older character data that couldn't be read is in the way. On the History page, download the unreadable data and remove the old copy, then save again.",
+  "custom.copyInTheWay": "Couldn't save your character: older character data that couldn't be read is in the way. On the Progress page, download the unreadable data and remove the old copy, then save again.",
   "custom.deletedElsewhere": "This character was deleted in another tab, so it can't be saved.",
   "custom.ghostName": "Custom character",
   "custom.timeLeft": "Time left to make changes: {time}",
@@ -227,7 +232,7 @@ I18N_TEXTS.en = {
   "restart.startNew": "Start new session",
   "firstPart.title": "Couldn't save the first part",
   "firstPart.text":
-    "Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the History page. If you start the new session without it, it isn't kept.",
+    "Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the Progress page. If you start the new session without it, it isn't kept.",
   "firstPart.download": "Download the first part",
   "unsaved.title": "Your last session isn't saved yet",
   "unsaved.text": "Starting a new session drops it. Go back to try again or download it.",
@@ -283,29 +288,29 @@ I18N_TEXTS.en = {
   "summary.title.short": "That was quick",
   "summary.shortNote": "Sessions shorter than 1 minute aren't saved to your history.",
   "summary.saveError":
-    "Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the History page.",
+    "Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the Progress page.",
   "summary.retry": "Try again",
   "summary.download": "Download this session",
-  "summary.downloaded": "Downloaded. To add it to your history, use Import history on the History page.",
+  "summary.downloaded": "Downloaded. To add it to your history, use Import history on the Progress page.",
   "summary.retrySaved": "Saved to your history.",
   // Every "Couldn't save" line (summary, a plan's break and summary, Start over's first part) when an
   // older copy of unreadable history is in the way (see "Saved data that can't be read" in the README),
   // with save.openHistory as a link.
-  "save.copyInTheWay": "Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the History page, download the unreadable data and remove the old copy, then come back here and tap Try again.",
-  "save.openHistory": "Open the History page in a new tab",
+  "save.copyInTheWay": "Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the Progress page, download the unreadable data and remove the old copy, then come back here and tap Try again.",
+  "save.openHistory": "Open the Progress page in a new tab",
   // A plan's blocks the browser couldn't save (break screen and the plan's summary). n: the block's
   // number, only in the one-block form.
   "summary.blocksSaveError": {
-    one: "Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the History page.",
-    other: "{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the History page.",
+    one: "Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the Progress page.",
+    other: "{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the Progress page.",
   },
   "summary.downloadBlocks": {
     one: "Download this block",
     other: "Download these blocks",
   },
   "summary.blocksDownloaded": {
-    one: "Downloaded. To add it to your history, use Import history on the History page.",
-    other: "Downloaded. To add them to your history, use Import history on the History page.",
+    one: "Downloaded. To add it to your history, use Import history on the Progress page.",
+    other: "Downloaded. To add them to your history, use Import history on the Progress page.",
   },
   "summary.blocksSaved": {
     one: "Saved to your history.",
@@ -319,7 +324,7 @@ I18N_TEXTS.en = {
   "summary.categories": { one: "Most common distraction: {list}", other: "Most common distractions: {list}" },
   "summary.categoryCount": "{label} ({count})",
   "summary.again": "Start another session",
-  "summary.history": "See your history",
+  "summary.history": "See your progress",
 
   // "Paused once · 2 min" (summary and history list).
   "pauses.line": { one: "Paused once · {duration}", other: "Paused {count} times · {duration}" },
@@ -347,7 +352,6 @@ I18N_TEXTS.en = {
   "plan.removeRow": "Remove row {n}",
   "plan.lengthLabel": "Length of row {n}",
   "plan.breakLabel": "Break after row {n}",
-  "plan.quickStart": "{name}\u00a0· {mode}\u00a0· Plan: {plan}",
   // The name of a row's length or break button for screen readers: "Length of row 1: 37 min".
   "plan.pillLabel": "{label}: {value}",
 
@@ -411,8 +415,8 @@ I18N_TEXTS.en = {
   "summary.planSaveError": "Couldn't save every block to your history: your browser didn't allow it. Full storage or blocked site data can cause this.",
 
   // ---------- history page ----------
-  "history.pageTitle": "Your History · ConcenTraining",
-  "history.title": "Your history",
+  "history.pageTitle": "Your Progress · ConcenTraining",
+  "history.title": "Your progress",
   "history.subtitle": "Finished sessions saved on this device.",
   "history.storageBefore":
     "Your history is stored only in this browser. Clearing site data or using private mode deletes it, and it doesn't show up on other devices. Use",
@@ -485,7 +489,6 @@ I18N_TEXTS.en = {
     "Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.",
   "history.export": "Export history",
   "history.import": "Import history",
-  "history.backToTimer": "← Back to the timer",
 
   // ---------- time capsule (history page; js/capsules.js) ----------
   "capsule.title": "Time capsule",
@@ -517,8 +520,9 @@ I18N_TEXTS.en = {
   "capsule.deleteFailed": "Couldn't delete the message: your browser didn't allow the change.",
   "capsule.deleted": "Message deleted.",
   "capsule.summaryReady": "A time capsule is ready to open in your history.",
-  "capsule.badgeSetupLabel": { one: "Your history, {count} message ready to open", other: "Your history, {count} messages ready to open" },
-  "capsule.badgeSummaryLabel": { one: "See your history, {count} message ready to open", other: "See your history, {count} messages ready to open" },
+  // For screen readers, after "Progress" (and the streak) on the Progress tab: the amber circle's number.
+  "capsule.badgeTabLabel": { one: "{count} message ready to open", other: "{count} messages ready to open" },
+  "capsule.badgeSummaryLabel": { one: "See your progress, {count} message ready to open", other: "See your progress, {count} messages ready to open" },
   "dateSheet.prevMonth": "Previous month",
   "dateSheet.nextMonth": "Next month",
   "dateSheet.close": "Close",

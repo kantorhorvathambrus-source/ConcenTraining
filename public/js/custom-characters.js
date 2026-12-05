@@ -165,7 +165,7 @@ function cleanCustomCharacter(raw) {
   };
 }
 
-// Parsed once per stored text: index.html asks often (every Quick start update).
+// Parsed once per stored text: index.html asks often (the picked row, the cards, every Start).
 const customCache = { raw: undefined, list: [] };
 
 function readCustomRaw() {

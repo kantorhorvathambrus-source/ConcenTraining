@@ -49,25 +49,27 @@ How to read it:
 | `language.report` | `Report a translation issue` | `Laporkan masalah terjemahan` |
 | `darkMode.label` | `Dark mode` | `Mode gelap` |
 
+## Page tabs (Timer | Progress, at the top of the setup screen and the Progress page)
+
+| Key | English | Bahasa Indonesia |
+|---|---|---|
+| `tabs.label` | `Pages` | `Halaman` |
+| `tabs.timer` | `Timer` | `Timer` |
+| `tabs.progress` | `Progress` | `Kemajuan` |
+
 ## Setup screen
 
 | Key | English | Bahasa Indonesia |
 |---|---|---|
 | `setup.tagline` | `Pick a buddy, set a timer, and get focused.` | `Pilih teman, pasang timer, lalu mulai fokus.` |
 | `setup.howItWorks` | `How it works` | `Cara kerjanya` |
-| `setup.historyLink` | `Your history →` | `Riwayatmu →` |
-| `quickStart.label` | `Quick start` | `Mulai cepat` |
-| `quickStart.change` | `Change ↓` | `Ubah ↓` |
-| `quickStart.changeLabel` | `Change setup` | `Ubah pengaturan` |
-| `quickStart.start` | `Start` | `Mulai` |
-| `quickStart.line` | `{name}~· {mode}~· {minutes}~min` | `{name}~· {mode}~· {minutes}~menit` |
 | `how.title` | `How it works` | `Cara kerjanya` |
 | `how.item1` | `Pick a character and set the timer, then start focusing.` | `Pilih karakter dan durasi timer, lalu mulai fokus.` |
 | `how.item2` | `When you notice your mind has wandered, tap how much (Simple) or how long (Advanced). Your character reacts with a pose, never with words. Noticing and coming back is the skill you're training.` | `Saat kamu sadar pikiranmu melayang, ketuk seberapa banyak (Sederhana) atau berapa lama (Rinci). Karaktermu bereaksi lewat pose, tidak pernah lewat kata-kata. Menyadari lalu kembali: itulah kemampuan yang sedang kamu latih.` |
 | `how.item3` | `Need to step away for a moment? Tap Stop, then Take a break. The timer waits for you, and the break doesn't count against your focus.` | `Perlu menjauh sebentar? Ketuk Berhenti, lalu Istirahat sebentar. Timer akan menunggumu, dan waktu istirahat tidak mengurangi fokusmu.` |
 | `how.item4` | `If you leave the app during a session, it asks when you're back whether you were distracted.` | `Kalau kamu keluar dari aplikasi selama sesi, saat kamu kembali aplikasi akan bertanya apakah tadi kamu terdistraksi.` |
 | `how.item5` | `Your history is saved automatically on this device. To move it to another phone, use` | `Riwayatmu tersimpan otomatis di perangkat ini. Untuk memindahkannya ke HP lain, gunakan` |
-| `how.item5Link` | `Export on the history page →` | `Ekspor di halaman riwayat →` |
+| `how.item5Link` | `Export on the Progress page →` | `Ekspor di halaman Kemajuan →` |
 | `tip.title` | `Keep your history safe on iPhone` | `Jaga riwayatmu tetap aman di iPhone` |
 | `tip.text` | `Safari may erase your history and streak if you don't open ConcenTraining for 7 days. Apps on your Home Screen keep them.` | `Safari bisa menghapus riwayat dan hari beruntunmu kalau kamu tidak membuka ConcenTraining selama 7 hari. Aplikasi di Layar Utama tetap menyimpannya.` |
 | `tip.howLabel` | `How:` | `Caranya:` |
@@ -75,20 +77,22 @@ How to read it:
 | `tip.importantLabel` | `Important:` | `Penting:` |
 | `tip.important` | `the Home Screen app has its own separate storage, so your current history won't move over by itself. Export your history first, then Import it in the Home Screen app.` | `aplikasi di Layar Utama punya penyimpanan sendiri yang terpisah, jadi riwayatmu yang sekarang tidak akan pindah dengan sendirinya. Ekspor riwayatmu dulu, lalu impor di aplikasi Layar Utama.` |
 | `tip.exportLink` | `Go to Export →` | `Buka Ekspor →` |
-| `setup.step1` | `1. Choose your character` | `1. Pilih karaktermu` |
+| `setup.stepCharacter` | `1. Character` | `1. Karakter` |
 | `setup.pickFirst` | `Pick a character first.` | `Pilih karakter dulu.` |
 | `setup.yourCharacters` | `Your characters` | `Karaktermu` |
-| `setup.step2` | `2. Choose a mode` | `2. Pilih mode` |
 | `setup.simpleText` | `Tap one of 5 buttons to say how distracted you were.` | `Tunjukkan seberapa terdistraksi kamu lewat 5 tombol.` |
 | `setup.advancedText` | `Log how long you were distracted and see your focus % at the end.` | `Catat berapa lama kamu terdistraksi dan lihat persentase fokusmu di akhir.` |
-| `setup.step3` | `3. How long do you want to focus?` | `3. Berapa lama kamu mau fokus?` |
+| `setup.stepDuration` | `2. How long?` | `2. Berapa lama?` |
 | `setup.endSound` | `Play a sound when time's up` | `Bunyikan suara saat waktu habis` |
 | `setup.testSound` | `Test sound` | `Tes suara` |
 | `setup.soundHint` | `Uses your media volume. On iPhone, silent mode can mute it.` | `Memakai volume media. Di iPhone, mode senyap bisa membuatnya tidak terdengar.` |
 | `setup.keepScreenOn` | `Keep the screen on during the session` | `Biarkan layar tetap menyala selama sesi` |
 | `setup.leaveReminder` | `Remind me if I leave the app` | `Ingatkan aku kalau aku keluar dari aplikasi` |
 | `setup.leaveReminderBlocked` | `Notifications are blocked for this site. You can allow them in your browser's site settings.` | `Notifikasi diblokir untuk situs ini. Kamu bisa mengizinkannya di pengaturan situs browser-mu.` |
-| `setup.focusSound` | `Focus sound` | `Suara latar` |
+| `setup.stepSound` | `3. Focus sound` | `3. Suara latar` |
+| `setup.optional` | `(optional)` | `(opsional)` |
+| `setup.focusSoundSub` | `Noise and nature sounds, mixable` | `Bising dan suara alam, bisa dicampur` |
+| `setup.change` | `Change` | `Ubah` |
 | `setup.focusSoundNoise` | `Noise` | `Bising` |
 | `setup.focusSoundAmbient` | `Ambient` | `Suasana` |
 | `setup.focusSoundOff` | `Off` | `Mati` |
@@ -120,6 +124,9 @@ How to read it:
 | `setup.preview` | `Preview` | `Dengarkan` |
 | `setup.previewStop` | `Stop` | `Hentikan` |
 | `setup.start` | `Start session` | `Mulai sesi` |
+| `setup.settings` | `Settings` | `Pengaturan` |
+| `setup.mode` | `Mode` | `Mode` |
+| `setup.duringSession` | `During the session` | `Selama sesi` |
 | `duration.chip` | `{minutes} min` | `{minutes} mnt` |
 | `duration.customBefore` | `Custom:` | `Atur sendiri:` |
 | `duration.customAfter` | `min` | `menit` |
@@ -156,7 +163,6 @@ How to read it:
 | `plan.removeRow` | `Remove row {n}` | `Hapus baris {n}` |
 | `plan.lengthLabel` | `Length of row {n}` | `Durasi baris {n}` |
 | `plan.breakLabel` | `Break after row {n}` | `Istirahat setelah baris {n}` |
-| `plan.quickStart` | `{name}~· {mode}~· Plan: {plan}` | `{name} · {mode} · Rencana: {plan}` |
 | `plan.pillLabel` | `{label}: {value}` | `{label}: {value}` |
 | `durationSheet.focusTitle` | `Focus length` | `Durasi fokus` |
 | `durationSheet.breakTitle` | `Break length` | `Durasi istirahat` |
@@ -430,7 +436,7 @@ How to read it:
 | `restart.save` | `Save the first {duration} to your history` | `Simpan {duration} yang sudah berjalan ke riwayat` |
 | `restart.startNew` | `Start new session` | `Mulai sesi baru` |
 | `firstPart.title` | `Couldn't save the first part` | `Bagian pertama tidak bisa disimpan` |
-| `firstPart.text` | `Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the History page. If you start the new session without it, it isn't kept.` | `Browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Coba lagi, atau unduh untuk diimpor nanti di halaman Riwayat. Kalau kamu memulai sesi baru tanpanya, bagian ini tidak disimpan.` |
+| `firstPart.text` | `Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the Progress page. If you start the new session without it, it isn't kept.` | `Browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Coba lagi, atau unduh untuk diimpor nanti di halaman Kemajuan. Kalau kamu memulai sesi baru tanpanya, bagian ini tidak disimpan.` |
 | `firstPart.download` | `Download the first part` | `Unduh bagian pertama` |
 | `unsaved.title` | `Your last session isn't saved yet` | `Sesi terakhirmu belum disimpan` |
 | `unsaved.text` | `Starting a new session drops it. Go back to try again or download it.` | `Kalau kamu memulai sesi baru, sesi itu hilang. Kembali untuk mencoba lagi atau mengunduhnya.` |
@@ -486,16 +492,16 @@ How to read it:
 | `summary.title.early` | `Ended early` | `Selesai lebih awal` |
 | `summary.title.short` | `That was quick` | `Singkat sekali` |
 | `summary.shortNote` | `Sessions shorter than 1 minute aren't saved to your history.` | `Sesi yang kurang dari 1 menit tidak disimpan ke riwayatmu.` |
-| `summary.saveError` | `Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the History page.` | `Sesi ini tidak bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Sesinya masih ada di sini: coba lagi, atau unduh lalu impor nanti di halaman Riwayat.` |
+| `summary.saveError` | `Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the Progress page.` | `Sesi ini tidak bisa disimpan ke riwayatmu: browser-mu tidak mengizinkannya. Ini bisa terjadi karena penyimpanan penuh atau data situs diblokir. Sesinya masih ada di sini: coba lagi, atau unduh lalu impor nanti di halaman Kemajuan.` |
 | `summary.retry` | `Try again` | `Coba lagi` |
 | `summary.download` | `Download this session` | `Unduh sesi ini` |
-| `summary.downloaded` | `Downloaded. To add it to your history, use Import history on the History page.` | `Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Riwayat.` |
+| `summary.downloaded` | `Downloaded. To add it to your history, use Import history on the Progress page.` | `Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Kemajuan.` |
 | `summary.retrySaved` | `Saved to your history.` | `Tersimpan di riwayatmu.` |
-| `save.copyInTheWay` | `Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the History page, download the unreadable data and remove the old copy, then come back here and tap Try again.` | `Tidak bisa menyimpan ke riwayatmu: ada data tersimpan lama yang tidak bisa dibaca dan menghalangi. Tidak ada yang hilang. Di halaman Riwayat, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian kembali ke sini dan ketuk Coba lagi.` |
-| `save.openHistory` | `Open the History page in a new tab` | `Buka halaman Riwayat di tab baru` |
-| `summary.blocksSaveError` | one: `Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the History page.`<br>other: `{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the History page.` | other: `{count} blok belum tersimpan di riwayatmu: browser-mu tidak mengizinkannya. Coba lagi, atau unduh lalu impor nanti di halaman Riwayat.` |
+| `save.copyInTheWay` | `Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the Progress page, download the unreadable data and remove the old copy, then come back here and tap Try again.` | `Tidak bisa menyimpan ke riwayatmu: ada data tersimpan lama yang tidak bisa dibaca dan menghalangi. Tidak ada yang hilang. Di halaman Kemajuan, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian kembali ke sini dan ketuk Coba lagi.` |
+| `save.openHistory` | `Open the Progress page in a new tab` | `Buka halaman Kemajuan di tab baru` |
+| `summary.blocksSaveError` | one: `Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the Progress page.`<br>other: `{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the Progress page.` | other: `{count} blok belum tersimpan di riwayatmu: browser-mu tidak mengizinkannya. Coba lagi, atau unduh lalu impor nanti di halaman Kemajuan.` |
 | `summary.downloadBlocks` | one: `Download this block`<br>other: `Download these blocks` | other: `Unduh blok yang belum tersimpan` |
-| `summary.blocksDownloaded` | one: `Downloaded. To add it to your history, use Import history on the History page.`<br>other: `Downloaded. To add them to your history, use Import history on the History page.` | other: `Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Riwayat.` |
+| `summary.blocksDownloaded` | one: `Downloaded. To add it to your history, use Import history on the Progress page.`<br>other: `Downloaded. To add them to your history, use Import history on the Progress page.` | other: `Sudah diunduh. Untuk menambahkannya ke riwayatmu, pakai Impor riwayat di halaman Kemajuan.` |
 | `summary.blocksSaved` | one: `Saved to your history.`<br>other: `Saved to your history.` | other: `Tersimpan di riwayatmu.` |
 | `summary.percent` | `{percent}% focused` | `{percent}% fokus` |
 | `summary.logged` | one: `with {count} distraction logged.`<br>other: `with {count} distractions logged.` | other: `dengan {count} distraksi tercatat.` |
@@ -505,7 +511,7 @@ How to read it:
 | `summary.categories` | one: `Most common distraction: {list}`<br>other: `Most common distractions: {list}` | other: `Distraksi paling sering: {list}` |
 | `summary.categoryCount` | `{label} ({count})` | `{label} ({count})` |
 | `summary.again` | `Start another session` | `Mulai sesi lagi` |
-| `summary.history` | `See your history` | `Lihat riwayatmu` |
+| `summary.history` | `See your progress` | `Lihat kemajuanmu` |
 | `pauses.line` | one: `Paused once · {duration}`<br>other: `Paused {count} times · {duration}` | other: `Dijeda {count} kali · {duration}` |
 | `summary.blocks` | one: `{count} block`<br>other: `{count} blocks` | other: `{count} blok` |
 | `summary.blocksOf` | `{done} of {total} blocks` | `{done} dari {total} blok` |
@@ -534,13 +540,13 @@ How to read it:
 | `summary.simple.early.3` | `You called it early. Next time, pick a length that fits the task.` | `Kamu menyudahinya lebih awal. Lain kali, pilih durasi yang sesuai dengan tugasnya.` |
 | `summary.simple.early.4` | `Shorter than planned. What matters is what you got done.` | `Lebih singkat dari rencana. Yang penting adalah apa yang sudah kamu selesaikan.` |
 
-## History page
+## Progress page (history.html)
 
 | Key | English | Bahasa Indonesia |
 |---|---|---|
 | `storage.historyNote` | `Your browser isn't letting this site save data, so no sessions can be stored here. You can allow it in your browser's site settings.` | `Browser-mu tidak mengizinkan situs ini menyimpan data, jadi tidak ada sesi yang bisa disimpan di sini. Kamu bisa mengizinkannya di pengaturan situs browser-mu.` |
-| `history.pageTitle` | `Your History · ConcenTraining` | `Riwayatmu · ConcenTraining` |
-| `history.title` | `Your history` | `Riwayatmu` |
+| `history.pageTitle` | `Your Progress · ConcenTraining` | `Kemajuanmu · ConcenTraining` |
+| `history.title` | `Your progress` | `Kemajuanmu` |
 | `history.subtitle` | `Finished sessions saved on this device.` | `Sesi yang sudah selesai dan tersimpan di perangkat ini.` |
 | `history.storageBefore` | `Your history is stored only in this browser. Clearing site data or using private mode deletes it, and it doesn't show up on other devices. Use` | `Riwayatmu hanya tersimpan di browser ini. Menghapus data situs atau memakai mode privat akan menghapusnya, dan riwayat ini tidak muncul di perangkat lain. Gunakan` |
 | `history.storageExport` | `Export history` | `Ekspor riwayat` |
@@ -601,7 +607,6 @@ How to read it:
 | `history.backupText` | `Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.` | `Sesimu tersimpan otomatis di perangkat ini. Ekspor salinannya sebelum kamu ganti HP atau menghapus data browser. Ekspor menyimpan semua sesi, tanda cuaca batin, dan kapsul waktumu sebagai file .json. Impor menambahkan yang baru dari file seperti itu: yang sudah kamu punya tetap seperti semula, dan sesimu tidak akan pernah dihapus (sesi yang tidak muat tidak dimasukkan). Hanya {max} sesi terbaru yang disimpan: kalau lebih dari itu, setiap sesi baru akan menghapus sesi tertua.` |
 | `history.export` | `Export history` | `Ekspor riwayat` |
 | `history.import` | `Import history` | `Impor riwayat` |
-| `history.backToTimer` | `← Back to the timer` | `← Kembali ke timer` |
 | `savedData.unreadable` | `Some saved data couldn't be read. It's kept on this device as it was, so nothing is lost.` | `Sebagian data tersimpan tidak bisa dibaca. Data itu tetap disimpan di perangkat ini apa adanya, jadi tidak ada yang hilang.` |
 | `savedData.damagedSessions` | one: `{count} saved session couldn't be read, so it isn't shown or counted. It stays saved on this device.`<br>other: `{count} saved sessions couldn't be read, so they aren't shown or counted. They stay saved on this device.` | other: `{count} sesi tersimpan tidak bisa dibaca, jadi tidak ditampilkan atau dihitung. Sesi itu tetap tersimpan di perangkat ini.` |
 | `savedData.damagedOther` | `Some saved characters, time capsules or inner weather marks couldn't be read. They stay saved on this device.` | `Sebagian karakter, kapsul waktu, atau tanda cuaca batin yang tersimpan tidak bisa dibaca. Semuanya tetap tersimpan di perangkat ini.` |
@@ -614,7 +619,7 @@ How to read it:
 | `savedData.removeFailed` | `Couldn't remove it: your browser didn't allow it.` | `Tidak bisa dihapus: browser-mu tidak mengizinkannya.` |
 | `savedData.downloaded` | `Downloaded. The file holds the data exactly as it was saved.` | `Sudah diunduh. File ini berisi data persis seperti saat disimpan.` |
 
-## Time capsule (history page, its date and time sheets, its line on the summary and the ready badge)
+## Time capsule (Progress page, its date and time sheets, its line on the summary and the ready badge)
 
 | Key | English | Bahasa Indonesia |
 |---|---|---|
@@ -647,8 +652,8 @@ How to read it:
 | `capsule.deleteFailed` | `Couldn't delete the message: your browser didn't allow the change.` | `Pesan tidak bisa dihapus: browser-mu tidak mengizinkan perubahan ini.` |
 | `capsule.deleted` | `Message deleted.` | `Pesan dihapus.` |
 | `capsule.summaryReady` | `A time capsule is ready to open in your history.` | `Ada kapsul waktu yang siap dibuka di riwayatmu.` |
-| `capsule.badgeSetupLabel` | one: `Your history, {count} message ready to open`<br>other: `Your history, {count} messages ready to open` | other: `Riwayatmu, {count} pesan siap dibuka` |
-| `capsule.badgeSummaryLabel` | one: `See your history, {count} message ready to open`<br>other: `See your history, {count} messages ready to open` | other: `Lihat riwayatmu, {count} pesan siap dibuka` |
+| `capsule.badgeTabLabel` | one: `{count} message ready to open`<br>other: `{count} messages ready to open` | other: `{count} pesan siap dibuka` |
+| `capsule.badgeSummaryLabel` | one: `See your progress, {count} message ready to open`<br>other: `See your progress, {count} messages ready to open` | other: `Lihat kemajuanmu, {count} pesan siap dibuka` |
 | `dateSheet.prevMonth` | `Previous month` | `Bulan sebelumnya` |
 | `dateSheet.nextMonth` | `Next month` | `Bulan berikutnya` |
 | `dateSheet.close` | `Close` | `Tutup` |
@@ -676,7 +681,7 @@ How to read it:
 | `dateSheet.later` | `15 minutes later` | `15 menit lebih lambat` |
 | `dateSheet.hint` | `At least 15 minutes from now, up to 2 years ahead.` | `Minimal 15 menit dari sekarang, paling lama 2 tahun ke depan.` |
 
-## Inner weather (the summary's question, the setup checkbox and the history page's 7-day strip)
+## Inner weather (the summary's question, the setup checkbox and the Progress page's 7-day strip)
 
 | Key | English | Bahasa Indonesia |
 |---|---|---|
@@ -704,7 +709,7 @@ How to read it:
 | `mood.dayLabel` | `{day}, {mood}` | `{day}, {mood}` |
 | `mood.stripLabel` | `Last 7 days` | `7 hari terakhir` |
 
-## When it goes easiest (the ease map on the history page, from Inner weather marks)
+## When it goes easiest (the ease map on the Progress page, from Inner weather marks)
 
 | Key | English | Bahasa Indonesia |
 |---|---|---|
@@ -796,7 +801,7 @@ How to read it:
 | `custom.nameTooLong` | `Names can be up to {max} characters.` | `Panjang nama maksimal {max} karakter.` |
 | `custom.nameTaken` | `You already have a character with this name.` | `Kamu sudah punya karakter dengan nama ini.` |
 | `custom.saveFailed` | `Couldn't save your character. Your browser isn't letting this site save data.` | `Karaktermu tidak bisa disimpan. Browser-mu tidak mengizinkan situs ini menyimpan data.` |
-| `custom.copyInTheWay` | `Couldn't save your character: older character data that couldn't be read is in the way. On the History page, download the unreadable data and remove the old copy, then save again.` | `Karaktermu tidak bisa disimpan: ada data karakter lama yang tidak bisa dibaca dan menghalangi. Di halaman Riwayat, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian simpan lagi.` |
+| `custom.copyInTheWay` | `Couldn't save your character: older character data that couldn't be read is in the way. On the Progress page, download the unreadable data and remove the old copy, then save again.` | `Karaktermu tidak bisa disimpan: ada data karakter lama yang tidak bisa dibaca dan menghalangi. Di halaman Kemajuan, unduh data yang tidak terbaca lalu hapus salinan lamanya, kemudian simpan lagi.` |
 | `custom.deletedElsewhere` | `This character was deleted in another tab, so it can't be saved.` | `Karakter ini sudah dihapus di tab lain, jadi tidak bisa disimpan.` |
 | `avatar.pageTitle` | `Your Character · ConcenTraining` | `Karaktermu · ConcenTraining` |
 | `avatar.pageTitleEdit` | `Edit Your Character · ConcenTraining` | `Ubah Karaktermu · ConcenTraining` |

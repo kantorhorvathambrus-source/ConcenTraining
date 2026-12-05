@@ -49,12 +49,11 @@ I18N_TEXTS.de = {
   // ---------- setup screen ----------
   "setup.tagline": "Such dir jemanden aus, stell den Timer und konzentrier dich.",
   "setup.howItWorks": "So funktioniert’s",
-  "setup.historyLink": "Dein Verlauf →",
-  "quickStart.label": "Schnellstart",
-  "quickStart.change": "Ändern ↓",
-  "quickStart.changeLabel": "Einstellungen ändern",
-  "quickStart.start": "Starten",
-  "quickStart.line": "{name}\u00a0· {mode}\u00a0· {minutes}\u00a0Min.",
+  // The "Timer | Progress" tabs on the setup screen and the Progress page (history.html). label: what
+  // screen readers call the row.
+  "tabs.label": "Seiten",
+  "tabs.timer": "Timer",
+  "tabs.progress": "Fortschritt",
 
   "how.title": "So funktioniert’s",
   "how.item1": "Wähle eine Figur und eine Dauer, dann leg los.",
@@ -64,7 +63,7 @@ I18N_TEXTS.de = {
     "Musst du kurz weg? Tippe auf „Stopp“ und dann auf „Pause machen“. Der Timer wartet auf dich, und die Pause zählt nicht gegen deinen Fokus.",
   "how.item4": "Wenn du die App während einer Runde verlässt, fragt sie dich nach deiner Rückkehr, ob du abgelenkt warst.",
   "how.item5": "Dein Verlauf wird automatisch auf diesem Gerät gespeichert. So nimmst du ihn auf ein anderes Handy mit:",
-  "how.item5Link": "Auf der Verlaufsseite exportieren →",
+  "how.item5Link": "Auf der Fortschrittsseite exportieren →",
 
   "tip.title": "So bleibt dein Verlauf auf dem iPhone erhalten",
   "tip.text": "Safari kann deinen Verlauf und deine Serie löschen, wenn du ConcenTraining 7 Tage lang nicht öffnest. Bei Apps auf dem Home-Bildschirm bleibt beides erhalten.",
@@ -75,20 +74,23 @@ I18N_TEXTS.de = {
     "Die App auf dem Home-Bildschirm hat ihren eigenen, getrennten Speicher. Dein bisheriger Verlauf wandert also nicht von selbst mit. Exportiere deinen Verlauf zuerst und importiere ihn dann in der App auf dem Home-Bildschirm.",
   "tip.exportLink": "Zum Export →",
 
-  "setup.step1": "1. Wähle deine Figur",
+  "setup.stepCharacter": "1. Figur",
   "setup.pickFirst": "Wähle zuerst eine Figur.",
   "setup.yourCharacters": "Deine Figuren",
-  "setup.step2": "2. Wähle einen Modus",
   "setup.simpleText": "Gib mit 5 Tasten an, wie stark du abgelenkt warst.",
   "setup.advancedText": "Erfasse, wie lange du abgelenkt warst, und sieh am Ende deinen Fokus in Prozent.",
-  "setup.step3": "3. Wie lange willst du dich konzentrieren?",
+  "setup.stepDuration": "2. Wie lange?",
   "setup.endSound": "Ton abspielen, wenn die Zeit um ist",
   "setup.testSound": "Ton testen",
   "setup.soundHint": "Der Ton nutzt die Medienlautstärke. Auf dem iPhone kann der Stummmodus ihn stummschalten.",
   "setup.keepScreenOn": "Bildschirm während der Runde anlassen",
   "setup.leaveReminder": "Erinnere mich, wenn ich die App verlasse",
   "setup.leaveReminderBlocked": "Benachrichtigungen sind für diese Website blockiert. Du kannst sie in den Website-Einstellungen deines Browsers erlauben.",
-  "setup.focusSound": "Hintergrund\u00adrauschen",
+  "setup.stepSound": "3. Hintergrund\u00adrauschen",
+  "setup.optional": "(optional)",
+  "setup.focusSoundSub": "Rauschen und Naturklänge, kombinierbar",
+  // Change on the rows of steps 1 and 3; while open they say common.done.
+  "setup.change": "Ändern",
   "setup.focusSoundNoise": "Rauschen",
   "setup.focusSoundAmbient": "Klänge",
   "setup.focusSoundOff": "Aus",
@@ -120,6 +122,10 @@ I18N_TEXTS.de = {
   "setup.preview": "Anhören",
   "setup.previewStop": "Stopp",
   "setup.start": "Runde starten",
+  // The Settings card under Start session: its title, then the two parts inside it.
+  "setup.settings": "Einstellungen",
+  "setup.mode": "Modus",
+  "setup.duringSession": "Während der Runde",
 
   "duration.chip": "{minutes}\u00a0Min.",
   "duration.customBefore": "Eigene Dauer:",
@@ -149,7 +155,7 @@ I18N_TEXTS.de = {
   "custom.nameTooLong": "Namen dürfen höchstens {max} Zeichen lang sein.",
   "custom.nameTaken": "Du hast schon eine Figur mit diesem Namen.",
   "custom.saveFailed": "Deine Figur konnte nicht gespeichert werden. Dein Browser erlaubt dieser Website nicht, Daten zu speichern.",
-  "custom.copyInTheWay": "Deine Figur konnte nicht gespeichert werden: Ältere Figurendaten, die nicht gelesen werden konnten, sind im Weg. Lade auf der Verlaufsseite die unlesbaren Daten herunter und entferne die alte Kopie. Speichere danach noch einmal.",
+  "custom.copyInTheWay": "Deine Figur konnte nicht gespeichert werden: Ältere Figurendaten, die nicht gelesen werden konnten, sind im Weg. Lade auf der Fortschrittsseite die unlesbaren Daten herunter und entferne die alte Kopie. Speichere danach noch einmal.",
   "custom.deletedElsewhere": "Diese Figur wurde in einem anderen Tab gelöscht und kann deshalb nicht gespeichert werden.",
   "custom.ghostName": "Eigene Figur",
   "custom.timeLeft": "Noch änderbar: {time}",
@@ -215,7 +221,7 @@ I18N_TEXTS.de = {
   "restart.startNew": "Neue Runde starten",
   "firstPart.title": "Der erste Teil konnte nicht gespeichert werden",
   "firstPart.text":
-    "Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen. Versuch es noch einmal oder lade ihn herunter, um ihn später auf der Verlaufsseite zu importieren. Wenn du die neue Runde ohne ihn startest, wird er nicht behalten.",
+    "Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen. Versuch es noch einmal oder lade ihn herunter, um ihn später auf der Fortschrittsseite zu importieren. Wenn du die neue Runde ohne ihn startest, wird er nicht behalten.",
   "firstPart.download": "Ersten Teil herunterladen",
   "unsaved.title": "Deine letzte Runde ist noch nicht gespeichert",
   "unsaved.text":
@@ -272,25 +278,25 @@ I18N_TEXTS.de = {
   "summary.title.short": "Das ging schnell",
   "summary.shortNote": "Runden unter 1\u00a0Minute werden nicht in deinem Verlauf gespeichert.",
   "summary.saveError":
-    "Diese Runde konnte nicht in deinem Verlauf gespeichert werden: Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen. Sie ist noch da: Versuch es noch einmal oder lade sie herunter und importiere sie später auf der Verlaufsseite.",
+    "Diese Runde konnte nicht in deinem Verlauf gespeichert werden: Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen. Sie ist noch da: Versuch es noch einmal oder lade sie herunter und importiere sie später auf der Fortschrittsseite.",
   "summary.retry": "Noch einmal versuchen",
   "summary.download": "Diese Runde herunterladen",
   "summary.downloaded":
-    "Heruntergeladen. Um sie deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
+    "Heruntergeladen. Um sie deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Fortschrittsseite.",
   "summary.retrySaved": "In deinem Verlauf gespeichert.",
-  "save.copyInTheWay": "Konnte nicht in deinem Verlauf gespeichert werden: Ältere gespeicherte Daten, die nicht gelesen werden konnten, sind im Weg. Es ist nichts verloren. Lade auf der Verlaufsseite die unlesbaren Daten herunter und entferne die alte Kopie. Komm dann hierher zurück und tippe auf „Noch einmal versuchen“.",
-  "save.openHistory": "Verlaufsseite in einem neuen Tab öffnen",
+  "save.copyInTheWay": "Konnte nicht in deinem Verlauf gespeichert werden: Ältere gespeicherte Daten, die nicht gelesen werden konnten, sind im Weg. Es ist nichts verloren. Lade auf der Fortschrittsseite die unlesbaren Daten herunter und entferne die alte Kopie. Komm dann hierher zurück und tippe auf „Noch einmal versuchen“.",
+  "save.openHistory": "Fortschrittsseite in einem neuen Tab öffnen",
   "summary.blocksSaveError": {
-    one: "Block {n} ist nicht in deinem Verlauf gespeichert: Dein Browser hat es nicht erlaubt. Versuch es noch einmal oder lade ihn herunter, um ihn später auf der Verlaufsseite zu importieren.",
-    other: "{count} Blöcke sind nicht in deinem Verlauf gespeichert: Dein Browser hat es nicht erlaubt. Versuch es noch einmal oder lade sie herunter, um sie später auf der Verlaufsseite zu importieren.",
+    one: "Block {n} ist nicht in deinem Verlauf gespeichert: Dein Browser hat es nicht erlaubt. Versuch es noch einmal oder lade ihn herunter, um ihn später auf der Fortschrittsseite zu importieren.",
+    other: "{count} Blöcke sind nicht in deinem Verlauf gespeichert: Dein Browser hat es nicht erlaubt. Versuch es noch einmal oder lade sie herunter, um sie später auf der Fortschrittsseite zu importieren.",
   },
   "summary.downloadBlocks": {
     one: "Diesen Block herunterladen",
     other: "Diese Blöcke herunterladen",
   },
   "summary.blocksDownloaded": {
-    one: "Heruntergeladen. Um ihn deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
-    other: "Heruntergeladen. Um sie deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Verlaufsseite.",
+    one: "Heruntergeladen. Um ihn deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Fortschrittsseite.",
+    other: "Heruntergeladen. Um sie deinem Verlauf hinzuzufügen, nutze „Verlauf importieren“ auf der Fortschrittsseite.",
   },
   "summary.blocksSaved": {
     one: "In deinem Verlauf gespeichert.",
@@ -304,7 +310,7 @@ I18N_TEXTS.de = {
   "summary.categories": { one: "Häufigste Ablenkung: {list}", other: "Häufigste Ablenkungen: {list}" },
   "summary.categoryCount": "{label} ({count})",
   "summary.again": "Noch eine Runde",
-  "summary.history": "Zum Verlauf",
+  "summary.history": "Zu deinem Fortschritt",
 
   "pauses.line": { one: "Einmal pausiert · {duration}", other: "{count}-mal pausiert · {duration}" },
 
@@ -329,7 +335,6 @@ I18N_TEXTS.de = {
   "plan.removeRow": "Zeile {n} entfernen",
   "plan.lengthLabel": "Länge von Zeile {n}",
   "plan.breakLabel": "Pause nach Zeile {n}",
-  "plan.quickStart": "{name}\u00a0· {mode}\u00a0· Plan: {plan}",
   "plan.pillLabel": "{label}: {value}",
 
   "durationSheet.focusTitle": "Fokuszzeit",
@@ -385,8 +390,8 @@ I18N_TEXTS.de = {
   "summary.planSaveError": "Nicht alle Blöcke konnten in deinem Verlauf gespeichert werden: Dein Browser hat es nicht erlaubt. Das kann an vollem Speicher oder blockierten Websitedaten liegen.",
 
   // ---------- history page ----------
-  "history.pageTitle": "Dein Verlauf · ConcenTraining",
-  "history.title": "Dein Verlauf",
+  "history.pageTitle": "Dein Fortschritt · ConcenTraining",
+  "history.title": "Dein Fortschritt",
   "history.subtitle": "Abgeschlossene Runden, gespeichert auf diesem Gerät.",
   "history.storageBefore":
     "Dein Verlauf ist nur in diesem Browser gespeichert. Wenn du die Websitedaten löschst oder den privaten Modus nutzt, wird er gelöscht, und auf anderen Geräten ist er nicht zu sehen. Nutze unten",
@@ -459,7 +464,6 @@ I18N_TEXTS.de = {
     "Deine Runden werden automatisch auf diesem Gerät gespeichert. Exportiere eine Kopie, bevor du das Handy wechselst oder deine Browserdaten löschst. Beim Exportieren werden alle deine Runden, Markierungen für das innere Wetter und Zeitkapseln als .json-Datei gespeichert. Beim Importieren wird aus so einer Datei hinzugefügt, was neu ist: Was du schon hast, bleibt, wie es ist, und von deinen Runden wird nie eine entfernt (was keinen Platz mehr hat, bleibt draußen). Nur die neuesten {max} Runden bleiben erhalten: Sind es mehr, entfernt jede neue Runde die älteste.",
   "history.export": "Verlauf exportieren",
   "history.import": "Verlauf importieren",
-  "history.backToTimer": "← Zurück zum Timer",
 
   // ---------- time capsule ----------
   "capsule.title": "Zeitkapsel",
@@ -491,8 +495,9 @@ I18N_TEXTS.de = {
   "capsule.deleteFailed": "Die Nachricht konnte nicht gelöscht werden: Dein Browser hat die Änderung nicht erlaubt.",
   "capsule.deleted": "Nachricht gelöscht.",
   "capsule.summaryReady": "In deinem Verlauf kannst du eine Zeitkapsel öffnen.",
-  "capsule.badgeSetupLabel": { one: "Dein Verlauf, {count} Nachricht zum Öffnen bereit", other: "Dein Verlauf, {count} Nachrichten zum Öffnen bereit" },
-  "capsule.badgeSummaryLabel": { one: "Zum Verlauf, {count} Nachricht zum Öffnen bereit", other: "Zum Verlauf, {count} Nachrichten zum Öffnen bereit" },
+  // For screen readers, after "Progress" (and the streak) on the Progress tab: the amber circle's number.
+  "capsule.badgeTabLabel": { one: "{count} Nachricht zum Öffnen bereit", other: "{count} Nachrichten zum Öffnen bereit" },
+  "capsule.badgeSummaryLabel": { one: "Zu deinem Fortschritt, {count} Nachricht zum Öffnen bereit", other: "Zu deinem Fortschritt, {count} Nachrichten zum Öffnen bereit" },
   "dateSheet.prevMonth": "Vorheriger Monat",
   "dateSheet.nextMonth": "Nächster Monat",
   "dateSheet.close": "Schließen",

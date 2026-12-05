@@ -12,14 +12,14 @@
   <script src="js/i18n/languages.js"></script>
   <script src="js/i18n/en.js"></script>
   <script src="js/i18n.js"></script>
-  <title data-i18n="history.pageTitle">Your History · ConcenTraining</title>
+  <title data-i18n="history.pageTitle">Your Progress · ConcenTraining</title>
   <meta name="description" content="Your finished focus sessions, streaks, time per week and focus trends.">
   <!-- The official address of this page (also on the GitHub Pages copy), and its link preview
        (Open Graph and Twitter card tags). See "Domain, redirect and security headers" in the README. -->
   <link rel="canonical" href="https://concentraining.com/history">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ConcenTraining">
-  <meta property="og:title" content="Your History · ConcenTraining">
+  <meta property="og:title" content="Your Progress · ConcenTraining">
   <meta property="og:description" content="Your finished focus sessions, streaks, time per week and focus trends.">
   <meta property="og:url" content="https://concentraining.com/history">
   <meta property="og:image" content="https://concentraining.com/icons/icon-512.png">
@@ -73,7 +73,27 @@
           </svg>
         </button>
       </div>
-      <h1 data-i18n="history.title">Your history</h1>
+      <!-- The app's two pages, the same markup and CSS as on index.html (.page-tabs; "Pages and
+           navigation" in the README). This is Progress (aria-current="page"). Its pill shows the current
+           streak (renderStreakPill in js/history-store.js, only from 1 day on). No time capsule circle
+           here: the ready capsules show at the top of this page. -->
+      <nav class="page-tabs" aria-label="Pages" data-i18n-attr="aria-label:tabs.label">
+        <a class="page-tab" href="./">
+          <svg class="page-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="13.5" r="7.5"/>
+            <path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/>
+          </svg>
+          <span data-i18n="tabs.timer">Timer</span>
+        </a>
+        <a id="progressTab" class="page-tab" href="history.html" aria-current="page">
+          <svg class="page-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 20h16M7 16.5v-4M12 16.5V7M17 16.5v-7"/>
+          </svg>
+          <span data-i18n="tabs.progress">Progress</span>
+          <span id="progressStreak" class="streak-pill" hidden></span>
+        </a>
+      </nav>
+      <h1 data-i18n="history.title">Your progress</h1>
       <p class="muted" data-i18n="history.subtitle">Finished sessions saved on this device.</p>
     </header>
 
@@ -289,8 +309,6 @@
       </div>
       <p id="backupStatus" class="backup-status" role="status" hidden></p>
     </section>
-
-    <p><a href="./" class="back-link" data-i18n="history.backToTimer">← Back to the timer</a></p>
 
     <p class="page-footer"><a href="privacy.html" class="footer-link" data-i18n="common.privacy">Privacy</a></p>
   </main>

@@ -389,8 +389,8 @@ function importCapsules(fileList) {
   return { added: saved ? added : 0, broken, saved };
 }
 
-// For the badge on "Your history →" and "See your history" (app.js): how many capsules are ready and
-// not opened yet. Read-only: it never saves readyAt or announced, so visiting the history page
+// For the badge on the Progress tab and "See your progress" (app.js): how many capsules are ready and
+// not opened yet. Read-only: it never saves readyAt or announced, so visiting the Progress page
 // doesn't change it; only Open does. 0 while CAPSULES_ON is false.
 function readyUnopenedCount(history = loadHistory(), now = new Date()) {
   if (!CAPSULES_ON) return 0;

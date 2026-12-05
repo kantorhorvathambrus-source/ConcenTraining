@@ -49,25 +49,27 @@ How to read it:
 | `language.report` | `Report a translation issue` |
 | `darkMode.label` | `Dark mode` |
 
+## Page tabs (Timer | Progress, at the top of the setup screen and the Progress page)
+
+| Key | English |
+|---|---|
+| `tabs.label` | `Pages` |
+| `tabs.timer` | `Timer` |
+| `tabs.progress` | `Progress` |
+
 ## Setup screen
 
 | Key | English |
 |---|---|
 | `setup.tagline` | `Pick a buddy, set a timer, and get focused.` |
 | `setup.howItWorks` | `How it works` |
-| `setup.historyLink` | `Your history →` |
-| `quickStart.label` | `Quick start` |
-| `quickStart.change` | `Change ↓` |
-| `quickStart.changeLabel` | `Change setup` |
-| `quickStart.start` | `Start` |
-| `quickStart.line` | `{name}~· {mode}~· {minutes}~min` |
 | `how.title` | `How it works` |
 | `how.item1` | `Pick a character and set the timer, then start focusing.` |
 | `how.item2` | `When you notice your mind has wandered, tap how much (Simple) or how long (Advanced). Your character reacts with a pose, never with words. Noticing and coming back is the skill you're training.` |
 | `how.item3` | `Need to step away for a moment? Tap Stop, then Take a break. The timer waits for you, and the break doesn't count against your focus.` |
 | `how.item4` | `If you leave the app during a session, it asks when you're back whether you were distracted.` |
 | `how.item5` | `Your history is saved automatically on this device. To move it to another phone, use` |
-| `how.item5Link` | `Export on the history page →` |
+| `how.item5Link` | `Export on the Progress page →` |
 | `tip.title` | `Keep your history safe on iPhone` |
 | `tip.text` | `Safari may erase your history and streak if you don't open ConcenTraining for 7 days. Apps on your Home Screen keep them.` |
 | `tip.howLabel` | `How:` |
@@ -75,20 +77,22 @@ How to read it:
 | `tip.importantLabel` | `Important:` |
 | `tip.important` | `the Home Screen app has its own separate storage, so your current history won't move over by itself. Export your history first, then Import it in the Home Screen app.` |
 | `tip.exportLink` | `Go to Export →` |
-| `setup.step1` | `1. Choose your character` |
+| `setup.stepCharacter` | `1. Character` |
 | `setup.pickFirst` | `Pick a character first.` |
 | `setup.yourCharacters` | `Your characters` |
-| `setup.step2` | `2. Choose a mode` |
 | `setup.simpleText` | `Tap one of 5 buttons to say how distracted you were.` |
 | `setup.advancedText` | `Log how long you were distracted and see your focus % at the end.` |
-| `setup.step3` | `3. How long do you want to focus?` |
+| `setup.stepDuration` | `2. How long?` |
 | `setup.endSound` | `Play a sound when time's up` |
 | `setup.testSound` | `Test sound` |
 | `setup.soundHint` | `Uses your media volume. On iPhone, silent mode can mute it.` |
 | `setup.keepScreenOn` | `Keep the screen on during the session` |
 | `setup.leaveReminder` | `Remind me if I leave the app` |
 | `setup.leaveReminderBlocked` | `Notifications are blocked for this site. You can allow them in your browser's site settings.` |
-| `setup.focusSound` | `Focus sound` |
+| `setup.stepSound` | `3. Focus sound` |
+| `setup.optional` | `(optional)` |
+| `setup.focusSoundSub` | `Noise and nature sounds, mixable` |
+| `setup.change` | `Change` |
 | `setup.focusSoundNoise` | `Noise` |
 | `setup.focusSoundAmbient` | `Ambient` |
 | `setup.focusSoundOff` | `Off` |
@@ -120,6 +124,9 @@ How to read it:
 | `setup.preview` | `Preview` |
 | `setup.previewStop` | `Stop` |
 | `setup.start` | `Start session` |
+| `setup.settings` | `Settings` |
+| `setup.mode` | `Mode` |
+| `setup.duringSession` | `During the session` |
 | `duration.chip` | `{minutes} min` |
 | `duration.customBefore` | `Custom:` |
 | `duration.customAfter` | `min` |
@@ -156,7 +163,6 @@ How to read it:
 | `plan.removeRow` | `Remove row {n}` |
 | `plan.lengthLabel` | `Length of row {n}` |
 | `plan.breakLabel` | `Break after row {n}` |
-| `plan.quickStart` | `{name}~· {mode}~· Plan: {plan}` |
 | `plan.pillLabel` | `{label}: {value}` |
 | `durationSheet.focusTitle` | `Focus length` |
 | `durationSheet.breakTitle` | `Break length` |
@@ -430,7 +436,7 @@ How to read it:
 | `restart.save` | `Save the first {duration} to your history` |
 | `restart.startNew` | `Start new session` |
 | `firstPart.title` | `Couldn't save the first part` |
-| `firstPart.text` | `Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the History page. If you start the new session without it, it isn't kept.` |
+| `firstPart.text` | `Your browser didn't allow it. Full storage or blocked site data can cause this. Try again, or download it to import later on the Progress page. If you start the new session without it, it isn't kept.` |
 | `firstPart.download` | `Download the first part` |
 | `unsaved.title` | `Your last session isn't saved yet` |
 | `unsaved.text` | `Starting a new session drops it. Go back to try again or download it.` |
@@ -486,16 +492,16 @@ How to read it:
 | `summary.title.early` | `Ended early` |
 | `summary.title.short` | `That was quick` |
 | `summary.shortNote` | `Sessions shorter than 1 minute aren't saved to your history.` |
-| `summary.saveError` | `Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the History page.` |
+| `summary.saveError` | `Couldn't save this session to your history: your browser didn't allow it. Full storage or blocked site data can cause this. It's still here: try again, or download it and import it later on the Progress page.` |
 | `summary.retry` | `Try again` |
 | `summary.download` | `Download this session` |
-| `summary.downloaded` | `Downloaded. To add it to your history, use Import history on the History page.` |
+| `summary.downloaded` | `Downloaded. To add it to your history, use Import history on the Progress page.` |
 | `summary.retrySaved` | `Saved to your history.` |
-| `save.copyInTheWay` | `Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the History page, download the unreadable data and remove the old copy, then come back here and tap Try again.` |
-| `save.openHistory` | `Open the History page in a new tab` |
-| `summary.blocksSaveError` | one: `Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the History page.`<br>other: `{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the History page.` |
+| `save.copyInTheWay` | `Couldn't save to your history: older saved data that couldn't be read is in the way. Nothing is lost. On the Progress page, download the unreadable data and remove the old copy, then come back here and tap Try again.` |
+| `save.openHistory` | `Open the Progress page in a new tab` |
+| `summary.blocksSaveError` | one: `Block {n} isn't saved to your history: your browser didn't allow it. Try again, or download it to import later on the Progress page.`<br>other: `{count} blocks aren't saved to your history: your browser didn't allow it. Try again, or download them to import later on the Progress page.` |
 | `summary.downloadBlocks` | one: `Download this block`<br>other: `Download these blocks` |
-| `summary.blocksDownloaded` | one: `Downloaded. To add it to your history, use Import history on the History page.`<br>other: `Downloaded. To add them to your history, use Import history on the History page.` |
+| `summary.blocksDownloaded` | one: `Downloaded. To add it to your history, use Import history on the Progress page.`<br>other: `Downloaded. To add them to your history, use Import history on the Progress page.` |
 | `summary.blocksSaved` | one: `Saved to your history.`<br>other: `Saved to your history.` |
 | `summary.percent` | `{percent}% focused` |
 | `summary.logged` | one: `with {count} distraction logged.`<br>other: `with {count} distractions logged.` |
@@ -505,7 +511,7 @@ How to read it:
 | `summary.categories` | one: `Most common distraction: {list}`<br>other: `Most common distractions: {list}` |
 | `summary.categoryCount` | `{label} ({count})` |
 | `summary.again` | `Start another session` |
-| `summary.history` | `See your history` |
+| `summary.history` | `See your progress` |
 | `pauses.line` | one: `Paused once · {duration}`<br>other: `Paused {count} times · {duration}` |
 | `summary.blocks` | one: `{count} block`<br>other: `{count} blocks` |
 | `summary.blocksOf` | `{done} of {total} blocks` |
@@ -534,13 +540,13 @@ How to read it:
 | `summary.simple.early.3` | `You called it early. Next time, pick a length that fits the task.` |
 | `summary.simple.early.4` | `Shorter than planned. What matters is what you got done.` |
 
-## History page
+## Progress page (history.html)
 
 | Key | English |
 |---|---|
 | `storage.historyNote` | `Your browser isn't letting this site save data, so no sessions can be stored here. You can allow it in your browser's site settings.` |
-| `history.pageTitle` | `Your History · ConcenTraining` |
-| `history.title` | `Your history` |
+| `history.pageTitle` | `Your Progress · ConcenTraining` |
+| `history.title` | `Your progress` |
 | `history.subtitle` | `Finished sessions saved on this device.` |
 | `history.storageBefore` | `Your history is stored only in this browser. Clearing site data or using private mode deletes it, and it doesn't show up on other devices. Use` |
 | `history.storageExport` | `Export history` |
@@ -601,7 +607,6 @@ How to read it:
 | `history.backupText` | `Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.` |
 | `history.export` | `Export history` |
 | `history.import` | `Import history` |
-| `history.backToTimer` | `← Back to the timer` |
 | `savedData.unreadable` | `Some saved data couldn't be read. It's kept on this device as it was, so nothing is lost.` |
 | `savedData.damagedSessions` | one: `{count} saved session couldn't be read, so it isn't shown or counted. It stays saved on this device.`<br>other: `{count} saved sessions couldn't be read, so they aren't shown or counted. They stay saved on this device.` |
 | `savedData.damagedOther` | `Some saved characters, time capsules or inner weather marks couldn't be read. They stay saved on this device.` |
@@ -614,7 +619,7 @@ How to read it:
 | `savedData.removeFailed` | `Couldn't remove it: your browser didn't allow it.` |
 | `savedData.downloaded` | `Downloaded. The file holds the data exactly as it was saved.` |
 
-## Time capsule (history page, its date and time sheets, its line on the summary and the ready badge)
+## Time capsule (Progress page, its date and time sheets, its line on the summary and the ready badge)
 
 | Key | English |
 |---|---|
@@ -647,8 +652,8 @@ How to read it:
 | `capsule.deleteFailed` | `Couldn't delete the message: your browser didn't allow the change.` |
 | `capsule.deleted` | `Message deleted.` |
 | `capsule.summaryReady` | `A time capsule is ready to open in your history.` |
-| `capsule.badgeSetupLabel` | one: `Your history, {count} message ready to open`<br>other: `Your history, {count} messages ready to open` |
-| `capsule.badgeSummaryLabel` | one: `See your history, {count} message ready to open`<br>other: `See your history, {count} messages ready to open` |
+| `capsule.badgeTabLabel` | one: `{count} message ready to open`<br>other: `{count} messages ready to open` |
+| `capsule.badgeSummaryLabel` | one: `See your progress, {count} message ready to open`<br>other: `See your progress, {count} messages ready to open` |
 | `dateSheet.prevMonth` | `Previous month` |
 | `dateSheet.nextMonth` | `Next month` |
 | `dateSheet.close` | `Close` |
@@ -676,7 +681,7 @@ How to read it:
 | `dateSheet.later` | `15 minutes later` |
 | `dateSheet.hint` | `At least 15 minutes from now, up to 2 years ahead.` |
 
-## Inner weather (the summary's question, the setup checkbox and the history page's 7-day strip)
+## Inner weather (the summary's question, the setup checkbox and the Progress page's 7-day strip)
 
 | Key | English |
 |---|---|
@@ -704,7 +709,7 @@ How to read it:
 | `mood.dayLabel` | `{day}, {mood}` |
 | `mood.stripLabel` | `Last 7 days` |
 
-## When it goes easiest (the ease map on the history page, from Inner weather marks)
+## When it goes easiest (the ease map on the Progress page, from Inner weather marks)
 
 | Key | English |
 |---|---|
@@ -796,7 +801,7 @@ How to read it:
 | `custom.nameTooLong` | `Names can be up to {max} characters.` |
 | `custom.nameTaken` | `You already have a character with this name.` |
 | `custom.saveFailed` | `Couldn't save your character. Your browser isn't letting this site save data.` |
-| `custom.copyInTheWay` | `Couldn't save your character: older character data that couldn't be read is in the way. On the History page, download the unreadable data and remove the old copy, then save again.` |
+| `custom.copyInTheWay` | `Couldn't save your character: older character data that couldn't be read is in the way. On the Progress page, download the unreadable data and remove the old copy, then save again.` |
 | `custom.deletedElsewhere` | `This character was deleted in another tab, so it can't be saved.` |
 | `avatar.pageTitle` | `Your Character · ConcenTraining` |
 | `avatar.pageTitleEdit` | `Edit Your Character · ConcenTraining` |
@@ -1334,16 +1339,16 @@ How to read it:
 |---|---|---|
 | 1 | p | `← Back to the timer` |
 | 2 | h1 | `Privacy` |
-| 3 | p | `Last updated: 4 December 2026` |
+| 3 | p | `Last updated: 5 December 2026` |
 | 4 | h2 | `Who is responsible` |
 | 5 | p | `ConcenTraining is made by Ambrus Kántor-Horváth in Hungary. For any question about your data, email concentrainer@gmail.com.` |
 | 6 | h2 | `The short version` |
 | 7 | p | `Your sessions, history and settings stay on your device. ConcenTraining has no accounts, no analytics, no advertising and no cookies.` |
 | 8 | h2 | `What stays on your device` |
-| 9 | p | `Your settings, the session that's running, your session history (including any breaks you take during a session) and the characters you create (their names, looks and personalities, and when you first saved them, which decides how long they can still be changed) are saved in your browser's storage on this device. They are never sent to us. You can delete single sessions on the History page, your characters with Delete on their cards, or everything by clearing this site's data in your browser settings. Export creates a file on your device; we never see it. If your browser refuses to save a finished session to your history (full storage or blocked site data), that session stays in the running session's place on this device until you start the next one, and "Download this session" saves it as a file on your device, which we never see either. A plan's block that couldn't be saved is kept only in the open page until you leave it or start something new, and "Download these blocks" saves it as a file on your device in the same way.` |
-| 10 | p | `If saved data on this device can't be read (for example, it was damaged), the app never deletes it: before anything is saved over it, an unchanged copy is kept in your browser's storage on this device, and damaged sessions, characters, time capsules or weather marks stay where they are. The History page then offers "Download the unreadable data", which saves that data as a file on your device, and "Remove it", which deletes the copy. None of it is ever sent to us.` |
+| 9 | p | `Your settings, the session that's running, your session history (including any breaks you take during a session) and the characters you create (their names, looks and personalities, and when you first saved them, which decides how long they can still be changed) are saved in your browser's storage on this device. They are never sent to us. You can delete single sessions on the Progress page, your characters with Delete on their cards, or everything by clearing this site's data in your browser settings. Export creates a file on your device; we never see it. If your browser refuses to save a finished session to your history (full storage or blocked site data), that session stays in the running session's place on this device until you start the next one, and "Download this session" saves it as a file on your device, which we never see either. A plan's block that couldn't be saved is kept only in the open page until you leave it or start something new, and "Download these blocks" saves it as a file on your device in the same way.` |
+| 10 | p | `If saved data on this device can't be read (for example, it was damaged), the app never deletes it: before anything is saved over it, an unchanged copy is kept in your browser's storage on this device, and damaged sessions, characters, time capsules or weather marks stay where they are. The Progress page then offers "Download the unreadable data", which saves that data as a file on your device, and "Remove it", which deletes the copy. None of it is ever sent to us.` |
 | 11 | p | `With each session, the app also saves your device's time zone offset at the moment it started (for example "UTC+1"), so the session keeps counting on the day you did it, even after you travel or change your phone's time zone. Like the rest of your history, it stays on your device and is included when you export it.` |
-| 12 | p | `If you write a message in the Time capsule on the History page, the message, when you sealed it, the day and time or the amount of session time it opens at or after, and when it became ready and was opened are saved in your browser's storage on this device. They are never sent to us. They are included when you export your history, so you can move them to another device with Import. Clearing this site's data deletes them, like your history. You can delete each message on the History page.` |
+| 12 | p | `If you write a message in the Time capsule on the Progress page, the message, when you sealed it, the day and time or the amount of session time it opens at or after, and when it became ready and was opened are saved in your browser's storage on this device. They are never sent to us. They are included when you export your history, so you can move them to another device with Import. Clearing this site's data deletes them, like your history. You can delete each message on the Progress page.` |
 | 13 | p | `If you mark how a session felt (the weather buttons after a session), that mark is saved in your browser's storage on this device, linked to the session's start time. It is never sent to us. Marks are included when you export your history (each with its session's start time), so they move to another device with Import. Deleting a session also deletes its mark, and clearing this site's data deletes them all, like your history. You can turn the question off with "Ask how it felt at the end"; marks you already have stay, and Export still includes them.` |
 | 14 | p | `When you accept the warning for a ragebait character on Start, that choice is saved with your settings on this device, so it doesn't ask again for that character. It is never sent to us.` |
 | 15 | p | `When you turn on a recorded focus sound (such as Rain or Café), its sound file is downloaded from our own site, like the app's other files, and kept in your browser's cache on this device.` |
@@ -1378,15 +1383,16 @@ How to read it:
 | 8 | li | `Take a break when you need one: the timer waits, and the break doesn't count against your focus.` |
 | 9 | li | `Play background sound during focus time to cover distracting noises: brown, pink, white or green noise; real recordings of rain, thunder, birds, wind, leaves, a fire, waves, a stream, crickets, a café, a study hall, a purring cat, a train or an airplane; and a fan or a vacuum cleaner. Mix several and set each one's volume. It fades out for every break. A recording downloads the first time you turn it on and then plays offline too. The recorded sounds are CC0 recordings from freesound.org.` |
 | 10 | li | `Create your own character: pick the look, the personality and a name. For 10 minutes after saving you can still change everything; after that, only the name.` |
-| 11 | li | `See your past sessions, streaks and focus trends on the History page, and export them as a backup, together with how your sessions felt and your time capsule messages.` |
-| 12 | li | `If your browser won't let a finished session be saved (full storage or blocked site data), the summary keeps it: try again once saving works, or download it and import it later on the History page. In a plan, a block that couldn't be saved is kept the same way, and the plan goes on: its break screen and the plan's summary offer Try again and Download.` |
-| 13 | li | `Saved data that can't be read is never deleted: the app keeps it on your device and skips it, so one damaged entry doesn't break the rest. The History page says so and lets you download that data as a file or remove it.` |
-| 14 | li | `After a session, mark how it felt inside as weather, if you like: six steps from sunny (it went easily) through drizzle (it was a bit hard) to stormy (it was really hard). The History page shows the last 7 days as a small weather diary. It's a feeling, not a score: every kind of weather is fine.` |
-| 15 | li | `See when studying goes easiest for you: from those weather marks, the History page colours each hour of the day, and each hour of each weekday, by how easy your sessions there felt. It's based only on how you marked them, never on a measurement or your focus score.` |
-| 16 | li | `Write a message to your future self in a time capsule on the History page. It stays sealed until a day and time you pick, or until you've spent a few more hours in sessions, and then you can open it.` |
-| 17 | li | `Use it in 9 languages: English, Hungarian, German, Spanish, Brazilian Portuguese, French, Italian, Indonesian and Polish.` |
-| 18 | li | `It works in the browser on your phone or computer, and offline once you've opened it. No account needed.` |
-| 19 | h2 | `Your data` |
-| 20 | p | `Your sessions, history, settings, the characters you create, how your sessions felt and your time capsule messages stay on your device. When you start a session, the app sends only the name of the character you chose to our server (“custom” for one you created), so we can count which characters are popular.` |
-| 21 | p | `Read the privacy page →` |
-| 22 | p | `Start a session →` |
+| 11 | li | `Switch between the Timer and your Progress with the two tabs at the top. The Progress tab shows your current streak.` |
+| 12 | li | `See your past sessions, streaks and focus trends on the Progress page, and export them as a backup, together with how your sessions felt and your time capsule messages.` |
+| 13 | li | `If your browser won't let a finished session be saved (full storage or blocked site data), the summary keeps it: try again once saving works, or download it and import it later on the Progress page. In a plan, a block that couldn't be saved is kept the same way, and the plan goes on: its break screen and the plan's summary offer Try again and Download.` |
+| 14 | li | `Saved data that can't be read is never deleted: the app keeps it on your device and skips it, so one damaged entry doesn't break the rest. The Progress page says so and lets you download that data as a file or remove it.` |
+| 15 | li | `After a session, mark how it felt inside as weather, if you like: six steps from sunny (it went easily) through drizzle (it was a bit hard) to stormy (it was really hard). The Progress page shows the last 7 days as a small weather diary. It's a feeling, not a score: every kind of weather is fine.` |
+| 16 | li | `See when studying goes easiest for you: from those weather marks, the Progress page colours each hour of the day, and each hour of each weekday, by how easy your sessions there felt. It's based only on how you marked them, never on a measurement or your focus score.` |
+| 17 | li | `Write a message to your future self in a time capsule on the Progress page. It stays sealed until a day and time you pick, or until you've spent a few more hours in sessions, and then you can open it.` |
+| 18 | li | `Use it in 9 languages: English, Hungarian, German, Spanish, Brazilian Portuguese, French, Italian, Indonesian and Polish.` |
+| 19 | li | `It works in the browser on your phone or computer, and offline once you've opened it. No account needed.` |
+| 20 | h2 | `Your data` |
+| 21 | p | `Your sessions, history, settings, the characters you create, how your sessions felt and your time capsule messages stay on your device. When you start a session, the app sends only the name of the character you chose to our server (“custom” for one you created), so we can count which characters are popular.` |
+| 22 | p | `Read the privacy page →` |
+| 23 | p | `Start a session →` |
