@@ -582,7 +582,10 @@ are in `public/js/data/messages.js`.
   session ends, during a break (Resume takes it back), and on the setup and summary screens. During a
   plan's planned break it's kept (so the break's end sound can play) and released once the break is
   over: the next block waits for a tap. The browser drops it whenever the
-  page is hidden (another tab or app), so it's asked for again when the page is visible. After a reload
+  page is hidden (another tab or app), so it's asked for again when the page is visible, and when it
+  comes back from the back/forward cache. If the page is hidden and shown again while a request is
+  still out, the lock is checked again when that request is done, and a lock that comes back already
+  released is asked for once more, so a quick switch away and back ends with the lock held. After a reload
   the browser may refuse it until the first tap, so taps during a session ask again. Browsers without
   support (or a refused request, e.g. in battery saver mode) just carry on without it. Needs HTTPS,
   so it doesn't work when `index.html` is opened as a local file.

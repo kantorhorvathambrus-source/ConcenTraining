@@ -864,7 +864,9 @@ function resumeFocusSoundIfNeeded() {
 
 // ---------- keep the screen on (Screen Wake Lock API) ----------
 
-const wakeLock = { sentinel: null, pending: false };
+// recheck: updateWakeLock was called again while a request was out (e.g. the page was hidden and
+// shown again meanwhile), so the lock is checked once more when that request is done.
+const wakeLock = { sentinel: null, pending: false, recheck: false };
 
 // Also during a planned break that's still running, so its end sound can play. Not once it's over.
 function wakeLockWanted() {
@@ -875,7 +877,8 @@ function wakeLockWanted() {
 // Holds the lock while a session is on screen, releases it everywhere else and during a break
 // (a screen that turns off then changes nothing; Resume takes it back). Called on every
 // screen change, when the page becomes visible again (the browser drops the lock while it's
-// hidden) and on taps during a session (a reload may be refused until the first tap).
+// hidden), when it comes back from the back/forward cache (onPageShow) and on taps during a
+// session (a reload may be refused until the first tap).
 // Unsupported or refused: the session carries on without it (and the note below shows).
 async function updateWakeLock() {
   if (!("wakeLock" in navigator)) {
@@ -887,21 +890,42 @@ async function updateWakeLock() {
     updateScreenNote();
     return;
   }
-  if (wakeLock.sentinel || wakeLock.pending) return;
+  if (wakeLock.pending) {
+    wakeLock.recheck = true; // checked again when the request that's out is done
+    return;
+  }
+  if (wakeLock.sentinel) return;
   wakeLock.pending = true;
-  try {
-    const sentinel = await navigator.wakeLock.request("screen");
+  wakeLock.recheck = false;
+  let sentinel = await requestWakeLock();
+  // Hidden and shown again while the request was out: the browser may hand over a lock it has
+  // already released (its "release" event came before there was a listener). It isn't kept, and
+  // if the lock is still wanted it's asked for once more (only once here, so this can't loop).
+  if (sentinel && sentinel.released) sentinel = wakeLockWanted() ? await requestWakeLock() : null;
+  if (sentinel && !sentinel.released) {
     sentinel.addEventListener("release", () => {
       if (wakeLock.sentinel === sentinel) wakeLock.sentinel = null;
       updateScreenNote();
     });
     wakeLock.sentinel = sentinel;
-  } catch {
-    // refused (no tap yet, battery saver, ...): carry on without it
   }
   wakeLock.pending = false;
   if (!wakeLockWanted()) releaseWakeLock(); // the session ended while the request was out
+  const recheck = wakeLock.recheck;
+  wakeLock.recheck = false;
+  // A call came while the request was out and there's still no lock: one more try. Its request
+  // starts at once, so the note below stays as it is meanwhile (no blinking).
+  if (recheck && !wakeLock.sentinel && wakeLockWanted()) return updateWakeLock();
   updateScreenNote();
+}
+
+// One request; null if refused (no tap yet, battery saver, ...): the session carries on without it.
+async function requestWakeLock() {
+  try {
+    return await navigator.wakeLock.request("screen");
+  } catch {
+    return null;
+  }
 }
 
 // "Your screen may turn off" note: a turned-off screen pauses the page, so the chime can't play.
@@ -1286,7 +1310,8 @@ function updateQuickStart() {
 
 // A restore from the browser's back/forward cache (e.g. Back from history.html after deleting
 // sessions there) shows the page without showScreen, so the history is checked again here.
-// It also checks whether another tab started a session meanwhile (see checkSessionElsewhere).
+// It also checks whether another tab started a session meanwhile (see checkSessionElsewhere), and
+// takes the screen lock back if a session is on screen (see updateWakeLock).
 // Every pageshow ends the "unloading" state set by pagehide (see "leave reminder").
 function onPageShow(event) {
   leaveReminder.unloading = false;
@@ -1297,6 +1322,7 @@ function onPageShow(event) {
     refreshQuickStart();
   }
   checkSessionElsewhere();
+  updateWakeLock(); // the browser dropped the screen lock while the page was away
 }
 
 // The history changed in another tab (a session saved or deleted there). null: all storage was cleared.
