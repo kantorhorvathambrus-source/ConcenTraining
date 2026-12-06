@@ -2587,6 +2587,12 @@ a {
   border-radius: var(--radius-tile);
 }
 
+/* "Backup ↓" at the end of the one-line storage note (history.html): never split from its arrow. */
+.storage-link {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* Saved data that couldn't be read (history.html): the storage note's box, its lines, then Download
    and Remove it side by side (wrapping under each other when they don't fit). */
 .saved-data-note p {
@@ -2678,6 +2684,15 @@ a {
 /* Edit / Done keeps its own width ("Szerkesztés" is long): the title next to it wraps instead. */
 .list-head .btn {
   flex: none;
+}
+
+/* "Show all {count}" / "Show fewer" under the session list: full width, 12 px under the list.
+   "Session deleted." (#deleteStatus, outside the section) then sits 12 px under this button, as it
+   sits 12 px under the list when there's no button (see .delete-status). */
+.list-toggle {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
 }
 
 .delete-summary {
@@ -3554,6 +3569,60 @@ a {
       display: none;
     }
   }
+}
+
+/* "By weekday and hour": part B in a native <details> (open or closed set by renderEase). The summary
+   is a 44 px row with a chevron on the right that turns while it's open, like the Settings card on
+   the Timer page; when open, the grid follows under it. */
+.ease-more {
+  margin: 0 0 14px;
+  border-top: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.ease-more-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 0;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none; /* no built-in triangle: the chevron says it */
+}
+
+.ease-more-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ease-more-summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.ease-more-chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur) var(--ease);
+}
+
+.ease-more[open] .ease-more-chevron {
+  transform: rotate(180deg);
+}
+
+.ease-more[open] .ease-more-summary {
+  margin-bottom: 8px;
+}
+
+.ease-more .ease-line {
+  margin-bottom: 10px;
 }
 
 /* The legend: "Harder" five squares "Easier", and the dashed "No data" square. Wraps as a whole. */
@@ -5505,6 +5574,7 @@ dialog {
 
   .editor-group > summary::after,
   .settings-chevron,
+  .ease-more-chevron,
   .btn,
   .chip,
   .segmented-option,

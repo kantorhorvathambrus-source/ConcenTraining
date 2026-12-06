@@ -408,10 +408,8 @@ I18N_TEXTS.fr = {
   "history.pageTitle": "Ta progression · ConcenTraining",
   "history.title": "Ta progression",
   "history.subtitle": "Les séances terminées, enregistrées sur cet appareil.",
-  "history.storageBefore":
-    "Ton historique est enregistré uniquement dans ce navigateur. Effacer les données du site ou utiliser la navigation privée le supprime, et il n'apparaît pas sur tes autres appareils. Utilise",
-  "history.storageExport": "Exporter l'historique",
-  "history.storageAfter": "ci-dessous avant de changer de téléphone ou d'effacer les données de ton navigateur.",
+  "history.storageLine": "Enregistré uniquement dans ce navigateur. Exporte une sauvegarde avant de changer de téléphone ou d'effacer les données de ton navigateur.",
+  "history.storageLink": "Sauvegarde ↓",
   "history.iosNote":
     "Sur iPhone et iPad, Safari peut aussi l'effacer si tu ne viens pas sur le site pendant 7 jours. Ajouter ConcenTraining à ton écran d'accueil (touche Partager, ou ••• → Partager, puis Sur l'écran d'accueil) permet de le conserver.",
   "history.empty": "Aucune séance terminée pour l'instant. Chaque séance d'au moins 1 minute apparaît ici une fois finie.",
@@ -433,7 +431,6 @@ I18N_TEXTS.fr = {
 
   "history.focusTitle": "Concentration par semaine",
   "history.focusNote": "Séances en mode Détaillé des 12 dernières semaines. Les plus longues comptent davantage.",
-  "history.focusNone": "Aucune séance en mode Détaillé ces 12 dernières semaines. Utilise le mode Détaillé pour suivre l'évolution de ta concentration.",
   "history.focusNoneThisWeek": "Aucune séance en mode Détaillé cette semaine pour l'instant.",
   "history.focusThisWeek": "Cette semaine\u202f: {percent}\u202f% de concentration en {sessions}.",
   "history.focusChartLabel": "Pourcentage de concentration par semaine, sur les {count} dernières semaines",
@@ -464,6 +461,8 @@ I18N_TEXTS.fr = {
   "history.categoryValue": "{count} · {percent}\u202f%",
 
   "history.listLast": "{size} dernières séances\u00a0(sur\u00a0{total})",
+  "history.showAll": "Afficher les {count}",
+  "history.showFewer": "Afficher moins",
   "history.lengthFull": "{planned}\u00a0min",
   "history.lengthPart": "{actual}\u00a0sur\u00a0{planned}\u00a0min",
   "history.restartedTag": "recommencée",
@@ -570,6 +569,7 @@ I18N_TEXTS.fr = {
   "ease.title": "Quand c'est le plus facile",
   "ease.hoursLabel": "Heures de la journée",
   "ease.gridLabel": "Jour de la semaine et heure",
+  "ease.byWeekday": "Par jour de la semaine et heure",
   "ease.best": { one: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séance.", many: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séances.", other: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séances." },
   "ease.empty": "Note ton ressenti à la fin de quelques séances et cette carte se remplira, pour montrer quand c'est plus facile.",
   "ease.dayHour": "{day} {time}",

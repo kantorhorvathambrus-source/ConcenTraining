@@ -386,10 +386,8 @@ I18N_TEXTS.hu = {
   "history.pageTitle": "Haladásod · ConcenTraining",
   "history.title": "Haladásod",
   "history.subtitle": "Az ezen az eszközön mentett, befejezett munkamenetek.",
-  "history.storageBefore":
-    "Az előzményeid csak ebben a böngészőben vannak. Ha törlöd a webhelyadatokat, vagy privát módban használod az appot, elvesznek, másik eszközön pedig nem látszanak. Telefoncsere vagy adattörlés előtt használd lent az",
-  "history.storageExport": "Exportálás",
-  "history.storageAfter": "gombot.",
+  "history.storageLine": "Csak ebben a böngészőben van mentve. Telefoncsere vagy a böngészőadatok törlése előtt készíts mentést.",
+  "history.storageLink": "Biztonsági mentés ↓",
   "history.iosNote":
     "iPhone-on és iPaden a Safari akkor is törölheti őket, ha 7 napig nem nyitod meg az oldalt. Ha a ConcenTraining appot a Főképernyődhöz adod (koppints a Megosztás gombra, vagy ••• → Megosztás, majd Főképernyőhöz adás), megmaradnak.",
   "history.empty": "Még nincs befejezett munkamenet. Minden legalább 1 perces munkamenet megjelenik itt, amint véget ér.",
@@ -411,7 +409,6 @@ I18N_TEXTS.hu = {
 
   "history.focusTitle": "Heti fókusz",
   "history.focusNote": "Részletes módú munkamenetek az elmúlt 12 hétből. A hosszabbak többet számítanak.",
-  "history.focusNone": "Az elmúlt 12 hétben nem volt Részletes módú munkamenet. Használd a Részletes módot, hogy lásd, hogyan alakul a fókuszod.",
   "history.focusNoneThisWeek": "Ezen a héten még nem volt Részletes módú munkamenet.",
   "history.focusThisWeek": "Ezen a héten: {percent}% fókusz, {sessions}.",
   "history.focusChartLabel": "Heti fókusz százalékban, az elmúlt {count} hétben",
@@ -441,6 +438,8 @@ I18N_TEXTS.hu = {
   "history.categoryValue": "{count} · {percent}%",
 
   "history.listLast": "Utolsó {size} munkamenet (összesen\u00a0{total})",
+  "history.showAll": "Mind a {count} mutatása",
+  "history.showFewer": "Kevesebb mutatása",
   "history.lengthFull": "{planned}\u00a0perc",
   "history.lengthPart": "{actual}\u00a0/\u00a0{planned}\u00a0perc",
   "history.restartedTag": "újrakezdve",
@@ -547,6 +546,7 @@ I18N_TEXTS.hu = {
   "ease.title": "Mikor megy könnyebben",
   "ease.hoursLabel": "A nap órái",
   "ease.gridLabel": "A hét napjai és az órák",
+  "ease.byWeekday": "Napok és órák szerint",
   "ease.best": { one: "{time} körül megy a legkönnyebben: {score}\u00a0/\u00a05, {count} munkamenet alapján.", other: "{time} körül megy a legkönnyebben: {score}\u00a0/\u00a05, {count} munkamenet alapján." },
   "ease.empty": "Jelöld meg a hangulatod pár munkamenet végén, és itt kirajzolódik, mikor megy könnyebben.",
   "ease.dayHour": "{day} {time}",
