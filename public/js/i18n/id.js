@@ -385,10 +385,8 @@ I18N_TEXTS.id = {
   "history.pageTitle": "Kemajuanmu · ConcenTraining",
   "history.title": "Kemajuanmu",
   "history.subtitle": "Sesi yang sudah selesai dan tersimpan di perangkat ini.",
-  "history.storageBefore":
-    "Riwayatmu hanya tersimpan di browser ini. Menghapus data situs atau memakai mode privat akan menghapusnya, dan riwayat ini tidak muncul di perangkat lain. Gunakan",
-  "history.storageExport": "Ekspor riwayat",
-  "history.storageAfter": "di bawah sebelum ganti HP atau menghapus data browser.",
+  "history.storageLine": "Hanya tersimpan di browser ini. Ekspor cadangan sebelum kamu ganti HP atau menghapus data browser.",
+  "history.storageLink": "Cadangan ↓",
   "history.iosNote":
     "Di iPhone dan iPad, Safari juga bisa menghapusnya kalau kamu tidak membuka situs ini selama 7 hari. Menambahkan ConcenTraining ke Layar Utama (ketuk Bagikan, atau ••• → Bagikan, lalu Tambah ke Layar Utama) membuatnya tetap tersimpan.",
   "history.empty": "Belum ada sesi yang selesai. Setiap sesi yang berjalan minimal 1 menit akan muncul di sini setelah selesai.",
@@ -411,7 +409,6 @@ I18N_TEXTS.id = {
 
   "history.focusTitle": "Fokus mingguan",
   "history.focusNote": "Sesi mode Rinci dalam 12 minggu terakhir. Sesi yang lebih panjang lebih diperhitungkan.",
-  "history.focusNone": "Tidak ada sesi mode Rinci dalam 12 minggu terakhir. Gunakan mode Rinci untuk melihat tren fokusmu.",
   "history.focusNoneThisWeek": "Belum ada sesi mode Rinci minggu ini.",
   "history.focusThisWeek": "Minggu ini: {percent}% fokus dalam {sessions}.",
   "history.focusChartLabel": "Persentase fokus mingguan dalam {count} minggu terakhir",
@@ -440,6 +437,8 @@ I18N_TEXTS.id = {
   "history.categoryValue": "{count} · {percent}%",
 
   "history.listLast": "{size} sesi terakhir (dari {total})",
+  "history.showAll": "Tampilkan semua {count}",
+  "history.showFewer": "Tampilkan lebih sedikit",
   "history.lengthFull": "{planned} menit",
   "history.lengthPart": "{actual} dari {planned} menit",
   "history.restartedTag": "dimulai ulang",
@@ -546,6 +545,7 @@ I18N_TEXTS.id = {
   "ease.title": "Kapan terasa paling mudah",
   "ease.hoursLabel": "Jam dalam sehari",
   "ease.gridLabel": "Hari dan jam",
+  "ease.byWeekday": "Per hari dan jam",
   "ease.best": { other: "Sekitar pukul {time} terasa paling mudah bagimu: {score}\u00a0/\u00a05 dari {count} sesi." },
   "ease.empty": "Tandai suasana hatimu di akhir beberapa sesi, dan peta ini akan terisi, menunjukkan kapan semuanya terasa lebih mudah.",
   "ease.dayHour": "{day} {time}",

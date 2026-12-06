@@ -1943,41 +1943,64 @@ The page is called **Progress** in the app ("Your progress"); the file stays `hi
 Every finished session (timer ran out, or **Stop** → **End session**) that ran at least 1 minute is saved
 on the device, except one ended with "Save this session to your history" unticked, and one you chose to **Discard** after coming back long after it ended (see above). A session abandoned with **Start over** is saved too, unless its "Save the first …
 to history" checkbox was unticked (see above). If the browser refuses to store a session, the summary
-offers **Try again** and **Download this session** (see [When a save fails](#when-a-save-fails)). The page shows:
+offers **Try again** and **Download this session** (see [When a save fails](#when-a-save-fails)).
 
+What people come back for (their sessions, the time capsule) is near the top; the charts are further
+down, and parts that would only be empty are collapsed or hidden. Nothing is saved about any of this:
+every visit starts the same way. The page shows, top to bottom:
+
+- **Tabs, title and subtitle** ("Your progress", "Finished sessions saved on this device.").
+- **Storage line:** one short line on every visit, "Saved only in this browser. Export a backup before
+  you switch phones or clear browser data.", then a **Backup ↓** link to `#backup`. The longer
+  explanation is in the Backup section (and, in Safari on iPhone/iPad, the 7-day sentence: see
+  [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app)).
+- **Only when needed**, still at the top: the red "can't save" note ([When the browser won't save](#when-the-browser-wont-save)),
+  the saved-data note ([Saved data that can't be read](#saved-data-that-cant-be-read)) and the ready
+  time capsules. With no sessions the empty state ("No finished sessions yet … Start one →") comes
+  next, then the Time capsule and Backup, and nothing else.
 - **Current and longest streak:** days with at least one finished session, by the day each session
   started (see [Which day a session counts on](#which-day-a-session-counts-on)).
   The current streak stays alive until today is over, even if you haven't finished a session yet today.
+- **Inner weather:** how the last 7 days felt, as marked after each session (see
+  [Inner weather](#inner-weather)). Only once at least one session has a mood.
+- **Recent sessions** (up to 30) with date, character, mode, length, distractions and focus %. Only
+  the **5 newest** show at first (`LIST_COLLAPSED` in `public/js/history.js`); a full-width button
+  under them, **Show all {count}** (the number listed, e.g. "Show all 12", at most "Show all 30"),
+  shows the rest and becomes **Show fewer**. It isn't saved: every load starts with 5. With 5 sessions
+  or fewer there's no button. The button keeps the focus after a tap (it's never rebuilt), says
+  whether the list is open (`aria-expanded`), and after **Show fewer** it's scrolled back into view.
+  **Edit** shows all first. Sessions saved by **Start over** have a small "restarted" label. The title
+  says "Last 30 sessions (of N)" once there are more than 30, otherwise "N sessions". A session with
+  a mood has a small weather icon at the end of its first line. See [Deleting a session](#deleting-a-session).
+- **Time capsule:** a message to your future self, sealed until a day or more session time (see
+  [Time capsule](#time-capsule)). It shows with no sessions too, and ready messages show at the very
+  top of the page.
 - **When it goes easiest:** a map of the hours (and the hours of each weekday) when sessions felt
   easiest, from your own Inner weather marks over the last 12 weeks, never from focus % (see
-  [When it goes easiest](#when-it-goes-easiest)). Directly under the streak cards.
+  [When it goes easiest](#when-it-goes-easiest)). The weekday × hour part is in a **By weekday and
+  hour** fold-out that starts closed on every page load.
 - **Time per week:** an SVG bar chart of the time spent in sessions (Simple and Advanced) in the
   same 12 weeks as the focus trend, by the week of the day a session counts on. The axis is in minutes while the
   busiest week is under 2 hours, in hours above that. This week's bar is full color, earlier weeks
   are lighter, and the line under it says e.g. "This week: 2 h 15 min across 6 sessions." With no
   sessions in those 12 weeks it only says "No sessions in the last 12 weeks."
-- **Weekly focus trend:** an SVG line chart of the last 12 weeks (weeks start on Monday).
-  Each week is total focused time ÷ total session time, so longer sessions count more.
-  Weeks without Advanced sessions are a gap in the line.
-- **Best time of day:** focus % by the hour a session started (on the device's clock then): Morning
-  5–12, Afternoon 12–17, Evening 17–22, Night 22–5.
-  A slot can only be "best" once it has at least 3 sessions with a focus %
-  (`MIN_SESSIONS_FOR_BEST_TIME` at the top of `public/js/history.js`). Until one does, the page says
-  "Not enough data yet".
-- **Inner weather:** how the last 7 days felt, as marked after each session (see
-  [Inner weather](#inner-weather)). Only once at least one session has a mood.
 - **What distracts you:** the picked categories across all sessions, most common first, with count
   and share. Distractions without a category (picker skipped, or logged before categories existed)
   are left out of the bars and only counted in the note above them.
-- **Last 30 sessions** with date, character, mode, length, distractions and focus %. Sessions saved
-  by **Start over** have a small "restarted" label. The title says "Last 30 sessions (of N)" once
-  there are more than 30, otherwise "N sessions". A session with a mood has a small weather icon at
-  the end of its first line. See [Deleting a session](#deleting-a-session).
-- **Time capsule:** a message to your future self, sealed until a day or more session time (see
-  [Time capsule](#time-capsule)). Ready messages show at the very top of the page.
+- **Weekly focus trend** (only with Advanced-mode sessions): an SVG line chart of the last 12 weeks
+  (weeks start on Monday). Each week is total focused time ÷ total session time, so longer sessions
+  count more. Weeks without Advanced sessions are a gap in the line. The whole section is hidden while
+  no week of the chart has data (no Advanced-mode session in those 12 weeks): Simple is the default
+  and measures no focus %, so it would only ever be empty.
+- **Best time of day** (only with Advanced-mode sessions): focus % by the hour a session started (on
+  the device's clock then): Morning 5–12, Afternoon 12–17, Evening 17–22, Night 22–5. Hidden while no
+  time of day has an Advanced-mode session. A slot can only be "best" once it has at least 3 sessions
+  with a focus % (`MIN_SESSIONS_FOR_BEST_TIME` at the top of `public/js/history.js`). Until one does,
+  the page says "Not enough data yet".
 - **Backup:** "Your sessions are saved automatically on this device. Export a copy before you
   switch phones or clear your browser data. Export saves all your sessions, inner weather marks and
-  time capsules as a .json file. …", then Export and Import buttons (see
+  time capsules as a .json file. …", in Safari on iPhone/iPad the 7-day sentence under it, then
+  Export and Import buttons (see
   [Export and import](#export-and-import)). Export is enabled when there are sessions **or** time
   capsules (a capsule needs no sessions, so someone with only capsules can still back them up). The text names the history limit, written the way the
   language writes numbers ("5,000" in English, "5000" in Hungarian, "5.000" in German), so
@@ -1992,7 +2015,11 @@ silently removes the oldest one. An import never removes a session (see below).
 
 Simple-mode sessions have no focus % (their buttons aren't time-based). They count for streaks and
 time per week and appear in the list as "—", but are left out of the focus trend and time-of-day
-numbers.
+numbers (which stay hidden until there's an Advanced-mode session).
+
+In the HTML the page is two blocks around the Time capsule: `#historyContent` (streaks, Inner
+weather, sessions) and `#historyMore` (the charts), both hidden while there are no sessions. The Time
+capsule stays outside them, so it shows with no sessions and its form is never rebuilt by a redraw.
 
 ### Which day a session counts on
 
@@ -2025,15 +2052,17 @@ on which it started, by the device's clock at that moment, and that day never ch
 
 For a session that shouldn't count (timer left running, a test, an accidental save):
 
-1. Tap **Edit** next to the list title. Each listed session gets a **Delete** button on a line of its
-   own under it, and **Edit** becomes **Done**.
+1. Tap **Edit** next to the list title. The list first shows all its sessions (as after **Show all**),
+   each gets a **Delete** button on a line of its own under it, and **Edit** becomes **Done**.
 2. Tap **Delete** under the session. A dialog asks "Delete this session?", shows the session's
    summary line (character, mode, date and time, length) and says "It will be removed from your
    history and from every number on this page."
 3. **Delete** (red) removes it; **Cancel**, Esc or Back keeps it.
 
 After a delete every number on the page is drawn again from the saved history, the next older
-session moves up into the list, and a line under the list says "Session deleted." Edit mode stays
+session moves up into the list, and a line under the list says "Session deleted." (12 px under the
+**Show all** / **Show fewer** button, or under the list when there's no button). The list stays open
+or closed as it was (**Show fewer** can be tapped in edit mode too); **Done** leaves it as it is. Edit mode stays
 on, so you can delete several in a row; **Done** turns it off. Deleting the last session shows the
 empty state, as on a first visit (Export is disabled then, unless there are time capsules to back
 up).
@@ -2114,8 +2143,8 @@ Sessions saved before personalities came from the character keep the style that 
 is saved, with the character's own personality.
 History lives only in this browser: clearing site data or using private mode deletes it, and it
 doesn't show up on other devices.
-The Progress page says so, too (its storage note at the top: "Use Export below before you switch
-phones or clear your browser data.").
+The Progress page says so, too (its storage line at the top: "Saved only in this browser. Export a
+backup before you switch phones or clear browser data." with a **Backup ↓** link).
 
 ### When the browser won't save
 
@@ -2250,8 +2279,8 @@ doesn't do this.
   It's never shown during a session or on the summary screen. If the How it works card shows too,
   the tip comes right under it. The check is `iosSafariNotInstalled()`
   in `public/js/history-store.js`.
-- **Progress page:** under the same conditions (except the history and Got it rules), the storage note
-  gets one more sentence about the 7-day rule and the Home Screen app.
+- **Progress page:** under the same conditions (except the history and Got it rules), the Backup
+  section gets one more sentence (under its text) about the 7-day rule and the Home Screen app.
 - **Persistent storage:** once per device, right after a session is saved to the history, the app
   calls `navigator.storage.persist()`, which asks the browser to mark this site's storage as
   persistent so it isn't cleared on its own (for example when the device runs low on space). The
@@ -2778,7 +2807,7 @@ had `fog`: a saved `fog` is skipped as unknown.
 
 - **Session list:** a small weather icon at the end of a session's first line, when it has a mood
   (`role="img"` named "Rainy: it was hard going").
-- **Inner weather** section, above "What distracts you", only while `MOOD_ON` and at least one session
+- **Inner weather** section, directly under the streak cards, only while `MOOD_ON` and at least one session
   in the history has a mood: the last 7 days as a strip, today on the right (local days; a session
   counts on its day as in [Which day a session counts on](#which-day-a-session-counts-on)). Each day
   shows its most frequent mood; a tie goes to the mood of the latest session among the tied ones
@@ -2790,12 +2819,12 @@ had `fog`: a saved `fog` is skipped as unknown.
   tapping it again clears the line. The line keeps its height while empty, and the picked day stays
   picked through redraws while it's still one of the 7. The note under it: "How your sessions felt,
   as you marked them after each one."
-- **When it goes easiest:** the ease map directly under the streak cards (see
+- **When it goes easiest:** the ease map, under the Time capsule (see
   [When it goes easiest](#when-it-goes-easiest)).
 
 ### When it goes easiest
 
-A section of the Progress page, directly under the streak cards, that shows at which hours, and at
+A section of the Progress page, under the Time capsule, that shows at which hours, and at
 which hours of which weekday, sessions went easiest for the user. It is built **only from the user's
 own Inner weather marks**: never from a measurement, and never mixed with focus %, distractions or
 results ("Best time of day", which is about focus %, stays as it was). The numbers come from
@@ -2836,6 +2865,12 @@ drawing from `renderEase` in `public/js/history.js`. Nothing new is saved: no ne
   sessions." A tie goes to the hour with more sessions, then the earlier hour. No headline about the
   hardest hour. Until an hour has 3 sessions the headline's place says "Mark your mood at the end of
   a few sessions and this map fills in, showing when things go easier."
+- **By weekday and hour:** part B (its grid, its detail line and its hidden table) is in a native
+  `<details>` right under part A's line, before the legend. Its summary row ("By weekday and hour",
+  at least 44 px tall, a chevron on the right that turns while it's open, a divider line above and
+  below) **starts closed on every page load**, with or without data, and only the user opens or
+  closes it: a redraw (another tab, midnight, a language change) never touches it, so it stays open
+  if the user opened it. Nothing is saved: a reload starts closed again.
 - **Part B, weekday × hour:** small rounded squares like a contribution graph. Phone: 7 columns
   (Monday to Sunday, short names from Intl, narrow names once the section is narrow in rem) × 24
   rows, cells as wide as their column (at most 2rem tall, at least 1.5rem), hour labels every 3
@@ -2851,8 +2886,8 @@ drawing from `renderEase` in `public/js/history.js`. Nothing new is saved: no ne
 - **Legend and note:** "Harder" five squares "Easier", the dashed square "No data", and "From how you
   marked your sessions, not a measurement."
 - **Accessibility:** colour is never the only information. Each square's accessible name is its
-  detail line, and two visually hidden tables (by hour, and by weekday × hour) give the same numbers
-  to screen readers. Numbers use the language's decimal mark ("4,3" in Hungarian).
+  detail line, and two visually hidden tables (by hour, under part A; by weekday × hour, inside the
+  **By weekday and hour** fold-out with part B) give the same numbers to screen readers. Numbers use the language's decimal mark ("4,3" in Hungarian).
 
 ### The mood art (placeholder)
 
@@ -3067,7 +3102,7 @@ informal "you", the same across the whole app:
 | Language | "You" | Notes |
 |---|---|---|
 | English | you | The source. |
-| Hungarian | te (tegeződés) | Names, modes and durations in a text never get a case ending ("Törlöd: {name}?"), because custom names can be anything. "Munkamenet" (session) only where nothing more natural fits: buttons and headings use verbs or no noun ("Kezdés", "Még egy kör"). Terms: elkalandozás (distraction), fókusz, sorozat (streak), szünet (break), Egyszerű / Részletes (Simple / Advanced), Alig / Kicsit / Eléggé / Nagyon / Teljesen (the Simple levels), Laza / Határozott / Szigorú / Ragebait (groups), Tudtad? / Lendület (Brain fact / Boost). The Stop button keeps its English name, "Stop". The storage note on the Progress page names the Export button exactly as the button says it ("Exportálás"; the checks compare them). |
+| Hungarian | te (tegeződés) | Names, modes and durations in a text never get a case ending ("Törlöd: {name}?"), because custom names can be anything. "Munkamenet" (session) only where nothing more natural fits: buttons and headings use verbs or no noun ("Kezdés", "Még egy kör"). Terms: elkalandozás (distraction), fókusz, sorozat (streak), szünet (break), Egyszerű / Részletes (Simple / Advanced), Alig / Kicsit / Eléggé / Nagyon / Teljesen (the Simple levels), Laza / Határozott / Szigorú / Ragebait (groups), Tudtad? / Lendület (Brain fact / Boost). The Stop button keeps its English name, "Stop". |
 | Spanish | tú (never vosotros; ustedes if a plural is ever needed) | Neutral international Spanish for Latin America and Spain ("teléfono", "temporizador", no regional slang). Gender-neutral: no adjective or participle about the user (listo, cansado, bienvenido); verbs and nouns instead ("¡Hola de nuevo!"). Terms: sesión, distracción ("¿Te distrajiste? ¿Cuánto?"), concentración, racha, descanso, Parar, Simple / Detallado, Apenas / Un poco / Bastante / Mucho / Por completo, Amable / Firme / Inflexible / Ragebait (invariable, so they fit any character), ¿Lo sabías? / Impulso. |
 | Brazilian Portuguese | você | Brazilian vocabulary and spelling (tela, celular, modo anônimo). Gender-neutral: no pronto, cansado, bem-vindo, obrigado about the user ("Que bom te ver de novo!"). Terms: sessão, distração ("Se distraiu? Quanto?"), foco, sequência, pausa, Parar, Simples / Detalhado, Quase nada / Um pouco / Mais ou menos / Muito / Totalmente, Gentil / Firme / Inflexível / Ragebait, Você sabia? / Impulso, "timer" (the Brazilian word). |
 | Indonesian | kamu | No grammatical gender; no gendered address (Mas/Mbak, Kak). Terms: sesi, distraksi ("Terdistraksi? Seberapa banyak?"), fokus, hari beruntun (streak), istirahat, Berhenti, Sederhana / Rinci, Hampir tidak / Sedikit / Lumayan / Banyak / Sepenuhnya, Santai / Tegas / Ketat / Ragebait, Tahukah kamu? / Penyemangat; "timer", "browser" and "HP" are the everyday words. |
@@ -3902,8 +3937,8 @@ indexed** (never the GitHub Pages copy or a Netlify test address).
 - **`index.html`**: the title is "ConcenTraining – Focus timer with characters" (not translated;
   during a session the tab shows the clock before "ConcenTraining", and `app.js` puts this title back
   afterwards, `PAGE_TITLE`). The meta description (also `og:description`, English, static): "A focus
-  timer with characters that react when you get distracted. Plan your session, create your own
-  character, use it in 9 languages." No price and no "free".
+  timer with characters that react when you get distracted. Plan sessions with breaks, mix focus
+  sounds, create your own character. In 9 languages." No price and no "free".
 - **Structured data (JSON-LD)** in `index.html`: one `<script type="application/ld+json">` in the
   HTML itself with a `WebSite` and a `WebApplication` (name, address, the same description,
   `UtilitiesApplication`, `operatingSystem` "Any", "Requires JavaScript", the 9 language codes). It's a

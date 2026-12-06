@@ -393,10 +393,8 @@ I18N_TEXTS.de = {
   "history.pageTitle": "Dein Fortschritt · ConcenTraining",
   "history.title": "Dein Fortschritt",
   "history.subtitle": "Abgeschlossene Runden, gespeichert auf diesem Gerät.",
-  "history.storageBefore":
-    "Dein Verlauf ist nur in diesem Browser gespeichert. Wenn du die Websitedaten löschst oder den privaten Modus nutzt, wird er gelöscht, und auf anderen Geräten ist er nicht zu sehen. Nutze unten",
-  "history.storageExport": "Verlauf exportieren",
-  "history.storageAfter": "vor einem Handywechsel oder bevor du deine Browserdaten löschst.",
+  "history.storageLine": "Nur in diesem Browser gespeichert. Exportiere eine Sicherung, bevor du das Handy wechselst oder deine Browserdaten löschst.",
+  "history.storageLink": "Sicherung ↓",
   "history.iosNote":
     "Auf iPhone und iPad kann Safari ihn außerdem löschen, wenn du die Seite 7 Tage lang nicht öffnest. Wenn du ConcenTraining zum Home-Bildschirm hinzufügst (tippe auf „Teilen“ oder ••• → „Teilen“, dann auf „Zum Home-Bildschirm“), bleibt er erhalten.",
   "history.empty": "Noch keine abgeschlossenen Runden. Jede Runde, die mindestens 1\u00a0Minute läuft, erscheint hier, sobald sie zu Ende ist.",
@@ -418,7 +416,6 @@ I18N_TEXTS.de = {
 
   "history.focusTitle": "Fokus pro Woche",
   "history.focusNote": "Runden im Modus „Detailliert“ aus den letzten 12 Wochen. Längere Runden zählen mehr.",
-  "history.focusNone": "Keine Runden im Modus „Detailliert“ in den letzten 12 Wochen. Nutze diesen Modus, um zu sehen, wie sich dein Fokus entwickelt.",
   "history.focusNoneThisWeek": "Diese Woche noch keine Runden im Modus „Detailliert“.",
   "history.focusThisWeek": "Diese Woche: {percent}\u00a0% Fokus in {sessions}.",
   "history.focusChartLabel": "Fokus pro Woche in Prozent, in den letzten {count} Wochen",
@@ -448,6 +445,8 @@ I18N_TEXTS.de = {
   "history.categoryValue": "{count} · {percent}\u00a0%",
 
   "history.listLast": "Letzte {size} Runden\u00a0(von\u00a0{total})",
+  "history.showAll": "Alle {count} anzeigen",
+  "history.showFewer": "Weniger anzeigen",
   "history.lengthFull": "{planned}\u00a0Min.",
   "history.lengthPart": "{actual} von {planned}\u00a0Min.",
   "history.restartedTag": "neu gestartet",
@@ -554,6 +553,7 @@ I18N_TEXTS.de = {
   "ease.title": "Wann es am leichtesten geht",
   "ease.hoursLabel": "Stunden des Tages",
   "ease.gridLabel": "Wochentag und Stunde",
+  "ease.byWeekday": "Nach Wochentag und Stunde",
   "ease.best": { one: "Gegen {time} geht es dir am leichtesten: {score}\u00a0/\u00a05 aus {count} Runde.", other: "Gegen {time} geht es dir am leichtesten: {score}\u00a0/\u00a05 aus {count} Runden." },
   "ease.empty": "Markiere am Ende einiger Runden, wie es sich angefühlt hat. Dann füllt sich diese Karte und zeigt, wann es leichter geht.",
   "ease.dayHour": "{day} {time}",

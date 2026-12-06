@@ -418,11 +418,8 @@ I18N_TEXTS.en = {
   "history.pageTitle": "Your Progress · ConcenTraining",
   "history.title": "Your progress",
   "history.subtitle": "Finished sessions saved on this device.",
-  "history.storageBefore":
-    "Your history is stored only in this browser. Clearing site data or using private mode deletes it, and it doesn't show up on other devices. Use",
-  // Names the Export button: exactly the text of history.export, in every language (checked).
-  "history.storageExport": "Export history",
-  "history.storageAfter": "below before you switch phones or clear your browser data.",
+  "history.storageLine": "Saved only in this browser. Export a backup before you switch phones or clear browser data.",
+  "history.storageLink": "Backup ↓",
   "history.iosNote":
     "On iPhone and iPad, Safari may also erase it if you don't visit for 7 days. Adding ConcenTraining to your Home Screen (tap Share, or ••• → Share, then Add to Home Screen) keeps it.",
   "history.empty": "No finished sessions yet. Every session that runs at least 1 minute shows up here once it ends.",
@@ -444,7 +441,6 @@ I18N_TEXTS.en = {
 
   "history.focusTitle": "Weekly focus",
   "history.focusNote": "Advanced-mode sessions over the last 12 weeks. Longer sessions count more.",
-  "history.focusNone": "No Advanced-mode sessions in the last 12 weeks. Use Advanced mode to see your focus trend.",
   "history.focusNoneThisWeek": "No Advanced-mode sessions this week yet.",
   "history.focusThisWeek": "This week: {percent}% focused across {sessions}.",
   "history.focusChartLabel": "Weekly focus percentage for the last {count} weeks",
@@ -473,6 +469,8 @@ I18N_TEXTS.en = {
 
   // The list title: the no-break spaces keep "sessions (of 40)" together next to the Edit button.
   "history.listLast": "Last {size} sessions\u00a0(of\u00a0{total})",
+  "history.showAll": "Show all {count}",
+  "history.showFewer": "Show fewer",
   "history.lengthFull": "{planned} min",
   "history.lengthPart": "{actual} of {planned} min",
   "history.restartedTag": "restarted",
@@ -593,6 +591,7 @@ I18N_TEXTS.en = {
   "ease.title": "When it goes easiest",
   "ease.hoursLabel": "Hours of the day",
   "ease.gridLabel": "Weekday and hour",
+  "ease.byWeekday": "By weekday and hour",
   "ease.best": { one: "Around {time} goes easiest for you: {score}\u00a0/\u00a05 from {count} session.", other: "Around {time} goes easiest for you: {score}\u00a0/\u00a05 from {count} sessions." },
   "ease.empty": "Mark your mood at the end of a few sessions and this map fills in, showing when things go easier.",
   "ease.dayHour": "{day} {time}",

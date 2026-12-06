@@ -405,10 +405,8 @@ I18N_TEXTS["pt-BR"] = {
   "history.pageTitle": "Seu progresso · ConcenTraining",
   "history.title": "Seu progresso",
   "history.subtitle": "Sessões concluídas salvas neste aparelho.",
-  "history.storageBefore":
-    "Seu histórico fica salvo só neste navegador. Limpar os dados do site ou usar o modo anônimo apaga o histórico, e ele não aparece em outros aparelhos. Use",
-  "history.storageExport": "Exportar histórico",
-  "history.storageAfter": "abaixo antes de trocar de celular ou limpar os dados do navegador.",
+  "history.storageLine": "Salvo só neste navegador. Exporte uma cópia de segurança antes de trocar de celular ou limpar os dados do navegador.",
+  "history.storageLink": "Cópia de segurança ↓",
   "history.iosNote":
     "No iPhone e no iPad, o Safari também pode apagá-lo se você passar 7 dias sem abrir o site. Adicionar o ConcenTraining à Tela de Início (toque em Compartilhar, ou ••• → Compartilhar, e depois em Adicionar à Tela de Início) mantém o histórico.",
   "history.empty": "Ainda não há sessões concluídas. Toda sessão de pelo menos 1 minuto aparece aqui assim que termina.",
@@ -432,7 +430,6 @@ I18N_TEXTS["pt-BR"] = {
 
   "history.focusTitle": "Foco por semana",
   "history.focusNote": "Sessões no modo Detalhado das últimas 12 semanas. Sessões mais longas contam mais.",
-  "history.focusNone": "Nenhuma sessão no modo Detalhado nas últimas 12 semanas. Use o modo Detalhado para ver como seu foco evolui.",
   "history.focusNoneThisWeek": "Ainda nenhuma sessão no modo Detalhado nesta semana.",
   "history.focusThisWeek": "Nesta semana: {percent}% de foco em {sessions}.",
   "history.focusChartLabel": "Porcentagem de foco por semana nas últimas {count} semanas",
@@ -463,6 +460,8 @@ I18N_TEXTS["pt-BR"] = {
   "history.categoryValue": "{count} · {percent}%",
 
   "history.listLast": "Últimas {size} sessões (de {total})",
+  "history.showAll": "Mostrar todas as {count}",
+  "history.showFewer": "Mostrar menos",
   "history.lengthFull": "{planned} min",
   "history.lengthPart": "{actual} de {planned} min",
   "history.restartedTag": "recomeçada",
@@ -569,6 +568,7 @@ I18N_TEXTS["pt-BR"] = {
   "ease.title": "Quando fica mais fácil",
   "ease.hoursLabel": "Horas do dia",
   "ease.gridLabel": "Dia da semana e hora",
+  "ease.byWeekday": "Por dia da semana e hora",
   "ease.best": { one: "Por volta das {time} fica mais fácil para você: {score}\u00a0/\u00a05 em {count} sessão.", many: "Por volta das {time} fica mais fácil para você: {score}\u00a0/\u00a05 em {count} sessões.", other: "Por volta das {time} fica mais fácil para você: {score}\u00a0/\u00a05 em {count} sessões." },
   "ease.empty": "Marque como você se sentiu no fim de algumas sessões e este mapa vai se preenchendo, mostrando quando fica mais fácil.",
   "ease.dayHour": "{day} {time}",

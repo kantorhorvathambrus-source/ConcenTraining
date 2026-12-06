@@ -422,12 +422,8 @@ I18N_TEXTS.pl = {
   "history.pageTitle": "Twoje postępy · ConcenTraining",
   "history.title": "Twoje postępy",
   "history.subtitle": "Ukończone sesje zapisane na tym urządzeniu.",
-  // Rendered as storageBefore + " " + <strong>storageExport</strong> + " " + storageAfter.
-  "history.storageBefore":
-    "Twoja historia jest zapisana tylko w tej przeglądarce. Wyczyszczenie danych witryny lub tryb prywatny ją usuwa, a na innych urządzeniach jej nie widać. Zanim zmienisz telefon lub wyczyścisz dane przeglądarki, użyj przycisku",
-  // Names the Export button: exactly the same as history.export (checked).
-  "history.storageExport": "Eksportuj historię",
-  "history.storageAfter": "poniżej.",
+  "history.storageLine": "Zapisane tylko w tej przeglądarce. Wyeksportuj kopię zapasową, zanim zmienisz telefon albo wyczyścisz dane przeglądarki.",
+  "history.storageLink": "Kopia zapasowa ↓",
   "history.iosNote":
     "Na iPhonie i iPadzie Safari może ją też usunąć, jeśli nie odwiedzisz strony przez 7 dni. Dodanie ConcenTraining do ekranu początkowego (stuknij Udostępnij lub ••• → Udostępnij, a potem Do ekranu początkowego) ją zachowa.",
   "history.empty": "Nie ma jeszcze ukończonych sesji. Każda sesja, która trwa co najmniej 1 minutę, pojawi się tu po zakończeniu.",
@@ -456,7 +452,6 @@ I18N_TEXTS.pl = {
 
   "history.focusTitle": "Skupienie tygodniowo",
   "history.focusNote": "Sesje w trybie Szczegółowym z ostatnich 12 tygodni. Dłuższe sesje liczą się bardziej.",
-  "history.focusNone": "Brak sesji w trybie Szczegółowym w ostatnich 12 tygodniach. Użyj trybu Szczegółowego, aby zobaczyć, jak zmienia się twoje skupienie.",
   "history.focusNoneThisWeek": "W tym tygodniu nie ma jeszcze sesji w trybie Szczegółowym.",
   "history.focusThisWeek": "W tym tygodniu: {percent}% skupienia, {sessions}.",
   "history.focusChartLabel": "Tygodniowy odsetek skupienia z ostatnich {count} tygodni",
@@ -491,6 +486,8 @@ I18N_TEXTS.pl = {
   // The list title: the no-break spaces keep "sesji (z 40)" together next to the Edit button.
   // {size} is 30: "Ostatnie 30 sesji".
   "history.listLast": "Ostatnie {size} sesji (z {total})",
+  "history.showAll": "Pokaż wszystkie ({count})",
+  "history.showFewer": "Pokaż mniej",
   "history.lengthFull": "{planned} min",
   "history.lengthPart": "{actual} z {planned} min",
   "history.restartedTag": "od nowa",
@@ -597,6 +594,7 @@ I18N_TEXTS.pl = {
   "ease.title": "Kiedy idzie najłatwiej",
   "ease.hoursLabel": "Godziny dnia",
   "ease.gridLabel": "Dzień tygodnia i godzina",
+  "ease.byWeekday": "Według dnia tygodnia i godziny",
   "ease.best": { one: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", few: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", many: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", other: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji." },
   "ease.empty": "Zaznacz, jak się czujesz, na koniec kilku sesji, a ta mapa się wypełni i pokaże, kiedy idzie ci łatwiej.",
   "ease.dayHour": "{day} {time}",
