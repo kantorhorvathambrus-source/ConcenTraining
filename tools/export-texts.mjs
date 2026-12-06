@@ -86,6 +86,7 @@ function motivationNotes(motivation) {
 const SECTIONS = [
   ["shared", "Shared words, modes and lengths of time"],
   ["buttons", "Language and dark mode buttons"],
+  ["tabs", "Page tabs (Timer | Progress, at the top of the setup screen and the Progress page)"],
   ["setup", "Setup screen"],
   ["characters", "Characters and their groups"],
   ["poses", "Pose descriptions (screen readers only)"],
@@ -97,10 +98,10 @@ const SECTIONS = [
   ["motivation-short", "Motivations: short sessions"],
   ["dialogs", "Dialogs"],
   ["summary", "Summary"],
-  ["history", "History page"],
-  ["capsule", "Time capsule (history page, its date and time sheets, its line on the summary and the ready badge)"],
-  ["mood", "Inner weather (the summary's question, the setup checkbox and the history page's 7-day strip)"],
-  ["ease", "When it goes easiest (the ease map on the history page, from Inner weather marks)"],
+  ["history", "Progress page (history.html)"],
+  ["capsule", "Time capsule (Progress page, its date and time sheets, its line on the summary and the ready badge)"],
+  ["mood", "Inner weather (the summary's question, the setup checkbox and the Progress page's 7-day strip)"],
+  ["ease", "When it goes easiest (the ease map on the Progress page, from Inner weather marks)"],
   ["import", "Export and import messages"],
   ["editor", "Character editor"],
   ["editor-base", "Editor options: base (gender, skin, hair, face)"],
@@ -122,9 +123,10 @@ function sectionOf(key, notes) {
   if (notes.has(key)) return `motivation-${notes.get(key).phase}`;
   if (["common", "mode", "time"].includes(area)) return "shared";
   if (["language", "darkMode"].includes(area)) return "buttons";
+  if (area === "tabs") return "tabs";
   if (area === "storage") return { setupNote: "setup", sessionNote: "session", historyNote: "history" }[second] || "other";
   if (EDITOR_MESSAGES.includes(key)) return "editor";
-  if (["setup", "quickStart", "how", "tip", "duration", "durationSheet", "custom", "plan"].includes(area)) return "setup";
+  if (["setup", "how", "tip", "duration", "durationSheet", "custom", "plan"].includes(area)) return "setup";
   if (key === "group.ragebait.warning") return "dialogs";
   if (area === "group") return "characters";
   if (area === "pose" || key === "character.poseAlt") return "poses";

@@ -45,12 +45,11 @@ I18N_TEXTS.it = {
   // ---------- setup screen ----------
   "setup.tagline": "Scegli chi ti accompagna, imposta il timer e concentrati.",
   "setup.howItWorks": "Come funziona",
-  "setup.historyLink": "La tua cronologia →",
-  "quickStart.label": "Avvio rapido",
-  "quickStart.change": "Modifica ↓",
-  "quickStart.changeLabel": "Modifica le impostazioni",
-  "quickStart.start": "Inizia",
-  "quickStart.line": "{name}\u00a0· {mode}\u00a0· {minutes}\u00a0min",
+  // The "Timer | Progress" tabs on the setup screen and the Progress page (history.html). label: what
+  // screen readers call the row.
+  "tabs.label": "Pagine",
+  "tabs.timer": "Timer",
+  "tabs.progress": "Progressi",
 
   "how.title": "Come funziona",
   "how.item1": "Scegli un personaggio e la durata del timer, poi inizia a concentrarti.",
@@ -58,7 +57,7 @@ I18N_TEXTS.it = {
   "how.item3": "Devi allontanarti un attimo? Tocca Stop, poi Fai una pausa. Il timer ti aspetta e la pausa non pesa sulla tua concentrazione.",
   "how.item4": "Se esci dall'app durante una sessione, al tuo ritorno ti chiede se hai perso il filo.",
   "how.item5": "La cronologia si salva automaticamente su questo dispositivo. Per spostarla su un altro telefono, usa",
-  "how.item5Link": "Esporta nella pagina Cronologia →",
+  "how.item5Link": "Esporta nella pagina Progressi →",
 
   "tip.title": "Proteggi la cronologia su iPhone",
   "tip.text": "Se non apri ConcenTraining per 7 giorni, Safari può cancellare la cronologia e la serie. Con l'app nella schermata Home non succede.",
@@ -68,20 +67,23 @@ I18N_TEXTS.it = {
   "tip.important": "l'app nella schermata Home ha uno spazio di archiviazione tutto suo, quindi la cronologia attuale non ci arriva da sola. Prima esporta la cronologia, poi importala nell'app della schermata Home.",
   "tip.exportLink": "Vai a Esporta →",
 
-  "setup.step1": "1. Scegli il tuo personaggio",
+  "setup.stepCharacter": "1. Personaggio",
   "setup.pickFirst": "Prima scegli un personaggio.",
   "setup.yourCharacters": "I tuoi personaggi",
-  "setup.step2": "2. Scegli una modalità",
   "setup.simpleText": "Indica con 5 pulsanti quanto hai perso il filo.",
   "setup.advancedText": "Registra per quanto tempo hai perso il filo e alla fine vedi la tua % di concentrazione.",
-  "setup.step3": "3. Per quanto tempo vuoi concentrarti?",
+  "setup.stepDuration": "2. Per quanto tempo?",
   "setup.endSound": "Riproduci un suono allo scadere del tempo",
   "setup.testSound": "Prova il suono",
   "setup.soundHint": "Usa il volume dei contenuti multimediali. Su iPhone, la modalità silenziosa può disattivarlo.",
   "setup.keepScreenOn": "Tieni lo schermo acceso durante la sessione",
   "setup.leaveReminder": "Avvisami se esco dall'app",
   "setup.leaveReminderBlocked": "Le notifiche sono bloccate per questo sito. Puoi consentirle nelle impostazioni del sito del browser.",
-  "setup.focusSound": "Rumore di fondo",
+  "setup.stepSound": "3. Rumore di fondo",
+  "setup.optional": "(facoltativo)",
+  "setup.focusSoundSub": "Rumori e suoni della natura, combinabili",
+  // Change on the rows of steps 1 and 3; while open they say common.done.
+  "setup.change": "Cambia",
   "setup.focusSoundNoise": "Rumori",
   "setup.focusSoundAmbient": "Ambienti",
   "setup.focusSoundOff": "Nessuno",
@@ -113,6 +115,10 @@ I18N_TEXTS.it = {
   "setup.preview": "Ascolta",
   "setup.previewStop": "Ferma",
   "setup.start": "Inizia la sessione",
+  // The Settings card under Start session: its title, then the two parts inside it.
+  "setup.settings": "Impostazioni",
+  "setup.mode": "Modalità",
+  "setup.duringSession": "Durante la sessione",
 
   "duration.chip": "{minutes} min",
   "duration.customBefore": "Personalizza:",
@@ -142,7 +148,7 @@ I18N_TEXTS.it = {
   "custom.nameTooLong": "Il nome può avere al massimo {max} caratteri.",
   "custom.nameTaken": "Hai già un personaggio con questo nome.",
   "custom.saveFailed": "Impossibile salvare il personaggio. Il browser non permette a questo sito di salvare dati.",
-  "custom.copyInTheWay": "Impossibile salvare il personaggio: dei vecchi dati dei personaggi illeggibili bloccano il salvataggio. Nella pagina della cronologia scarica i dati illeggibili e rimuovi la vecchia copia, poi salva di nuovo.",
+  "custom.copyInTheWay": "Impossibile salvare il personaggio: dei vecchi dati dei personaggi illeggibili bloccano il salvataggio. Nella pagina Progressi scarica i dati illeggibili e rimuovi la vecchia copia, poi salva di nuovo.",
   "custom.deletedElsewhere": "Questo personaggio è stato eliminato in un'altra scheda, quindi non si può salvare.",
   "custom.ghostName": "Personaggio personalizzato",
   "custom.timeLeft": "Tempo rimasto per le modifiche: {time}",
@@ -206,7 +212,7 @@ I18N_TEXTS.it = {
   "restart.startNew": "Inizia la nuova sessione",
   "firstPart.title": "Impossibile salvare la prima parte",
   "firstPart.text":
-    "Il browser non l'ha permesso. Può succedere se lo spazio di archiviazione è pieno o se i dati del sito sono bloccati. Riprova, oppure scaricala per importarla più tardi nella pagina della cronologia. Se inizi la nuova sessione senza, non viene conservata.",
+    "Il browser non l'ha permesso. Può succedere se lo spazio di archiviazione è pieno o se i dati del sito sono bloccati. Riprova, oppure scaricala per importarla più tardi nella pagina Progressi. Se inizi la nuova sessione senza, non viene conservata.",
   "firstPart.download": "Scarica la prima parte",
   "unsaved.title": "La tua ultima sessione non è ancora salvata",
   "unsaved.text": "Se inizi una nuova sessione, va persa. Torna indietro per riprovare o scaricarla.",
@@ -262,18 +268,18 @@ I18N_TEXTS.it = {
   "summary.title.short": "Sessione lampo",
   "summary.shortNote": "Le sessioni più brevi di 1 minuto non vengono salvate nella cronologia.",
   "summary.saveError":
-    "Impossibile salvare questa sessione nella cronologia: il browser non l'ha permesso. Può succedere se lo spazio di archiviazione è pieno o se i dati del sito sono bloccati. È ancora qui: riprova, oppure scaricala e importala più tardi nella pagina della cronologia.",
+    "Impossibile salvare questa sessione nella cronologia: il browser non l'ha permesso. Può succedere se lo spazio di archiviazione è pieno o se i dati del sito sono bloccati. È ancora qui: riprova, oppure scaricala e importala più tardi nella pagina Progressi.",
   "summary.retry": "Riprova",
   "summary.download": "Scarica questa sessione",
   "summary.downloaded":
-    "Scaricata. Per aggiungerla alla cronologia, usa «Importa cronologia» nella pagina della cronologia.",
+    "Scaricata. Per aggiungerla alla cronologia, usa «Importa cronologia» nella pagina Progressi.",
   "summary.retrySaved": "Salvata nella cronologia.",
-  "save.copyInTheWay": "Impossibile salvare nella cronologia: dei vecchi dati salvati illeggibili bloccano il salvataggio. Non è andato perso nulla. Nella pagina della cronologia scarica i dati illeggibili e rimuovi la vecchia copia, poi torna qui e tocca «Riprova».",
-  "save.openHistory": "Apri la pagina della cronologia in una nuova scheda",
+  "save.copyInTheWay": "Impossibile salvare nella cronologia: dei vecchi dati salvati illeggibili bloccano il salvataggio. Non è andato perso nulla. Nella pagina Progressi scarica i dati illeggibili e rimuovi la vecchia copia, poi torna qui e tocca «Riprova».",
+  "save.openHistory": "Apri la pagina Progressi in una nuova scheda",
   "summary.blocksSaveError": {
-    one: "Il blocco {n} non è salvato nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricalo e importalo più tardi nella pagina della cronologia.",
-    many: "{count} blocchi non sono salvati nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricali e importali più tardi nella pagina della cronologia.",
-    other: "{count} blocchi non sono salvati nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricali e importali più tardi nella pagina della cronologia.",
+    one: "Il blocco {n} non è salvato nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricalo e importalo più tardi nella pagina Progressi.",
+    many: "{count} blocchi non sono salvati nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricali e importali più tardi nella pagina Progressi.",
+    other: "{count} blocchi non sono salvati nella cronologia: il browser non l'ha permesso. Riprova, oppure scaricali e importali più tardi nella pagina Progressi.",
   },
   "summary.downloadBlocks": {
     one: "Scarica questo blocco",
@@ -281,9 +287,9 @@ I18N_TEXTS.it = {
     other: "Scarica questi blocchi",
   },
   "summary.blocksDownloaded": {
-    one: "Scaricato. Per aggiungerlo alla cronologia, usa «Importa cronologia» nella pagina della cronologia.",
-    many: "Scaricati. Per aggiungerli alla cronologia, usa «Importa cronologia» nella pagina della cronologia.",
-    other: "Scaricati. Per aggiungerli alla cronologia, usa «Importa cronologia» nella pagina della cronologia.",
+    one: "Scaricato. Per aggiungerlo alla cronologia, usa «Importa cronologia» nella pagina Progressi.",
+    many: "Scaricati. Per aggiungerli alla cronologia, usa «Importa cronologia» nella pagina Progressi.",
+    other: "Scaricati. Per aggiungerli alla cronologia, usa «Importa cronologia» nella pagina Progressi.",
   },
   "summary.blocksSaved": {
     one: "Salvato nella cronologia.",
@@ -298,7 +304,7 @@ I18N_TEXTS.it = {
   "summary.categories": { one: "Distrazione più frequente: {list}", many: "Distrazioni più frequenti: {list}", other: "Distrazioni più frequenti: {list}" },
   "summary.categoryCount": "{label} ({count})",
   "summary.again": "Inizia un'altra sessione",
-  "summary.history": "Vedi la cronologia",
+  "summary.history": "Vedi i tuoi progressi",
 
   "pauses.line": { one: "Una pausa · {duration}", many: "{count} pause · {duration}", other: "{count} pause · {duration}" },
 
@@ -323,7 +329,6 @@ I18N_TEXTS.it = {
   "plan.removeRow": "Rimuovi la riga {n}",
   "plan.lengthLabel": "Durata della riga {n}",
   "plan.breakLabel": "Pausa dopo la riga {n}",
-  "plan.quickStart": "{name}\u00a0· {mode}\u00a0· Piano: {plan}",
   "plan.pillLabel": "{label}: {value}",
 
   "durationSheet.focusTitle": "Tempo di concentrazione",
@@ -380,12 +385,11 @@ I18N_TEXTS.it = {
   "summary.planSaveError": "Impossibile salvare tutti i blocchi nella cronologia: il browser non l'ha permesso. Può succedere se lo spazio di archiviazione è pieno o se i dati del sito sono bloccati.",
 
   // ---------- history page ----------
-  "history.pageTitle": "Cronologia · ConcenTraining",
-  "history.title": "La tua cronologia",
+  "history.pageTitle": "I tuoi progressi · ConcenTraining",
+  "history.title": "I tuoi progressi",
   "history.subtitle": "Sessioni completate salvate su questo dispositivo.",
-  "history.storageBefore": "La tua cronologia è salvata solo in questo browser. Cancellare i dati del sito o usare la navigazione in incognito la elimina, e non compare sugli altri dispositivi. Usa",
-  "history.storageExport": "Esporta cronologia",
-  "history.storageAfter": "qui sotto prima di cambiare telefono o cancellare i dati del browser.",
+  "history.storageLine": "Salvato solo in questo browser. Esporta una copia di sicurezza prima di cambiare telefono o cancellare i dati del browser.",
+  "history.storageLink": "Copia di sicurezza ↓",
   "history.iosNote": "Su iPhone e iPad, Safari può anche cancellarla, se non visiti il sito per 7 giorni. Se aggiungi ConcenTraining alla schermata Home (tocca Condividi, o ••• → Condividi, poi Aggiungi alla schermata Home), la cronologia viene conservata.",
   "history.empty": "Ancora nessuna sessione completata. Ogni sessione di almeno 1 minuto compare qui quando finisce.",
   "history.startOne": "Iniziane una →",
@@ -406,7 +410,6 @@ I18N_TEXTS.it = {
 
   "history.focusTitle": "Concentrazione settimanale",
   "history.focusNote": "Sessioni in modalità Dettagliata delle ultime 12 settimane. Le sessioni più lunghe contano di più.",
-  "history.focusNone": "Nessuna sessione in modalità Dettagliata nelle ultime 12 settimane. Usa la modalità Dettagliata per vedere l'andamento della tua concentrazione.",
   "history.focusNoneThisWeek": "Ancora nessuna sessione in modalità Dettagliata questa settimana.",
   "history.focusThisWeek": "Questa settimana: {percent}% di concentrazione in {sessions}.",
   "history.focusChartLabel": "Percentuale di concentrazione ogni settimana, nelle ultime {count} settimane",
@@ -433,6 +436,8 @@ I18N_TEXTS.it = {
   "history.categoryValue": "{count} · {percent}%",
 
   "history.listLast": "Ultime {size} sessioni\u00a0(su\u00a0{total})",
+  "history.showAll": "Mostra tutte e {count}",
+  "history.showFewer": "Mostra meno",
   "history.lengthFull": "{planned} min",
   "history.lengthPart": "{actual} su {planned} min",
   "history.restartedTag": "ricominciata",
@@ -449,7 +454,6 @@ I18N_TEXTS.it = {
     "Le sessioni si salvano automaticamente su questo dispositivo. Esportane una copia prima di cambiare telefono o cancellare i dati del browser. Esporta cronologia salva tutte le sessioni, i segni di meteo interiore e le capsule del tempo in un file .json. Importa cronologia aggiunge ciò che è nuovo da un file di questo tipo: quello che hai già resta com'è, e nessuna delle tue sessioni viene mai rimossa (quelle che non ci stanno restano fuori). Si conservano solo le {max} sessioni più recenti: oltre questo numero, ogni nuova sessione rimuove la più vecchia.",
   "history.export": "Esporta cronologia",
   "history.import": "Importa cronologia",
-  "history.backToTimer": "← Torna al timer",
 
   // ---------- time capsule ----------
   "capsule.title": "Capsula del tempo",
@@ -481,8 +485,9 @@ I18N_TEXTS.it = {
   "capsule.deleteFailed": "Impossibile eliminare il messaggio: il browser non ha permesso la modifica.",
   "capsule.deleted": "Messaggio eliminato.",
   "capsule.summaryReady": "Nella cronologia c'è una capsula del tempo pronta da aprire.",
-  "capsule.badgeSetupLabel": { one: "La tua cronologia, {count} messaggio da aprire", many: "La tua cronologia, {count} messaggi da aprire", other: "La tua cronologia, {count} messaggi da aprire" },
-  "capsule.badgeSummaryLabel": { one: "Vedi la cronologia, {count} messaggio da aprire", many: "Vedi la cronologia, {count} messaggi da aprire", other: "Vedi la cronologia, {count} messaggi da aprire" },
+  // For screen readers, after "Progress" (and the streak) on the Progress tab: the amber circle's number.
+  "capsule.badgeTabLabel": { one: "{count} messaggio da aprire", many: "{count} messaggi da aprire", other: "{count} messaggi da aprire" },
+  "capsule.badgeSummaryLabel": { one: "Vedi i tuoi progressi, {count} messaggio da aprire", many: "Vedi i tuoi progressi, {count} messaggi da aprire", other: "Vedi i tuoi progressi, {count} messaggi da aprire" },
   "dateSheet.prevMonth": "Mese precedente",
   "dateSheet.nextMonth": "Mese successivo",
   "dateSheet.close": "Chiudi",
@@ -539,6 +544,7 @@ I18N_TEXTS.it = {
   "ease.title": "Quando va più facile",
   "ease.hoursLabel": "Ore del giorno",
   "ease.gridLabel": "Giorno della settimana e ora",
+  "ease.byWeekday": "Per giorno della settimana e ora",
   "ease.best": { one: "Verso le {time} ti va più facile: {score}\u00a0/\u00a05 su {count} sessione.", many: "Verso le {time} ti va più facile: {score}\u00a0/\u00a05 su {count} sessioni.", other: "Verso le {time} ti va più facile: {score}\u00a0/\u00a05 su {count} sessioni." },
   "ease.empty": "Segna come ti sei sentito alla fine di qualche sessione e questa mappa si riempirà, mostrando quando va più facile.",
   "ease.dayHour": "{day} {time}",

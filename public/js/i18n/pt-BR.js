@@ -48,12 +48,11 @@ I18N_TEXTS["pt-BR"] = {
   // ---------- setup screen ----------
   "setup.tagline": "Escolha quem vai te acompanhar, ajuste o timer e se concentre.",
   "setup.howItWorks": "Como funciona",
-  "setup.historyLink": "Seu histórico →",
-  "quickStart.label": "Início rápido",
-  "quickStart.change": "Alterar ↓",
-  "quickStart.changeLabel": "Alterar configuração",
-  "quickStart.start": "Começar",
-  "quickStart.line": "{name} · {mode} · {minutes} min",
+  // The "Timer | Progress" tabs on the setup screen and the Progress page (history.html). label: what
+  // screen readers call the row.
+  "tabs.label": "Páginas",
+  "tabs.timer": "Timer",
+  "tabs.progress": "Progresso",
 
   "how.title": "Como funciona",
   "how.item1": "Escolha um personagem e um timer, e comece a se concentrar.",
@@ -63,7 +62,7 @@ I18N_TEXTS["pt-BR"] = {
     "Precisa sair um pouquinho? Toque em Parar e depois em Fazer uma pausa. O timer espera por você, e a pausa não conta contra o seu foco.",
   "how.item4": "Se você sair do app durante uma sessão, quando voltar ele pergunta se você se distraiu.",
   "how.item5": "Seu histórico é salvo automaticamente neste aparelho. Para levá-lo para outro celular, use a opção",
-  "how.item5Link": "Exportar histórico, na página do histórico →",
+  "how.item5Link": "Exportar histórico, na página Progresso →",
 
   "tip.title": "Proteja seu histórico no iPhone",
   "tip.text": "O Safari pode apagar seu histórico e sua sequência se você passar 7 dias sem abrir o ConcenTraining. Apps na Tela de Início não perdem esses dados.",
@@ -74,20 +73,23 @@ I18N_TEXTS["pt-BR"] = {
     "o app da Tela de Início tem um armazenamento próprio, separado, então seu histórico atual não passa para lá por conta própria. Primeiro use Exportar histórico e depois Importar histórico no app da Tela de Início.",
   "tip.exportLink": "Ir para Exportar histórico →",
 
-  "setup.step1": "1. Escolha seu personagem",
+  "setup.stepCharacter": "1. Personagem",
   "setup.pickFirst": "Escolha um personagem primeiro.",
   "setup.yourCharacters": "Seus personagens",
-  "setup.step2": "2. Escolha um modo",
   "setup.simpleText": "Diga com 5 botões o quanto você se distraiu.",
   "setup.advancedText": "Registre por quanto tempo você se distraiu e veja sua porcentagem de foco no fim.",
-  "setup.step3": "3. Por quanto tempo você quer se concentrar?",
+  "setup.stepDuration": "2. Por quanto tempo?",
   "setup.endSound": "Tocar um som quando o tempo acabar",
   "setup.testSound": "Testar som",
   "setup.soundHint": "Usa o volume de mídia. No iPhone, o modo silencioso pode cortar o som.",
   "setup.keepScreenOn": "Manter a tela ligada durante a sessão",
   "setup.leaveReminder": "Me avisar se eu sair do app",
   "setup.leaveReminderBlocked": "As notificações estão bloqueadas para este site. Você pode permiti-las nas configurações do site, no navegador.",
-  "setup.focusSound": "Ruído de fundo",
+  "setup.stepSound": "3. Ruído de fundo",
+  "setup.optional": "(opcional)",
+  "setup.focusSoundSub": "Ruídos e sons da natureza, combináveis",
+  // Change on the rows of steps 1 and 3; while open they say common.done.
+  "setup.change": "Alterar",
   "setup.focusSoundNoise": "Ruídos",
   "setup.focusSoundAmbient": "Ambientes",
   "setup.focusSoundOff": "Desligado",
@@ -119,6 +121,10 @@ I18N_TEXTS["pt-BR"] = {
   "setup.preview": "Ouvir",
   "setup.previewStop": "Parar",
   "setup.start": "Começar sessão",
+  // The Settings card under Start session: its title, then the two parts inside it.
+  "setup.settings": "Configurações",
+  "setup.mode": "Modo",
+  "setup.duringSession": "Durante a sessão",
 
   "duration.chip": "{minutes} min",
   "duration.customBefore": "Personalizado:",
@@ -148,7 +154,7 @@ I18N_TEXTS["pt-BR"] = {
   "custom.nameTooLong": "O nome pode ter até {max} caracteres.",
   "custom.nameTaken": "Você já tem um personagem com esse nome.",
   "custom.saveFailed": "Não foi possível salvar seu personagem. Seu navegador não está deixando este site armazenar dados.",
-  "custom.copyInTheWay": "Não foi possível salvar seu personagem: dados de personagens anteriores que não puderam ser lidos estão bloqueando o salvamento. Na página do histórico, baixe os dados ilegíveis e remova a cópia antiga; depois, salve de novo.",
+  "custom.copyInTheWay": "Não foi possível salvar seu personagem: dados de personagens anteriores que não puderam ser lidos estão bloqueando o salvamento. Na página Progresso, baixe os dados ilegíveis e remova a cópia antiga; depois, salve de novo.",
   "custom.deletedElsewhere": "Este personagem foi excluído em outra aba, então não dá para salvá-lo.",
   "custom.ghostName": "Personagem personalizado",
   "custom.timeLeft": "Tempo para fazer mudanças: {time}",
@@ -214,7 +220,7 @@ I18N_TEXTS["pt-BR"] = {
   "restart.startNew": "Começar nova sessão",
   "firstPart.title": "Não foi possível salvar a primeira parte",
   "firstPart.text":
-    "Seu navegador não permitiu. Isso pode acontecer quando o armazenamento está cheio ou os dados do site estão bloqueados. Tente de novo ou baixe para importar depois na página do histórico. Se você começar a nova sessão sem ela, ela não é guardada.",
+    "Seu navegador não permitiu. Isso pode acontecer quando o armazenamento está cheio ou os dados do site estão bloqueados. Tente de novo ou baixe para importar depois na página Progresso. Se você começar a nova sessão sem ela, ela não é guardada.",
   "firstPart.download": "Baixar a primeira parte",
   "unsaved.title": "Sua última sessão ainda não foi salva",
   "unsaved.text": "Se você começar uma nova sessão, ela se perde. Volte para tentar de novo ou baixá-la.",
@@ -270,18 +276,18 @@ I18N_TEXTS["pt-BR"] = {
   "summary.title.short": "Essa foi rápida",
   "summary.shortNote": "Sessões com menos de 1 minuto não são salvas no histórico.",
   "summary.saveError":
-    "Não foi possível salvar esta sessão no seu histórico: seu navegador não permitiu. Isso pode acontecer quando o armazenamento está cheio ou os dados do site estão bloqueados. Ela ainda está aqui: tente de novo ou baixe e importe depois na página do histórico.",
+    "Não foi possível salvar esta sessão no seu histórico: seu navegador não permitiu. Isso pode acontecer quando o armazenamento está cheio ou os dados do site estão bloqueados. Ela ainda está aqui: tente de novo ou baixe e importe depois na página Progresso.",
   "summary.retry": "Tentar de novo",
   "summary.download": "Baixar esta sessão",
   "summary.downloaded":
-    "Baixada. Para adicioná-la ao seu histórico, use “Importar histórico” na página do histórico.",
+    "Baixada. Para adicioná-la ao seu histórico, use “Importar histórico” na página Progresso.",
   "summary.retrySaved": "Salva no seu histórico.",
-  "save.copyInTheWay": "Não foi possível salvar no seu histórico: dados salvos anteriores que não puderam ser lidos estão bloqueando o salvamento. Nada foi perdido. Na página do histórico, baixe os dados ilegíveis e remova a cópia antiga; depois, volte aqui e toque em “Tentar de novo”.",
-  "save.openHistory": "Abrir a página do histórico em uma nova aba",
+  "save.copyInTheWay": "Não foi possível salvar no seu histórico: dados salvos anteriores que não puderam ser lidos estão bloqueando o salvamento. Nada foi perdido. Na página Progresso, baixe os dados ilegíveis e remova a cópia antiga; depois, volte aqui e toque em “Tentar de novo”.",
+  "save.openHistory": "Abrir a página Progresso em uma nova aba",
   "summary.blocksSaveError": {
-    one: "O bloco {n} não foi salvo no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-o para importar depois na página do histórico.",
-    many: "{count} blocos não foram salvos no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-os para importar depois na página do histórico.",
-    other: "{count} blocos não foram salvos no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-os para importar depois na página do histórico.",
+    one: "O bloco {n} não foi salvo no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-o para importar depois na página Progresso.",
+    many: "{count} blocos não foram salvos no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-os para importar depois na página Progresso.",
+    other: "{count} blocos não foram salvos no seu histórico: seu navegador não permitiu. Tente de novo ou baixe-os para importar depois na página Progresso.",
   },
   "summary.downloadBlocks": {
     one: "Baixar este bloco",
@@ -289,9 +295,9 @@ I18N_TEXTS["pt-BR"] = {
     other: "Baixar estes blocos",
   },
   "summary.blocksDownloaded": {
-    one: "Baixado. Para adicioná-lo ao seu histórico, use “Importar histórico” na página do histórico.",
-    many: "Baixados. Para adicioná-los ao seu histórico, use “Importar histórico” na página do histórico.",
-    other: "Baixados. Para adicioná-los ao seu histórico, use “Importar histórico” na página do histórico.",
+    one: "Baixado. Para adicioná-lo ao seu histórico, use “Importar histórico” na página Progresso.",
+    many: "Baixados. Para adicioná-los ao seu histórico, use “Importar histórico” na página Progresso.",
+    other: "Baixados. Para adicioná-los ao seu histórico, use “Importar histórico” na página Progresso.",
   },
   "summary.blocksSaved": {
     one: "Salvo no seu histórico.",
@@ -315,7 +321,7 @@ I18N_TEXTS["pt-BR"] = {
   },
   "summary.categoryCount": "{label} ({count})",
   "summary.again": "Começar outra sessão",
-  "summary.history": "Ver histórico",
+  "summary.history": "Ver seu progresso",
 
   "pauses.line": { one: "Uma pausa · {duration}", many: "{count} pausas · {duration}", other: "{count} pausas · {duration}" },
 
@@ -340,7 +346,6 @@ I18N_TEXTS["pt-BR"] = {
   "plan.removeRow": "Remover linha {n}",
   "plan.lengthLabel": "Duração da linha {n}",
   "plan.breakLabel": "Pausa depois da linha {n}",
-  "plan.quickStart": "{name} · {mode} · Plano: {plan}",
   "plan.pillLabel": "{label}: {value}",
 
   "durationSheet.focusTitle": "Tempo de foco",
@@ -397,13 +402,11 @@ I18N_TEXTS["pt-BR"] = {
   "summary.planSaveError": "Não foi possível salvar todos os blocos no seu histórico: seu navegador não permitiu. Isso pode acontecer quando o armazenamento está cheio ou os dados do site estão bloqueados.",
 
   // ---------- history page ----------
-  "history.pageTitle": "Seu histórico · ConcenTraining",
-  "history.title": "Seu histórico",
+  "history.pageTitle": "Seu progresso · ConcenTraining",
+  "history.title": "Seu progresso",
   "history.subtitle": "Sessões concluídas salvas neste aparelho.",
-  "history.storageBefore":
-    "Seu histórico fica salvo só neste navegador. Limpar os dados do site ou usar o modo anônimo apaga o histórico, e ele não aparece em outros aparelhos. Use",
-  "history.storageExport": "Exportar histórico",
-  "history.storageAfter": "abaixo antes de trocar de celular ou limpar os dados do navegador.",
+  "history.storageLine": "Salvo só neste navegador. Exporte uma cópia de segurança antes de trocar de celular ou limpar os dados do navegador.",
+  "history.storageLink": "Cópia de segurança ↓",
   "history.iosNote":
     "No iPhone e no iPad, o Safari também pode apagá-lo se você passar 7 dias sem abrir o site. Adicionar o ConcenTraining à Tela de Início (toque em Compartilhar, ou ••• → Compartilhar, e depois em Adicionar à Tela de Início) mantém o histórico.",
   "history.empty": "Ainda não há sessões concluídas. Toda sessão de pelo menos 1 minuto aparece aqui assim que termina.",
@@ -427,7 +430,6 @@ I18N_TEXTS["pt-BR"] = {
 
   "history.focusTitle": "Foco por semana",
   "history.focusNote": "Sessões no modo Detalhado das últimas 12 semanas. Sessões mais longas contam mais.",
-  "history.focusNone": "Nenhuma sessão no modo Detalhado nas últimas 12 semanas. Use o modo Detalhado para ver como seu foco evolui.",
   "history.focusNoneThisWeek": "Ainda nenhuma sessão no modo Detalhado nesta semana.",
   "history.focusThisWeek": "Nesta semana: {percent}% de foco em {sessions}.",
   "history.focusChartLabel": "Porcentagem de foco por semana nas últimas {count} semanas",
@@ -458,6 +460,8 @@ I18N_TEXTS["pt-BR"] = {
   "history.categoryValue": "{count} · {percent}%",
 
   "history.listLast": "Últimas {size} sessões (de {total})",
+  "history.showAll": "Mostrar todas as {count}",
+  "history.showFewer": "Mostrar menos",
   "history.lengthFull": "{planned} min",
   "history.lengthPart": "{actual} de {planned} min",
   "history.restartedTag": "recomeçada",
@@ -474,7 +478,6 @@ I18N_TEXTS["pt-BR"] = {
     "Suas sessões são salvas automaticamente neste aparelho. Exporte uma cópia antes de trocar de celular ou limpar os dados do navegador. Exportar histórico salva todas as suas sessões, marcações de clima interior e cápsulas do tempo em um arquivo .json. Importar histórico adiciona o que for novo de um arquivo desses: o que você já tem fica como está, e nenhuma das suas sessões é removida (as que não couberem ficam de fora). Só as {max} sessões mais recentes ficam guardadas: quando passar disso, cada sessão nova remove a mais antiga.",
   "history.export": "Exportar histórico",
   "history.import": "Importar histórico",
-  "history.backToTimer": "← Voltar para o timer",
 
   // ---------- time capsule ----------
   "capsule.title": "Cápsula do tempo",
@@ -506,8 +509,9 @@ I18N_TEXTS["pt-BR"] = {
   "capsule.deleteFailed": "Não foi possível excluir a mensagem: seu navegador não permitiu a alteração.",
   "capsule.deleted": "Mensagem excluída.",
   "capsule.summaryReady": "Uma cápsula do tempo está pronta para abrir no seu histórico.",
-  "capsule.badgeSetupLabel": { one: "Seu histórico, {count} mensagem pronta para abrir", many: "Seu histórico, {count} mensagens prontas para abrir", other: "Seu histórico, {count} mensagens prontas para abrir" },
-  "capsule.badgeSummaryLabel": { one: "Ver histórico, {count} mensagem pronta para abrir", many: "Ver histórico, {count} mensagens prontas para abrir", other: "Ver histórico, {count} mensagens prontas para abrir" },
+  // For screen readers, after "Progress" (and the streak) on the Progress tab: the amber circle's number.
+  "capsule.badgeTabLabel": { one: "{count} mensagem pronta para abrir", many: "{count} mensagens prontas para abrir", other: "{count} mensagens prontas para abrir" },
+  "capsule.badgeSummaryLabel": { one: "Ver seu progresso, {count} mensagem pronta para abrir", many: "Ver seu progresso, {count} mensagens prontas para abrir", other: "Ver seu progresso, {count} mensagens prontas para abrir" },
   "dateSheet.prevMonth": "Mês anterior",
   "dateSheet.nextMonth": "Próximo mês",
   "dateSheet.close": "Fechar",
@@ -564,6 +568,7 @@ I18N_TEXTS["pt-BR"] = {
   "ease.title": "Quando fica mais fácil",
   "ease.hoursLabel": "Horas do dia",
   "ease.gridLabel": "Dia da semana e hora",
+  "ease.byWeekday": "Por dia da semana e hora",
   "ease.best": { one: "Por volta das {time} fica mais fácil para você: {score}\u00a0/\u00a05 em {count} sessão.", many: "Por volta das {time} fica mais fácil para você: {score}\u00a0/\u00a05 em {count} sessões.", other: "Por volta das {time} fica mais fácil para você: {score}\u00a0/\u00a05 em {count} sessões." },
   "ease.empty": "Marque como você se sentiu no fim de algumas sessões e este mapa vai se preenchendo, mostrando quando fica mais fácil.",
   "ease.dayHour": "{day} {time}",

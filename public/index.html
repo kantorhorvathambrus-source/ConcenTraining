@@ -15,14 +15,14 @@
   <!-- The title search results show. Not translated; app.js shows the running timer in front of
        "ConcenTraining" during a session and puts this title back afterwards (PAGE_TITLE). -->
   <title>ConcenTraining – Focus timer with characters</title>
-  <meta name="description" content="A focus timer with characters that react when you get distracted. Plan your session, create your own character, use it in 9 languages.">
+  <meta name="description" content="A focus timer with characters that react when you get distracted. Plan sessions with breaks, mix focus sounds, create your own character. In 9 languages.">
   <!-- The official address of this page (also on the GitHub Pages copy), and its link preview
        (Open Graph and Twitter card tags). See "Domain, redirect and security headers" in the README. -->
   <link rel="canonical" href="https://concentraining.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ConcenTraining">
   <meta property="og:title" content="ConcenTraining">
-  <meta property="og:description" content="A focus timer with characters that react when you get distracted. Plan your session, create your own character, use it in 9 languages.">
+  <meta property="og:description" content="A focus timer with characters that react when you get distracted. Plan sessions with breaks, mix focus sounds, create your own character. In 9 languages.">
   <meta property="og:url" content="https://concentraining.com/">
   <meta property="og:image" content="https://concentraining.com/icons/icon-512.png">
   <meta property="og:image:width" content="512">
@@ -48,7 +48,7 @@
         "@id": "https://concentraining.com/#app",
         "name": "ConcenTraining",
         "url": "https://concentraining.com/",
-        "description": "A focus timer with characters that react when you get distracted. Plan your session, create your own character, use it in 9 languages.",
+        "description": "A focus timer with characters that react when you get distracted. Plan sessions with breaks, mix focus sounds, create your own character. In 9 languages.",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Any",
         "browserRequirements": "Requires JavaScript",
@@ -107,37 +107,41 @@
             </svg>
           </button>
         </div>
+        <!-- The app's two pages, the same markup and CSS on index.html and history.html (.page-tabs;
+             "Pages and navigation" in the README): Timer (this page) and Progress (history.html). The
+             current page has aria-current="page". Only on the setup screen: never on the session,
+             summary or "open in another tab" screens. The Progress tab shows the current streak
+             (renderStreakPill in js/history-store.js, only from 1 day on) and, on this page, the amber
+             circle of time capsules ready to open (renderHistoryBadges in app.js): the circle is
+             aria-hidden, the hidden text next to it says it for screen readers. -->
+        <nav class="page-tabs" aria-label="Pages" data-i18n-attr="aria-label:tabs.label">
+          <a class="page-tab" href="./" aria-current="page">
+            <svg class="page-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="13.5" r="7.5"/>
+              <path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/>
+            </svg>
+            <span data-i18n="tabs.timer">Timer</span>
+          </a>
+          <a id="progressTab" class="page-tab" href="history.html">
+            <svg class="page-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 20h16M7 16.5v-4M12 16.5V7M17 16.5v-7"/>
+            </svg>
+            <span data-i18n="tabs.progress">Progress</span>
+            <span id="progressStreak" class="streak-pill" hidden></span>
+            <span class="capsule-badge" aria-hidden="true" hidden></span>
+            <span class="visually-hidden capsule-badge-text"></span>
+          </a>
+        </nav>
         <h1>ConcenTraining</h1>
         <p class="muted" data-i18n="setup.tagline">Pick a buddy, set a timer, and get focused.</p>
         <p class="header-link">
           <button id="howItWorksLink" type="button" class="text-btn" aria-controls="howItWorks" data-i18n="setup.howItWorks">How it works</button>
-          <span class="header-sep" aria-hidden="true">·</span>
-          <!-- The amber circle: time capsules ready to open (renderHistoryBadges in app.js). The text has
-               its own data-i18n span, so translating it never removes the circle. -->
-          <a id="historyLink" href="history.html"><span data-i18n="setup.historyLink">Your history →</span><span class="capsule-badge" aria-hidden="true" hidden></span></a>
         </p>
       </header>
 
       <!-- Shown only while the browser doesn't let the site save anything (updateSetupStorageNote in
            app.js). Its text is set when it appears, so a screen reader reads it once. -->
       <p id="setupStorageNote" class="error storage-warning" role="status" hidden></p>
-
-      <!-- Returning users only: a saved character and at least one session in the history
-           (updateQuickStart in app.js). Shows the current setup and starts it like Start session. -->
-      <div id="quickStart" class="quick-start" hidden>
-        <img id="quickStartImg" class="quick-start-img" alt="">
-        <div class="quick-start-text">
-          <p class="quick-start-label muted" data-i18n="quickStart.label">Quick start</p>
-          <p id="quickStartLine" class="quick-start-line"></p>
-          <!-- Scrolls to step 1 for anyone who doesn't realise the setup can be changed further down
-               (onQuickStartChange in app.js). Named "Change setup" so the arrow isn't read out. -->
-          <button id="quickStartChange" type="button" class="footer-link quick-start-change"
-                  aria-label="Change setup" data-i18n-attr="aria-label:quickStart.changeLabel"
-                  data-i18n="quickStart.change">Change ↓</button>
-        </div>
-        <button id="quickStartButton" type="button" class="btn primary quick-start-btn"
-                aria-labelledby="quickStartButton quickStartLine" data-i18n="quickStart.start">Start</button>
-      </div>
 
       <!-- Shown until "Got it" is tapped, and again from the header button (updateHowItWorks in app.js).
            Above the Home Screen tip: it's what a first visit needs, the tip only comes once there's history. -->
@@ -148,7 +152,7 @@
           <li data-i18n="how.item2">When you notice your mind has wandered, tap how much (Simple) or how long (Advanced). Your character reacts with a pose, never with words. Noticing and coming back is the skill you're training.</li>
           <li data-i18n="how.item3">Need to step away for a moment? Tap Stop, then Take a break. The timer waits for you, and the break doesn't count against your focus.</li>
           <li data-i18n="how.item4">If you leave the app during a session, it asks when you're back whether you were distracted.</li>
-          <li><span data-i18n="how.item5">Your history is saved automatically on this device. To move it to another phone, use</span> <a href="history.html#backup" data-i18n="how.item5Link">Export on the history page →</a></li>
+          <li><span data-i18n="how.item5">Your history is saved automatically on this device. To move it to another phone, use</span> <a href="history.html#backup" data-i18n="how.item5Link">Export on the Progress page →</a></li>
         </ul>
         <button id="howItWorksButton" type="button" class="btn" data-i18n="common.gotIt">Got it</button>
       </aside>
@@ -167,34 +171,38 @@
       </aside>
 
       <div class="step" id="characterStep">
-        <h2 id="characterStepTitle" tabindex="-1" data-i18n="setup.step1">1. Choose your character</h2>
+        <h2 id="characterStepTitle" tabindex="-1" data-i18n="setup.stepCharacter">1. Character</h2>
         <p id="characterError" class="error" role="alert" hidden data-i18n="setup.pickFirst">Pick a character first.</p>
-        <!-- The built-in characters, then "Create your own" (always last, renderCharacterList in app.js;
-             only while custom characters are on, CUSTOM_CHARACTERS_ON). -->
-        <div id="characterList" class="character-list"></div>
-        <!-- Characters made in the editor (avatar.html). Only shown once there is at least one. -->
-        <section id="customSection" class="custom-section" aria-labelledby="customTitle" hidden>
-          <h3 id="customTitle" data-i18n="setup.yourCharacters">Your characters</h3>
-          <div id="customList" class="character-list"></div>
-        </section>
-      </div>
-
-      <div class="step">
-        <h2 data-i18n="setup.step2">2. Choose a mode</h2>
-        <div class="choice-group" data-pref="mode">
-          <button type="button" class="choice" data-value="simple">
-            <strong data-i18n="mode.simple">Simple</strong>
-            <span data-i18n="setup.simpleText">Tap one of 5 buttons to say how distracted you were.</span>
-          </button>
-          <button type="button" class="choice" data-value="advanced">
-            <strong data-i18n="mode.advanced">Advanced</strong>
-            <span data-i18n="setup.advancedText">Log how long you were distracted and see your focus % at the end.</span>
-          </button>
+        <!-- The picked character (updatePickedCharacter in app.js): art, name, personality badge and
+             Change, which opens the grid under it and becomes Done. Hidden while no character is
+             picked (a first visit, or the saved custom character is gone): the grid is open then.
+             Change has no data-i18n: app.js sets "Change" or "Done" (setCharacterGridOpen). Its name
+             also says which step it changes ("Change 1. Character"). -->
+        <div id="pickedCharacter" class="picked-row" hidden>
+          <img id="pickedCharacterImg" class="picked-row-art" alt="">
+          <div class="picked-row-text">
+            <p id="pickedCharacterName" class="picked-row-title"></p>
+            <span id="pickedCharacterBadge" class="badge"></span>
+          </div>
+          <button id="characterChange" type="button" class="btn compact picked-row-btn" aria-expanded="true"
+                  aria-controls="characterGrid" aria-labelledby="characterChange characterStepTitle"
+                  aria-describedby="pickedCharacterName">Change</button>
+        </div>
+        <!-- Closed on page load while a character is picked; Change opens it, a tap on a card closes it. -->
+        <div id="characterGrid" class="character-grid">
+          <!-- The built-in characters, then "Create your own" (always last, renderCharacterList in app.js;
+               only while custom characters are on, CUSTOM_CHARACTERS_ON). -->
+          <div id="characterList" class="character-list"></div>
+          <!-- Characters made in the editor (avatar.html). Only shown once there is at least one. -->
+          <section id="customSection" class="custom-section" aria-labelledby="customTitle" hidden>
+            <h3 id="customTitle" data-i18n="setup.yourCharacters">Your characters</h3>
+            <div id="customList" class="character-list"></div>
+          </section>
         </div>
       </div>
 
       <div class="step" id="durationStep">
-        <h2 id="durationStepTitle" data-i18n="setup.step3">3. How long do you want to focus?</h2>
+        <h2 id="durationStepTitle" data-i18n="setup.stepDuration">2. How long?</h2>
         <!-- Plans (js/plans.js): "Single block" shows the duration picker, "Plan" the plan builder.
              Only while plans are on (PLANS_ON); otherwise the toggle stays hidden (bindDurationKind in app.js). -->
         <div id="durationKind" class="segmented" role="group" aria-labelledby="durationStepTitle" hidden>
@@ -205,41 +213,33 @@
         <div id="planBuilder" class="plan-builder" hidden></div>
       </div>
 
-      <div class="step session-settings">
-        <div class="setting-row">
-          <label class="check-row">
-            <input id="endSoundCheck" type="checkbox" data-pref="endSound">
-            <span data-i18n="setup.endSound">Play a sound when time's up</span>
-          </label>
-          <button id="testSoundButton" type="button" class="btn test-sound" data-i18n="setup.testSound">Test sound</button>
+      <!-- Focus sound (js/focus-sound.js, "focus sound" in app.js). Hidden where the browser has no Web
+           Audio (initFocusSound shows it). The row says what's on ("Brown + Rain", at most 3 names then
+           "+2", or "Off"; focusSoundSummary in app.js); Change opens the panel under it and becomes Done.
+           The panel is closed on every page load, and closing it stops a Preview (setFocusSoundOpen). -->
+      <div class="step" id="focusSoundStep" hidden>
+        <h2 id="focusSoundStepTitle"><span data-i18n="setup.stepSound">3. Focus sound</span> <span class="step-optional" data-i18n="setup.optional">(optional)</span></h2>
+        <div class="picked-row sound-row">
+          <span class="picked-row-art sound-row-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>
+              <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>
+            </svg>
+          </span>
+          <div class="picked-row-text">
+            <p id="focusSoundSummary" class="picked-row-title"></p>
+            <p class="picked-row-sub muted" data-i18n="setup.focusSoundSub">Noise and nature sounds, mixable</p>
+          </div>
+          <button id="focusSoundChange" type="button" class="btn compact picked-row-btn" aria-expanded="false"
+                  aria-controls="focusSoundSetting" aria-labelledby="focusSoundChange focusSoundStepTitle"
+                  aria-describedby="focusSoundSummary">Change</button>
         </div>
-        <p class="setting-hint muted" data-i18n="setup.soundHint">Uses your media volume. On iPhone, silent mode can mute it.</p>
-        <label class="check-row">
-          <input id="keepScreenOnCheck" type="checkbox" data-pref="keepScreenOn">
-          <span data-i18n="setup.keepScreenOn">Keep the screen on during the session</span>
-        </label>
-        <!-- Hidden where notifications can't work (initLeaveReminder in app.js). -->
-        <label id="leaveReminderRow" class="check-row" hidden>
-          <input id="leaveReminderCheck" type="checkbox">
-          <span data-i18n="setup.leaveReminder">Remind me if I leave the app</span>
-        </label>
-        <!-- Only after a tick was refused. Text is set when shown, so screen readers announce it. -->
-        <p id="leaveReminderHint" class="setting-hint muted" role="status" hidden></p>
-        <!-- Inner weather (js/mood.js): the question on the summary. Hidden while MOOD_ON is false
-             (init in app.js). -->
-        <label id="moodQuestionRow" class="check-row" hidden>
-          <input id="moodQuestionCheck" type="checkbox" data-pref="moodQuestion">
-          <span data-i18n="mood.setupQuestion">Ask how it felt at the end</span>
-        </label>
-        <!-- Focus sound (js/focus-sound.js, "focus sound" in app.js): a mix of background sounds during
-             focus time (generated noises, recordings, Fan and Vacuum). Noise: one choice. Ambient: toggle tiles (built from FOCUS_AMBIENTS), any number
-             on. Hidden where the browser has no Web Audio, and the Ambient group where it has no
-             AudioWorklet. A volume row per layer that's on, the master Volume and Preview only show
-             while at least one layer is on. -->
+        <!-- The panel: Noise: one choice. Ambient: toggle tiles (built from FOCUS_AMBIENTS), any number
+             on; hidden where the browser has no AudioWorklet. A volume row per layer that's on, the
+             master Volume and Preview only show while at least one layer is on. -->
         <div id="focusSoundSetting" class="focus-sound-setting" hidden>
-          <p id="focusSoundLabel" class="setting-label" data-i18n="setup.focusSound">Focus sound</p>
           <p id="focusNoiseLabel" class="chip-group-label muted" data-i18n="setup.focusSoundNoise">Noise</p>
-          <div id="focusNoiseChips" class="sound-chips" role="group" aria-labelledby="focusSoundLabel focusNoiseLabel" aria-describedby="focusSoundHint">
+          <div id="focusNoiseChips" class="sound-chips" role="group" aria-labelledby="focusSoundStepTitle focusNoiseLabel" aria-describedby="focusSoundHint">
             <button type="button" class="chip" data-sound="off" data-i18n="setup.focusSoundOff">Off</button>
             <button type="button" class="chip" data-sound="brown" data-i18n="setup.focusSoundBrown">Brown</button>
             <button type="button" class="chip" data-sound="pink" data-i18n="setup.focusSoundPink">Pink</button>
@@ -248,7 +248,7 @@
           </div>
           <div id="focusAmbientGroup">
             <p id="focusAmbientLabel" class="chip-group-label muted" data-i18n="setup.focusSoundAmbient">Ambient</p>
-            <div id="focusAmbientTiles" class="sound-chips" role="group" aria-labelledby="focusSoundLabel focusAmbientLabel" aria-describedby="focusMixHint"></div>
+            <div id="focusAmbientTiles" class="sound-chips" role="group" aria-labelledby="focusSoundStepTitle focusAmbientLabel" aria-describedby="focusMixHint"></div>
             <!-- Empty unless a recording couldn't be loaded (onFocusLoadState in app.js); hidden while empty. -->
             <p id="focusLoadError" class="setting-hint sound-hint load-error" role="status" aria-live="polite"></p>
             <p id="focusMixHint" class="setting-hint sound-hint muted" data-i18n="setup.focusSoundMixHint">You can mix these: turn on several and set each one's volume.</p>
@@ -268,7 +268,72 @@
         </div>
       </div>
 
-      <button id="startButton" type="button" class="btn primary big" data-i18n="setup.start">Start session</button>
+      <!-- Sticky at the bottom of the screen (only on screens at least 500px tall), so Start is reachable
+           without scrolling; at the end of the page it sits in its own place. Sticky can only move it up
+           from its place, so it never covers Settings or the footer after it. The top padding is a fade
+           into the page colour: invisible while it sits in its place. See "Pages and navigation" in the README. -->
+      <div class="start-bar">
+        <button id="startButton" type="button" class="btn primary big" data-i18n="setup.start">Start session</button>
+      </div>
+
+      <!-- Settings: a native open/close card, closed on every page load. The summary shows the current
+           mode on the right (updateSettingsMode in app.js). Inside: the mode, then what happens during
+           the session. Same ids and classes as before, so the behaviour is unchanged. -->
+      <details id="settingsCard" class="settings-card">
+        <summary class="settings-summary">
+          <svg class="settings-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span class="settings-title" data-i18n="setup.settings">Settings</span>
+          <span id="settingsMode" class="settings-mode"></span>
+          <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M7 10l5 5 5-5"/>
+          </svg>
+        </summary>
+        <div class="settings-body">
+          <p id="settingsModeLabel" class="settings-label" data-i18n="setup.mode">Mode</p>
+          <div class="choice-group" data-pref="mode" role="group" aria-labelledby="settingsModeLabel">
+            <button type="button" class="choice" data-value="simple">
+              <strong data-i18n="mode.simple">Simple</strong>
+              <span data-i18n="setup.simpleText">Tap one of 5 buttons to say how distracted you were.</span>
+            </button>
+            <button type="button" class="choice" data-value="advanced">
+              <strong data-i18n="mode.advanced">Advanced</strong>
+              <span data-i18n="setup.advancedText">Log how long you were distracted and see your focus % at the end.</span>
+            </button>
+          </div>
+
+          <p id="settingsSessionLabel" class="settings-label" data-i18n="setup.duringSession">During the session</p>
+          <div class="session-settings" role="group" aria-labelledby="settingsSessionLabel">
+            <div class="setting-row">
+              <label class="check-row">
+                <input id="endSoundCheck" type="checkbox" data-pref="endSound">
+                <span data-i18n="setup.endSound">Play a sound when time's up</span>
+              </label>
+              <button id="testSoundButton" type="button" class="btn test-sound" data-i18n="setup.testSound">Test sound</button>
+            </div>
+            <p class="setting-hint muted" data-i18n="setup.soundHint">Uses your media volume. On iPhone, silent mode can mute it.</p>
+            <label class="check-row">
+              <input id="keepScreenOnCheck" type="checkbox" data-pref="keepScreenOn">
+              <span data-i18n="setup.keepScreenOn">Keep the screen on during the session</span>
+            </label>
+            <!-- Hidden where notifications can't work (initLeaveReminder in app.js). -->
+            <label id="leaveReminderRow" class="check-row" hidden>
+              <input id="leaveReminderCheck" type="checkbox">
+              <span data-i18n="setup.leaveReminder">Remind me if I leave the app</span>
+            </label>
+            <!-- Only after a tick was refused. Text is set when shown, so screen readers announce it. -->
+            <p id="leaveReminderHint" class="setting-hint muted" role="status" hidden></p>
+            <!-- Inner weather (js/mood.js): the question on the summary. Hidden while MOOD_ON is false
+                 (init in app.js). -->
+            <label id="moodQuestionRow" class="check-row" hidden>
+              <input id="moodQuestionCheck" type="checkbox" data-pref="moodQuestion">
+              <span data-i18n="mood.setupQuestion">Ask how it felt at the end</span>
+            </label>
+          </div>
+        </div>
+      </details>
 
       <!-- Inside the setup screen, so it never shows on the session or summary screens. The About page
            (about.html) and the privacy page are English only; the link labels are translated. -->
@@ -343,9 +408,9 @@
         </div>
 
         <!-- During a planned break, while blocks of this plan couldn't be saved (showBreakRescue in
-             app.js): one short line, then Try again and Download in one row. Compact, and the character
-             gives up only the height that's missing (fitBreakRescue), so both buttons sit above the bar
-             without scrolling on common phones. Its place is kept until the break ends: after a Try
+             app.js): one short line, then Try again and Download in one row (one under the other
+             with large text). Compact, and the character gives up only the height that's missing
+             (fitBreakRescue), so both buttons sit above the bar without scrolling on common phones. Its place is kept until the break ends: after a Try
              again that worked, the line says "Saved to your history." and the buttons keep their space,
              invisible, so nothing jumps. -->
         <div id="breakRescue" class="break-rescue" hidden>
@@ -445,7 +510,7 @@
         <p id="summaryMoodError" class="summary-text error" role="status" hidden></p>
       </div>
       <button id="newSessionButton" type="button" class="btn primary big" data-i18n="summary.again">Start another session</button>
-      <a id="summaryHistoryLink" href="history.html" class="btn big link-btn"><span data-i18n="summary.history">See your history</span><span class="capsule-badge" aria-hidden="true" hidden></span></a>
+      <a id="summaryHistoryLink" href="history.html" class="btn big link-btn"><span data-i18n="summary.history">See your progress</span><span class="capsule-badge" aria-hidden="true" hidden></span></a>
     </section>
 
     <!-- ========== OPEN IN ANOTHER TAB ========== -->
@@ -581,7 +646,7 @@
     </form>
   </dialog>
 
-  <!-- Start (or Quick start, or a plan's Start) while an older session or plan is saved and no tab
+  <!-- Start (or a plan's Start) while an older session or plan is saved and no tab
        runs it any more (askAboutOlder in app.js). Title, text and both labels are set there:
        "Continue it / End it and start the new one", or "Show it / Start the new one" for a session
        that ran out meanwhile. Esc / Back: the first button, nothing ends and nothing starts. -->

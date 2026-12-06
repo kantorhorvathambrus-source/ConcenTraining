@@ -12,14 +12,14 @@
   <script src="js/i18n/languages.js"></script>
   <script src="js/i18n/en.js"></script>
   <script src="js/i18n.js"></script>
-  <title data-i18n="history.pageTitle">Your History · ConcenTraining</title>
+  <title data-i18n="history.pageTitle">Your Progress · ConcenTraining</title>
   <meta name="description" content="Your finished focus sessions, streaks, time per week and focus trends.">
   <!-- The official address of this page (also on the GitHub Pages copy), and its link preview
        (Open Graph and Twitter card tags). See "Domain, redirect and security headers" in the README. -->
   <link rel="canonical" href="https://concentraining.com/history">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ConcenTraining">
-  <meta property="og:title" content="Your History · ConcenTraining">
+  <meta property="og:title" content="Your Progress · ConcenTraining">
   <meta property="og:description" content="Your finished focus sessions, streaks, time per week and focus trends.">
   <meta property="og:url" content="https://concentraining.com/history">
   <meta property="og:image" content="https://concentraining.com/icons/icon-512.png">
@@ -73,15 +73,35 @@
           </svg>
         </button>
       </div>
-      <h1 data-i18n="history.title">Your history</h1>
+      <!-- The app's two pages, the same markup and CSS as on index.html (.page-tabs; "Pages and
+           navigation" in the README). This is Progress (aria-current="page"). Its pill shows the current
+           streak (renderStreakPill in js/history-store.js, only from 1 day on). No time capsule circle
+           here: the ready capsules show at the top of this page. -->
+      <nav class="page-tabs" aria-label="Pages" data-i18n-attr="aria-label:tabs.label">
+        <a class="page-tab" href="./">
+          <svg class="page-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="13.5" r="7.5"/>
+            <path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/>
+          </svg>
+          <span data-i18n="tabs.timer">Timer</span>
+        </a>
+        <a id="progressTab" class="page-tab" href="history.html" aria-current="page">
+          <svg class="page-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 20h16M7 16.5v-4M12 16.5V7M17 16.5v-7"/>
+          </svg>
+          <span data-i18n="tabs.progress">Progress</span>
+          <span id="progressStreak" class="streak-pill" hidden></span>
+        </a>
+      </nav>
+      <h1 data-i18n="history.title">Your progress</h1>
       <p class="muted" data-i18n="history.subtitle">Finished sessions saved on this device.</p>
     </header>
 
+    <!-- One short line on every visit, with a link down to Backup (which has the details and, on
+         iPhone and iPad, the sentence about Safari's 7-day rule). -->
     <p class="storage-note">
-      <span data-i18n="history.storageBefore">Your history is stored only in this browser. Clearing site data or using private mode deletes it, and it doesn't show up on other devices. Use</span>
-      <strong data-i18n="history.storageExport">Export history</strong>
-      <span data-i18n="history.storageAfter">below before you switch phones or clear your browser data.</span>
-      <span id="iosStorageNote" hidden data-i18n="history.iosNote">On iPhone and iPad, Safari may also erase it if you don't visit for 7 days. Adding ConcenTraining to your Home Screen (tap Share, or ••• → Share, then Add to Home Screen) keeps it.</span>
+      <span data-i18n="history.storageLine">Saved only in this browser. Export a backup before you switch phones or clear browser data.</span>
+      <a href="#backup" class="storage-link" data-i18n="history.storageLink">Backup ↓</a>
     </p>
 
     <!-- Shown instead of the empty state (and above the sessions, if any can still be read) while
@@ -121,6 +141,8 @@
       <a href="./" data-i18n="history.startOne">Start one →</a>
     </p>
 
+    <!-- The page in two parts around the Time capsule, which stays outside them so it shows with
+         no sessions too (and its form is never rebuilt). Both are hidden while there are none. -->
     <div id="historyContent" hidden>
       <section class="history-section">
         <div class="stat-cards">
@@ -136,56 +158,6 @@
         <p class="muted small" data-i18n="history.streakNote">A streak counts days with at least one finished session.</p>
       </section>
 
-      <!-- When it goes easiest (moodTimes in js/mood.js, drawn by renderEase in history.js; "When it
-           goes easiest" in the README): the average of the user's own Inner weather marks per hour
-           of the day (part A, 6 x 4 squares) and per weekday and hour (part B, 7 x 24 on a phone,
-           24 x 7 on a wide screen). Never focus %. Each square is a button: tapping it shows its
-           numbers in the line under its part. The hidden tables give the same numbers to screen
-           readers. Shown while MOOD_TIMES_ON and either "Ask how it felt at the end" is on or a
-           session of the last 12 weeks has a mood. -->
-      <section id="easeSection" class="history-section ease-section" aria-labelledby="easeTitle" hidden>
-        <h2 id="easeTitle" data-i18n="ease.title">When it goes easiest</h2>
-        <p id="easeHeadline"></p>
-        <div id="easeHours" class="ease-hours" role="group" aria-label="Hours of the day" data-i18n-attr="aria-label:ease.hoursLabel"></div>
-        <p id="easeHoursLine" class="ease-line"></p>
-        <div id="easeGrid" class="ease-grid" role="group" aria-label="Weekday and hour" data-i18n-attr="aria-label:ease.gridLabel"></div>
-        <p id="easeGridLine" class="ease-line"></p>
-        <!-- The legend: aria-hidden, the squares' names and the tables carry the numbers. -->
-        <div class="ease-legend" aria-hidden="true">
-          <span class="ease-legend-scale">
-            <span data-i18n="ease.harder">Harder</span>
-            <span class="ease-swatch" data-level="1"></span><span class="ease-swatch" data-level="2"></span><span class="ease-swatch" data-level="3"></span><span class="ease-swatch" data-level="4"></span><span class="ease-swatch" data-level="5"></span>
-            <span data-i18n="ease.easier">Easier</span>
-          </span>
-          <span class="ease-legend-none">
-            <span class="ease-swatch" data-level="0"></span>
-            <span data-i18n="ease.noData">No data</span>
-          </span>
-        </div>
-        <p class="muted small" data-i18n="ease.note">From how you marked your sessions, not a measurement.</p>
-        <div id="easeTables" class="visually-hidden"></div>
-      </section>
-
-      <section class="history-section">
-        <h2 data-i18n="history.timeTitle">Time per week</h2>
-        <p class="muted small" data-i18n="history.timeNote">All sessions over the last 12 weeks, Simple and Advanced.</p>
-        <div id="timeChart" class="chart"></div>
-        <p id="timeNote" class="muted"></p>
-      </section>
-
-      <section class="history-section">
-        <h2 data-i18n="history.focusTitle">Weekly focus</h2>
-        <p class="muted small" data-i18n="history.focusNote">Advanced-mode sessions over the last 12 weeks. Longer sessions count more.</p>
-        <div id="trendChart" class="chart"></div>
-        <p id="trendNote" class="muted"></p>
-      </section>
-
-      <section class="history-section">
-        <h2 data-i18n="history.bestTimeTitle">Best time of day</h2>
-        <p id="bestTime"></p>
-        <ul id="dayParts" class="day-parts"></ul>
-      </section>
-
       <!-- Inner weather (js/mood.js, drawn by renderMoods in history.js; "Inner weather" in the
            README): the last 7 days, today on the right, one icon per day (the day's most frequent
            mood) or an empty dot. Each day is a button: tapping it shows "Rainy: it was hard going"
@@ -198,18 +170,16 @@
         <p class="muted small" data-i18n="mood.note">How your sessions felt, as you marked them after each one.</p>
       </section>
 
-      <section class="history-section">
-        <h2 data-i18n="history.distractTitle">What distracts you</h2>
-        <p id="categoryNote" class="muted small"></p>
-        <ul id="categoryList" class="day-parts"></ul>
-      </section>
-
+      <!-- The newest sessions (up to LIST_SIZE). Only the first LIST_COLLAPSED show until "Show all
+           {count}" is tapped (not saved: collapsed again on every load); Edit shows all first. The
+           button is never rebuilt, so it keeps the focus after a tap; hidden with 5 or fewer. -->
       <section class="history-section">
         <div class="list-head">
           <h2 id="listTitle">Last 30 sessions</h2>
           <button id="editButton" type="button" class="btn compact" data-i18n="common.edit">Edit</button>
         </div>
         <ol id="sessionList" class="session-list"></ol>
+        <button id="listToggle" type="button" class="btn compact list-toggle" aria-expanded="false" aria-controls="sessionList" hidden></button>
       </section>
     </div>
 
@@ -279,9 +249,82 @@
       <p id="capsuleStatus" class="delete-status capsule-status" role="status"></p>
     </section>
 
+    <div id="historyMore" hidden>
+      <!-- When it goes easiest (moodTimes in js/mood.js, drawn by renderEase in history.js; "When it
+           goes easiest" in the README): the average of the user's own Inner weather marks per hour
+           of the day (part A, 6 x 4 squares) and per weekday and hour (part B, 7 x 24 on a phone,
+           24 x 7 on a wide screen, inside "By weekday and hour": closed on every page load, and
+           only the user opens or closes it; a redraw never touches it). Never focus %. Each square is a button: tapping it
+           shows its numbers in the line under its part. The hidden tables give the same numbers to
+           screen readers (part B's inside the details, with part B). Shown while MOOD_TIMES_ON and
+           either "Ask how it felt at the end" is on or a session of the last 12 weeks has a mood. -->
+      <section id="easeSection" class="history-section ease-section" aria-labelledby="easeTitle" hidden>
+        <h2 id="easeTitle" data-i18n="ease.title">When it goes easiest</h2>
+        <p id="easeHeadline"></p>
+        <div id="easeHours" class="ease-hours" role="group" aria-label="Hours of the day" data-i18n-attr="aria-label:ease.hoursLabel"></div>
+        <p id="easeHoursLine" class="ease-line"></p>
+        <details id="easeMore" class="ease-more">
+          <summary class="ease-more-summary">
+            <span data-i18n="ease.byWeekday">By weekday and hour</span>
+            <svg class="ease-more-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M7 10l5 5 5-5"/>
+            </svg>
+          </summary>
+          <div id="easeGrid" class="ease-grid" role="group" aria-label="Weekday and hour" data-i18n-attr="aria-label:ease.gridLabel"></div>
+          <p id="easeGridLine" class="ease-line"></p>
+          <div id="easeGridTable" class="visually-hidden"></div>
+        </details>
+        <!-- The legend: aria-hidden, the squares' names and the tables carry the numbers. -->
+        <div class="ease-legend" aria-hidden="true">
+          <span class="ease-legend-scale">
+            <span data-i18n="ease.harder">Harder</span>
+            <span class="ease-swatch" data-level="1"></span><span class="ease-swatch" data-level="2"></span><span class="ease-swatch" data-level="3"></span><span class="ease-swatch" data-level="4"></span><span class="ease-swatch" data-level="5"></span>
+            <span data-i18n="ease.easier">Easier</span>
+          </span>
+          <span class="ease-legend-none">
+            <span class="ease-swatch" data-level="0"></span>
+            <span data-i18n="ease.noData">No data</span>
+          </span>
+        </div>
+        <p class="muted small" data-i18n="ease.note">From how you marked your sessions, not a measurement.</p>
+        <div id="easeTables" class="visually-hidden"></div>
+      </section>
+
+      <section class="history-section">
+        <h2 data-i18n="history.timeTitle">Time per week</h2>
+        <p class="muted small" data-i18n="history.timeNote">All sessions over the last 12 weeks, Simple and Advanced.</p>
+        <div id="timeChart" class="chart"></div>
+        <p id="timeNote" class="muted"></p>
+      </section>
+
+      <section class="history-section">
+        <h2 data-i18n="history.distractTitle">What distracts you</h2>
+        <p id="categoryNote" class="muted small"></p>
+        <ul id="categoryList" class="day-parts"></ul>
+      </section>
+
+      <!-- Weekly focus and Best time of day use only Advanced-mode sessions (Simple measures no
+           focus %), so each is hidden until it has one: Weekly focus while no week of its chart has
+           data, Best time of day while no time of day has an Advanced-mode session (history.js). -->
+      <section id="trendSection" class="history-section" hidden>
+        <h2 data-i18n="history.focusTitle">Weekly focus</h2>
+        <p class="muted small" data-i18n="history.focusNote">Advanced-mode sessions over the last 12 weeks. Longer sessions count more.</p>
+        <div id="trendChart" class="chart"></div>
+        <p id="trendNote" class="muted"></p>
+      </section>
+
+      <section id="dayPartsSection" class="history-section" hidden>
+        <h2 data-i18n="history.bestTimeTitle">Best time of day</h2>
+        <p id="bestTime"></p>
+        <ul id="dayParts" class="day-parts"></ul>
+      </section>
+    </div>
+
     <section id="backup" class="history-section">
       <h2 data-i18n="history.backupTitle">Backup</h2>
       <p id="backupText" class="muted small">Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest 5,000 sessions are kept: once there are more, each new session removes the oldest one.</p>
+      <!-- Only in Safari on iPhone/iPad, not opened from the Home Screen (iosSafariNotInstalled). -->
+      <p id="iosStorageNote" class="muted small" hidden data-i18n="history.iosNote">On iPhone and iPad, Safari may also erase it if you don't visit for 7 days. Adding ConcenTraining to your Home Screen (tap Share, or ••• → Share, then Add to Home Screen) keeps it.</p>
       <div class="backup-actions">
         <button id="exportButton" type="button" class="btn" data-i18n="history.export">Export history</button>
         <button id="importButton" type="button" class="btn" data-i18n="history.import">Import history</button>
@@ -289,8 +332,6 @@
       </div>
       <p id="backupStatus" class="backup-status" role="status" hidden></p>
     </section>
-
-    <p><a href="./" class="back-link" data-i18n="history.backToTimer">← Back to the timer</a></p>
 
     <p class="page-footer"><a href="privacy.html" class="footer-link" data-i18n="common.privacy">Privacy</a></p>
   </main>

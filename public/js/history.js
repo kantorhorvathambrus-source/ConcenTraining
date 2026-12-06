@@ -1,14 +1,17 @@
 "use strict";
 
-// History page: streaks, when it goes easiest (the ease map from Inner weather marks), time per week,
-// weekly focus trend, best time of day, Inner weather, distraction categories, recent sessions, and
-// the time capsule (data and rules in js/capsules.js).
+// History page, top to bottom: streaks, Inner weather, recent sessions, the time capsule (data and
+// rules in js/capsules.js), when it goes easiest (the ease map from Inner weather marks), time per
+// week, distraction categories, then (only with Advanced-mode sessions) weekly focus trend and best
+// time of day.
 // Each session counts on the day it started, by the device's clock then (sessionDay, sessionHour and
 // sessionClock in history-store.js), and every date and time shown comes from the same place.
 // "Today" and "this week" are the device's current local date.
 
 const TREND_WEEKS = 12;
 const LIST_SIZE = 30;
+// The session list shows this many rows until "Show all {count}" is tapped.
+const LIST_COLLAPSED = 5;
 // A time-of-day slot can only be "best" once it has this many sessions with a focus %.
 const MIN_SESSIONS_FOR_BEST_TIME = 3;
 // A square of the ease map ("When it goes easiest") only gets a colour, and an hour can only be the
@@ -21,6 +24,10 @@ const HISTORY_PREFS_KEY = "ct_prefs_v1";
 // Stays on across redraws, so several sessions can be deleted in a row, and turns off when the
 // history becomes empty.
 let editing = false;
+
+// Whether the session list shows all its rows (up to LIST_SIZE) or only the first LIST_COLLAPSED.
+// Never saved: every load starts collapsed. Edit turns it on; deleting leaves it as it is.
+let listExpanded = false;
 
 // Whether this browser lets the site save anything (storageWorks in history-store.js). Checked
 // when the page loads and whenever it's shown again (e.g. back from the browser's site settings);
@@ -46,22 +53,10 @@ const DAY_PARTS = [
   { id: "night", hours: "22:00–5:00", matches: (h) => h >= 22 || h < 5 },
 ];
 
-// ---------- dates ----------
+// ---------- dates and streaks ----------
 
-function startOfDay(time) {
-  const d = new Date(time);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
-
-// Calendar-based (not "+ 24 hours"), so daylight saving changes can't skip a day.
-function addDays(date, days) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
-function dayKey(date) {
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
+// startOfDay, addDays, dayKey and calcStreaks are in history-store.js: the Timer page's Progress tab
+// shows the same current streak, from the same calculation.
 
 // Weeks start on Monday.
 function startOfWeek(time) {
@@ -70,38 +65,6 @@ function startOfWeek(time) {
 }
 
 // ---------- calculations ----------
-
-// A day counts once it has at least one finished session (on the day it started, see sessionDay).
-// Days are compared by their date (dayKey), never by time.
-function calcStreaks(history, now) {
-  const days = new Map();
-  for (const entry of history) {
-    const day = sessionDay(entry);
-    days.set(dayKey(day), day);
-  }
-
-  // Current streak: count back from today. If nothing is finished today yet,
-  // yesterday's streak is still alive until the day is over.
-  let day = startOfDay(now);
-  if (!days.has(dayKey(day))) day = addDays(day, -1);
-  let current = 0;
-  while (days.has(dayKey(day))) {
-    current++;
-    day = addDays(day, -1);
-  }
-
-  // Longest streak: walk the days in order and count consecutive runs.
-  let longest = 0;
-  let run = 0;
-  let previous = null;
-  for (const key of [...days.keys()].sort()) {
-    run = previous && dayKey(addDays(previous, 1)) === key ? run + 1 : 1;
-    longest = Math.max(longest, run);
-    previous = days.get(key);
-  }
-
-  return { current, longest };
-}
 
 // Focus % across several sessions: total focused time / total time, so a
 // 90-minute session weighs more than a 5-minute one. Simple-mode sessions
@@ -388,9 +351,12 @@ function renderTrend(history, now) {
   const chart = document.getElementById("trendChart");
   const note = document.getElementById("trendNote");
 
-  if (weeks.every((week) => week.percent === null)) {
+  // Only Advanced-mode sessions have a focus %: with none in these weeks the section stays hidden.
+  const section = document.getElementById("trendSection");
+  section.hidden = weeks.every((week) => week.percent === null);
+  if (section.hidden) {
     chart.innerHTML = "";
-    note.textContent = t("history.focusNone");
+    note.textContent = "";
     return;
   }
 
@@ -404,6 +370,13 @@ function renderTrend(history, now) {
 
 function renderDayParts(history) {
   const parts = calcDayParts(history);
+  // Hidden until at least one time of day has an Advanced-mode session (one with a focus %).
+  const section = document.getElementById("dayPartsSection");
+  section.hidden = parts.every((part) => part.count === 0);
+  if (section.hidden) {
+    document.getElementById("dayParts").textContent = "";
+    return;
+  }
   const eligible = parts.filter((part) => part.count >= MIN_SESSIONS_FOR_BEST_TIME);
   // Highest %, and with a tie the one with more sessions behind it.
   const best = eligible.sort((a, b) => b.percent - a.percent || b.count - a.count)[0] || null;
@@ -476,8 +449,16 @@ function renderCategories(history) {
 }
 
 // moods: startedAt → mood id (shownMoods), for the small icon in a row that has one.
+// Only the first LIST_COLLAPSED rows are drawn until the list is expanded (listExpanded); the button
+// under it says "Show all {count}" (the rows listed, at most LIST_SIZE) or "Show fewer", and is hidden
+// while there are LIST_COLLAPSED sessions or fewer. Rows that don't show aren't drawn at all.
 function renderSessionList(history, moods) {
-  const recent = history.slice(0, LIST_SIZE);
+  const listed = Math.min(history.length, LIST_SIZE);
+  const toggle = document.getElementById("listToggle");
+  toggle.hidden = listed <= LIST_COLLAPSED;
+  toggle.textContent = listExpanded ? t("history.showFewer") : t("history.showAll", { count: listed });
+  toggle.setAttribute("aria-expanded", String(listExpanded));
+  const recent = history.slice(0, listExpanded ? LIST_SIZE : LIST_COLLAPSED);
   // No-break spaces in history.listLast: next to the Edit button at 320px the title wraps before
   // "sessions (of 40)", not inside the brackets.
   document.getElementById("listTitle").textContent =
@@ -584,8 +565,11 @@ function render() {
   // "No finished sessions yet … Start one →" would be a promise this browser can't keep.
   document.getElementById("historyEmpty").hidden = !empty || !canSave;
   document.getElementById("historyContent").hidden = empty;
+  document.getElementById("historyMore").hidden = empty;
   // Export also works without sessions while there are time capsules to back up.
   document.getElementById("exportButton").disabled = empty && exportedCapsules().length === 0;
+  // The pill on the Progress tab: the same current streak as the card below (calcStreaks).
+  renderStreakPill(empty ? 0 : calcStreaks(history, Date.now()).current);
   if (empty) {
     editing = false;
     return;
@@ -909,10 +893,13 @@ function renderEase(history, now) {
   }
 }
 
-// The same numbers for screen readers, as two tables (the section's .visually-hidden box).
+// The same numbers for screen readers, as two tables in .visually-hidden boxes: by hour under part A
+// (#easeTables), by weekday and hour with part B inside its details (#easeGridTable).
 function renderEaseTables(hours, cells) {
   const box = document.getElementById("easeTables");
+  const gridBox = document.getElementById("easeGridTable");
   box.textContent = "";
+  gridBox.textContent = "";
   const cell = (tag, text, scope) => {
     const element = document.createElement(tag);
     element.textContent = text;
@@ -936,7 +923,9 @@ function renderEaseTables(hours, cells) {
     return element;
   };
   box.append(
-    table(t("ease.tableHours"), [t("ease.tableHour"), t("ease.tableEase")], hours.map((slot, hour) => [easeClock(hour), [easeCellText(slot)]])),
+    table(t("ease.tableHours"), [t("ease.tableHour"), t("ease.tableEase")], hours.map((slot, hour) => [easeClock(hour), [easeCellText(slot)]]))
+  );
+  gridBox.append(
     table(
       t("ease.tableGrid"),
       [t("ease.tableDay"), ...hours.map((slot, hour) => easeClock(hour))],
@@ -1165,6 +1154,8 @@ function redrawKeepingFocus(focused) {
     document.getElementById("capsuleTitle").focus(); // another tab sealed the third message
   } else if (deleteButton) {
     focusInList(Number(deleteButton.dataset.startedAt), position);
+  } else if (element && element.id === "listToggle" && element.hidden && empty.hidden) {
+    document.getElementById("editButton").focus(); // 5 or fewer sessions left: no "Show all" button
   } else if (element && !empty.hidden && (element.closest("[hidden]") || element.disabled)) {
     empty.focus();
   }
@@ -1220,10 +1211,20 @@ function clearDeleteStatus() {
   document.getElementById("deleteStatus").textContent = "";
 }
 
+// Edit shows every listed session first, so each can be deleted; Done leaves the list as it is.
 function toggleEditing() {
   editing = !editing;
+  if (editing) listExpanded = true;
   if (!editing) clearDeleteStatus();
   render();
+}
+
+// "Show all {count}" / "Show fewer". The button itself is never rebuilt, so it keeps the focus. After
+// "Show fewer" the list gets shorter under the reader: the button is brought back into view.
+function toggleListExpanded() {
+  listExpanded = !listExpanded;
+  render();
+  if (!listExpanded) document.getElementById("listToggle").scrollIntoView({ block: "nearest" });
 }
 
 // Asks first; only "Delete" in the dialog deletes. The page's own copy of the history is never
@@ -1950,6 +1951,7 @@ function init() {
     if (file) importHistory(file);
   });
   document.getElementById("editButton").addEventListener("click", toggleEditing);
+  document.getElementById("listToggle").addEventListener("click", toggleListExpanded);
   document.getElementById("savedDataDownload").addEventListener("click", downloadUnreadableData);
   document.getElementById("savedDataRemove").addEventListener("click", confirmRemoveUnreadable);
   document.getElementById("moodWeek").addEventListener("click", onMoodDayClick);

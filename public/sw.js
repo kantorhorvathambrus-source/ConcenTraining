@@ -6,7 +6,8 @@
 // within NETWORK_TIMEOUT_MS, the saved copy is used instead.
 // Never touched: api/* and .netlify/* (backend), non-GET requests, other sites, Range requests.
 // The Focus sound recordings (audio/*.m4a) are the one exception to network first: see AUDIO_FILES.
-// Also handles taps on the leave reminder notification (see "notifications" at the end).
+// Also handles taps on the leave reminder notification and the page's "ct-whoami" question
+// (see "notifications" at the end).
 //
 // Netlify's Pretty URLs can serve history.html as /history (redirecting /history.html there and
 // rewriting links to it), so every copy is saved and looked up under one address: see cacheKey.
@@ -345,25 +346,65 @@ function networkFirst(event, timeoutMs) {
 
 // The leave reminder, shown by js/app.js while a session runs and the app has been left. Its text is
 // set there, in the page's language: this file never needs it (and can't read the saved prefs).
-// Tapping it closes it and brings back the app page: the open one if there is one (it runs the
-// session), otherwise a new one at the scope, which picks up the saved session like a reload.
+// Every app tab and the installed app have the same address, so the address alone can't tell which
+// window runs the session. The page that shows the reminder puts its own client id in it
+// (data.clientId, learned with the "ct-whoami" message below), and the browser keeps that with the
+// notification, so it still works when this worker was stopped in between or the tab is frozen.
+// Tapping it closes it and brings back that window. Fallback (no id, an id from before the browser
+// discarded and reloaded the tab, a closed tab, or focusing it fails): the first open app page,
+// otherwise a new one at the scope, which picks up the saved session like a reload.
 // history.html isn't used: the session lives on the app page. The page itself closes the
 // notification whenever it's shown again, however that happens.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  const data = event.notification.data;
+  const clientId = data && typeof data.clientId === "string" && data.clientId ? data.clientId : null;
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      const app = windows.find((client) => cacheKey(client.url) === SCOPE_URL.href);
-      if (app) {
-        try {
-          await app.focus();
-          return;
-        } catch {
-          // not allowed to focus it: open the app instead
-        }
-      }
+      if (clientId && (await focusClient(await sessionWindow(clientId, windows)))) return;
+      if (await focusClient(windows.find(isAppPage))) return;
       await self.clients.openWindow(SCOPE_URL.href);
     })()
   );
+});
+
+// The app window with this id, or undefined (closed, or a new id after a reload).
+// clients.get first; the list as well, in case a browser leaves uncontrolled windows out of get.
+async function sessionWindow(clientId, windows) {
+  let client;
+  try {
+    client = await self.clients.get(clientId);
+  } catch {
+    // not found: the list below decides
+  }
+  if (!client) client = windows.find((candidate) => candidate.id === clientId);
+  return client && client.type === "window" && isAppPage(client) ? client : undefined;
+}
+
+function isAppPage(client) {
+  return cacheKey(client.url) === SCOPE_URL.href;
+}
+
+// True if the window came to the front; false if there's none or the browser refused.
+async function focusClient(client) {
+  if (!client || typeof client.focus !== "function") return false;
+  try {
+    await client.focus();
+    return true;
+  } catch {
+    return false; // not allowed to focus it: the next fallback
+  }
+}
+
+// "Who am I?" from a page (js/app.js, see "leave reminder" there): answers on the reply port with
+// the asking page's client id, which the page then puts in its reminder. Only this one message is
+// answered; everything else is ignored. Nothing is stored, nothing leaves the device.
+self.addEventListener("message", (event) => {
+  const message = event.data;
+  if (!message || message.type !== "ct-whoami") return;
+  const port = event.ports && event.ports[0];
+  const source = event.source;
+  if (!port || !source || typeof source.id !== "string" || !source.id) return;
+  port.postMessage({ type: "ct-whoami", clientId: source.id });
 });

@@ -48,12 +48,11 @@ I18N_TEXTS.pl = {
   // ---------- setup screen ----------
   "setup.tagline": "Wybierz postać, ustaw minutnik i skup się.",
   "setup.howItWorks": "Jak to działa",
-  "setup.historyLink": "Twoja historia →",
-  "quickStart.label": "Szybki start",
-  "quickStart.change": "Zmień ↓",
-  "quickStart.changeLabel": "Zmień ustawienia",
-  "quickStart.start": "Zacznij",
-  "quickStart.line": "{name} · {mode} · {minutes} min",
+  // The "Timer | Progress" tabs on the setup screen and the Progress page (history.html). label: what
+  // screen readers call the row.
+  "tabs.label": "Strony",
+  "tabs.timer": "Minutnik",
+  "tabs.progress": "Postępy",
 
   "how.title": "Jak to działa",
   "how.item1": "Wybierz postać i czas, a potem zacznij się skupiać.",
@@ -63,7 +62,7 @@ I18N_TEXTS.pl = {
     "Potrzebujesz chwili oddechu? Stuknij Stop, a potem Zrób przerwę. Minutnik na ciebie poczeka, a przerwa nie obniża twojego skupienia.",
   "how.item4": "Jeśli w trakcie sesji wyjdziesz z aplikacji, po powrocie zapyta, czy coś cię rozproszyło.",
   "how.item5": "Twoja historia zapisuje się automatycznie na tym urządzeniu. Aby przenieść ją na inny telefon, użyj opcji:",
-  "how.item5Link": "Eksport na stronie historii →",
+  "how.item5Link": "Eksport na stronie Postępy →",
 
   "tip.title": "Chroń swoją historię na iPhonie",
   "tip.text": "Safari może usunąć twoją historię i serię, jeśli nie otworzysz ConcenTraining przez 7 dni. Aplikacje na ekranie początkowym ją zachowują.",
@@ -74,20 +73,23 @@ I18N_TEXTS.pl = {
     "aplikacja na ekranie początkowym ma własną, osobną pamięć, więc obecna historia nie przeniesie się do niej automatycznie. Najpierw wyeksportuj historię, a potem zaimportuj ją w aplikacji na ekranie początkowym.",
   "tip.exportLink": "Przejdź do eksportu →",
 
-  "setup.step1": "1. Wybierz postać",
+  "setup.stepCharacter": "1. Postać",
   "setup.pickFirst": "Najpierw wybierz postać.",
   "setup.yourCharacters": "Twoje postacie",
-  "setup.step2": "2. Wybierz tryb",
   "setup.simpleText": "Pięcioma przyciskami zaznaczasz, jak bardzo coś cię rozproszyło.",
   "setup.advancedText": "Zapisujesz, jak długo trwało rozproszenie, a na koniec widzisz % skupienia.",
-  "setup.step3": "3. Jak długo chcesz się skupiać?",
+  "setup.stepDuration": "2. Jak długo?",
   "setup.endSound": "Dźwięk, gdy czas się skończy",
   "setup.testSound": "Sprawdź dźwięk",
   "setup.soundHint": "Używa głośności multimediów. Na iPhonie tryb cichy może go wyciszyć.",
   "setup.keepScreenOn": "Nie wygaszaj ekranu w trakcie sesji",
   "setup.leaveReminder": "Przypomnij mi, gdy wyjdę z aplikacji",
   "setup.leaveReminderBlocked": "Powiadomienia są zablokowane dla tej witryny. Możesz je włączyć w ustawieniach witryny w przeglądarce.",
-  "setup.focusSound": "Szum w tle",
+  "setup.stepSound": "3. Szum w tle",
+  "setup.optional": "(opcjonalnie)",
+  "setup.focusSoundSub": "Szumy i odgłosy natury, do łączenia",
+  // Change on the rows of steps 1 and 3; while open they say common.done.
+  "setup.change": "Zmień",
   "setup.focusSoundNoise": "Szumy",
   "setup.focusSoundAmbient": "Otoczenie",
   "setup.focusSoundOff": "Wyłączony",
@@ -119,6 +121,10 @@ I18N_TEXTS.pl = {
   "setup.preview": "Odsłuchaj",
   "setup.previewStop": "Zatrzymaj",
   "setup.start": "Rozpocznij sesję",
+  // The Settings card under Start session: its title, then the two parts inside it.
+  "setup.settings": "Ustawienia",
+  "setup.mode": "Tryb",
+  "setup.duringSession": "Podczas sesji",
 
   "duration.chip": "{minutes} min",
   "duration.customBefore": "Własny:",
@@ -149,7 +155,7 @@ I18N_TEXTS.pl = {
   "custom.nameTooLong": "Imię może mieć maksymalnie {max} znaków.",
   "custom.nameTaken": "Masz już postać o tym imieniu.",
   "custom.saveFailed": "Nie udało się zapisać postaci. Twoja przeglądarka nie pozwala tej witrynie przechowywać danych.",
-  "custom.copyInTheWay": "Nie udało się zapisać postaci: przeszkadzają starsze dane postaci, których nie dało się odczytać. Na stronie historii pobierz nieczytelne dane i usuń starą kopię, a potem zapisz ponownie.",
+  "custom.copyInTheWay": "Nie udało się zapisać postaci: przeszkadzają starsze dane postaci, których nie dało się odczytać. Na stronie Postępy pobierz nieczytelne dane i usuń starą kopię, a potem zapisz ponownie.",
   "custom.deletedElsewhere": "Ta postać została usunięta w innej karcie, więc nie można jej zapisać.",
   "custom.ghostName": "Własna postać",
   "custom.timeLeft": "Czas na zmiany: {time}",
@@ -218,7 +224,7 @@ I18N_TEXTS.pl = {
   "restart.startNew": "Rozpocznij nową sesję",
   "firstPart.title": "Nie udało się zapisać pierwszej części",
   "firstPart.text":
-    "Przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny. Spróbuj ponownie albo pobierz ją, aby zaimportować później na stronie historii. Jeśli zaczniesz nową sesję bez niej, nie zostanie zachowana.",
+    "Przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny. Spróbuj ponownie albo pobierz ją, aby zaimportować później na stronie Postępy. Jeśli zaczniesz nową sesję bez niej, nie zostanie zachowana.",
   "firstPart.download": "Pobierz pierwszą część",
   "unsaved.title": "Twoja ostatnia sesja nie jest jeszcze zapisana",
   "unsaved.text": "Jeśli zaczniesz nową sesję, przepadnie. Wróć, aby spróbować ponownie lub ją pobrać.",
@@ -275,18 +281,18 @@ I18N_TEXTS.pl = {
   "summary.title.short": "Szybko poszło",
   "summary.shortNote": "Sesje krótsze niż 1 minuta nie są zapisywane w historii.",
   "summary.saveError":
-    "Nie udało się zapisać tej sesji w historii: przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny. Sesja nadal tu jest: spróbuj ponownie albo pobierz ją i zaimportuj później na stronie historii.",
+    "Nie udało się zapisać tej sesji w historii: przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny. Sesja nadal tu jest: spróbuj ponownie albo pobierz ją i zaimportuj później na stronie Postępy.",
   "summary.retry": "Spróbuj ponownie",
   "summary.download": "Pobierz tę sesję",
-  "summary.downloaded": "Pobrano. Aby dodać ją do historii, użyj „Importuj historię” na stronie historii.",
+  "summary.downloaded": "Pobrano. Aby dodać ją do historii, użyj „Importuj historię” na stronie Postępy.",
   "summary.retrySaved": "Zapisano w historii.",
-  "save.copyInTheWay": "Nie udało się zapisać w historii: przeszkadzają starsze zapisane dane, których nie dało się odczytać. Nic nie zginęło. Na stronie historii pobierz nieczytelne dane i usuń starą kopię, a potem wróć tutaj i stuknij „Spróbuj ponownie”.",
-  "save.openHistory": "Otwórz stronę historii w nowej karcie",
+  "save.copyInTheWay": "Nie udało się zapisać w historii: przeszkadzają starsze zapisane dane, których nie dało się odczytać. Nic nie zginęło. Na stronie Postępy pobierz nieczytelne dane i usuń starą kopię, a potem wróć tutaj i stuknij „Spróbuj ponownie”.",
+  "save.openHistory": "Otwórz stronę Postępy w nowej karcie",
   "summary.blocksSaveError": {
-    one: "Nie udało się zapisać bloku {n} w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz go i zaimportuj później na stronie historii.",
-    few: "Nie udało się zapisać {count} bloki w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie historii.",
-    many: "Nie udało się zapisać {count} bloków w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie historii.",
-    other: "Nie udało się zapisać {count} bloku w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie historii.",
+    one: "Nie udało się zapisać bloku {n} w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz go i zaimportuj później na stronie Postępy.",
+    few: "Nie udało się zapisać {count} bloki w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie Postępy.",
+    many: "Nie udało się zapisać {count} bloków w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie Postępy.",
+    other: "Nie udało się zapisać {count} bloku w historii: przeglądarka na to nie pozwoliła. Spróbuj ponownie albo pobierz je i zaimportuj później na stronie Postępy.",
   },
   "summary.downloadBlocks": {
     one: "Pobierz ten blok",
@@ -295,10 +301,10 @@ I18N_TEXTS.pl = {
     other: "Pobierz te bloki",
   },
   "summary.blocksDownloaded": {
-    one: "Pobrano. Aby dodać go do historii, użyj „Importuj historię” na stronie historii.",
-    few: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie historii.",
-    many: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie historii.",
-    other: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie historii.",
+    one: "Pobrano. Aby dodać go do historii, użyj „Importuj historię” na stronie Postępy.",
+    few: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie Postępy.",
+    many: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie Postępy.",
+    other: "Pobrano. Aby dodać je do historii, użyj „Importuj historię” na stronie Postępy.",
   },
   "summary.blocksSaved": {
     one: "Zapisano w historii.",
@@ -325,7 +331,7 @@ I18N_TEXTS.pl = {
   },
   "summary.categoryCount": "{label} ({count})",
   "summary.again": "Rozpocznij kolejną sesję",
-  "summary.history": "Zobacz historię",
+  "summary.history": "Zobacz postępy",
 
   // "1 przerwa · 2 min" (summary and history list).
   "pauses.line": {
@@ -356,7 +362,6 @@ I18N_TEXTS.pl = {
   "plan.removeRow": "Usuń wiersz {n}",
   "plan.lengthLabel": "Długość wiersza {n}",
   "plan.breakLabel": "Przerwa po wierszu {n}",
-  "plan.quickStart": "{name} · {mode} · Plan: {plan}",
   "plan.pillLabel": "{label}: {value}",
 
   "durationSheet.focusTitle": "Czas skupienia",
@@ -414,15 +419,11 @@ I18N_TEXTS.pl = {
   "summary.planSaveError": "Nie udało się zapisać wszystkich bloków w historii: przeglądarka na to nie pozwoliła. Przyczyną może być pełna pamięć lub zablokowane dane witryny.",
 
   // ---------- history page ----------
-  "history.pageTitle": "Twoja historia · ConcenTraining",
-  "history.title": "Twoja historia",
+  "history.pageTitle": "Twoje postępy · ConcenTraining",
+  "history.title": "Twoje postępy",
   "history.subtitle": "Ukończone sesje zapisane na tym urządzeniu.",
-  // Rendered as storageBefore + " " + <strong>storageExport</strong> + " " + storageAfter.
-  "history.storageBefore":
-    "Twoja historia jest zapisana tylko w tej przeglądarce. Wyczyszczenie danych witryny lub tryb prywatny ją usuwa, a na innych urządzeniach jej nie widać. Zanim zmienisz telefon lub wyczyścisz dane przeglądarki, użyj przycisku",
-  // Names the Export button: exactly the same as history.export (checked).
-  "history.storageExport": "Eksportuj historię",
-  "history.storageAfter": "poniżej.",
+  "history.storageLine": "Zapisane tylko w tej przeglądarce. Wyeksportuj kopię zapasową, zanim zmienisz telefon albo wyczyścisz dane przeglądarki.",
+  "history.storageLink": "Kopia zapasowa ↓",
   "history.iosNote":
     "Na iPhonie i iPadzie Safari może ją też usunąć, jeśli nie odwiedzisz strony przez 7 dni. Dodanie ConcenTraining do ekranu początkowego (stuknij Udostępnij lub ••• → Udostępnij, a potem Do ekranu początkowego) ją zachowa.",
   "history.empty": "Nie ma jeszcze ukończonych sesji. Każda sesja, która trwa co najmniej 1 minutę, pojawi się tu po zakończeniu.",
@@ -451,7 +452,6 @@ I18N_TEXTS.pl = {
 
   "history.focusTitle": "Skupienie tygodniowo",
   "history.focusNote": "Sesje w trybie Szczegółowym z ostatnich 12 tygodni. Dłuższe sesje liczą się bardziej.",
-  "history.focusNone": "Brak sesji w trybie Szczegółowym w ostatnich 12 tygodniach. Użyj trybu Szczegółowego, aby zobaczyć, jak zmienia się twoje skupienie.",
   "history.focusNoneThisWeek": "W tym tygodniu nie ma jeszcze sesji w trybie Szczegółowym.",
   "history.focusThisWeek": "W tym tygodniu: {percent}% skupienia, {sessions}.",
   "history.focusChartLabel": "Tygodniowy odsetek skupienia z ostatnich {count} tygodni",
@@ -486,6 +486,8 @@ I18N_TEXTS.pl = {
   // The list title: the no-break spaces keep "sesji (z 40)" together next to the Edit button.
   // {size} is 30: "Ostatnie 30 sesji".
   "history.listLast": "Ostatnie {size} sesji (z {total})",
+  "history.showAll": "Pokaż wszystkie ({count})",
+  "history.showFewer": "Pokaż mniej",
   "history.lengthFull": "{planned} min",
   "history.lengthPart": "{actual} z {planned} min",
   "history.restartedTag": "od nowa",
@@ -502,7 +504,6 @@ I18N_TEXTS.pl = {
     "Twoje sesje zapisują się automatycznie na tym urządzeniu. Wyeksportuj kopię, zanim zmienisz telefon albo wyczyścisz dane przeglądarki. Eksport zapisuje wszystkie sesje, oznaczenia wewnętrznej pogody i kapsuły czasu w pliku .json. Import dodaje z takiego pliku to, co nowe: to, co już masz, zostaje bez zmian, a żadna z twoich sesji nigdy nie zostanie usunięta (sesje, które się nie zmieszczą, nie zostaną dodane). Przechowywanych jest tylko {max} najnowszych sesji: gdy jest ich więcej, każda nowa sesja usuwa najstarszą.",
   "history.export": "Eksportuj historię",
   "history.import": "Importuj historię",
-  "history.backToTimer": "← Wróć do minutnika",
 
   // ---------- time capsule ----------
   "capsule.title": "Kapsuła czasu",
@@ -534,8 +535,9 @@ I18N_TEXTS.pl = {
   "capsule.deleteFailed": "Nie udało się usunąć wiadomości: przeglądarka nie pozwoliła na zmianę.",
   "capsule.deleted": "Usunięto wiadomość.",
   "capsule.summaryReady": "W historii czeka kapsuła czasu gotowa do otwarcia.",
-  "capsule.badgeSetupLabel": { one: "Twoja historia, {count} wiadomość do otwarcia", few: "Twoja historia, {count} wiadomości do otwarcia", many: "Twoja historia, {count} wiadomości do otwarcia", other: "Twoja historia, {count} wiadomości do otwarcia" },
-  "capsule.badgeSummaryLabel": { one: "Zobacz historię, {count} wiadomość do otwarcia", few: "Zobacz historię, {count} wiadomości do otwarcia", many: "Zobacz historię, {count} wiadomości do otwarcia", other: "Zobacz historię, {count} wiadomości do otwarcia" },
+  // For screen readers, after "Progress" (and the streak) on the Progress tab: the amber circle's number.
+  "capsule.badgeTabLabel": { one: "{count} wiadomość do otwarcia", few: "{count} wiadomości do otwarcia", many: "{count} wiadomości do otwarcia", other: "{count} wiadomości do otwarcia" },
+  "capsule.badgeSummaryLabel": { one: "Zobacz postępy, {count} wiadomość do otwarcia", few: "Zobacz postępy, {count} wiadomości do otwarcia", many: "Zobacz postępy, {count} wiadomości do otwarcia", other: "Zobacz postępy, {count} wiadomości do otwarcia" },
   "dateSheet.prevMonth": "Poprzedni miesiąc",
   "dateSheet.nextMonth": "Następny miesiąc",
   "dateSheet.close": "Zamknij",
@@ -592,6 +594,7 @@ I18N_TEXTS.pl = {
   "ease.title": "Kiedy idzie najłatwiej",
   "ease.hoursLabel": "Godziny dnia",
   "ease.gridLabel": "Dzień tygodnia i godzina",
+  "ease.byWeekday": "Według dnia tygodnia i godziny",
   "ease.best": { one: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", few: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", many: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji.", other: "Najłatwiej idzie ci około {time}: {score}\u00a0/\u00a05 z {count} sesji." },
   "ease.empty": "Zaznacz, jak się czujesz, na koniec kilku sesji, a ta mapa się wypełni i pokaże, kiedy idzie ci łatwiej.",
   "ease.dayHour": "{day} {time}",

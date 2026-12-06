@@ -50,12 +50,11 @@ I18N_TEXTS.fr = {
   // ---------- setup screen ----------
   "setup.tagline": "Choisis qui t'accompagne, règle le minuteur et concentre-toi.",
   "setup.howItWorks": "Comment ça marche",
-  "setup.historyLink": "Ton historique →",
-  "quickStart.label": "Démarrage rapide",
-  "quickStart.change": "Modifier ↓",
-  "quickStart.changeLabel": "Modifier les réglages",
-  "quickStart.start": "Lancer",
-  "quickStart.line": "{name}\u00a0· {mode}\u00a0· {minutes}\u00a0min",
+  // The "Timer | Progress" tabs on the setup screen and the Progress page (history.html). label: what
+  // screen readers call the row.
+  "tabs.label": "Pages",
+  "tabs.timer": "Minuteur",
+  "tabs.progress": "Progression",
 
   "how.title": "Comment ça marche",
   "how.item1": "Choisis un personnage et une durée, puis commence à te concentrer.",
@@ -65,7 +64,7 @@ I18N_TEXTS.fr = {
     "Besoin de t'éloigner un instant\u202f? Touche Stop, puis Faire une pause. Le minuteur t'attend, et la pause ne fait pas baisser ta concentration.",
   "how.item4": "Si tu quittes l'appli pendant une séance, elle te demande à ton retour si tu as décroché.",
   "how.item5": "Ton historique est enregistré automatiquement sur cet appareil. Pour le transférer sur un autre téléphone, passe par",
-  "how.item5Link": "l'export de la page Historique →",
+  "how.item5Link": "l'export de la page Progression →",
 
   "tip.title": "Protège ton historique sur iPhone",
   "tip.text": "Safari peut effacer ton historique et ta série si tu n'ouvres pas ConcenTraining pendant 7 jours. Les applis ajoutées à l'écran d'accueil les conservent.",
@@ -76,20 +75,23 @@ I18N_TEXTS.fr = {
     "l'appli de l'écran d'accueil a son propre stockage, séparé\u202f: ton historique actuel n'y sera donc pas transféré automatiquement. Exporte d'abord ton historique, puis importe-le dans l'appli de l'écran d'accueil.",
   "tip.exportLink": "Aller à l'export →",
 
-  "setup.step1": "1. Choisis ton personnage",
+  "setup.stepCharacter": "1. Personnage",
   "setup.pickFirst": "Choisis d'abord un personnage.",
   "setup.yourCharacters": "Tes personnages",
-  "setup.step2": "2. Choisis un mode",
   "setup.simpleText": "Indique avec 5 boutons à quel point tu as décroché.",
   "setup.advancedText": "Note combien de temps tu as décroché et découvre ton pourcentage de concentration à la fin.",
-  "setup.step3": "3. Combien de temps veux-tu te concentrer\u202f?",
+  "setup.stepDuration": "2. Combien de temps\u202f?",
   "setup.endSound": "Jouer un son quand le temps est écoulé",
   "setup.testSound": "Tester le son",
   "setup.soundHint": "Utilise le volume multimédia. Sur iPhone, le mode silencieux peut le couper.",
   "setup.keepScreenOn": "Garder l'écran allumé pendant la séance",
   "setup.leaveReminder": "Me prévenir si je quitte l'appli",
   "setup.leaveReminderBlocked": "Les notifications sont bloquées pour ce site. Tu peux les autoriser dans les paramètres du site de ton navigateur.",
-  "setup.focusSound": "Bruit de fond",
+  "setup.stepSound": "3. Bruit de fond",
+  "setup.optional": "(facultatif)",
+  "setup.focusSoundSub": "Bruits et sons de la nature, à mélanger",
+  // Change on the rows of steps 1 and 3; while open they say common.done.
+  "setup.change": "Modifier",
   "setup.focusSoundNoise": "Bruits",
   "setup.focusSoundAmbient": "Ambiances",
   "setup.focusSoundOff": "Aucun",
@@ -121,6 +123,10 @@ I18N_TEXTS.fr = {
   "setup.preview": "Écouter",
   "setup.previewStop": "Arrêter",
   "setup.start": "Lancer la séance",
+  // The Settings card under Start session: its title, then the two parts inside it.
+  "setup.settings": "Réglages",
+  "setup.mode": "Mode",
+  "setup.duringSession": "Pendant la séance",
 
   "duration.chip": "{minutes}\u00a0min",
   "duration.customBefore": "Autre durée\u202f:",
@@ -150,7 +156,7 @@ I18N_TEXTS.fr = {
   "custom.nameTooLong": "Le nom peut contenir jusqu'à {max} caractères.",
   "custom.nameTaken": "Tu as déjà un personnage avec ce nom.",
   "custom.saveFailed": "Impossible d'enregistrer ton personnage. Ton navigateur ne permet pas à ce site de stocker des données.",
-  "custom.copyInTheWay": "Impossible d'enregistrer ton personnage\u202f: d'anciennes données de personnages illisibles bloquent l'enregistrement. Sur la page de l'historique, télécharge les données illisibles et supprime l'ancienne copie, puis enregistre à nouveau.",
+  "custom.copyInTheWay": "Impossible d'enregistrer ton personnage\u202f: d'anciennes données de personnages illisibles bloquent l'enregistrement. Sur la page Progression, télécharge les données illisibles et supprime l'ancienne copie, puis enregistre à nouveau.",
   "custom.deletedElsewhere": "Ce personnage a été supprimé dans un autre onglet, il ne peut donc pas être enregistré.",
   "custom.ghostName": "Personnage personnalisé",
   "custom.timeLeft": "Temps restant pour modifier\u202f: {time}",
@@ -216,7 +222,7 @@ I18N_TEXTS.fr = {
   "restart.startNew": "Lancer une nouvelle séance",
   "firstPart.title": "Impossible d'enregistrer la première partie",
   "firstPart.text":
-    "Ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées. Réessaie, ou télécharge-la pour l'importer plus tard sur la page de l'historique. Si tu lances la nouvelle séance sans elle, elle n'est pas conservée.",
+    "Ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées. Réessaie, ou télécharge-la pour l'importer plus tard sur la page Progression. Si tu lances la nouvelle séance sans elle, elle n'est pas conservée.",
   "firstPart.download": "Télécharger la première partie",
   "unsaved.title": "Ta dernière séance n'est pas encore enregistrée",
   "unsaved.text":
@@ -273,18 +279,18 @@ I18N_TEXTS.fr = {
   "summary.title.short": "C'était rapide",
   "summary.shortNote": "Les séances de moins d'une minute ne sont pas enregistrées dans ton historique.",
   "summary.saveError":
-    "Impossible d'enregistrer cette séance dans ton historique\u202f: ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées. Elle est toujours là\u202f: réessaie, ou télécharge-la pour l'importer plus tard sur la page de l'historique.",
+    "Impossible d'enregistrer cette séance dans ton historique\u202f: ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées. Elle est toujours là\u202f: réessaie, ou télécharge-la pour l'importer plus tard sur la page Progression.",
   "summary.retry": "Réessayer",
   "summary.download": "Télécharger cette séance",
   "summary.downloaded":
-    "Téléchargée. Pour l'ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
+    "Téléchargée. Pour l'ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page Progression.",
   "summary.retrySaved": "Enregistrée dans ton historique.",
-  "save.copyInTheWay": "Impossible d'enregistrer dans ton historique\u202f: d'anciennes données enregistrées illisibles bloquent l'enregistrement. Rien n'est perdu. Sur la page de l'historique, télécharge les données illisibles et supprime l'ancienne copie, puis reviens ici et touche «\u202fRéessayer\u202f».",
-  "save.openHistory": "Ouvrir la page de l'historique dans un nouvel onglet",
+  "save.copyInTheWay": "Impossible d'enregistrer dans ton historique\u202f: d'anciennes données enregistrées illisibles bloquent l'enregistrement. Rien n'est perdu. Sur la page Progression, télécharge les données illisibles et supprime l'ancienne copie, puis reviens ici et touche «\u202fRéessayer\u202f».",
+  "save.openHistory": "Ouvrir la page Progression dans un nouvel onglet",
   "summary.blocksSaveError": {
-    one: "Le bloc {n} n'est pas enregistré dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-le pour l'importer plus tard sur la page de l'historique.",
-    many: "{count} blocs ne sont pas enregistrés dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-les pour les importer plus tard sur la page de l'historique.",
-    other: "{count} blocs ne sont pas enregistrés dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-les pour les importer plus tard sur la page de l'historique.",
+    one: "Le bloc {n} n'est pas enregistré dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-le pour l'importer plus tard sur la page Progression.",
+    many: "{count} blocs ne sont pas enregistrés dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-les pour les importer plus tard sur la page Progression.",
+    other: "{count} blocs ne sont pas enregistrés dans ton historique\u202f: ton navigateur ne l'a pas permis. Réessaie, ou télécharge-les pour les importer plus tard sur la page Progression.",
   },
   "summary.downloadBlocks": {
     one: "Télécharger ce bloc",
@@ -292,9 +298,9 @@ I18N_TEXTS.fr = {
     other: "Télécharger ces blocs",
   },
   "summary.blocksDownloaded": {
-    one: "Téléchargé. Pour l'ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
-    many: "Téléchargés. Pour les ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
-    other: "Téléchargés. Pour les ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page de l'historique.",
+    one: "Téléchargé. Pour l'ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page Progression.",
+    many: "Téléchargés. Pour les ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page Progression.",
+    other: "Téléchargés. Pour les ajouter à ton historique, utilise «\u202fImporter l'historique\u202f» sur la page Progression.",
   },
   "summary.blocksSaved": {
     one: "Enregistré dans ton historique.",
@@ -318,7 +324,7 @@ I18N_TEXTS.fr = {
   },
   "summary.categoryCount": "{label} ({count})",
   "summary.again": "Lancer une autre séance",
-  "summary.history": "Voir ton historique",
+  "summary.history": "Voir ta progression",
 
   "pauses.line": { one: "{count} pause · {duration}", many: "{count} pauses · {duration}", other: "{count} pauses · {duration}" },
 
@@ -343,7 +349,6 @@ I18N_TEXTS.fr = {
   "plan.removeRow": "Supprimer la ligne {n}",
   "plan.lengthLabel": "Durée de la ligne {n}",
   "plan.breakLabel": "Pause après la ligne {n}",
-  "plan.quickStart": "{name}\u00a0· {mode}\u00a0· Plan\u202f: {plan}",
   "plan.pillLabel": "{label}\u202f: {value}",
 
   "durationSheet.focusTitle": "Durée de concentration",
@@ -400,13 +405,11 @@ I18N_TEXTS.fr = {
   "summary.planSaveError": "Impossible d'enregistrer tous les blocs dans ton historique\u202f: ton navigateur ne l'a pas permis. Cela peut venir d'un stockage plein ou de données de site bloquées.",
 
   // ---------- history page ----------
-  "history.pageTitle": "Ton historique · ConcenTraining",
-  "history.title": "Ton historique",
+  "history.pageTitle": "Ta progression · ConcenTraining",
+  "history.title": "Ta progression",
   "history.subtitle": "Les séances terminées, enregistrées sur cet appareil.",
-  "history.storageBefore":
-    "Ton historique est enregistré uniquement dans ce navigateur. Effacer les données du site ou utiliser la navigation privée le supprime, et il n'apparaît pas sur tes autres appareils. Utilise",
-  "history.storageExport": "Exporter l'historique",
-  "history.storageAfter": "ci-dessous avant de changer de téléphone ou d'effacer les données de ton navigateur.",
+  "history.storageLine": "Enregistré uniquement dans ce navigateur. Exporte une sauvegarde avant de changer de téléphone ou d'effacer les données de ton navigateur.",
+  "history.storageLink": "Sauvegarde ↓",
   "history.iosNote":
     "Sur iPhone et iPad, Safari peut aussi l'effacer si tu ne viens pas sur le site pendant 7 jours. Ajouter ConcenTraining à ton écran d'accueil (touche Partager, ou ••• → Partager, puis Sur l'écran d'accueil) permet de le conserver.",
   "history.empty": "Aucune séance terminée pour l'instant. Chaque séance d'au moins 1 minute apparaît ici une fois finie.",
@@ -428,7 +431,6 @@ I18N_TEXTS.fr = {
 
   "history.focusTitle": "Concentration par semaine",
   "history.focusNote": "Séances en mode Détaillé des 12 dernières semaines. Les plus longues comptent davantage.",
-  "history.focusNone": "Aucune séance en mode Détaillé ces 12 dernières semaines. Utilise le mode Détaillé pour suivre l'évolution de ta concentration.",
   "history.focusNoneThisWeek": "Aucune séance en mode Détaillé cette semaine pour l'instant.",
   "history.focusThisWeek": "Cette semaine\u202f: {percent}\u202f% de concentration en {sessions}.",
   "history.focusChartLabel": "Pourcentage de concentration par semaine, sur les {count} dernières semaines",
@@ -459,6 +461,8 @@ I18N_TEXTS.fr = {
   "history.categoryValue": "{count} · {percent}\u202f%",
 
   "history.listLast": "{size} dernières séances\u00a0(sur\u00a0{total})",
+  "history.showAll": "Afficher les {count}",
+  "history.showFewer": "Afficher moins",
   "history.lengthFull": "{planned}\u00a0min",
   "history.lengthPart": "{actual}\u00a0sur\u00a0{planned}\u00a0min",
   "history.restartedTag": "recommencée",
@@ -475,7 +479,6 @@ I18N_TEXTS.fr = {
     "Tes séances sont enregistrées automatiquement sur cet appareil. Exporte une copie avant de changer de téléphone ou d'effacer les données de ton navigateur. L'export enregistre toutes tes séances, tes notes de météo intérieure et tes capsules temporelles dans un fichier .json. L'import ajoute ce qui est nouveau dans un tel fichier : ce que tu as déjà reste tel quel, et il ne supprime jamais aucune de tes séances (celles qui ne rentrent pas sont laissées de côté). Seules les {max} séances les plus récentes sont conservées : au-delà, chaque nouvelle séance supprime la plus ancienne.",
   "history.export": "Exporter l'historique",
   "history.import": "Importer l'historique",
-  "history.backToTimer": "← Retour au minuteur",
 
   // ---------- time capsule ----------
   "capsule.title": "Capsule temporelle",
@@ -507,8 +510,9 @@ I18N_TEXTS.fr = {
   "capsule.deleteFailed": "Impossible de supprimer le message\u202f: ton navigateur n'a pas permis la modification.",
   "capsule.deleted": "Message supprimé.",
   "capsule.summaryReady": "Une capsule temporelle est prête à être ouverte dans ton historique.",
-  "capsule.badgeSetupLabel": { one: "Ton historique, {count} message à ouvrir", many: "Ton historique, {count} messages à ouvrir", other: "Ton historique, {count} messages à ouvrir" },
-  "capsule.badgeSummaryLabel": { one: "Voir ton historique, {count} message à ouvrir", many: "Voir ton historique, {count} messages à ouvrir", other: "Voir ton historique, {count} messages à ouvrir" },
+  // For screen readers, after "Progress" (and the streak) on the Progress tab: the amber circle's number.
+  "capsule.badgeTabLabel": { one: "{count} message à ouvrir", many: "{count} messages à ouvrir", other: "{count} messages à ouvrir" },
+  "capsule.badgeSummaryLabel": { one: "Voir ta progression, {count} message à ouvrir", many: "Voir ta progression, {count} messages à ouvrir", other: "Voir ta progression, {count} messages à ouvrir" },
   "dateSheet.prevMonth": "Mois précédent",
   "dateSheet.nextMonth": "Mois suivant",
   "dateSheet.close": "Fermer",
@@ -565,6 +569,7 @@ I18N_TEXTS.fr = {
   "ease.title": "Quand c'est le plus facile",
   "ease.hoursLabel": "Heures de la journée",
   "ease.gridLabel": "Jour de la semaine et heure",
+  "ease.byWeekday": "Par jour de la semaine et heure",
   "ease.best": { one: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séance.", many: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séances.", other: "C'est vers {time} que ça va le plus facilement\u202f: {score}\u00a0/\u00a05 sur {count} séances." },
   "ease.empty": "Note ton ressenti à la fin de quelques séances et cette carte se remplira, pour montrer quand c'est plus facile.",
   "ease.dayHour": "{day} {time}",
