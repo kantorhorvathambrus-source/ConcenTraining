@@ -2920,9 +2920,20 @@ the session or summary screens, or in dialogs. "← Back to the timer" at the to
 
 `about.html` (https://concentraining.com/about) is the public page that says what the app does
 today, for visitors, search engines and AI assistants: everything else is only visible inside the
-app. It's short (one h1, "What you can do" and "Your data", about 250 words) and built like
-`privacy.html` (same layout and CSS classes, "← Back to the timer" at the top, "Start a session →"
-and a link to the privacy page at the bottom, all relative links).
+app. It's built like `privacy.html` (same layout and CSS classes, "← Back to the timer" at the top,
+"Start a session →" and a link to the privacy page at the bottom, all relative links).
+
+- **Contents:** one h1 and a short intro, then the features grouped by topic, each an h2 with a
+  short list (`.about-list`), in this order: **During a session** (modes, tapping, Undo, "What
+  distracted you?", Motivate me, start over, breaks, the time away question, the leave reminder,
+  screen on and the end sound, the unfinished-session questions), **Characters** (the 19 built-in
+  characters and their personalities, poses only, creating your own), **Time and sound** (single
+  block or plan, Focus sound and its CC0 credit), **Your progress** (tabs and streak, the summary,
+  recent sessions, Time per week, What distracts you, focus trends, Inner weather, When it goes
+  easiest, Time capsule, Export and Import), **Reliability** (failed saves, unreadable data, one tab
+  at a time) and **Languages and devices** (languages, light/dark, offline, Home Screen, no account).
+  Then **Your data**. Short sentences, informal "you", no hype or emoji. A new feature goes as one
+  item into the group where a user would look for it.
 
 - **English only, never translated**, like `privacy.html`: all its text is in the HTML itself, so
   crawlers that don't run JavaScript read it. It doesn't load the translation system; the only
