@@ -3938,8 +3938,8 @@ indexed** (never the GitHub Pages copy or a Netlify test address).
 - **`index.html`**: the title is "ConcenTraining – Focus timer with characters" (not translated;
   during a session the tab shows the clock before "ConcenTraining", and `app.js` puts this title back
   afterwards, `PAGE_TITLE`). The meta description (also `og:description`, English, static): "A focus
-  timer with characters that react when you get distracted. Plan your session, create your own
-  character, use it in 9 languages." No price and no "free".
+  timer with characters that react when you get distracted. Plan sessions with breaks, mix focus
+  sounds, create your own character. In 9 languages." No price and no "free".
 - **Structured data (JSON-LD)** in `index.html`: one `<script type="application/ld+json">` in the
   HTML itself with a `WebSite` and a `WebApplication` (name, address, the same description,
   `UtilitiesApplication`, `operatingSystem` "Any", "Requires JavaScript", the 9 language codes). It's a
