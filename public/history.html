@@ -253,8 +253,8 @@
       <!-- When it goes easiest (moodTimes in js/mood.js, drawn by renderEase in history.js; "When it
            goes easiest" in the README): the average of the user's own Inner weather marks per hour
            of the day (part A, 6 x 4 squares) and per weekday and hour (part B, 7 x 24 on a phone,
-           24 x 7 on a wide screen, inside "By weekday and hour": closed while part B has no marked
-           session, open once it has; history.js). Never focus %. Each square is a button: tapping it
+           24 x 7 on a wide screen, inside "By weekday and hour": closed on every page load, and
+           only the user opens or closes it; a redraw never touches it). Never focus %. Each square is a button: tapping it
            shows its numbers in the line under its part. The hidden tables give the same numbers to
            screen readers (part B's inside the details, with part B). Shown while MOOD_TIMES_ON and
            either "Ask how it felt at the end" is on or a session of the last 12 weeks has a mood. -->

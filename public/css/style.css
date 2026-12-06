@@ -3571,7 +3571,7 @@ a {
   }
 }
 
-/* "By weekday and hour": part B in a native <details> (open or closed set by renderEase). The summary
+/* "By weekday and hour": part B in a native <details>, closed on every page load. The summary
    is a 44 px row with a chevron on the right that turns while it's open, like the Settings card on
    the Timer page; when open, the grid follows under it. */
 .ease-more {

@@ -714,9 +714,6 @@ function moodQuestionOn() {
 // null. Only one detail line shows at a time, and it stays through redraws.
 let easePicked = null;
 
-// Whether part B had data at the last draw (null before the first): see renderEase.
-let easeGridHadData = null;
-
 // A fixed Monday (1 Jan 2024) read in UTC, so weekday and hour names come from Intl in the current
 // language and no timezone or daylight saving change can shift them.
 const easeDate = (weekday, hour) => new Date(Date.UTC(2024, 0, 1 + weekday, hour));
@@ -885,14 +882,6 @@ function renderEase(history, now) {
       button.style.cssText = `--pr:${hour + 2};--pc:${weekday + 2};--lr:${weekday + 2};--lc:${hour + 2}`;
       grid.append(button);
     }
-  }
-
-  // "By weekday and hour" (part B): closed while part B has no marked session in its window, open
-  // once it has. Only set when that changes, so a redraw never undoes the user's own tap.
-  const hasGridData = data.total > 0;
-  if (easeGridHadData !== hasGridData) {
-    document.getElementById("easeMore").open = hasGridData;
-    easeGridHadData = hasGridData;
   }
 
   renderEaseTables(hours, cells);

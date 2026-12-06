@@ -1978,7 +1978,7 @@ every visit starts the same way. The page shows, top to bottom:
 - **When it goes easiest:** a map of the hours (and the hours of each weekday) when sessions felt
   easiest, from your own Inner weather marks over the last 12 weeks, never from focus % (see
   [When it goes easiest](#when-it-goes-easiest)). The weekday × hour part is in a **By weekday and
-  hour** fold-out.
+  hour** fold-out that starts closed on every page load.
 - **Time per week:** an SVG bar chart of the time spent in sessions (Simple and Advanced) in the
   same 12 weeks as the focus trend, by the week of the day a session counts on. The axis is in minutes while the
   busiest week is under 2 hours, in hours above that. This week's bar is full color, earlier weeks
@@ -2868,10 +2868,9 @@ drawing from `renderEase` in `public/js/history.js`. Nothing new is saved: no ne
 - **By weekday and hour:** part B (its grid, its detail line and its hidden table) is in a native
   `<details>` right under part A's line, before the legend. Its summary row ("By weekday and hour",
   at least 44 px tall, a chevron on the right that turns while it's open, a divider line above and
-  below) is **closed while part B has no marked session** in the 12-week window, and **open by
-  default once it has one**. That default is applied on the first draw and again only when "has data"
-  changes, so a redraw (another tab, midnight) never undoes the user's own tap; a reload starts from
-  the default again. Nothing is saved.
+  below) **starts closed on every page load**, with or without data, and only the user opens or
+  closes it: a redraw (another tab, midnight, a language change) never touches it, so it stays open
+  if the user opened it. Nothing is saved: a reload starts closed again.
 - **Part B, weekday × hour:** small rounded squares like a contribution graph. Phone: 7 columns
   (Monday to Sunday, short names from Intl, narrow names once the section is narrow in rem) × 24
   rows, cells as wide as their column (at most 2rem tall, at least 1.5rem), hour labels every 3
