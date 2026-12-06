@@ -7,14 +7,14 @@
        drawn, so the page never shows in the wrong theme first. -->
   <script src="js/theme.js"></script>
   <title>About · ConcenTraining</title>
-  <meta name="description" content="What ConcenTraining does: a focus timer with characters that react with poses, plans with breaks, your own characters, history and 9 languages.">
+  <meta name="description" content="A focus timer with characters that react with poses when you get distracted. Plans with breaks, focus sounds, progress charts, 9 languages, offline.">
   <!-- The official address of this page (also on the GitHub Pages copy), and its link preview
        (Open Graph and Twitter card tags). See "Domain, redirect and security headers" in the README. -->
   <link rel="canonical" href="https://concentraining.com/about">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ConcenTraining">
   <meta property="og:title" content="About · ConcenTraining">
-  <meta property="og:description" content="What ConcenTraining does: a focus timer with characters that react with poses, plans with breaks, your own characters, history and 9 languages.">
+  <meta property="og:description" content="A focus timer with characters that react with poses when you get distracted. Plans with breaks, focus sounds, progress charts, 9 languages, offline.">
   <meta property="og:url" content="https://concentraining.com/about">
   <meta property="og:image" content="https://concentraining.com/icons/icon-512.png">
   <meta property="og:image:width" content="512">
@@ -42,6 +42,8 @@
        text is here in the HTML, so crawlers that don't run JavaScript can read it. One script only,
        js/theme.js in <head> (same theme as the app); nothing is saved from here, it takes no session
        lock and registers nothing. Not in the sw.js precache list (not needed at startup).
+       The features are grouped by topic, each group an <h2> with a list, in the order a visitor meets
+       them (session, characters, time and sound, progress, reliability, languages and devices).
        Whenever a user-visible feature is added, changed or removed, update this text (and the meta
        description and JSON-LD in index.html if affected) in the same pull request (see CLAUDE.md). -->
   <main class="app privacy-page">
@@ -61,51 +63,121 @@
     </section>
 
     <section class="privacy-section">
-      <h2>What you can do</h2>
+      <h2>During a session</h2>
       <ul class="about-list">
-        <li>Choose a character with the personality you need: relaxed and encouraging, firm, strict, or
-          ragebait characters that annoy you on purpose with mocking poses.</li>
-        <li>Pick a mode: in Simple you tap how distracted you were; in Advanced you log how long, and see
-          your focus % at the end.</li>
+        <li>Pick a mode under Settings on the Timer page. In Simple, you tap how distracted you were,
+          from Barely to Completely. In Advanced, you tap how long, from 30 seconds to 10+ minutes, and
+          see your focus % at the end.</li>
+        <li>When you notice your mind has wandered, tap. Your character reacts, then shows a pose that
+          says “back to work”.</li>
+        <li>Tapped by mistake? Undo shows for 5 seconds.</li>
+        <li>After a tap you can say what distracted you: screen, thoughts, noise, people, tired or
+          other. Or skip it.</li>
+        <li>Tap Motivate me for a short brain fact from research, or a boost you can do in about 10
+          seconds. The messages change as the session goes on.</li>
+        <li>After a big or long distraction (Completely or 10+ min), you can keep going or start over
+          with a new length. If you start over, you can save the first part to your history.</li>
+        <li>Need a break? Tap Stop, then Take a break. The timer waits, and the break doesn't count
+          against your focus.</li>
+        <li>If you leave the app for 15 seconds or more, it asks when you're back whether you were
+          distracted. Nothing is logged unless you say yes.</li>
+        <li>Turn on “Remind me if I leave the app” to get a notification as soon as you leave. It's
+          only offered where your browser supports it. On iPhone and iPad, that's the Home Screen
+          app.</li>
+        <li>The screen stays on during the session where your browser supports it, and a soft sound
+          plays when time's up. You can turn both off under Settings.</li>
+        <li>Left a session unfinished, for example by closing the tab? When you start a new one, the
+          app asks: continue it, or end it and start the new one. If it ran out long ago while you were
+          away, the app asks whether to save it.</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section">
+      <h2>Characters</h2>
+      <ul class="about-list">
+        <li>Choose from 19 built-in characters, each with a personality: relaxed and encouraging, firm,
+          strict, or ragebait. Ragebait characters annoy you on purpose with mocking poses, and check
+          with you before your first session together.</li>
+        <li>Characters react only with poses and facial expressions, never with words. After every 5
+          minutes without a logged distraction, they show you're doing well.</li>
+        <li>Create your own character: pick the look, the personality and a name. For 10 minutes after
+          saving you can still change everything; after that, only the name.</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section">
+      <h2>Time and sound</h2>
+      <ul class="about-list">
         <li>Focus in a single block, or build a plan of several focus blocks with planned breaks in
           between. Pick a common length with one tap, or set any length to the minute (up to 4 hours
           of focus, breaks up to 2 hours).</li>
-        <li>Take a break when you need one: the timer waits, and the break doesn't count against your
-          focus.</li>
+        <li>In a plan, after each block its break starts by itself. A sound marks the end of the
+          break, and the next block starts only when you tap Start now, or Start once the break is
+          over. A plan ends with one summary for all its blocks.</li>
         <li>Play background sound during focus time to cover distracting noises: brown, pink, white or
           green noise; real recordings of rain, thunder, birds, wind, leaves, a fire, waves, a stream,
           crickets, a café, a study hall, a purring cat, a train or an airplane; and a fan or a vacuum
           cleaner. Mix several and set each one's volume. It fades out for every break. A recording
           downloads the first time you turn it on and then plays offline too. The recorded sounds are
           CC0 recordings from <a href="https://freesound.org">freesound.org</a>.</li>
-        <li>Create your own character: pick the look, the personality and a name. For 10 minutes after
-          saving you can still change everything; after that, only the name.</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section">
+      <h2>Your progress</h2>
+      <ul class="about-list">
         <li>Switch between the Timer and your Progress with the two tabs at the top. The Progress tab
           shows your current streak.</li>
-        <li>See your past sessions, streaks and, for Advanced-mode sessions, focus trends on the Progress
-          page, and export them as a backup, together with how your sessions felt and your time capsule
-          messages.</li>
-        <li>If your browser won't let a finished session be saved (full storage or blocked site data),
-          the summary keeps it: try again once saving works, or download it and import it later on the
-          Progress page. In a plan, a block that couldn't be saved is kept the same way, and the plan
-          goes on: its break screen and the plan's summary offer Try again and Download.</li>
-        <li>Saved data that can't be read is never deleted: the app keeps it on your device and skips it,
-          so one damaged entry doesn't break the rest. The Progress page says so and lets you download
-          that data as a file or remove it.</li>
-        <li>After a session, mark how it felt inside as weather, if you like: six steps from sunny
-          (it went easily) through drizzle (it was a bit hard) to stormy (it was really hard). The
-          Progress page shows the last 7 days as a small weather diary. It's a feeling, not a score:
-          every kind of weather is fine.</li>
-        <li>See when studying goes easiest for you: from those weather marks, the Progress page colours
+        <li>After each session, a summary shows how long it ran, the distractions you logged and what
+          distracted you most. Advanced mode adds your focus %.</li>
+        <li>See your recent sessions and your current and longest streak. You can delete a session you
+          don't want to keep.</li>
+        <li>Time per week shows the time you spent in sessions over the last 12 weeks.</li>
+        <li>What distracts you shows the categories you picked, most common first.</li>
+        <li>For Advanced-mode sessions, see your weekly focus trend and your best time of day.</li>
+        <li>After a session, mark how it felt inside as weather, if you like: six steps from sunny (it
+          went easily) through drizzle (it was a bit hard) to stormy (it was really hard). The Progress
+          page shows the last 7 days as a small weather diary. It's a feeling, not a score: every kind
+          of weather is fine.</li>
+        <li>See when studying goes easiest for you. From your weather marks, the Progress page colours
           each hour of the day, and each hour of each weekday, by how easy your sessions there felt.
           It's based only on how you marked them, never on a measurement or your focus score.</li>
         <li>Write a message to your future self in a time capsule on the Progress page. It stays sealed
-          until a day and time you pick, or until you've spent a few more hours in sessions, and then you can
-          open it.</li>
+          until a day and time you pick, or until you've spent 5 to 50 more hours in sessions. Then you
+          can open it.</li>
+        <li>Export your sessions, weather marks and time capsule messages as a backup file, and import
+          it on another phone or browser.</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section">
+      <h2>Reliability</h2>
+      <ul class="about-list">
+        <li>If your browser won't let a finished session be saved (full storage or blocked site data),
+          the summary keeps it. Try again once saving works, or download it and import it later on the
+          Progress page. In a plan, the plan goes on, and its break screen and summary offer the same
+          for a block that couldn't be saved.</li>
+        <li>Saved data that can't be read is never deleted. The app keeps it on your device and skips
+          it, so one damaged entry doesn't break the rest. The Progress page tells you, and lets you
+          download that data as a file or remove it.</li>
+        <li>Only one tab can run a session at a time. In another tab, Continue here moves the session
+          there.</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section">
+      <h2>Languages and devices</h2>
+      <ul class="about-list">
         <li>Use it in 9 languages: English, Hungarian, German, Spanish, Brazilian Portuguese, French,
           Italian, Indonesian and Polish.</li>
+        <li>Light or dark: it follows your phone's setting until you pick one with the switch at the
+          top.</li>
         <li>It works in the browser on your phone or computer, and offline once you've opened it. No
           account needed.</li>
+        <li>Add it to your Home Screen on iPhone or iPad, or install it on Android, and it opens full
+          screen like an app. On iPhone and iPad this also protects your history: Safari can erase a
+          site's saved data after 7 days without a visit, but a Home Screen app is exempt. The Home
+          Screen app has its own storage, so move your history over with Export and Import.</li>
       </ul>
     </section>
 
