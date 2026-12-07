@@ -69,6 +69,10 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   only shown where it can work (on iPhone and iPad only in the Home Screen app, never in a Safari
   tab); see [Leave reminder](#leave-reminder). A fourth one, **Ask how it felt at the end**, on by
   default, turns the summary's optional mood question on or off (see [Inner weather](#inner-weather)).
+  Above them, **One breath before the start**, off by default, adds a 10-second breath between Start
+  and the timer (see [One breath before the start](#one-breath-before-the-start)). Right above **Start
+  session**, **+ What are you working on?** opens an optional field for the session's intention (see
+  [Intention and note](#intention-and-note)).
   Step 3, **Focus sound**, opens with its **Change** button: **Noise** (one choice: Off · Brown · Pink · White · Green) and
   **Ambient** (a mixer of toggle tiles: Rain · Thunder · Birds · Wind · Leaves · Fire · Waves · Stream ·
   Crickets · Café · Study hall · Purring · Train · Airplane · Fan · Vacuum, any number on).
@@ -362,8 +366,9 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   On short screens, tapping it scrolls the message up so it sits just above the bottom button bar.
 - **Small screens:** the session header is short ("Boss · Strict · Advanced · 25 min") and wraps
   into two even lines if it has to. On screens up to 740 px tall, the session image shrinks
-  (120–260 px tall) so every distraction button fits above the bottom bar without scrolling; the
-  summary image and taller phones keep the normal size. Advanced labels like "10+ min" stay on one line.
+  (120–260 px tall) so every distraction button fits above the bottom bar without scrolling; with a
+  "Working on: …" line it shrinks by that line's height too, down to 56 px (see
+  [Intention and note](#intention-and-note)); the summary image and taller phones keep the normal size. Advanced labels like "10+ min" stay on one line.
 - **Summary screen:** the character's pose, the title and the message follow how the session went
   (see "Summary result" below). A plan gets one summary for all its blocks (see
   [The plan's summary](#the-plans-summary)). It also shows the session's top 3 picked categories, e.g.
@@ -2209,14 +2214,15 @@ page again after nothing happened draws nothing, and an Import only draws once (
 
 | Key | What's in it |
 |---|---|
-| `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save a single session to the history, kept marked finished with `endedAt` until the next Start, see [When a save fails](#when-a-save-fails); a plan's block is removed as usual). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it |
+| `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save a single session to the history, kept marked finished with `endedAt` until the next Start, see [When a save fails](#when-a-save-fails); a plan's block is removed as usual). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it. `intention`: what the session is for, as typed on the setup screen (cleaned, at most 80 characters), only when there is one; copied to `ct_notes_v1` once the session is in the history, never into the history entry (see [Intention and note](#intention-and-note)) |
 | `ct_history_v1` | Finished sessions, sorted by start time (newest first), max. 5000: a new session over the limit removes the oldest one, an import never removes any |
 | `ct_custom_characters_v1` | Characters made in the editor: `{ v: 1, characters: [ { id, name, personality, createdAt, look: { gender, skin, hairColor, hairStyle, face, outfit, eyewear, earrings, necklace, facialHair, headwear, mask, earsHorns, costumeBeard, costumeOutfit, back, held, pet } } ] }`. The 8 costume fields are optional: characters saved before costumes don't have them, which means None. `id` is `custom-` plus 10 random letters/digits, never reused (a new id also avoids every id in the history). `personality` is the style its sessions run in. `createdAt`: `Date.now()` at the first Save, never changed by an edit; the look and personality can be changed for 10 minutes after it (see [The 10-minute rule](#the-10-minute-rule)), and 0 or a missing value means final. Reading never fails: a broken entry (one that fails `cleanCustomCharacter`, e.g. an unknown personality) is skipped (not the whole list) but stays saved where it is, an unknown look value gets the default. See [Custom characters](#custom-characters) and [Saved data that can't be read](#saved-data-that-cant-be-read) |
-| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 2; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
-| `ct_plan_v1` | The running plan (see [Plans](#plans)), removed when its summary shows: `{ v: 1, startedAt, characterId, characterName?, style, mode, blocks: [{ minutes, breakMinutes }], index, phase, blockStartedAt, breakStartedAt, parts }`. `index`: the block that runs (`phase: "block"`, whose session in `ct_session_v1` has `startedAt` = `blockStartedAt`) or the next one (`phase: "break"`, the break after block `index − 1`, started at `breakStartedAt`). `parts`: what each finished block measured, for the plan's summary (`{ block, startedAt, plannedMs, elapsedMs, distractedMs, focusPercent, distractions: [{ level, category }], pauses, status, startedOver? }`, `status` `"saved"`, `"exists"`, `"failed"`, `"short"`, `"unsaved"` (Save unticked, or a Start over first part that couldn't be saved and was left out) or `"discarded"`; a `"failed"` block saved later with Try again becomes `"saved"` or `"exists"`). Never copied into the history. Ignored and cleared while plans are off |
+| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 2; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. `breathBeforeStart`: the **One breath before the start** checkbox (see [One breath before the start](#one-breath-before-the-start)); prefs saved before it existed get `false`. `intentionOpen`: `true` once **+ What are you working on?** was tapped, so the field stays open (see [Intention and note](#intention-and-note)); prefs saved before it existed get `false`. A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
+| `ct_plan_v1` | The running plan (see [Plans](#plans)), removed when its summary shows: `{ v: 1, startedAt, characterId, characterName?, style, mode, intention?, blocks: [{ minutes, breakMinutes }], index, phase, blockStartedAt, breakStartedAt, parts }`. `intention`: the plan's intention, the same for every block (see [Intention and note](#intention-and-note)). `index`: the block that runs (`phase: "block"`, whose session in `ct_session_v1` has `startedAt` = `blockStartedAt`) or the next one (`phase: "break"`, the break after block `index − 1`, started at `breakStartedAt`). `parts`: what each finished block measured, for the plan's summary (`{ block, startedAt, plannedMs, elapsedMs, distractedMs, focusPercent, distractions: [{ level, category }], pauses, status, startedOver? }`, `status` `"saved"`, `"exists"`, `"failed"`, `"short"`, `"unsaved"` (Save unticked, or a Start over first part that couldn't be saved and was left out) or `"discarded"`; a `"failed"` block saved later with Try again becomes `"saved"` or `"exists"`). Never copied into the history. Ignored and cleared while plans are off |
 | `ct_capsules_v1` | Time capsule messages (see [Time capsule](#time-capsule)): `{ v: 1, capsules: [ { id, createdAt, text, opensAt?, opensAfterMs?, readyAt?, announced?, openedAt? } ] }`. `id` is `cap-` plus 10 random letters/digits. `text`: the message, trimmed, 1 to 500 characters. Exactly one of `opensAt` (a timestamp in ms: the local day and time picked in the day and time sheet; ready when `Date.now() >= opensAt`) or `opensAfterMs` (counted session time in ms). Capsules from earlier test builds have `opensOn` (`"YYYY-MM-DD"`) instead: it's read as `opensAt` = local midnight of that day and saved as `opensAt` with the next change (if both are there, `opensAt` wins). `readyAt`: when it was first seen ready; from then on it stays ready. `announced: true` once the summary line was shown for it. `openedAt`: when **Open** was tapped (the first one is kept). Reading never fails: a broken entry is skipped (not the whole list) but stays saved where it is, unknown fields of a usable capsule are dropped. In the export file from version 9 (`capsules`). Ignored but kept while `CAPSULES_ON` is false |
 | `ct_moods_v1` | Inner weather (see [Inner weather](#inner-weather)): `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the history entry's `startedAt`; the id is `sunny`, `partly`, `cloudy`, `drizzle`, `rain` or `storm`. Reading never fails: unknown ids (such as `fog` from an earlier test build) and broken entries are skipped, but every write keeps them as they are. Every write reads the key fresh first and drops the moods whose session is no longer in the history (never when the history couldn't be read). The history entries themselves have no mood field. In the export file from version 9 (`moods`). Ignored but kept while `MOOD_ON` is false |
-| `<key>_unreadable` | A rescue copy: the saved text of `ct_history_v1`, `ct_custom_characters_v1`, `ct_moods_v1`, `ct_capsules_v1`, `ct_plan_v1` or `ct_session_v1` exactly as it was, copied once when it couldn't be read (doesn't parse, or the wrong shape) and something was about to replace it. Never overwritten; removed only with **Remove it** on the Progress page. See [Saved data that can't be read](#saved-data-that-cant-be-read) |
+| `ct_notes_v1` | Intentions and notes (see [Intention and note](#intention-and-note)): `{ v: 1, notes: { "<startedAt>": { intention?, note? } } }`, keyed by the history entry's `startedAt`; `intention` at most 80 characters, `note` at most 280, both cleaned (no line breaks or control characters, trimmed). Reading never fails: broken entries are skipped, but every write keeps them as they are. Every write reads the key fresh first and drops the entries whose session is no longer in the history (never when the history couldn't be read). In the export file from version 10 (`notes`). Ignored but kept while `NOTES_ON` is false |
+| `<key>_unreadable` | A rescue copy: the saved text of `ct_history_v1`, `ct_custom_characters_v1`, `ct_moods_v1`, `ct_capsules_v1`, `ct_notes_v1`, `ct_plan_v1` or `ct_session_v1` exactly as it was, copied once when it couldn't be read (doesn't parse, or the wrong shape) and something was about to replace it. Never overwritten; removed only with **Remove it** on the Progress page. See [Saved data that can't be read](#saved-data-that-cant-be-read) |
 
 Each history entry: `startedAt`, `endedAt` (timestamps in ms), `utcOffsetMin` (the device's offset
 from UTC in minutes when the session started, a whole number from −720 to 840; entries saved before
@@ -2420,16 +2426,21 @@ doesn't do this.
   plan's **Download these blocks**, on its break screen or summary, the same kind of file with every
   block of the plan that couldn't be saved: `concentraining-plan-YYYY-MM-DD-HHMM.json`, named after
   the plan's start, see [A block that couldn't be saved](#a-block-that-couldnt-be-saved)). These
-  rescue files have empty `moods` and `capsules` lists and import like any export:
+  rescue files have empty `moods` and `capsules` lists, a `notes` list with the held sessions'
+  intention and the note typed on the summary, and import like any export:
 
   ```json
   {
     "app": "ConcenTraining",
     "type": "session-history",
-    "version": 9,
-    "exportedAt": "2026-12-04T09:00:00.000Z",
+    "version": 10,
+    "exportedAt": "2026-12-07T09:00:00.000Z",
     "sessions": [ /* history entries, newest first */ ],
     "moods": [ { "startedAt": 1790549400000, "mood": "rain" } ],
+    "notes": [
+      { "startedAt": 1790549400000, "intention": "20 German words from lesson 3",
+        "note": "Went well until a call came in." }
+    ],
     "capsules": [
       { "id": "cap-a1b2c3d4e5", "createdAt": 1790000000000, "text": "Hi, future me!",
         "opensAt": 1800000000000 },
@@ -2443,13 +2454,16 @@ doesn't do this.
     mark aren't listed), newest first like the sessions. `mood` is one of the six ids.
   - `capsules`: every time capsule, sealed and opened, in its saved shape (see `ct_capsules_v1` in
     [Browser storage keys](#browser-storage-keys)), oldest first.
+  - `notes` (from version 10): the intention and note of each session in the file that has either
+    (see [Intention and note](#intention-and-note)), newest first like the sessions; a field without
+    text is left out.
   - Custom characters and settings are **not** in the file. Custom characters will come later,
     server-side with accounts, so a hand-edited file can never create one.
-  - Only the code switches (`MOOD_ON`, `CAPSULES_ON`) leave a list empty. The setup checkbox "Ask
+  - Only the code switches (`MOOD_ON`, `CAPSULES_ON`, `NOTES_ON`) leave a list empty. The setup checkbox "Ask
     how it felt at the end" doesn't: marks are always exported and imported.
   - Export is enabled when there are sessions or time capsules. The status line also says what
     else went in: "Exported 120 sessions. Included 30 inner weather marks. Included 2 time
-    capsules." (each part only when it isn't 0).
+    capsules. Included 12 notes." (each part only when it isn't 0).
 
 - **Damaged sessions** (ones that fail `isUsableEntry`, see [Saved data that can't be read](#saved-data-that-cant-be-read))
   are left out of the file, and the status line says so in red: "… 2 damaged sessions were left out
@@ -2461,6 +2475,8 @@ doesn't do this.
   shows up at export time, not when you restore. The same self-test checks the `moods` list (each
   entry must pass the import's check, `cleanFileMood`, and belong to a session in the file) and the
   `capsules` list (each must pass `cleanCapsule`): "… 1 time capsule in the file wouldn't import."
+  The `notes` list the same way (`cleanFileNote`, and a session in the file): "… 1 note in the file
+  wouldn't import."
 - **Import** reads such a file and **adds** its sessions to the history. It **never removes a
   session you have.** A session whose start time is already in the history, or appears twice in the
   file, is skipped ("Skipped 2 duplicates or sessions you already had"). The new sessions are
@@ -2484,17 +2500,25 @@ doesn't do this.
     opened). New ones are added as they are (`readyAt`, `announced`, `openedAt` included), even if
     that makes more than 3 sealed: the limit only blocks writing new ones. A sealed capsule whose
     opening time has already passed shows as ready on the next draw.
-  - The result line adds "Added 2 inner weather marks." and "Added 1 time capsule." only when
-    there are any. With no new sessions but new marks or capsules, the first sentence is "No new
+  - **Notes (version 10)** (`importNotes` in `public/js/notes.js`): the same rules as the moods, per
+    field: an intention or note is added only when its session is in the history now and this device
+    has no text of that kind for it yet (**never overwritten**; the other field can still be added).
+    Every text is cleaned first (`cleanFileNote`: only text counts, line breaks and tabs become a
+    space, control characters are removed, trimmed, cut to 80 or 280 characters without splitting an
+    emoji, empty dropped). Broken entries are skipped without a count; a `startedAt` listed twice
+    keeps the first.
+  - The result line adds "Added 2 inner weather marks.", "Added 1 time capsule." and "Added 3
+    notes." only when there are any. With no new sessions but new marks or capsules, the first sentence is "No new
     sessions." (or "No sessions were imported: your history is full (5,000 sessions).") instead
     of "Nothing was imported". A file without sessions that brings nothing new says "Nothing new to
-    import." If the browser refuses to store the marks or capsules: "Couldn't save the inner
-    weather marks or time capsules: …" (red).
-  - Importing the same file twice adds nothing: sessions, moods and capsules are all already there,
+    import." If the browser refuses to store the marks, capsules or notes: "Couldn't save the inner
+    weather marks, time capsules or notes: …" (red).
+  - Importing the same file twice adds nothing: sessions, moods, capsules and notes are all already there,
     and the line says "Nothing new to import: you already have every session in this file (N)."
   - Version 1–8 files have neither list, which means none: they import exactly as before, with the
     same messages. A `moods` or `capsules` field in such a file is ignored. In a version 9 file a
-    missing list (or one that isn't a list) is simply empty, not an error.
+    missing list (or one that isn't a list) is simply empty, not an error. Version 1–9 files have no
+    `notes` list (one in such a file is ignored).
 - The file itself must have the right `app`, `type` and `version`, otherwise nothing is imported
   and the page says what's wrong. Max. file size: 5 MB.
 - Each session is checked on its own. An invalid session is skipped and the rest still import;
@@ -2575,7 +2599,9 @@ doesn't do this.
   app can't keep the field, so the new number makes it say "made by a newer version". Version 9
   adds the top-level `moods` and `capsules` lists (the sessions are exactly as in version 8).
   Version 1–8 files import exactly as before. An older app would silently drop the two lists, so
-  the new number makes it say "made by a newer version" instead.
+  the new number makes it say "made by a newer version" instead. Version 10 adds the top-level
+  `notes` list (intentions and notes, see [Intention and note](#intention-and-note)) for the same
+  reason; version 1–9 files import exactly as before.
 - If the session fields (or the file's lists) ever change again, raise `EXPORT_VERSION` in `public/js/history-store.js`,
   add the new number to `IMPORT_VERSIONS`, and teach the import how to read the older files.
 
@@ -2991,10 +3017,159 @@ few short light drops (drizzle), a cloud with long rain lines, a darker cloud wi
 ART" block (`.mood-art*`) in `css/style.css`. To use real artwork, replace those two blocks; nothing
 else depends on the drawing.
 
+## Intention and note
+
+Before a session the user can say, optionally, what it's for ("What are you working on?"), and after
+it write a short note about how it went. Both are the user's own words: nothing is judged, counted or
+sent anywhere, and neither changes a result, a number, a message or a character's pose. The data and
+rules are in `public/js/notes.js`; the setup field, the line under the timer and the summary's note
+in `public/js/app.js` (the "intention and note" section); the Progress page's lines in
+`public/js/history.js` (`renderSessionList`).
+
+### The switch (`NOTES_ENABLED`)
+
+`NOTES_ENABLED` at the top of `public/js/notes.js` is **`true`**. Like the other features it's also
+**always on** on Netlify's test sites (`deploy-preview-…`, `main--…`) and on `localhost` /
+`127.0.0.1` (`NOTES_TEST_SITE`); the code checks `NOTES_ON`, never the switch alone. Set to `false`:
+no "What are you working on?" on the setup screen, no line under the timer, nothing on the summary or
+the Progress page, and nothing in the export. `ct_notes_v1` is then ignored but kept (nothing reads or
+writes it), so switching it on again brings every note back.
+
+### Before the session (setup)
+
+- Right above **Start session**, a small link-style button **+ What are you working on?** (44 px tall).
+  Tapping it turns it into a labelled one-line field, **What are you working on? (optional)**, with
+  the placeholder "e.g. 20 German words from lesson 3", and puts the cursor in it.
+- Once opened, the field **stays open on later visits** (`intentionOpen: true` in `ct_prefs_v1`); there
+  is no way to close it again, it's simply left empty.
+- The field is **empty for every new session**: it's cleared once a session (or plan) has started.
+  At most 80 characters (`INTENTION_MAX`, the field's `maxlength`). Enter only closes the keyboard; it
+  never starts the session.
+- The text is cleaned when Start is tapped (`cleanNoteText`): line breaks and tabs become a space,
+  other control characters are removed, spaces at the ends are trimmed. Empty, or only spaces,
+  means no intention.
+
+### During the session
+
+- **Where it lives:** the running session keeps its intention in `ct_session_v1` (`intention`), and a
+  plan in `ct_plan_v1` (`intention`), so it survives a reload or a restore in a new tab. It goes into
+  `ct_notes_v1` only once the session is in the history (`rememberIntention`). A session without one
+  has no `intention` field.
+- Under the timer (in a plan under the block line too): **Working on: {intention}**, small and muted,
+  only when there is one. Long text wraps (it never runs off the screen) and is always shown as plain
+  text, never as HTML.
+- **Short screens:** on screens up to 740 px tall the line is a little smaller, and the character
+  gives up exactly the line's measured height (`--intention-h`, set by `measureSessionIntention` on
+  every draw and when the width changes), down to 56 px, so the line never pushes the distraction
+  buttons under the bottom bar. On a 320×568 phone an 80-character intention fits on 2 lines, in a
+  plan too.
+- **Plans:** one intention for the whole plan, shown in every block and during the planned breaks.
+- **Start over** keeps the session's intention for the new session; the first part is saved with it.
+
+### The note on the summary
+
+- **When:** only for a session (or a plan's block) that is in the history (`"saved"` or `"exists"`),
+  or one whose save failed (see below). So never after a session under 1 minute or with **Save this
+  session** unticked.
+- **With an intention:** "You planned: {intention}" under the title, and the note field already open.
+  **Without one:** a small **+ Add a note** button opens the field (and puts the cursor in it).
+- **The field:** a textarea labelled **Note (optional)**, placeholder "How did it go?", at most 280
+  characters (`NOTE_MAX`). A line break (typed or pasted) turns into a space at once, so what's in the
+  field is what's saved.
+- **Saving:** automatic, 600 ms after the last keystroke (`NOTE_SAVE_DELAY_MS`), and right away when the
+  field loses focus, the page is hidden, or **Start another session** / **See your progress** is
+  tapped. Emptying the field removes the note.
+- **When the note can't be saved** (storage full or blocked, or the session was deleted in another
+  tab): "Couldn't save your note. Your text is still here." under the field (read out again on every
+  failure), and the text stays. The first tap on **Start another session** or **See your progress**
+  then stays on the summary; a second tap leaves (so the text is only ever dropped knowingly, never
+  silently).
+- **When the session itself couldn't be saved** (see [When a save fails](#when-a-save-fails)): the
+  note can still be typed. It's held with the session: **Try again** writes the session, its intention
+  and the note; **Download this session** (or a plan's **Download these blocks**) puts both in the
+  file's `notes` list; **Start anyway** drops them with the session.
+- **Plans:** the note belongs to the plan's last block that is in the history (or the last held one).
+
+### Storage
+
+- **`ct_notes_v1`** = `{ v: 1, notes: { "<startedAt>": { intention?: "…", note?: "…" } } }`, keyed by
+  the session's `startedAt`, like the moods. Only sessions in the history have an entry, and an entry
+  with neither text is removed. The history entries themselves have no intention or note field.
+- **The same rules as Inner weather** (`ct_moods_v1`): reading never fails (broken entries are skipped,
+  not the whole list, and every write keeps them as they were); text that can't be read at all is
+  copied to `ct_notes_v1_unreadable` before anything replaces it (see
+  [Saved data that can't be read](#saved-data-that-cant-be-read)); every write (`writeNotes`) reads
+  the key fresh first, so another tab's note is never lost, and drops the entries whose session is no
+  longer in the history, never when the history couldn't be read.
+- **Deleting a session** on the Progress page also removes its intention and note.
+- **Several tabs:** as with the moods, the Progress page draws itself again when `ct_notes_v1` changes
+  in another tab.
+
+### On the Progress page
+
+In the session list, under a session's other lines, small and muted: "You planned: {intention}", then
+the note, both as plain text and wrapping (no sideways scrolling at 320 px).
+
+### Export and import
+
+From version 10 the export file has a `notes` list: `{ startedAt, intention?, note? }` for every
+exported session that has either (see [Export and import](#export-and-import)). Import cleans every
+text the same way as typing (only text counts; line breaks and tabs become a space; control
+characters are removed; trimmed; cut to 80 or 280 characters without splitting an emoji; empty is
+dropped), adds a text only to a session that is in the history after the import, and **never
+overwrites** an intention or note this device already has (`importNotes`).
+
+## One breath before the start
+
+An optional 10-second pause between tapping **Start session** and the timer starting: a soft circle
+grows for 4 seconds ("Breathe in…") and shrinks for 6 ("Breathe out…"). The view is drawn by
+`public/js/breath.js` (`runBreath`); `public/js/app.js` decides when it runs (`startChosen`).
+
+### The switch (`BREATH_ENABLED`)
+
+`BREATH_ENABLED` at the top of `public/js/breath.js` is **`true`**, and the feature is always on on
+Netlify's test sites and localhost (`BREATH_TEST_SITE`, the same rule as the other switches; the code
+checks `BREATH_ON`). Set to `false`: no setting, and the view never shows (a saved
+`breathBeforeStart: true` then does nothing, and is kept).
+
+### The setting
+
+**One breath before the start**, the first checkbox under **Settings → During the session**
+(`breathBeforeStart` in `ct_prefs_v1`). **Off by default**; prefs saved before it existed count as off.
+
+### The flow
+
+- Every check of **Start session** runs first (a character is picked, a valid length, the ragebait
+  warning, an older or held session, the session lock). The tap itself still unlocks the audio
+  (`unlockAudio` stays inside the tap, so the end chime and the focus sound are allowed later). Then
+  the view opens, full screen, in the page colour: the circle, **Breathe in…** / **Breathe out…**, the
+  line "One calm breath, then the time starts.", a small countdown (10 to 1) and **Skip**.
+- **Nothing is saved while it shows.** When the 10 seconds are over (or **Skip** is tapped, which starts
+  at once), the session starts: its `startedAt` is the moment the timer really starts, the focus sound
+  starts with the session, and the character pick is counted then (`POST /api/picks`), not on the tap.
+- **Cancel:** Android Back or Esc, and **the page being hidden** (another app, the screen locked,
+  another tab), all cancel it the same way: back to the setup screen, the session lock released,
+  nothing saved, and the intention text stays in the field. The session never starts while the page
+  is hidden. Another tab taking the session over also closes it.
+- **When it runs:** only before a single session or a plan's **first** block, never before a plan's
+  next block. It also runs for **Start another session** (which goes through the setup screen) and for
+  **Ideas → Start**. It doesn't run for Start over or the continue/restart dialog.
+- A double tap on Start can't skip it: taps within 400 ms of each other are ignored (`TAP_GUARD_MS`).
+
+### Accessibility
+
+- **Focus** goes to **Skip** when it opens. The view is a modal dialog named by its line.
+- **Screen readers** hear each phase once, politely ("Breathe in…", then "Breathe out…"); the
+  countdown isn't read out.
+- **Reduced motion:** no circle; only the texts, the countdown and Skip.
+- **Short screens** (a landscape phone, 740×340): a smaller circle, so everything fits without
+  scrolling; with very large text the view scrolls inside itself.
+
 ## Privacy page (`privacy.html`)
 
-`privacy.html` explains in plain words what stays on the device, what is sent to the server (only
-the character count on **Start session**), hosting by Netlify, the legal basis and the user's GDPR
+`privacy.html` explains in plain words what stays on the device (including the intention and note
+texts, which leave it only in an export file the user makes), what is sent to the server (only
+the character count when a session starts), hosting by Netlify, the legal basis and the user's GDPR
 rights (required before launch, GDPR Art. 13). It's linked as a small grey **Privacy** link below
 **Start session** on the setup screen, at the very bottom of `history.html` and in the "Your data"
 part of `about.html`; not on `stats.html`,
@@ -3020,11 +3195,12 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
 - **Contents:** one h1 and a short intro, then the features grouped by topic, each an h2 with a
   short list (`.about-list`), in this order: **During a session** (modes, tapping, Undo, "What
   distracted you?", Motivate me, start over, breaks, the time away question, the leave reminder,
-  screen on and the end sound, the unfinished-session questions), **Characters** (the 19 built-in
+  screen on and the end sound, the unfinished-session questions, the intention and the breath before
+  the start), **Characters** (the 19 built-in
   characters and their personalities, poses only, creating your own), **Time and sound** (single
   block or plan, Ideas for how long, Focus sound and its CC0 credit), **Your progress** (tabs and streak, the summary,
   recent sessions, Time per week, What distracts you, focus trends, Inner weather, When it goes
-  easiest, Time capsule, Export and Import), **Reliability** (failed saves, unreadable data, one tab
+  easiest, Time capsule, notes, Export and Import), **Reliability** (failed saves, unreadable data, one tab
   at a time) and **Languages and devices** (languages, light/dark, offline, Home Screen, no account).
   Then **Your data**. Short sentences, informal "you", no hype or emoji. A new feature goes as one
   item into the group where a user would look for it.
@@ -3041,7 +3217,7 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   no `noindex`, and it's in `sitemap.xml` (see [Search engines (SEO)](#search-engines-seo)).
   Netlify serves it as `/about` and `/about.html`; the canonical is always `/about`.
 - **Keep it true:** it only lists features that are on in production (the switches in `plans.js`,
-  `ideas.js`, `custom-characters.js` and `capsules.js`), never anything behind a switch that's off, prices, "free" or future
+  `ideas.js`, `custom-characters.js`, `capsules.js`, `mood.js`, `notes.js` and `breath.js`), never anything behind a switch that's off, prices, "free" or future
   plans. Characters never speak, so it never describes them talking. Whenever a user-visible
   feature is added, changed or removed, update the English text of `about.html` (and the meta
   description and JSON-LD in `index.html` if they're affected) in the same pull request (a rule in
@@ -3822,6 +3998,8 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/plans.js` | Plans: the switch `PLANS_ENABLED` (and `PLANS_ON`, also true on Netlify's test sites and localhost), the block and break presets and limits, the default break, cleaning saved plans (`cleanPlanRows`, `cleanStoredPlan`), the plan builder in step 2 and the segmented timeline (see [Plans](#plans)) |
 | `public/js/capsules.js` | Time capsule data and rules: the switch `CAPSULES_ENABLED` (and `CAPSULES_ON`, also true on Netlify's test sites and localhost), reading and writing `ct_capsules_v1`, the counted session time rule (`countedSessionMs`, `COUNTED_MAX_PER_DAY_MS`), when a capsule is ready, the summary line's check (`announceReadyCapsules`), the ready badge's count (`readyUnopenedCount`, read-only) and the placeholder envelope art (`envelopeArt`). Loaded by `history.html` and `index.html`; uses only `history-store.js` and the i18n files, and touches no DOM when it loads (see [Time capsule](#time-capsule)) |
 | `public/js/mood.js` | Inner weather data and rules: the switch `MOOD_ENABLED` (and `MOOD_ON`, also true on Netlify's test sites and localhost), the ease map's switch `MOOD_TIMES_ENABLED` and its numbers (`moodTimes`, see [When it goes easiest](#when-it-goes-easiest)), the mood ids, reading and writing `ct_moods_v1` (`loadMoods`, `setMood`, `removeMood`, dropping moods of sessions no longer in the history), the 7-day strip rule (`weekMoods`) and the placeholder mood art (`moodArt`). Loaded by `index.html` and `history.html`; uses only `history-store.js` and the i18n files, and touches no DOM when it loads (see [Inner weather](#inner-weather)) |
+| `public/js/notes.js` | Intention and note data and rules: the switch `NOTES_ENABLED` (and `NOTES_ON`, also true on Netlify's test sites and localhost), the one cleaning rule (`cleanNoteText`, `INTENTION_MAX`, `NOTE_MAX`), reading and writing `ct_notes_v1` (`loadNotes`, `setNotes`, `removeNote`, dropping entries of sessions no longer in the history) and the export/import part (`cleanFileNote`, `importNotes`). Loaded by `index.html` and `history.html`; uses only `saved-data.js` and `history-store.js`, and touches no DOM when it loads (see [Intention and note](#intention-and-note)) |
+| `public/js/breath.js` | One breath before the start: the switch `BREATH_ENABLED` (and `BREATH_ON`), the 4 + 6 second timing, and the view itself (`runBreath`, `cancelBreath`): circle, phases, countdown, Skip, cancel on Back/Esc or a hidden page. Saves and starts nothing; `app.js` decides when it runs. Loaded by `index.html` (see [One breath before the start](#one-breath-before-the-start)) |
 | `public/js/date-sheet.js` | The day and time sheet: the bottom sheet behind the time capsule's "Pick a day and time" field (month grid starting on Monday, ‹ › months, dimmed days without an allowed minute, the Time row in 15-minute steps, Set; see [The day and time sheet](#the-day-and-time-sheet)). Loaded by `history.html` |
 | `public/js/time-sheet.js` | The custom time sheet: the bottom sheet behind the time capsule's **Custom** chip (Hours and Minutes with − / + and typing, the 15 min – 999 h range, Set; see [The custom time sheet](#the-custom-time-sheet)). Loaded by `history.html` |
 | `public/js/duration-sheet.js` | The duration sheet: the bottom sheet a plan row's length and break buttons open (presets, Custom with −/+ and Set; see [The duration sheet](#the-duration-sheet)) |
@@ -3829,10 +4007,10 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/focus-sound.js` | The focus sound: the list of sounds and recordings, generating the noise loops, loading the recordings (download, decode, loop, 16-bit), Thunder's rolls, every sound's level and the volume curve, the generated reverb, and the mixer/player that fades layers and the whole mix in and out (see [Focus sound](#focus-sound)) |
 | `public/js/focus-sound-worklet.js` | The audio-thread part of the focus sound (an AudioWorklet module, loaded by `focus-sound.js`): Fan and Vacuum generated live, the recordings' 16-bit loop store and gapless loop player, and the limiter on the mix |
 | `public/audio/` | The focus sound recordings (`<id>-v1.m4a`, AAC-LC, CC0 from freesound.org; see [Sound credits](#sound-credits)), downloaded only when needed and cached by `sw.js` |
-| `public/js/app.js` | Running a plan (blocks, planned breaks, the plan's summary), timer, reaction engine, distraction category picker, Undo, Stop and breaks (Take a break / Resume), disabled Advanced lengths, time away card, leave reminder notification, motivation rotation, the picker and card in the distraction buttons' place on landscape phones, end chime, when the focus sound plays (its setup row, Preview and the mute button), screen wake lock and the "screen may turn off" note, summary, How it works card, iPhone Home Screen tip, persistent storage request, one tab at a time (Web Locks), the time capsule summary line and ready badge (`renderCapsuleNote`, `renderHistoryBadges`), the summary's "What was the weather like inside?" question (`renderMoodRow`) |
+| `public/js/app.js` | Running a plan (blocks, planned breaks, the plan's summary), timer, reaction engine, distraction category picker, Undo, Stop and breaks (Take a break / Resume), disabled Advanced lengths, time away card, leave reminder notification, motivation rotation, the picker and card in the distraction buttons' place on landscape phones, end chime, when the focus sound plays (its setup row, Preview and the mute button), screen wake lock and the "screen may turn off" note, summary, How it works card, iPhone Home Screen tip, persistent storage request, one tab at a time (Web Locks), the time capsule summary line and ready badge (`renderCapsuleNote`, `renderHistoryBadges`), the summary's "What was the weather like inside?" question (`renderMoodRow`), the intention field, the "Working on: …" line and the summary's note (the "intention and note" section), when the breath before the start runs (`startChosen`) |
 | `public/js/saved-data.js` | Careful loading of saved data: the four read states, rescue copies (`<key>_unreadable`), keeping damaged entries in place, the Progress page's download file and the "Couldn't save" link (see [Saved data that can't be read](#saved-data-that-cant-be-read)). Loaded first by `index.html`, `history.html` and `avatar.html`; touches no DOM when it loads |
-| `public/js/history-store.js` | Saving/loading history, the day helpers and the streak calculation (`calcStreaks`, shared by the Progress page and the Timer page's Progress tab, which `renderStreakPill` draws), focus % and summary result (with their thresholds; `resultOf` also judges a plan's totals), break totals and the "Paused …" line, distraction categories, export/import checks, iPhone/iPad and iPhone Safari checks, the "can this browser save?" test (`storageWorks`) (used by both pages) |
-| `public/js/history.js` | The streak cards, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), Inner weather's 7-day strip and list icons (`renderMoods`), and the "When it goes easiest" map (`renderEase`) |
+| `public/js/history-store.js` | Saving/loading history, the day helpers and the streak calculation (`calcStreaks`, shared by the Progress page and the Timer page's Progress tab, which `renderStreakPill` draws), focus % and summary result (with their thresholds; `resultOf` also judges a plan's totals), break totals and the "Paused …" line, distraction categories, export/import checks, `historyStartTimes` (the start times in the history, used by the moods and the notes to drop entries of deleted sessions), iPhone/iPad and iPhone Safari checks, the "can this browser save?" test (`storageWorks`) (used by both pages) |
+| `public/js/history.js` | The streak cards, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), Inner weather's 7-day strip and list icons (`renderMoods`), the intention and note lines in the session list, and the "When it goes easiest" map (`renderEase`) |
 | `netlify/functions/picks.mjs` | `POST /api/picks`: counts one session started with a character |
 | `netlify/functions/stats.mjs` | `GET /api/stats`: popularity + which characters are paid |
 | `netlify/lib/characters.mjs` | The characters whose picks are counted (id + name); a new character must be added here |

@@ -1,0 +1,45 @@
+{
+  "app": "ConcenTraining",
+  "type": "session-history",
+  "version": 10,
+  "exportedAt": "2026-12-07T09:00:00.000Z",
+  "sessions": [
+    {
+      "startedAt": 1789322400000,
+      "utcOffsetMin": 120,
+      "endedAt": 1789323300000,
+      "endedBy": "manual",
+      "characterId": "grandma",
+      "style": "kind",
+      "mode": "simple",
+      "plannedMs": 1500000,
+      "elapsedMs": 900000,
+      "distractedMs": 0,
+      "focusPercent": null,
+      "distractions": []
+    }
+  ],
+  "notes": [
+    "Not an object",
+    {
+      "startedAt": "1789322400000",
+      "note": "startedAt is a string"
+    },
+    {
+      "startedAt": 1789322400000.5,
+      "note": "startedAt isn't a whole number"
+    },
+    {
+      "startedAt": 1789322400000,
+      "intention": 5,
+      "note": null
+    },
+    {
+      "startedAt": 1789322400000,
+      "note": " \n\t "
+    },
+    {
+      "note": "No startedAt"
+    }
+  ]
+}

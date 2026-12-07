@@ -85,6 +85,7 @@ I18N_TEXTS.de = {
   "setup.soundHint": "Der Ton nutzt die Medienlautstärke. Auf dem iPhone kann der Stummmodus ihn stummschalten.",
   "setup.keepScreenOn": "Bildschirm während der Runde anlassen",
   "setup.leaveReminder": "Erinnere mich, wenn ich die App verlasse",
+  "setup.breath": "Ein Atemzug vor dem Start",
   "setup.leaveReminderBlocked": "Benachrichtigungen sind für diese Website blockiert. Du kannst sie in den Website-Einstellungen deines Browsers erlauben.",
   "setup.stepSound": "3. Hintergrund\u00adrauschen",
   "setup.optional": "(optional)",
@@ -172,6 +173,10 @@ I18N_TEXTS.de = {
   "session.promptSimple": "Abgelenkt? Wie sehr?",
   "session.promptAdvanced": "Abgelenkt? Wie lange?",
   "session.screenNote": "Dein Bildschirm kann ausgehen. Dann hörst du den Signalton nicht.",
+  "breath.in": "Einatmen…",
+  "breath.out": "Ausatmen…",
+  "breath.sub": "Ein ruhiger Atemzug, dann läuft die Zeit.",
+  "breath.skip": "Überspringen",
   "session.paused": "Pausiert",
   "session.break": "Pause",
   "session.hideMessage": "Nachricht ausblenden",
@@ -496,7 +501,7 @@ I18N_TEXTS.de = {
 
   "history.backupTitle": "Sicherung",
   "history.backupText":
-    "Deine Runden werden automatisch auf diesem Gerät gespeichert. Exportiere eine Kopie, bevor du das Handy wechselst oder deine Browserdaten löschst. Beim Exportieren werden alle deine Runden, Markierungen für das innere Wetter und Zeitkapseln als .json-Datei gespeichert. Beim Importieren wird aus so einer Datei hinzugefügt, was neu ist: Was du schon hast, bleibt, wie es ist, und von deinen Runden wird nie eine entfernt (was keinen Platz mehr hat, bleibt draußen). Nur die neuesten {max} Runden bleiben erhalten: Sind es mehr, entfernt jede neue Runde die älteste.",
+    "Deine Runden werden automatisch auf diesem Gerät gespeichert. Exportiere eine Kopie, bevor du das Handy wechselst oder deine Browserdaten löschst. Beim Exportieren werden alle deine Runden, Markierungen für das innere Wetter, Zeitkapseln und Notizen als .json-Datei gespeichert. Beim Importieren wird aus so einer Datei hinzugefügt, was neu ist: Was du schon hast, bleibt, wie es ist, und von deinen Runden wird nie eine entfernt (was keinen Platz mehr hat, bleibt draußen). Nur die neuesten {max} Runden bleiben erhalten: Sind es mehr, entfernt jede neue Runde die älteste.",
   "history.export": "Verlauf exportieren",
   "history.import": "Verlauf importieren",
 
@@ -584,6 +589,16 @@ I18N_TEXTS.de = {
   "mood.none": "Nicht markiert",
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Letzte 7 Tage",
+  
+  "notes.open": "Woran arbeitest du?",
+  "notes.label": "Woran arbeitest du? (optional)",
+  "notes.placeholder": "z.\u00a0B. 20 englische Vokabeln aus Lektion 3",
+  "notes.workingOn": "Du arbeitest an: {intention}",
+  "notes.planned": "Du hattest vor: {intention}",
+  "notes.addNote": "Notiz hinzufügen",
+  "notes.noteLabel": "Notiz (optional)",
+  "notes.notePlaceholder": "Wie lief es?",
+  "notes.saveError": "Die Notiz ließ sich nicht speichern. Dein Text ist noch da.",
 
   // ---------- when it goes easiest (history page) ----------
   "ease.title": "Wann es am leichtesten geht",
@@ -631,8 +646,10 @@ I18N_TEXTS.de = {
   "import.nothingNewValid": "Nichts Neues zum Importieren: Du hast schon alle gültigen Runden aus dieser Datei ({count}).",
   "import.exportedMoods": { one: " Auch enthalten: {count} Markierung für das innere Wetter.", other: " Auch enthalten: {count} Markierungen für das innere Wetter." },
   "import.exportedCapsules": { one: " Auch enthalten: {count} Zeitkapsel.", other: " Auch enthalten: {count} Zeitkapseln." },
+  "import.exportedNotes": { one: " Auch enthalten: {count} Notiz.", other: " Auch enthalten: {count} Notizen." },
   "import.exportBadMoods": { one: " {count} Markierung für das innere Wetter in der Datei ließe sich nicht importieren.", other: " {count} Markierungen für das innere Wetter in der Datei ließen sich nicht importieren." },
   "import.exportBadCapsules": { one: " {count} Zeitkapsel in der Datei ließe sich nicht importieren.", other: " {count} Zeitkapseln in der Datei ließen sich nicht importieren." },
+  "import.exportBadNotes": { one: " {count} Notiz in der Datei ließe sich nicht importieren.", other: " {count} Notizen in der Datei ließen sich nicht importieren." },
   "import.exportDamaged": { one: " {count} beschädigte Runde wurde weggelassen (sie bleibt auf diesem Gerät gespeichert).", other: " {count} beschädigte Runden wurden weggelassen (sie bleiben auf diesem Gerät gespeichert)." },
   "import.fullNoSessions": "Keine Runden importiert: Dein Verlauf ist voll ({max} Runden).",
   "import.noNewSessions": "Keine neuen Runden.",
@@ -640,7 +657,8 @@ I18N_TEXTS.de = {
   "import.moodsAdded": { one: " {count} Markierung für das innere Wetter hinzugefügt.", other: " {count} Markierungen für das innere Wetter hinzugefügt." },
   "import.capsulesAdded": { one: " {count} Zeitkapsel hinzugefügt.", other: " {count} Zeitkapseln hinzugefügt." },
   "import.capsulesBroken": { one: " {count} beschädigte Zeitkapsel übersprungen.", other: " {count} beschädigte Zeitkapseln übersprungen." },
-  "import.extrasSaveFailed": " Die Markierungen für das innere Wetter oder die Zeitkapseln konnten nicht gespeichert werden: Der Speicher dieses Browsers ist voll oder blockiert.",
+  "import.notesAdded": { one: " {count} Notiz hinzugefügt.", other: " {count} Notizen hinzugefügt." },
+  "import.extrasSaveFailed": " Die Markierungen für das innere Wetter, die Zeitkapseln oder die Notizen konnten nicht gespeichert werden: Der Speicher dieses Browsers ist voll oder blockiert.",
   "import.invalid": {
     one: " {count} ungültige Runde übersprungen ({why}).",
     other: " {count} ungültige Runden übersprungen ({why}).",
@@ -679,7 +697,7 @@ I18N_TEXTS.de = {
   // ---------- saved data that couldn't be read ----------
   "savedData.unreadable": "Einige gespeicherte Daten konnten nicht gelesen werden. Sie bleiben unverändert auf diesem Gerät, es ist also nichts verloren.",
   "savedData.damagedSessions": { one: "{count} gespeicherte Runde konnte nicht gelesen werden und wird deshalb weder angezeigt noch gezählt. Sie bleibt auf diesem Gerät gespeichert.", other: "{count} gespeicherte Runden konnten nicht gelesen werden und werden deshalb weder angezeigt noch gezählt. Sie bleiben auf diesem Gerät gespeichert." },
-  "savedData.damagedOther": "Einige gespeicherte Figuren, Zeitkapseln oder Markierungen für das innere Wetter konnten nicht gelesen werden. Sie bleiben auf diesem Gerät gespeichert.",
+  "savedData.damagedOther": "Einige gespeicherte Figuren, Zeitkapseln, Markierungen für das innere Wetter oder Notizen konnten nicht gelesen werden. Sie bleiben auf diesem Gerät gespeichert.",
   "savedData.download": "Unlesbare Daten herunterladen",
   "savedData.remove": "Entfernen",
   "savedData.removeTitle": "Unlesbare Daten entfernen?",

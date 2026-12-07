@@ -102,6 +102,8 @@ const SECTIONS = [
   ["capsule", "Time capsule (Progress page, its date and time sheets, its line on the summary and the ready badge)"],
   ["mood", "Inner weather (the summary's question, the setup checkbox and the Progress page's 7-day strip)"],
   ["ease", "When it goes easiest (the ease map on the Progress page, from Inner weather marks)"],
+  ["notes", "Intention and note (the setup field, the line under the timer, the summary's note and the Progress page's lines)"],
+  ["breath", "One breath before the start (the full-screen view between Start and the timer)"],
   ["import", "Export and import messages"],
   ["editor", "Character editor"],
   ["editor-base", "Editor options: base (gender, skin, hair, face)"],
@@ -142,6 +144,8 @@ function sectionOf(key, notes) {
   if (["capsule", "dateSheet", "timeSheet"].includes(area)) return "capsule";
   if (area === "mood") return "mood";
   if (area === "ease") return "ease";
+  if (area === "notes") return "notes";
+  if (area === "breath") return "breath";
   if (area === "import") return "import";
   if (area === "avatar") {
     if (BASE_FIELDS.includes(second)) return "editor-base";

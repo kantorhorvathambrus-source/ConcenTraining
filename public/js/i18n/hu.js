@@ -79,6 +79,7 @@ I18N_TEXTS.hu = {
   "setup.soundHint": "A médiahangerőt használja. iPhone-on a néma mód elnémíthatja.",
   "setup.keepScreenOn": "Maradjon bekapcsolva a képernyő fókuszálás közben",
   "setup.leaveReminder": "Emlékeztess, ha kilépek az alkalmazásból",
+  "setup.breath": "Egy lélegzetvétel a kezdés előtt",
   "setup.leaveReminderBlocked": "Az értesítések le vannak tiltva ennél az oldalnál. A böngésző webhelybeállításaiban engedélyezheted őket.",
   "setup.stepSound": "3. Háttérzaj",
   "setup.optional": "(nem kötelező)",
@@ -166,6 +167,10 @@ I18N_TEXTS.hu = {
   "session.promptSimple": "Elkalandoztál? Mennyire?",
   "session.promptAdvanced": "Elkalandoztál? Mennyi ideig?",
   "session.screenNote": "A képernyőd kikapcsolhat. Ha kikapcsol, nem fogod hallani a hangjelzést.",
+  "breath.in": "Lélegezz be…",
+  "breath.out": "Lélegezz ki…",
+  "breath.sub": "Egy nyugodt lélegzet, aztán indul az idő.",
+  "breath.skip": "Kihagyás",
   "session.paused": "Szüneteltetve",
   "session.break": "Szünet",
   "session.hideMessage": "Üzenet elrejtése",
@@ -489,7 +494,7 @@ I18N_TEXTS.hu = {
 
   "history.backupTitle": "Biztonsági mentés",
   "history.backupText":
-    "A munkameneteid automatikusan mentődnek ezen az eszközön. Exportálj egy másolatot, mielőtt telefont cserélsz vagy törlöd a böngészőadataidat. Az exportálás az összes munkamenetedet, belső időjárás-jelölésedet és időkapszuládat egy .json fájlba menti. Az importálás hozzáadja egy ilyen fájlból azt, ami új: ami már megvan, az változatlan marad, és a munkameneteidből soha nem töröl (ami már nem fér el, az kimarad). Csak a legújabb {max} munkamenet marad meg: ha több lesz, minden új munkamenet a legrégebbit törli.",
+    "A munkameneteid automatikusan mentődnek ezen az eszközön. Exportálj egy másolatot, mielőtt telefont cserélsz vagy törlöd a böngészőadataidat. Az exportálás az összes munkamenetedet, belső időjárás-jelölésedet, időkapszuládat és jegyzetedet egy .json fájlba menti. Az importálás hozzáadja egy ilyen fájlból azt, ami új: ami már megvan, az változatlan marad, és a munkameneteidből soha nem töröl (ami már nem fér el, az kimarad). Csak a legújabb {max} munkamenet marad meg: ha több lesz, minden új munkamenet a legrégebbit törli.",
   "history.export": "Exportálás",
   "history.import": "Importálás",
 
@@ -577,6 +582,16 @@ I18N_TEXTS.hu = {
   "mood.none": "Nincs jelölve",
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Az elmúlt 7 nap",
+  
+  "notes.open": "Min dolgozol?",
+  "notes.label": "Min dolgozol? (nem kötelező)",
+  "notes.placeholder": "pl. 20 német szó a 3. leckéből",
+  "notes.workingOn": "Ezen dolgozol: {intention}",
+  "notes.planned": "Ezt tervezted: {intention}",
+  "notes.addNote": "Jegyzet hozzáadása",
+  "notes.noteLabel": "Jegyzet (nem kötelező)",
+  "notes.notePlaceholder": "Hogy ment?",
+  "notes.saveError": "A jegyzetet nem sikerült menteni. A szöveged itt maradt.",
 
   // ---------- when it goes easiest (history page) ----------
   "ease.title": "Mikor megy könnyebben",
@@ -624,8 +639,10 @@ I18N_TEXTS.hu = {
   "import.nothingNewValid": "Nincs új importálnivaló: a fájl minden érvényes munkamenete megvan már ({count}).",
   "import.exportedMoods": { one: " {count} belső időjárás-jelölés is bekerült.", other: " {count} belső időjárás-jelölés is bekerült." },
   "import.exportedCapsules": { one: " {count} időkapszula is bekerült.", other: " {count} időkapszula is bekerült." },
+  "import.exportedNotes": { one: " {count} jegyzet is bekerült.", other: " {count} jegyzet is bekerült." },
   "import.exportBadMoods": { one: " A fájlban {count} belső időjárás-jelölés nem lenne importálható.", other: " A fájlban {count} belső időjárás-jelölés nem lenne importálható." },
   "import.exportBadCapsules": { one: " A fájlban {count} időkapszula nem lenne importálható.", other: " A fájlban {count} időkapszula nem lenne importálható." },
+  "import.exportBadNotes": { one: " A fájlban {count} jegyzet nem lenne importálható.", other: " A fájlban {count} jegyzet nem lenne importálható." },
   "import.exportDamaged": { one: " {count} sérült munkamenet kimaradt (továbbra is megvan ezen az eszközön).", other: " {count} sérült munkamenet kimaradt (továbbra is megvannak ezen az eszközön)." },
   "import.fullNoSessions": "Munkamenet nem került be: az előzményeid megteltek ({max} munkamenet).",
   "import.noNewSessions": "Nincs új munkamenet.",
@@ -633,7 +650,8 @@ I18N_TEXTS.hu = {
   "import.moodsAdded": { one: " {count} belső időjárás-jelölés hozzáadva.", other: " {count} belső időjárás-jelölés hozzáadva." },
   "import.capsulesAdded": { one: " {count} időkapszula hozzáadva.", other: " {count} időkapszula hozzáadva." },
   "import.capsulesBroken": { one: " {count} hibás időkapszula kihagyva.", other: " {count} hibás időkapszula kihagyva." },
-  "import.extrasSaveFailed": " Nem sikerült menteni a belső időjárás-jelöléseket vagy az időkapszulákat: a böngésző tárhelye megtelt vagy le van tiltva.",
+  "import.notesAdded": { one: " {count} jegyzet hozzáadva.", other: " {count} jegyzet hozzáadva." },
+  "import.extrasSaveFailed": " Nem sikerült menteni a belső időjárás-jelöléseket, az időkapszulákat vagy a jegyzeteket: a böngésző tárhelye megtelt vagy le van tiltva.",
   "import.invalid": {
     one: " {count} érvénytelen munkamenet kihagyva ({why}).",
     other: " {count} érvénytelen munkamenet kihagyva ({why}).",
@@ -672,7 +690,7 @@ I18N_TEXTS.hu = {
   // ---------- saved data that couldn't be read ----------
   "savedData.unreadable": "Néhány mentett adatot nem sikerült beolvasni. Változatlanul megmaradt ezen az eszközön, így semmi sem veszett el.",
   "savedData.damagedSessions": { one: "{count} mentett munkamenetet nem sikerült beolvasni, ezért nem jelenik meg, és nem számít bele semmibe. Továbbra is el van mentve ezen az eszközön.", other: "{count} mentett munkamenetet nem sikerült beolvasni, ezért nem jelennek meg, és nem számítanak bele semmibe. Továbbra is el vannak mentve ezen az eszközön." },
-  "savedData.damagedOther": "Néhány mentett karaktert, időkapszulát vagy belső időjárás-jelölést nem sikerült beolvasni. Továbbra is el vannak mentve ezen az eszközön.",
+  "savedData.damagedOther": "Néhány mentett karaktert, időkapszulát, belső időjárás-jelölést vagy jegyzetet nem sikerült beolvasni. Továbbra is el vannak mentve ezen az eszközön.",
   "savedData.download": "Az olvashatatlan adatok letöltése",
   "savedData.remove": "Eltávolítás",
   "savedData.removeTitle": "Eltávolítod az olvashatatlan adatokat?",

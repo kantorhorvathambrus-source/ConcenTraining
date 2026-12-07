@@ -1,0 +1,89 @@
+{
+  "app": "ConcenTraining",
+  "type": "session-history",
+  "version": 10,
+  "exportedAt": "2026-12-07T09:00:00.000Z",
+  "sessions": [
+    {
+      "startedAt": 1788850800000,
+      "utcOffsetMin": 120,
+      "endedAt": 1788852000000,
+      "endedBy": "manual",
+      "characterId": "grandma",
+      "style": "kind",
+      "mode": "simple",
+      "plannedMs": 1500000,
+      "elapsedMs": 1200000,
+      "distractedMs": 0,
+      "focusPercent": null,
+      "distractions": []
+    },
+    {
+      "startedAt": 1788942600000,
+      "utcOffsetMin": 120,
+      "endedAt": 1788944100000,
+      "endedBy": "timer",
+      "characterId": "professor",
+      "style": "firm",
+      "mode": "advanced",
+      "plannedMs": 1500000,
+      "elapsedMs": 1500000,
+      "distractedMs": 60000,
+      "focusPercent": 96,
+      "distractions": [
+        {
+          "at": 1788943200000,
+          "level": 2,
+          "ms": 60000,
+          "category": "noise"
+        }
+      ]
+    },
+    {
+      "startedAt": 1789053300000,
+      "utcOffsetMin": 120,
+      "endedAt": 1789054800000,
+      "endedBy": "timer",
+      "characterId": "grandma",
+      "style": "kind",
+      "mode": "simple",
+      "plannedMs": 1500000,
+      "elapsedMs": 1500000,
+      "distractedMs": 0,
+      "focusPercent": null,
+      "distractions": []
+    }
+  ],
+  "notes": [
+    {
+      "startedAt": 1788850800000,
+      "intention": "Learn 20 German words 🇩🇪",
+      "note": "<b>Went well</b>, then a call came in.\nFinished the list anyway."
+    },
+    {
+      "startedAt": 1788942600000,
+      "intention": "Read\tchapter 4\u0007 of the book",
+      "note": "This note is longer than 280 characters, so the import cuts it. This note is longer than 280 characters, so the import cuts it. This note is longer than 280 characters, so the import cuts it. This note is longer than 280 characters, so the import cuts it. This note is longer than 280 characters, so the import cuts it. This note is longer than 280 characters, so the import cuts it. "
+    },
+    {
+      "startedAt": 1789053300000,
+      "intention": 42,
+      "note": "   Quick review.   "
+    },
+    {
+      "startedAt": 1788850800000,
+      "intention": "A second entry for the same session",
+      "note": "Ignored: the first one wins."
+    },
+    {
+      "startedAt": 1789110000000,
+      "intention": "A session that isn't in the file",
+      "note": "Skipped."
+    },
+    {
+      "startedAt": 1789053301000,
+      "intention": "   ",
+      "note": ""
+    }
+  ]
+}

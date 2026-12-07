@@ -4540,6 +4540,205 @@ a {
     height: clamp(76px, calc(100vh - 506px), 260px);
     height: clamp(76px, calc(100svh - 506px), 260px);
   }
+
+  /* "Working on: …" (intention and note): the character gives up the line's measured height
+     (--intention-h, measureSessionIntention in app.js), down to 56px. The line itself is a little
+     smaller on these screens (see "intention and note" below). */
+  .has-intention #sessionImg {
+    height: clamp(56px, calc(100vh - 460px - var(--intention-h, 0px)), 260px);
+    height: clamp(56px, calc(100svh - 460px - var(--intention-h, 0px)), 260px);
+  }
+
+  .in-plan.has-intention #sessionImg {
+    height: clamp(56px, calc(100vh - 506px - var(--intention-h, 0px)), 260px);
+    height: clamp(56px, calc(100svh - 506px - var(--intention-h, 0px)), 260px);
+  }
+}
+
+/* ---------- intention and note (js/notes.js; "Intention and note" in the README) ---------- */
+
+/* Setup: right above Start. "+ What are you working on?" is a link-style button with a 44px tap
+   target; once tapped, the labelled one-line field takes its place. */
+.intention-box {
+  margin: 0 0 16px;
+}
+
+.intention-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-align: left;
+}
+
+.intention-label,
+.summary-note-label {
+  display: block;
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+/* Session screen: "Working on: …", one small muted line under the timer (or the block line), wrapping
+   when long. A very long word breaks instead of scrolling sideways. */
+.session-intention {
+  margin: 6px 0 0;
+  font-size: var(--fs-14);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Short screens: a little smaller, so it takes less of the character's height (#sessionImg above). */
+@media (max-height: 740px) {
+  .session-intention {
+    margin-top: 4px;
+    font-size: var(--fs-13);
+    line-height: 1.3;
+  }
+}
+
+/* Summary: "You planned: …" under the title, and the note under the details. */
+.summary-intention {
+  max-width: 34rem;
+  margin: 8px auto 0;
+  overflow-wrap: anywhere;
+}
+
+.summary-note {
+  max-width: 34rem;
+  margin: 0 auto 28px;
+}
+
+.summary-note-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.summary-note-field {
+  text-align: left;
+}
+
+.summary-note-input {
+  display: block;
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.summary-note .summary-text.error {
+  text-align: left;
+}
+
+/* Progress page: the intention and the note under a session's other lines. */
+.session-item-intention,
+.session-item-note {
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- one breath before the start (js/breath.js) ---------- */
+
+/* The whole screen, in the page colour, over everything (a modal dialog in the top layer). The second
+   selector beats the landscape rule for index.html's dialogs (.app-timer ~ dialog), which would
+   otherwise make it shorter than the screen. */
+dialog.breath-dialog,
+.app-timer ~ dialog.breath-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  border-radius: 0;
+  background: var(--color-bg);
+  box-shadow: none;
+}
+
+dialog.breath-dialog::backdrop {
+  background: var(--color-bg);
+}
+
+.breath-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+}
+
+/* The circle's room is fixed, so the texts under it never move while it grows and shrinks. In vmin,
+   so it fits a landscape phone too. */
+.breath-stage {
+  display: grid;
+  place-items: center;
+  width: min(56vmin, 240px);
+  height: min(56vmin, 240px);
+  margin-bottom: 16px;
+}
+
+.breath-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-accent) 0%, transparent 72%);
+  opacity: 0.55;
+  transform: scale(0.45);
+}
+
+/* In for 4 s, out for 6 s (BREATH_IN_MS / BREATH_OUT_MS in js/breath.js). */
+.breath-circle.breath-in {
+  transform: scale(1);
+  transition: transform 4s ease-in-out;
+}
+
+.breath-circle.breath-out {
+  transform: scale(0.45);
+  transition: transform 6s ease-in-out;
+}
+
+dialog .breath-phase {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-26);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+}
+
+dialog .breath-sub {
+  max-width: 22rem;
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+}
+
+dialog .breath-count {
+  margin: 12px 0 0;
+  font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.breath-skip {
+  margin-top: 20px;
+  min-width: 8rem;
+}
+
+/* Short screens (a landscape phone, 740x340): a smaller circle and less space, so everything fits
+   without scrolling. With very large text the view scrolls inside itself. */
+@media (max-height: 500px) {
+  .breath-stage {
+    width: min(36vmin, 240px);
+    height: min(36vmin, 240px);
+    margin-bottom: 8px;
+  }
+
+  dialog .breath-count {
+    margin-top: 6px;
+  }
+
+  .breath-skip {
+    margin-top: 12px;
+  }
 }
 
 /* ---------- wide and landscape screens (index.html: setup and session) ---------- */
@@ -4757,6 +4956,13 @@ a {
   .block-line {
     margin-top: 4px;
     font-size: var(--fs-13);
+  }
+
+  /* "Working on: …", tighter too. */
+  .session-intention {
+    margin-top: 2px;
+    font-size: var(--fs-13);
+    line-height: 1.3;
   }
 
   #endButton {
@@ -5757,5 +5963,9 @@ dialog {
   dialog.language-sheet[open]::backdrop,
   dialog.duration-sheet[open]::backdrop {
     animation: none;
+  }
+  /* One breath: no growing circle, only the texts and the countdown. */
+  .breath-stage {
+    display: none;
   }
 }

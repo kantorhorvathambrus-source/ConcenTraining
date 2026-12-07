@@ -84,6 +84,7 @@ I18N_TEXTS["pt-BR"] = {
   "setup.soundHint": "Usa o volume de mídia. No iPhone, o modo silencioso pode cortar o som.",
   "setup.keepScreenOn": "Manter a tela ligada durante a sessão",
   "setup.leaveReminder": "Me avisar se eu sair do app",
+  "setup.breath": "Uma respiração antes de começar",
   "setup.leaveReminderBlocked": "As notificações estão bloqueadas para este site. Você pode permiti-las nas configurações do site, no navegador.",
   "setup.stepSound": "3. Ruído de fundo",
   "setup.optional": "(opcional)",
@@ -171,6 +172,10 @@ I18N_TEXTS["pt-BR"] = {
   "session.promptSimple": "Se distraiu? Quanto?",
   "session.promptAdvanced": "Se distraiu? Por quanto tempo?",
   "session.screenNote": "Sua tela pode desligar. Se isso acontecer, você não vai ouvir o aviso sonoro.",
+  "breath.in": "Inspire…",
+  "breath.out": "Expire…",
+  "breath.sub": "Uma respiração calma, e o tempo começa.",
+  "breath.skip": "Pular",
   "session.paused": "Em pausa",
   "session.break": "Pausa",
   "session.hideMessage": "Ocultar mensagem",
@@ -511,7 +516,7 @@ I18N_TEXTS["pt-BR"] = {
 
   "history.backupTitle": "Cópia de segurança",
   "history.backupText":
-    "Suas sessões são salvas automaticamente neste aparelho. Exporte uma cópia antes de trocar de celular ou limpar os dados do navegador. Exportar histórico salva todas as suas sessões, marcações de clima interior e cápsulas do tempo em um arquivo .json. Importar histórico adiciona o que for novo de um arquivo desses: o que você já tem fica como está, e nenhuma das suas sessões é removida (as que não couberem ficam de fora). Só as {max} sessões mais recentes ficam guardadas: quando passar disso, cada sessão nova remove a mais antiga.",
+    "Suas sessões são salvas automaticamente neste aparelho. Exporte uma cópia antes de trocar de celular ou limpar os dados do navegador. Exportar histórico salva todas as suas sessões, marcações de clima interior, cápsulas do tempo e notas em um arquivo .json. Importar histórico adiciona o que for novo de um arquivo desses: o que você já tem fica como está, e nenhuma das suas sessões é removida (as que não couberem ficam de fora). Só as {max} sessões mais recentes ficam guardadas: quando passar disso, cada sessão nova remove a mais antiga.",
   "history.export": "Exportar histórico",
   "history.import": "Importar histórico",
 
@@ -599,6 +604,16 @@ I18N_TEXTS["pt-BR"] = {
   "mood.none": "Sem marcação",
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Últimos 7 dias",
+  
+  "notes.open": "No que você está trabalhando?",
+  "notes.label": "No que você está trabalhando? (opcional)",
+  "notes.placeholder": "ex.: 20 palavras de alemão da lição 3",
+  "notes.workingOn": "Trabalhando em: {intention}",
+  "notes.planned": "Você planejou: {intention}",
+  "notes.addNote": "Adicionar uma nota",
+  "notes.noteLabel": "Nota (opcional)",
+  "notes.notePlaceholder": "Como foi?",
+  "notes.saveError": "Não deu para salvar a nota. Seu texto continua aqui.",
 
   // ---------- when it goes easiest (history page) ----------
   "ease.title": "Quando fica mais fácil",
@@ -649,8 +664,10 @@ I18N_TEXTS["pt-BR"] = {
   "import.nothingNewValid": "Nada novo para importar: você já tem todas as sessões válidas deste arquivo ({count}).",
   "import.exportedMoods": { one: " Inclui {count} marcação de clima interior.", many: " Inclui {count} marcações de clima interior.", other: " Inclui {count} marcações de clima interior." },
   "import.exportedCapsules": { one: " Inclui {count} cápsula do tempo.", many: " Inclui {count} cápsulas do tempo.", other: " Inclui {count} cápsulas do tempo." },
+  "import.exportedNotes": { one: " Inclui {count} nota.", many: " Inclui {count} notas.", other: " Inclui {count} notas." },
   "import.exportBadMoods": { one: " {count} marcação de clima interior do arquivo não poderia ser importada.", many: " {count} marcações de clima interior do arquivo não poderiam ser importadas.", other: " {count} marcações de clima interior do arquivo não poderiam ser importadas." },
   "import.exportBadCapsules": { one: " {count} cápsula do tempo do arquivo não poderia ser importada.", many: " {count} cápsulas do tempo do arquivo não poderiam ser importadas.", other: " {count} cápsulas do tempo do arquivo não poderiam ser importadas." },
+  "import.exportBadNotes": { one: " {count} nota do arquivo não poderia ser importada.", many: " {count} notas do arquivo não poderiam ser importadas.", other: " {count} notas do arquivo não poderiam ser importadas." },
   "import.exportDamaged": { one: " {count} sessão danificada ficou de fora (ela continua salva neste dispositivo).", many: " {count} sessões danificadas ficaram de fora (elas continuam salvas neste dispositivo).", other: " {count} sessões danificadas ficaram de fora (elas continuam salvas neste dispositivo)." },
   "import.fullNoSessions": "Nenhuma sessão foi importada: seu histórico está cheio ({max} sessões).",
   "import.noNewSessions": "Nenhuma sessão nova.",
@@ -658,7 +675,8 @@ I18N_TEXTS["pt-BR"] = {
   "import.moodsAdded": { one: " {count} marcação de clima interior adicionada.", many: " {count} marcações de clima interior adicionadas.", other: " {count} marcações de clima interior adicionadas." },
   "import.capsulesAdded": { one: " {count} cápsula do tempo adicionada.", many: " {count} cápsulas do tempo adicionadas.", other: " {count} cápsulas do tempo adicionadas." },
   "import.capsulesBroken": { one: " {count} cápsula do tempo danificada foi ignorada.", many: " {count} cápsulas do tempo danificadas foram ignoradas.", other: " {count} cápsulas do tempo danificadas foram ignoradas." },
-  "import.extrasSaveFailed": " Não foi possível salvar as marcações de clima interior ou as cápsulas do tempo: o armazenamento deste navegador está cheio ou bloqueado.",
+  "import.notesAdded": { one: " {count} nota adicionada.", many: " {count} notas adicionadas.", other: " {count} notas adicionadas." },
+  "import.extrasSaveFailed": " Não foi possível salvar as marcações de clima interior, as cápsulas do tempo ou as notas: o armazenamento deste navegador está cheio ou bloqueado.",
   "import.invalid": {
     one: " {count} sessão inválida foi ignorada ({why}).",
     many: " {count} sessões inválidas foram ignoradas ({why}).",
@@ -698,7 +716,7 @@ I18N_TEXTS["pt-BR"] = {
   // ---------- saved data that couldn't be read ----------
   "savedData.unreadable": "Alguns dados salvos não puderam ser lidos. Eles continuam neste dispositivo do jeito que estavam, então nada foi perdido.",
   "savedData.damagedSessions": { one: "{count} sessão salva não pôde ser lida, por isso não aparece nem é contada. Ela continua salva neste dispositivo.", many: "{count} sessões salvas não puderam ser lidas, por isso não aparecem nem são contadas. Elas continuam salvas neste dispositivo.", other: "{count} sessões salvas não puderam ser lidas, por isso não aparecem nem são contadas. Elas continuam salvas neste dispositivo." },
-  "savedData.damagedOther": "Alguns personagens, cápsulas do tempo ou marcações de clima interior salvos não puderam ser lidos. Eles continuam salvos neste dispositivo.",
+  "savedData.damagedOther": "Alguns personagens, cápsulas do tempo, marcações de clima interior ou notas salvos não puderam ser lidos. Eles continuam salvos neste dispositivo.",
   "savedData.download": "Baixar os dados ilegíveis",
   "savedData.remove": "Remover",
   "savedData.removeTitle": "Remover os dados ilegíveis?",
