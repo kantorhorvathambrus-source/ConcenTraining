@@ -451,6 +451,28 @@ h2 {
   margin-bottom: 28px;
 }
 
+/* A step's title with a small button on its right (step 2: "Ideas"). The button wraps under the
+   title when both don't fit on one line (large text), so nothing scrolls sideways. */
+.step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.step-head h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.step-head-btn {
+  flex: none;
+  max-width: 100%;
+}
+
 /* Start without a character (and "Pick someone else" in the ragebait warning) scrolls to step 1
    (onStartClick); keep a little space above the heading. */
 #characterStep {
@@ -5201,6 +5223,143 @@ dialog.duration-sheet,
   font-weight: 400;
 }
 
+/* ---------- the ideas sheet (js/ideas.js) ---------- */
+
+/* The duration sheet's look (dialog.duration-sheet); these are its own parts. */
+.ideas-intro {
+  margin: -4px 0 16px;
+  font-size: var(--fs-14);
+}
+
+.ideas-group + .ideas-group {
+  margin-top: 16px;
+}
+
+.ideas-group-title {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ideas-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-divider);
+}
+
+.idea {
+  border-bottom: 1px solid var(--color-divider);
+}
+
+/* Two tap targets side by side: the idea (name and length) and its arrow. */
+.idea-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.idea-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-height: 48px;
+  padding: 8px 4px 8px 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.idea-name {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.idea-length {
+  flex: none;
+  max-width: 100%;
+  margin-left: auto;
+  color: var(--color-accent-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.idea-more {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 48px;
+  margin-right: -8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.idea-main:focus-visible,
+.idea-more:focus-visible {
+  outline-offset: -3px;
+}
+
+.idea-chevron {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur) var(--ease);
+}
+
+.idea-more[aria-expanded="true"] .idea-chevron {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+  .idea-main:hover .idea-name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .idea-more:hover {
+    color: var(--color-text);
+  }
+}
+
+.idea-panel {
+  padding: 0 0 14px;
+}
+
+.idea-panel p {
+  margin: 0 0 8px;
+  font-size: var(--fs-15);
+  overflow-wrap: break-word;
+}
+
+.idea-panel .idea-break {
+  margin-bottom: 4px;
+  font-size: var(--fs-14);
+}
+
+.idea-start {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+}
+
 /* Both sheets slide up when they open, and the page behind them dims in. */
 @keyframes sheet-up {
   from {
@@ -5575,6 +5734,7 @@ dialog {
   .editor-group > summary::after,
   .settings-chevron,
   .ease-more-chevron,
+  .idea-chevron,
   .btn,
   .chip,
   .segmented-option,

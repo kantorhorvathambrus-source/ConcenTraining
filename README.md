@@ -30,7 +30,8 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   which this card introduces. Same look as the tip (`.tip-card`).
 - **Setup screen:** see [Pages and navigation](#pages-and-navigation) for the order and the tabs.
   1. **Character**, 2. **How long?** (a focus duration, or, while plans are on, see [Plans](#plans),
-  a plan of several blocks with planned breaks), 3. **Focus sound (optional)**, then **Start
+  a plan of several blocks with planned breaks; its **Ideas** button suggests lengths for common
+  study tasks, see [Ideas](#ideas)), 3. **Focus sound (optional)**, then **Start
   session** and the **Settings** card (the mode, Simple / Advanced, and the checkboxes for the
   session).
   The character decides the personality (see below). While custom characters are on
@@ -1288,6 +1289,98 @@ change to `ct_plan_v1` or to the export format.
   with a transform and don't animate with "reduce motion"; every control can be reached with Tab, has
   the app's focus ring, and every length and break button has a name that says its row and value.
 
+## Ideas
+
+Many people don't know how long to set for vocabulary, an essay or a revision day. Step 2 has a
+small **Ideas** button that opens a list of common study tasks, each with a suggested length.
+Research gives no exact "ideal minutes" per subject, so the app shows them as **starting points,
+not rules**: no text calls them recommended or scientific. The code is in `public/js/ideas.js`
+(the switch, the list and the sheet) and `public/js/app.js` (`bindIdeas`, `applyIdea`).
+
+### The switch (`IDEAS_ENABLED`)
+
+`IDEAS_ENABLED` at the top of `public/js/ideas.js`. It is **`true`**: Ideas are on everywhere,
+production included. With `false` the button stays hidden and the sheet is never built; nothing
+else changes. It doesn't depend on `PLANS_ON` (with plans off, only the plan ideas are left out).
+
+### The button
+
+On the right of step 2's title row ("2. How long?"), with the look of the **Change** buttons
+(`btn compact`, 44px tall). It shows for **Single block** and **Plan** alike. A screen reader hears
+"Ideas 2. How long?" (`aria-labelledby` the button and the title, like "Change 1. Character"). When
+the title and the button don't fit on one line (large text), the button wraps under the title.
+
+### The sheet
+
+- A modal `<dialog>` bottom sheet with the [duration sheet](#the-duration-sheet)'s look and styles
+  (`dialog.duration-sheet.ideas-sheet`): grab bar, the title "Ideas for how long", **×** ("Close"),
+  slides up (just appears with "reduce motion"), theme tokens, scrolls inside when it's taller than
+  the screen. A tap on the dimmed page, **×**, Esc or Android Back closes it without changes.
+- Under the title one line: "Starting points, not rules. Tap one to set it, or the arrow to see
+  why." Then small group headings with their ideas.
+- **Focus** moves to the first idea when it opens and back to the Ideas button when it closes (in
+  any way). The sheet is filled in again on every open: it follows the language, and every row
+  starts collapsed.
+- **Each idea** is two tap targets side by side, each at least 44px tall:
+  - the main button: the name on the left, the length on the right ("15 min", "2 × 45 min").
+    A tap sets the idea in step 2 (below), closes the sheet, and screen readers hear "Step 2 set:
+    Essay or report".
+  - the arrow (`aria-expanded`, `aria-controls` its panel, named "More about Essay or report"): opens
+    the panel under the row and closes any other open one; a second tap closes it. The arrow turns
+    (no animation with "reduce motion"). The opened idea is scrolled into view inside the sheet; if
+    it's taller than the sheet (a landscape phone with large text), its bottom wins, so **Start
+    session** shows.
+- **The panel:** for plan ideas the break ("15 min break between blocks"), the reason (at most 10
+  words), and **Start session** (the `setup.start` text; its screen reader name adds the idea's
+  name). It sets the idea in step 2, closes the sheet, then runs the main Start button's own
+  function (`onStartClick`), so every check still applies: no character picked, an older or
+  unsaved session, the ragebait warning, storage, another tab. If the start stops there (e.g. "Pick
+  a character first."), step 2 keeps the idea. It isn't announced: a session that starts is read
+  out anyway, and a start that stops has its own message.
+
+### Setting an idea in step 2 (`applyIdea`)
+
+- **Single block idea:** the toggle switches to **Single block**, the duration picker gets the
+  minutes (its chip shows as picked; `durationPicker().set`), any correction note under the Custom
+  field goes away (an invalid or uncorrected value there is replaced), and `{ usePlan: false,
+  minutes }` is saved in `ct_prefs_v1` at once. While plans are off only `{ minutes }` is saved, so
+  the saved `usePlan` stays "ignored but kept" (see [The switch](#the-switch-plans_enabled)).
+- **Plan idea:** the toggle switches to **Plan**, the plan builder's rows are replaced
+  (`planBuilder().setRows`, within the same limits as saved rows, `cleanPlanRows`), the timeline
+  and "ends around" follow, and `{ usePlan: true, plan }` is saved. A break that differs from the
+  default for its length (`defaultBreak`) is saved as picked by hand (`breakPicked: true`); today
+  only the revision day's 5 min.
+- No Undo and no confirmation: the idea was picked on purpose, and the sheet closes so the change in
+  step 2 is visible.
+- **Nothing new is stored:** no new key; the idea isn't saved in sessions or the history, and the
+  export doesn't change. Prefs from another tab are handled as always (`savePrefs` writes only the
+  given fields).
+- Only on the setup screen, not in the summary's duration picker.
+
+### The ideas
+
+One list, `IDEAS` in `ideas.js` (id, group, kind, minutes or rows), so changing an idea is one
+edit; their texts are `ideas.<id>.name` / `.reason` and `ideas.group.<group>`. While plans are off
+(`PLANS_ON` false) the plan ideas are hidden, and a group with none left hides its heading.
+
+| Group | Idea | Length | Reason (English) |
+|---|---|---|---|
+| Getting started | Hard to get going | 10 min | Small enough to start right away. |
+| | Homework, several small tasks | Plan 3 × 20 min, 5 min break | One small task per block, with short breaks. |
+| Learning by heart | Vocabulary and flashcards | 15 min | Short and often works better. Repeat tomorrow. |
+| | Dates, definitions, formulas | 25 min | One round of testing yourself: cover, recall, check. |
+| Reading and thinking | Reading and taking notes | 35 min | About one section, then write down the main points. |
+| | Math, physics, chemistry problems | 45 min | Enough time to stay with a hard problem. |
+| Writing and projects | Essay or report | Plan 2 × 45 min, 15 min break | Draft first, then reread with fresh eyes after the break. |
+| | Project or long assignment | Plan 2 × 60 min, 20 min break | Long blocks for work that takes time to get into. |
+| Before an exam | Revision day | Plan 4 × 25 min, 5 min break | Short blocks keep a long revision day manageable. |
+| | Practice test | 90 min | Like a real exam. Set it to your exam's length. |
+| | Oral exam or presentation | 15 min | About one topic, out loud, start to finish. |
+
+Every language keeps the reasons as short (at most 10 words), in the app's voice and with the
+informal "you" (see [Voice and the informal "you"](#voice-and-the-informal-you)). "Pomodoro" (a
+registered trademark), "recommended" and "scientific" are never used.
+
 ## Personalities
 
 There's no style to choose: each character's `group` in `public/js/data/characters.js` decides its
@@ -1910,7 +2003,8 @@ works card, the iPhone Home Screen tip, then:
    Start and **Pick someone else** in the ragebait warning open the grid. Coming back from the editor
    with a new character (`?picked=`) picks it the same way. (`updatePickedCharacter`,
    `setCharacterGridOpen` in `app.js`.)
-2. **How long?** The duration step: Single block / Plan, the chips and Custom.
+2. **How long?** The duration step: Single block / Plan, the chips and Custom, and **Ideas** on
+   the title row (see [Ideas](#ideas)).
 3. **Focus sound (optional).** A row with what's on ("Brown + Rain + Birds +2": the noise, then the
    Ambient sounds in tile order, at most 3 names, then "+N"; "Off" when nothing is on), the line "Noise
    and nature sounds, mixable" and **Change**, which opens the Focus sound panel under it (and
@@ -2928,7 +3022,7 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   distracted you?", Motivate me, start over, breaks, the time away question, the leave reminder,
   screen on and the end sound, the unfinished-session questions), **Characters** (the 19 built-in
   characters and their personalities, poses only, creating your own), **Time and sound** (single
-  block or plan, Focus sound and its CC0 credit), **Your progress** (tabs and streak, the summary,
+  block or plan, Ideas for how long, Focus sound and its CC0 credit), **Your progress** (tabs and streak, the summary,
   recent sessions, Time per week, What distracts you, focus trends, Inner weather, When it goes
   easiest, Time capsule, Export and Import), **Reliability** (failed saves, unreadable data, one tab
   at a time) and **Languages and devices** (languages, light/dark, offline, Home Screen, no account).
@@ -2947,7 +3041,7 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   no `noindex`, and it's in `sitemap.xml` (see [Search engines (SEO)](#search-engines-seo)).
   Netlify serves it as `/about` and `/about.html`; the canonical is always `/about`.
 - **Keep it true:** it only lists features that are on in production (the switches in `plans.js`,
-  `custom-characters.js` and `capsules.js`), never anything behind a switch that's off, prices, "free" or future
+  `ideas.js`, `custom-characters.js` and `capsules.js`), never anything behind a switch that's off, prices, "free" or future
   plans. Characters never speak, so it never describes them talking. Whenever a user-visible
   feature is added, changed or removed, update the English text of `about.html` (and the meta
   description and JSON-LD in `index.html` if they're affected) in the same pull request (a rule in
@@ -3731,6 +3825,7 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/date-sheet.js` | The day and time sheet: the bottom sheet behind the time capsule's "Pick a day and time" field (month grid starting on Monday, ‹ › months, dimmed days without an allowed minute, the Time row in 15-minute steps, Set; see [The day and time sheet](#the-day-and-time-sheet)). Loaded by `history.html` |
 | `public/js/time-sheet.js` | The custom time sheet: the bottom sheet behind the time capsule's **Custom** chip (Hours and Minutes with − / + and typing, the 15 min – 999 h range, Set; see [The custom time sheet](#the-custom-time-sheet)). Loaded by `history.html` |
 | `public/js/duration-sheet.js` | The duration sheet: the bottom sheet a plan row's length and break buttons open (presets, Custom with −/+ and Set; see [The duration sheet](#the-duration-sheet)) |
+| `public/js/ideas.js` | Ideas: the switch (`IDEAS_ENABLED`), the list of study tasks with their suggested lengths, and the sheet the Ideas button in step 2 opens (see [Ideas](#ideas)) |
 | `public/js/focus-sound.js` | The focus sound: the list of sounds and recordings, generating the noise loops, loading the recordings (download, decode, loop, 16-bit), Thunder's rolls, every sound's level and the volume curve, the generated reverb, and the mixer/player that fades layers and the whole mix in and out (see [Focus sound](#focus-sound)) |
 | `public/js/focus-sound-worklet.js` | The audio-thread part of the focus sound (an AudioWorklet module, loaded by `focus-sound.js`): Fan and Vacuum generated live, the recordings' 16-bit loop store and gapless loop player, and the limiter on the mix |
 | `public/audio/` | The focus sound recordings (`<id>-v1.m4a`, AAC-LC, CC0 from freesound.org; see [Sound credits](#sound-credits)), downloaded only when needed and cached by `sw.js` |

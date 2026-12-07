@@ -202,7 +202,14 @@
       </div>
 
       <div class="step" id="durationStep">
-        <h2 id="durationStepTitle" data-i18n="setup.stepDuration">2. How long?</h2>
+        <!-- The title row: "Ideas" (js/ideas.js) opens a sheet of suggested lengths for common study
+             tasks. Hidden unless the switch is on (initIdeas); its name also says which step it sets
+             ("Ideas 2. How long?"). -->
+        <div class="step-head">
+          <h2 id="durationStepTitle" data-i18n="setup.stepDuration">2. How long?</h2>
+          <button id="ideasButton" type="button" class="btn compact step-head-btn" aria-haspopup="dialog"
+                  aria-labelledby="ideasButton durationStepTitle" data-i18n="ideas.button" hidden>Ideas</button>
+        </div>
         <!-- Plans (js/plans.js): "Single block" shows the duration picker, "Plan" the plan builder.
              Only while plans are on (PLANS_ON); otherwise the toggle stays hidden (bindDurationKind in app.js). -->
         <div id="durationKind" class="segmented" role="group" aria-labelledby="durationStepTitle" hidden>
@@ -684,6 +691,7 @@
   <script src="js/history-store.js"></script>
   <script src="js/plans.js"></script>
   <script src="js/duration-sheet.js"></script>
+  <script src="js/ideas.js"></script>
   <script src="js/capsules.js"></script>
   <script src="js/mood.js"></script>
   <script src="js/language-picker.js"></script>
