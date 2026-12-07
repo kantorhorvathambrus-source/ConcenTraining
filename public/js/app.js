@@ -1060,6 +1060,8 @@ let pressCount = 0;
 // only once per correction, so a click without a press (TalkBack, Voice Access, Switch Access)
 // can't get stuck. value() returns the minutes without blocking. clearNote() hides the line.
 // relabel() puts its texts in the current language, keeping the typed value (language switch).
+// set(minutes) puts a value in the field (an idea, js/ideas.js): its chip shows as picked, and any
+// correction message goes away, so the next read() isn't blocked by an earlier correction.
 function durationPicker(container, initialMinutes) {
   container.innerHTML = "";
 
@@ -1153,6 +1155,12 @@ function durationPicker(container, initialMinutes) {
       return clampMinutes(input.value);
     },
     value: () => clampMinutes(input.value),
+    set: (minutes) => {
+      input.value = clampMinutes(minutes);
+      sync();
+      clearNote();
+      correctedAtPress = -1;
+    },
     clearNote,
     relabel,
   };
@@ -1186,7 +1194,7 @@ function updateSetupStorageNote(ok) {
 
 // ---------- setup screen ----------
 
-let setupPicker = { read: () => prefs.minutes, value: () => prefs.minutes, clearNote() {}, relabel() {} };
+let setupPicker = { read: () => prefs.minutes, value: () => prefs.minutes, set() {}, clearNote() {}, relabel() {} };
 // The plan builder (planBuilder in js/plans.js), only while plans are on.
 let setupPlan = null;
 
@@ -1227,6 +1235,42 @@ function syncDurationKind() {
   $("#setupDuration").hidden = usePlan;
   $("#planBuilder").hidden = !usePlan;
   if (usePlan) setupPlan.refreshTime();
+}
+
+// Ideas (js/ideas.js): the button on step 2's title row and its sheet. Tapping an idea sets it in
+// step 2; its panel's "Start session" sets it and then runs the same Start as the main button, so
+// every check there still applies (no character, an older or unsaved session, the ragebait
+// warning, storage). If that Start stops, step 2 keeps the idea.
+function bindIdeas() {
+  initIdeas({
+    button: $("#ideasButton"),
+    onPick: (idea) => {
+      applyIdea(idea);
+      announce(t("ideas.applied", { name: t(`ideas.${idea.id}.name`) }));
+    },
+    // No announcement here: a session that starts moves focus and is read out at once, and a Start
+    // that stops has its own message (e.g. "Pick a character first.").
+    onStart: (idea) => {
+      applyIdea(idea);
+      onStartClick();
+    },
+  });
+}
+
+// Puts an idea into step 2 and saves it like a change made there by hand. A single block: the
+// toggle on "Single block", the picker on its minutes (its chip picked, any correction message
+// gone). A plan: the toggle on "Plan" and the builder's rows replaced (timeline and "ends around"
+// follow). While plans are off only the minutes are saved: the saved usePlan stays as it was.
+function applyIdea(idea) {
+  if (idea.kind === "plan") {
+    if (!setupPlan) return; // plan ideas aren't listed while plans are off
+    setupPlan.setRows(ideaRows(idea));
+    savePrefs({ usePlan: true, plan: { rows: setupPlan.rows() } });
+  } else {
+    setupPicker.set(idea.minutes);
+    savePrefs(PLANS_ON ? { usePlan: false, minutes: idea.minutes } : { minutes: idea.minutes });
+  }
+  if (PLANS_ON) syncDurationKind();
 }
 
 // Saves only the given fields on top of what's saved now, so a field another tab changed since
@@ -4680,6 +4724,7 @@ function init() {
   initPlanFit();
   setupPicker = durationPicker($("#setupDuration"), prefs.minutes);
   bindDurationKind();
+  bindIdeas();
   // Capture phase, so the count goes up before the press moves focus (see pressCount).
   for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, () => pressCount++, true);
 

@@ -250,6 +250,9 @@ function breakPresetText(minutes) {
 // onChange(rows) runs after every change (the rows are a fresh copy). Returns:
 //   rows(): the current rows (a copy). relabel(): every text in the current language, keeping
 //   the plan and the focused control. refreshTime(): the "ends around" time again.
+//   setRows(rows): replaces the whole plan (an idea, js/ideas.js), within the same limits as saved
+//   rows (cleanPlanRows), and redraws the rows and the timeline. It doesn't call onChange: the
+//   caller saves.
 function planBuilder(container, initialRows, onChange) {
   let rows = initialRows.map((row) => ({ ...row }));
   container.textContent = "";
@@ -477,8 +480,15 @@ function planBuilder(container, initialRows, onChange) {
     else if (addFocused && !add.hidden) add.focus();
   };
 
+  const setRows = (next) => {
+    rows = cleanPlanRows({ rows: next });
+    render();
+    buildTimeline(bar, expandPlan(rows));
+    refreshTime();
+  };
+
   render();
   buildTimeline(bar, expandPlan(rows));
   refreshTime();
-  return { rows: () => rows.map((row) => ({ ...row })), relabel, refreshTime };
+  return { rows: () => rows.map((row) => ({ ...row })), relabel, refreshTime, setRows };
 }

@@ -367,6 +367,46 @@ I18N_TEXTS.en = {
   "durationSheet.more": "1 minute more",
   "durationSheet.close": "Close",
 
+  // Ideas (js/ideas.js): suggested lengths for common study tasks, from the button on step 2's
+  // title row. Starting points, not rules: never "recommended" or "scientific". ideas.<id>.reason:
+  // at most 10 words, as short in every language. ideas.planLength: "2 × 45 min" ({length} is
+  // duration.chip). ideas.more: the arrow's name for screen readers. ideas.applied: read out after
+  // an idea is tapped. The sheet's × reuses durationSheet.close, its Start button setup.start.
+  "ideas.button": "Ideas",
+  "ideas.title": "Ideas for how long",
+  "ideas.intro": "Starting points, not rules. Tap one to set it, or the arrow to see why.",
+  "ideas.group.start": "Getting started",
+  "ideas.group.memory": "Learning by heart",
+  "ideas.group.reading": "Reading and thinking",
+  "ideas.group.writing": "Writing and projects",
+  "ideas.group.exam": "Before an exam",
+  "ideas.hardStart.name": "Hard to get going",
+  "ideas.hardStart.reason": "Small enough to start right away.",
+  "ideas.homework.name": "Homework, several small tasks",
+  "ideas.homework.reason": "One small task per block, with short breaks.",
+  "ideas.vocab.name": "Vocabulary and flashcards",
+  "ideas.vocab.reason": "Short and often works better. Repeat tomorrow.",
+  "ideas.facts.name": "Dates, definitions, formulas",
+  "ideas.facts.reason": "One round of testing yourself: cover, recall, check.",
+  "ideas.reading.name": "Reading and taking notes",
+  "ideas.reading.reason": "About one section, then write down the main points.",
+  "ideas.problems.name": "Math, physics, chemistry problems",
+  "ideas.problems.reason": "Enough time to stay with a hard problem.",
+  "ideas.essay.name": "Essay or report",
+  "ideas.essay.reason": "Draft first, then reread with fresh eyes after the break.",
+  "ideas.project.name": "Project or long assignment",
+  "ideas.project.reason": "Long blocks for work that takes time to get into.",
+  "ideas.revision.name": "Revision day",
+  "ideas.revision.reason": "Short blocks keep a long revision day manageable.",
+  "ideas.practiceTest.name": "Practice test",
+  "ideas.practiceTest.reason": "Like a real exam. Set it to your exam's length.",
+  "ideas.oral.name": "Oral exam or presentation",
+  "ideas.oral.reason": "About one topic, out loud, start to finish.",
+  "ideas.more": "More about {name}",
+  "ideas.breakLine": "{minutes} min break between blocks",
+  "ideas.planLength": "{count}\u00a0×\u00a0{length}",
+  "ideas.applied": "Step 2 set: {name}",
+
   // A plan on the session screen: its blocks, the planned break and "Break over".
   "session.infoPlan": "{name} · {style} · {mode} · Plan",
   "session.blockOf": "Block {n}/{total}",
