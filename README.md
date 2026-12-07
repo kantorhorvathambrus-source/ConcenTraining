@@ -259,7 +259,7 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
     its own value in dark mode: visible on the track, but quieter than the dimmed digits). The
     distraction block is replaced by centred text, with no box around it: **Paused** and, under it,
     "Break · 2:14", counting up from the start of the break (m:ss, h:mm:ss from 1 hour, no upper
-    limit). The prompt and buttons keep their space but are invisible, and the text sits in the
+    limit), then one break idea and **Another idea** (see "Break ideas" below). The prompt and buttons keep their space but are invisible, and the text sits in the
     middle of that space, so nothing on the screen moves (also on landscape phones and wide screens). The motivation card and
     the category picker are hidden. **Resume** (primary) takes Motivate me's cell, like Undo, and the
     right button reads **End session**. The tab title is "Paused · ConcenTraining". The change is
@@ -355,7 +355,8 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
 | A lot | 5 min, 10 min | level4 |
 | Completely | 10+ min | level5 |
 
-- **Motivation button:** always visible. Messages rotate in phases (see `js/data/messages.js`).
+- **Motivation button:** always visible. Messages rotate in phases (see `js/data/messages.js`), and
+  two more groups follow how the session is going right now (see "Rough patch and Steady" below).
   The messages are research-based: every "Brain fact" has a `// source:` comment in
   `js/data/messages.js`, and the full references are listed in its header. Tone rule: informational,
   no pressure, no guilt, no emoji. Every "Boost" is doable in about 10 seconds, in your head or with
@@ -363,6 +364,58 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   Sessions of 35+ min: 0–10 min general → 10–20 min "hardest part" → 20 min–85% middle → 85–100% final stretch.
   Shorter sessions: general messages without the "first 20 minutes" facts → final stretch.
   E.g. the final stretch starts at 4:15 in a 5 min session and at 8:30 in a 10 min session.
+  - **Rough patch and Steady** (`MOTIVATION_STATES_ENABLED` in `js/data/messages.js`; `false` = the
+    phases only, as before). Each tap on Motivate me picks its group from the session's distractions
+    (`motivationGroup` in `app.js`), so an Undo is left out of the next tap at once:
+    - **Rough patch** (`rough`, 12 messages): 3 or more distractions in the last 10 minutes of
+      session time, or one big one in the last 5 minutes (Simple: A lot / Completely; Advanced: 5 min
+      or longer). The messages normalise it (focus comes back in waves), make the next step tiny,
+      suggest one small reset and frame coming back as the skill. They never say "again" and never
+      count the distractions.
+    - **Steady** (`steady`, 12 messages): at least 15 minutes of session time so far and no
+      distraction in the last 15. Calm, no hype and no "don't break the streak": a short posture or
+      water check, and a reminder that a later wobble is normal.
+    - **Which one wins:** the final stretch (85–100%) always keeps its own messages (ending well
+      matters most); otherwise Rough patch, then Steady, then the current phase.
+    - **Session time** leaves out breaks (Stop → Take a break), so a distraction just before a
+      20-minute break still counts as recent after it. Time away counts, as for the timer. A
+      distraction counts from the moment it was logged; for time away that's the return, not the
+      moment the page was left (Advanced: the saved start plus its length; Simple saves no length,
+      so the app keeps the moment in memory only, and after a reload counts from when the page was
+      left). Nothing new is saved.
+    - **Rotation:** every group (each phase, Rough patch and Steady) keeps its own place and starts
+      at a random message the first time it's used in a session (every plan block starts afresh).
+      Each later tap shows the group's next message. If the phase changes while the card shows a
+      phase message, the card quietly shows what a tap would show now; a Rough patch or Steady
+      message stays.
+    - The card's label stays "Brain fact" / "Boost" by type: no visible label for the group.
+- **Break ideas** (`BREAK_IDEAS_ENABLED` in `js/data/messages.js`; `false` hides the line and the
+  button). During a break the card shows one muted line under the break clock, "Idea: Stand up and
+  stretch: …", and a small text button **Another idea** (44px tap height) that shows the next one:
+  on the paused card for the whole Stop → Take a break pause, and on a plan's planned break card while
+  the break runs. Not once a planned break is over ("Break over" / "Next up": the next block is what
+  matters then), not before a "No break" block, and not while the "Block 1 couldn't be saved" line
+  shows (it needs the card's space). Nothing else on the cards changes; Resume / Start now keep their
+  cells.
+  - `BREAK_IDEAS`: 12 ideas (`break-1` … `break-12`, same id rules as the motivations), each doable in
+    a break of 5+ minutes without a phone. Two are marked `fact` (screen-free rest, Dewar et al. 2012;
+    slow breathing with long exhales, Balban et al. 2023), with their `// source:` comment; the rest
+    are plain ideas (`type: "idea"`). Ideas marked `short: true` fit in a minute or two: a planned
+    break under 5 minutes shows only those (9 of 12). A Take a break pause has no set length, so it
+    uses all 12.
+  - The first idea is picked at random when a break starts, then **Another idea** goes through them in
+    order. Only the idea's id is kept, never its text, so it's always drawn in the current language.
+    Nothing is saved: a reload during the break may pick another one. Screen readers hear the new idea
+    after **Another idea** (focus stays on the button).
+  - **Fitting:** the cards sit exactly over the distraction block (absolute), so they can never make
+    it taller and push Resume / Start now down. With an idea the plan card puts "Next: block 2/4" and
+    its chip on one row. If a card still doesn't fit, `fitBreakCards` (`app.js`) tries three steps:
+    `fit-1` puts the idea and **Another idea** side by side (not with large text, where the column is
+    too narrow), `fit-2` also makes every text smaller, `fit-3` leaves out the card's title ("Paused"
+    / "1/4 blocks done"; the dimmed timer, "Break · 2:14", or a plan's "BREAK" label, timeline and
+    "Next: block 2/4" still say it). Only if even that doesn't fit does the card scroll inside itself.
+    Every idea in all 9 languages fits without scrolling at 360x740, 740x340, 568x320, 1280x800 and
+    with 200% text on a 320px phone (there the page scrolls as usual).
   On short screens, tapping it scrolls the message up so it sits just above the bottom button bar.
 - **Small screens:** the session header is short ("Boss · Strict · Advanced · 25 min") and wraps
   into two even lines if it has to. On screens up to 740 px tall, the session image shrinks
@@ -1115,7 +1168,8 @@ a native `<select>`, whose system list ignores the app's design on Android and o
   kept for the whole plan), the timer counts the break down, the timeline's break segment fills, the
   tab title reads "09:41 · Break · ConcenTraining", and under the timeline "A sound plays when the
   break is over." (only with the end sound on). The distraction block is replaced by a card:
-  "1/4 blocks done", "Next: block 2/4" and a chip "30 min focus". **Start now** and **Start: 120 min**
+  "1/4 blocks done", "Next: block 2/4" and a chip "30 min focus", then one break idea and **Another
+  idea** while the break runs (see "Break ideas" under the session screen). **Start now** and **Start: 120 min**
   always stay on one line, so the bar keeps its height when the break ends: when the text doesn't fit
   (narrow phones, longer languages), the button alone gets slightly smaller text and tighter side
   padding, in up to three steps (`fitStartButton` in `app.js`, `bar-fit-1` … `bar-fit-3` in
@@ -3194,7 +3248,7 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
 
 - **Contents:** one h1 and a short intro, then the features grouped by topic, each an h2 with a
   short list (`.about-list`), in this order: **During a session** (modes, tapping, Undo, "What
-  distracted you?", Motivate me, start over, breaks, the time away question, the leave reminder,
+  distracted you?", Motivate me, start over, breaks and their break ideas, the time away question, the leave reminder,
   screen on and the end sound, the unfinished-session questions, the intention and the breath before
   the start), **Characters** (the 19 built-in
   characters and their personalities, poses only, creating your own), **Time and sound** (single
@@ -3217,7 +3271,8 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   no `noindex`, and it's in `sitemap.xml` (see [Search engines (SEO)](#search-engines-seo)).
   Netlify serves it as `/about` and `/about.html`; the canonical is always `/about`.
 - **Keep it true:** it only lists features that are on in production (the switches in `plans.js`,
-  `ideas.js`, `custom-characters.js`, `capsules.js`, `mood.js`, `notes.js` and `breath.js`), never anything behind a switch that's off, prices, "free" or future
+  `ideas.js`, `custom-characters.js`, `capsules.js`, `mood.js`, `notes.js` and `breath.js`, and
+  `MOTIVATION_STATES_ENABLED` / `BREAK_IDEAS_ENABLED` in `js/data/messages.js`), never anything behind a switch that's off, prices, "free" or future
   plans. Characters never speak, so it never describes them talking. Whenever a user-visible
   feature is added, changed or removed, update the English text of `about.html` (and the meta
   description and JSON-LD in `index.html` if they're affected) in the same pull request (a rule in
@@ -3254,8 +3309,10 @@ the current language and no other code had to change. Their keys:
 
 - `character.<id>.name` / `.tagline`, `group.<id>.label`, `group.ragebait.warning`,
   `pose.<personality>.<pose>`
-- `motivation.<id>`: each motivation has a fixed `id` (`general-1` …), given once and never reused,
-  so moving a message doesn't mix up its translations. `summary.simple.<result>.<n>` (n from 1).
+- `motivation.<id>`: each motivation has a fixed `id` (`general-1` …, `rough-1` …, `steady-1` …),
+  given once and never reused, so moving a message doesn't mix up its translations.
+  `breakIdea.<id>` for the break ideas (`break-1` …, same rules). `summary.simple.<result>.<n>` (n
+  from 1).
 - `category.<id>`
 - `avatar.<field>.<option id>` for every option; `avatar.headShape.*`, `avatar.nose.*`,
   `avatar.mark.*` and `avatar.funny.*` are the parts a face's name is built from ("Face 3: soft
@@ -3477,8 +3534,9 @@ files in the same change. Running it without a text change gives no difference.
 
 - **One row per key:** `key | English | this language` (`en.md`: `key | English`), grouped by
   where the text appears: shared words, the language and dark mode buttons, setup, characters,
-  pose descriptions, session, motivations (one group per phase, each marked `fact` with its
-  `// source:` or `boost`), dialogs, summary, history, export and import messages, the editor,
+  pose descriptions, session, motivations (one group per phase, plus Rough patch and Steady, each
+  marked `fact` with its `// source:` or `boost`), break ideas (`fact` with its source or `idea`, and
+  `short`), dialogs, summary, history, export and import messages, the editor,
   its options (base, clothes, accessories) and costumes. A key that fits no group lands under
   "Other texts" and the tool says so: add a rule to `sectionOf` in the tool.
 - **Plural texts** show every form (`one`, `few`, `many`, `other`, `zero`), one per line.
@@ -3841,7 +3899,8 @@ skips it on landscape phones).
 so they take the place of the distraction buttons block, the question and its buttons, directly
 above Motivate me / Stop. The left column (info line, notes, full-size character) is never
 covered or resized. During a break the paused text sits over the same block in the same way (in
-every layout), and **Resume** takes Motivate me's cell, so nothing moves.
+every layout), and **Resume** takes Motivate me's cell, so nothing moves. Its break idea fits in the
+same space (`fitBreakCards`, see "Break ideas" under the session screen).
 
 - **One place, one thing at a time.** While the picker or the card is shown, the distraction
   buttons are hidden: they can't be seen, tapped, focused or read out, but they keep their space.
@@ -3930,6 +3989,7 @@ these rules and keep the normal layout; nothing else depends on them.
   delete messages on the Progress page: 8px side padding.
 - The motivation card's message uses the whole card width (the × sits next to the badge line),
   with 12px side padding.
+- A break's idea and **Another idea** stay one under the other (never side by side).
 - The editor's picture is 72px wide, so Preview reactions / Randomize have room. The "No costume"
   tile gets its own row.
 - Stats tables: the name on its own line, the two numbers side by side under their headers.
@@ -3984,7 +4044,7 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/fonts/` | Fraunces 600 and Figtree (woff2, Latin and Latin Extended) with their licence files (`OFL.txt`) |
 | `public/js/theme.js` | Light and dark: sets the theme on `<html>` before the first paint, the light/dark switch, the browser bar colour (see [Light and dark](#light-and-dark)) |
 | `public/js/data/characters.js` | Character list, groups and the personality each group gives (`personalityOf`), art paths, pose descriptions for screen readers (`POSE_DESCRIPTIONS`) |
-| `public/js/data/messages.js` | Motivation messages (each with a fixed `id`) and Simple-mode summary messages per result, in English; their translations are in the language files (also loaded by `history.html`) |
+| `public/js/data/messages.js` | Motivation messages (each with a fixed `id`; the phases, Rough patch and Steady), the break ideas, their two switches (`MOTIVATION_STATES_ENABLED`, `BREAK_IDEAS_ENABLED`) and Simple-mode summary messages per result, in English; their translations are in the language files (also loaded by `history.html`) |
 | `public/js/i18n/languages.js` | The languages (code, names, speakers, beta flag, file, Intl settings) and the sheet's order rule (see [Languages](#languages)) |
 | `public/js/i18n/en.js`, `public/js/i18n/hu.js`, `es.js`, `pt-BR.js`, `id.js`, `fr.js`, `de.js`, `it.js`, `pl.js` | The texts: English (the UI texts; the data files keep their own English) and every other language (everything) |
 | `public/js/i18n.js` | Translation system: language detection, `t()`, plurals, Intl dates, translating the page while it loads, switching |
@@ -4007,7 +4067,7 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/focus-sound.js` | The focus sound: the list of sounds and recordings, generating the noise loops, loading the recordings (download, decode, loop, 16-bit), Thunder's rolls, every sound's level and the volume curve, the generated reverb, and the mixer/player that fades layers and the whole mix in and out (see [Focus sound](#focus-sound)) |
 | `public/js/focus-sound-worklet.js` | The audio-thread part of the focus sound (an AudioWorklet module, loaded by `focus-sound.js`): Fan and Vacuum generated live, the recordings' 16-bit loop store and gapless loop player, and the limiter on the mix |
 | `public/audio/` | The focus sound recordings (`<id>-v1.m4a`, AAC-LC, CC0 from freesound.org; see [Sound credits](#sound-credits)), downloaded only when needed and cached by `sw.js` |
-| `public/js/app.js` | Running a plan (blocks, planned breaks, the plan's summary), timer, reaction engine, distraction category picker, Undo, Stop and breaks (Take a break / Resume), disabled Advanced lengths, time away card, leave reminder notification, motivation rotation, the picker and card in the distraction buttons' place on landscape phones, end chime, when the focus sound plays (its setup row, Preview and the mute button), screen wake lock and the "screen may turn off" note, summary, How it works card, iPhone Home Screen tip, persistent storage request, one tab at a time (Web Locks), the time capsule summary line and ready badge (`renderCapsuleNote`, `renderHistoryBadges`), the summary's "What was the weather like inside?" question (`renderMoodRow`), the intention field, the "Working on: …" line and the summary's note (the "intention and note" section), when the breath before the start runs (`startChosen`) |
+| `public/js/app.js` | Running a plan (blocks, planned breaks, the plan's summary), timer, reaction engine, distraction category picker, Undo, Stop and breaks (Take a break / Resume), disabled Advanced lengths, time away card, leave reminder notification, motivation rotation and its Rough patch / Steady groups (`motivationGroup`), break ideas on the break cards (`renderBreakIdea`, `fitBreakCards`), the picker and card in the distraction buttons' place on landscape phones, end chime, when the focus sound plays (its setup row, Preview and the mute button), screen wake lock and the "screen may turn off" note, summary, How it works card, iPhone Home Screen tip, persistent storage request, one tab at a time (Web Locks), the time capsule summary line and ready badge (`renderCapsuleNote`, `renderHistoryBadges`), the summary's "What was the weather like inside?" question (`renderMoodRow`), the intention field, the "Working on: …" line and the summary's note (the "intention and note" section), when the breath before the start runs (`startChosen`) |
 | `public/js/saved-data.js` | Careful loading of saved data: the four read states, rescue copies (`<key>_unreadable`), keeping damaged entries in place, the Progress page's download file and the "Couldn't save" link (see [Saved data that can't be read](#saved-data-that-cant-be-read)). Loaded first by `index.html`, `history.html` and `avatar.html`; touches no DOM when it loads |
 | `public/js/history-store.js` | Saving/loading history, the day helpers and the streak calculation (`calcStreaks`, shared by the Progress page and the Timer page's Progress tab, which `renderStreakPill` draws), focus % and summary result (with their thresholds; `resultOf` also judges a plan's totals), break totals and the "Paused …" line, distraction categories, export/import checks, `historyStartTimes` (the start times in the history, used by the moods and the notes to drop entries of deleted sessions), iPhone/iPad and iPhone Safari checks, the "can this browser save?" test (`storageWorks`) (used by both pages) |
 | `public/js/history.js` | The streak cards, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), Inner weather's 7-day strip and list icons (`renderMoods`), the intention and note lines in the session list, and the "When it goes easiest" map (`renderEase`) |

@@ -1193,6 +1193,143 @@ a:focus-visible {
   font-variant-numeric: tabular-nums; /* the counter doesn't wobble as it counts */
 }
 
+/* A break's idea: "Idea: …" and "Another idea" under the break clock (renderBreakIdea in app.js),
+   on the paused card and on a running planned break's card. The card stays exactly over the
+   distraction block (absolute), so it never pushes Resume / Start now down. With an idea it's laid
+   out from the top and centred with auto margins: if it's taller than the block, it scrolls inside
+   itself from its start instead of being cut off at the top. Before that, fitBreakCards tries two
+   steps: fit-1 puts the idea and its button side by side (the button's own row was the tallest
+   part), fit-2 also makes every text on the card smaller. */
+.paused-card.has-idea {
+  justify-content: flex-start;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.paused-card.has-idea > :first-child {
+  margin-top: auto;
+}
+
+.paused-card.has-idea > :last-child {
+  margin-bottom: auto;
+}
+
+/* The plan card's "Next: block 2/4" and its chip: as if there were no wrapper, except with an
+   idea, where they share one row (two again if they don't fit). */
+.plan-break-next {
+  display: contents;
+}
+
+.plan-break-card.has-idea .plan-break-next {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+
+.plan-break-card.has-idea .plan-chip {
+  margin-top: 0;
+}
+
+.break-idea-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 34em;
+  margin-top: 4px;
+}
+
+.paused-card .break-idea {
+  font-size: var(--fs-14);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* A text button with a 44px tap height. */
+.break-idea-next {
+  flex-shrink: 0;
+  font-size: var(--fs-14);
+}
+
+/* Side by side: the idea on the left (start-aligned, the width that's left), the button on the
+   right, at most 40% of the row and never narrower than its longest word (its label may take two
+   lines). */
+.paused-card.fit-1 .break-idea-row,
+.paused-card.fit-2 .break-idea-row,
+.paused-card.fit-3 .break-idea-row {
+  flex-direction: row;
+  align-self: stretch;
+  gap: 10px;
+  margin-top: 2px;
+  margin-inline: auto;
+}
+
+.paused-card.fit-1 .break-idea,
+.paused-card.fit-2 .break-idea,
+.paused-card.fit-3 .break-idea {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: start;
+  text-wrap: pretty;
+}
+
+.paused-card.fit-1 .break-idea-next,
+.paused-card.fit-2 .break-idea-next,
+.paused-card.fit-3 .break-idea-next {
+  flex: 0 1 auto;
+  min-width: min-content;
+  max-width: 40%;
+  justify-content: center;
+  text-align: center;
+}
+
+.paused-card.fit-2,
+.paused-card.fit-3 {
+  padding: 0 8px;
+}
+
+.paused-card.fit-2 .paused-title {
+  font-size: var(--fs-15);
+}
+
+.paused-card.fit-2 .paused-break,
+.paused-card.fit-2 .plan-chip,
+.paused-card.fit-2 .break-idea-next,
+.paused-card.fit-3 .paused-break,
+.paused-card.fit-3 .plan-chip,
+.paused-card.fit-3 .break-idea-next {
+  font-size: var(--fs-13);
+}
+
+.paused-card.fit-2 .break-idea,
+.paused-card.fit-3 .break-idea {
+  font-size: var(--fs-12);
+  line-height: 1.25;
+}
+
+.paused-card.fit-2 .plan-chip,
+.paused-card.fit-3 .plan-chip {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* The last step before scrolling (the longest ideas on the smallest landscape phones): fit-2
+   without the card's title ("Paused" / "Block 1 of 3 done"). The rest still says it: the dimmed
+   timer and "Break · 2:14", or a plan's "BREAK" label, timeline and "Next: block 2/4". */
+.paused-card.fit-3 .paused-title {
+  display: none;
+}
+
+.paused-card.fit-3 {
+  gap: 0;
+}
+
+.paused-card.fit-3 .break-idea-row {
+  margin-top: 0;
+}
+
 .distraction-buttons {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
@@ -5685,6 +5822,23 @@ dialog {
 
 /* The page column is narrow for its text. */
 @container ct-page (max-width: 17.5em) {
+  /* A break's idea and "Another idea" stay one under the other in every fit step: side by side, the
+     idea would get only a few letters per line. */
+  .paused-card.has-idea .break-idea-row {
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+  }
+
+  .paused-card.has-idea .break-idea {
+    flex: none;
+    text-align: center;
+  }
+
+  .paused-card.has-idea .break-idea-next {
+    max-width: none;
+  }
+
   /* One column: characters, the mode cards, the streak cards, Export / Import, the capsule's
      "Opens" choice. */
   .character-list,

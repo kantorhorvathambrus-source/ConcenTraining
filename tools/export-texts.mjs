@@ -63,18 +63,30 @@ function loadTexts() {
     languages,
     texts: vm.runInContext("I18N_TEXTS", context),
     motivation: vm.runInContext("MOTIVATION", context),
+    breakIdeas: vm.runInContext("BREAK_IDEAS", context),
   };
 }
 
-// Each motivation's phase and type from the data, and its "// source:" comment from the file.
-function motivationNotes(motivation) {
+// Each motivation's section (its phase or state group) and type from the data, each break idea's
+// type and "short" mark, and their "// source:" comments from the file.
+function motivationNotes(motivation, breakIdeas) {
   const notes = new Map();
-  for (const [phase, messages] of Object.entries(motivation)) {
-    for (const message of messages) notes.set(`motivation.${message.id}`, { phase, type: message.type, source: "" });
+  const byId = new Map();
+  for (const [group, messages] of Object.entries(motivation)) {
+    for (const message of messages) {
+      const note = { section: `motivation-${group}`, type: message.type, source: "" };
+      notes.set(`motivation.${message.id}`, note);
+      byId.set(message.id, note);
+    }
+  }
+  for (const idea of breakIdeas) {
+    const note = { section: "break-ideas", type: idea.short ? `${idea.type} · short` : idea.type, source: "" };
+    notes.set(`breakIdea.${idea.id}`, note);
+    byId.set(idea.id, note);
   }
   const file = fs.readFileSync(path.join(PUBLIC, "js/data/messages.js"), "utf8");
   for (const match of file.matchAll(/\/\/ source: (.+)\r?\n\s*\{ id: "([\w-]+)"/g)) {
-    const note = notes.get(`motivation.${match[2]}`);
+    const note = byId.get(match[2]);
     if (note) note.source = match[1].trim();
   }
   return notes;
@@ -96,6 +108,9 @@ const SECTIONS = [
   ["motivation-middle", "Motivations: the middle of a long session"],
   ["motivation-final", "Motivations: the last part of any session"],
   ["motivation-short", "Motivations: short sessions"],
+  ["motivation-rough", "Motivations: rough patch (several distractions recently, any session)"],
+  ["motivation-steady", "Motivations: steady stretch (no distraction for 15 min, any session)"],
+  ["break-ideas", "Break ideas (on the break card: Stop → Take a break, and a plan's planned break)"],
   ["dialogs", "Dialogs"],
   ["summary", "Summary"],
   ["history", "Progress page (history.html)"],
@@ -122,7 +137,7 @@ const EDITOR_MESSAGES = ["custom.nameMissing", "custom.nameTooLong", "custom.nam
 // The section of a key. The more specific rules come first.
 function sectionOf(key, notes) {
   const [area, second] = key.split(".");
-  if (notes.has(key)) return `motivation-${notes.get(key).phase}`;
+  if (notes.has(key)) return notes.get(key).section;
   if (["common", "mode", "time"].includes(area)) return "shared";
   if (["language", "darkMode"].includes(area)) return "buttons";
   if (area === "tabs") return "tabs";
@@ -251,7 +266,7 @@ function buildFile(language, { texts, notes, keysBySection }) {
   lines.push("How to read it:", "");
   for (const item of LEGEND) lines.push(`- ${item}`);
   lines.push("- a text with plural forms shows every form (`one`, `few`, `many`, `other`, `zero`), one per line");
-  lines.push("- motivations are marked `fact` (with its source) or `boost`", "");
+  lines.push("- motivations are marked `fact` (with its source) or `boost`; break ideas `fact` (with its source) or `idea`, and `short` if they fit a break under 5 minutes", "");
 
   for (const [id, title] of SECTIONS) {
     const sectionKeys = keysBySection.get(id) || [];
@@ -279,8 +294,8 @@ function buildFile(language, { texts, notes, keysBySection }) {
 }
 
 function main() {
-  const { languages, texts, motivation } = loadTexts();
-  const notes = motivationNotes(motivation);
+  const { languages, texts, motivation, breakIdeas } = loadTexts();
+  const notes = motivationNotes(motivation, breakIdeas);
 
   const keysBySection = new Map();
   for (const key of Object.keys(texts.en)) {

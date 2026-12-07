@@ -193,6 +193,9 @@ I18N_TEXTS.en = {
   "session.stop": "Stop",
   "session.endSession": "End session",
   "session.pausedTitle": "Paused · ConcenTraining",
+  // A break's card: one optional idea for the break (js/data/messages.js, BREAK_IDEAS).
+  "session.breakIdea": "Idea: {text}",
+  "session.anotherIdea": "Another idea",
 
   // Simple mode's 5 buttons (by level): they answer "How much?", so they're plain and clearly
   // increase. Advanced mode's 7 lengths (in order).
