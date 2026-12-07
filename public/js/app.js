@@ -286,7 +286,10 @@ const picker = { distraction: null, showTimer: 0, hideTimer: 0, closesAt: 0, ret
 // before that tap. setRestart: that tap set session.restartPending (it wasn't set before).
 // closesAt: when the window ends. countdownTimer: updates the seconds shown on the button.
 const undo = { distraction: null, prevNextGoodAt: 0, setRestart: false, timer: 0, closesAt: 0, countdownTimer: 0 };
-const motivation = { phase: null, index: 0, shown: false };
+// phase: the session's current phase (motivationPhase). group: the group of the message on the card.
+// positions: each group's current message (index in MOTIVATION[group]); a group that isn't in it
+// hasn't been shown yet in this session (its first message is picked at random).
+const motivation = { phase: null, group: null, positions: {} };
 // from / ms: when the page was left and for how long (whole seconds) the card asks about, also
 // while it waits for another dialog to close (ms 0: none). open: the card is on screen.
 // yes: "Yes" was tapped, logged once the card has closed. hiddenAt: the latest time the page
@@ -2135,7 +2138,7 @@ function enterSession() {
   closeUndo(false);
   hideSaveErrorNote();
   Object.assign(away, { from: 0, ms: 0, open: false, yes: false, hiddenAt: 0 });
-  motivation.phase = null;
+  resetMotivation();
   $("#motivationCard").hidden = true;
   nextGoodAt = Date.now() + GOOD_EVERY_MS;
   updatePlanView();
@@ -2205,6 +2208,7 @@ function addDistraction(distraction, askRestart) {
   if (session.distractions.length >= distractionLimit(activeElapsed(session))) return false;
   const setRestart = askRestart && !session.restartPending;
   session.distractions.push(distraction);
+  loggedAt.set(distraction, Date.now()); // for Motivate me's state (distractionMoment)
   if (askRestart) session.restartPending = true;
   save(SESSION_KEY, session);
 
@@ -2593,6 +2597,7 @@ function updatePausedView() {
     $("#motivationCard").hidden = true;
     $("#categoryPicker").hidden = true;
   }
+  renderBreakIdea();
 }
 
 // "Take a break" in Stop's dialog. The break starts now. A picker that was open closes as Skip
@@ -2647,6 +2652,88 @@ function formatBreak(ms) {
   const m = Math.floor((total % 3600) / 60);
   const ss = String(total % 60).padStart(2, "0");
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+
+// ---------- break ideas ----------
+
+// One short, optional idea on the break card ("Idea: …" and "Another idea"): on the paused card for
+// the whole Stop → Take a break pause, on the planned break's card while the break runs (not once
+// it's over, not before a "No break" block, not while the "couldn't be saved" line needs the space).
+// key: which break the ideas belong to; a new break picks a new random start. ids: the ideas that
+// fit (a planned break under 5 minutes: only the short ones). Only the id is kept: the text is read
+// each time it's drawn, so it's always in the current language. Nothing is saved: a reload during
+// the break may pick another one.
+const breakIdea = { key: "", ids: [], index: 0 };
+const BREAK_IDEA_SHORT_MS = 5 * MIN;
+
+// The card that shows an idea now and the break it belongs to, or null.
+function breakIdeaTarget() {
+  if (!BREAK_IDEAS_ENABLED) return null;
+  if (session && !session.endedAt && session.pausedAt) {
+    return { card: $("#pausedCard"), key: `pause:${session.startedAt}:${session.pausedAt}`, shortOnly: false };
+  }
+  if (planBreakRunning() && !breakRescueOn) {
+    return { card: $("#planBreakCard"), key: `plan:${plan.startedAt}:${plan.index}`, shortOnly: planBreakMs(plan) < BREAK_IDEA_SHORT_MS };
+  }
+  return null;
+}
+
+function currentBreakIdea() {
+  return BREAK_IDEAS.find((idea) => idea.id === breakIdea.ids[breakIdea.index]);
+}
+
+// Shows the idea on the card that needs one and hides it on the other. Called whenever a break card
+// changes (updatePausedView, updatePlanView), so a new break, its end and a reload all come here.
+function renderBreakIdea() {
+  const target = breakIdeaTarget();
+  if (target && target.key !== breakIdea.key) {
+    breakIdea.key = target.key;
+    breakIdea.ids = BREAK_IDEAS.filter((idea) => !target.shortOnly || idea.short).map((idea) => idea.id);
+    breakIdea.index = Math.floor(Math.random() * breakIdea.ids.length);
+  }
+  for (const card of [$("#pausedCard"), $("#planBreakCard")]) {
+    const on = Boolean(target && target.card === card);
+    card.classList.toggle("has-idea", on);
+    card.querySelector(".break-idea-row").hidden = !on;
+    if (on) card.querySelector(".break-idea").textContent = t("session.breakIdea", { text: currentBreakIdea().text });
+  }
+  fitBreakCards();
+}
+
+// "Another idea": the next one in order. Focus stays on the button; screen readers hear the idea.
+function onAnotherIdea() {
+  if (!breakIdeaTarget() || !breakIdea.ids.length) return;
+  breakIdea.index = (breakIdea.index + 1) % breakIdea.ids.length;
+  renderBreakIdea();
+  announce(t("session.breakIdea", { text: currentBreakIdea().text }));
+}
+
+// The break cards sit over the distraction block and are exactly its size (absolute, so they can't
+// make it taller and Resume / Start now never move). If a card with an idea doesn't fit, the idea
+// and "Another idea" go side by side (fit-1; not with large text), then the text gets smaller too
+// (fit-2), then the card's title goes (fit-3, in style.css); only if even that doesn't fit does the
+// card scroll inside itself. Again whenever a card's size changes (initBreakIdeaFit: rotating the phone).
+const BREAK_CARD_FIT_STEPS = ["fit-1", "fit-2", "fit-3"];
+
+function fitBreakCards() {
+  for (const card of [$("#pausedCard"), $("#planBreakCard")]) {
+    card.classList.remove(...BREAK_CARD_FIT_STEPS);
+    if (card.hidden || !card.classList.contains("has-idea")) continue;
+    for (const step of BREAK_CARD_FIT_STEPS) {
+      if (card.scrollHeight <= card.clientHeight) break;
+      card.classList.remove(...BREAK_CARD_FIT_STEPS);
+      card.classList.add(step);
+    }
+  }
+}
+
+function initBreakIdeaFit() {
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(fitBreakCards);
+    observer.observe($("#pausedCard"));
+    observer.observe($("#planBreakCard"));
+  }
+  for (const button of document.querySelectorAll(".break-idea-next")) button.addEventListener("click", onAnotherIdea);
 }
 
 // ---------- plans (several blocks with planned breaks, see "Plans" in the README) ----------
@@ -2792,7 +2879,7 @@ function enterBreak(fresh) {
   hideSaveErrorNote();
   breakRescueOn = false; // a new break: its own line (showBreakRescue), if blocks are held
   Object.assign(away, { from: 0, ms: 0, open: false, yes: false, hiddenAt: 0 });
-  motivation.phase = null;
+  resetMotivation();
   planView.segments = buildTimeline($("#planTimeline"), plan.blocks);
   planView.watched = planBreakRunning();
   updatePausedView();
@@ -2834,6 +2921,7 @@ function updatePlanView() {
   $("#timerLabel").hidden = !inPlan;
   $("#planBreakCard").hidden = !onBreak;
   $("#startNextButton").hidden = !onBreak;
+  renderBreakIdea();
   if (!inPlan) return;
   if (!onBreak) {
     $("#timerLabel").textContent = "";
@@ -2861,6 +2949,7 @@ function updatePlanView() {
   $("#planBreakChip").textContent = t("session.focusChip", { minutes: next.minutes });
   $("#startNextButton").textContent = ready ? t("session.startBlock", { minutes: next.minutes }) : t("session.startNow");
   fitStartButton();
+  fitBreakCards(); // the card's texts are set now
 }
 
 // "Start now" / "Start: 120 min" on one line (see style.css): the smallest step it fits at, from
@@ -3961,23 +4050,70 @@ function motivationPhase(elapsed, duration) {
   return progress < 0.85 ? "short" : "final";
 }
 
+// ---------- motivation: how the session is going (Rough patch / Steady) ----------
+
+// Motivate me picks its group at every tap (motivationGroup): the final phase keeps its own
+// messages; otherwise "rough" after several distractions, "steady" after a long calm stretch,
+// else the phase. The rules are in the header of js/data/messages.js. Worked out from
+// session.distractions each time, so an Undo is left out at once. Nothing is saved for it.
+
+// When the app saw each distraction logged, in this page only (a WeakMap: forgotten with the
+// distraction). For time away that's the return, not the moment the page was left.
+const loggedAt = new WeakMap();
+
+// When a distraction counts: the moment it was logged. After a reload (or from another tab) that
+// isn't known: a tap's own moment (at), and time away's return where its length is saved (Advanced:
+// at + ms). Simple mode doesn't save the length, so there it counts from the moment the page was left.
+function distractionMoment(d) {
+  return loggedAt.get(d) || (d.source === "away" ? d.at + (d.ms || 0) : d.at);
+}
+
+// Session time at a moment, without the breaks before it (a moment inside a break: where it started).
+function activeAt(s, time) {
+  const pauses = Array.isArray(s.pauses) ? s.pauses : [];
+  const paused = pauses.reduce((sum, p) => (p.at < time ? sum + Math.min(p.ms, time - p.at) : sum), 0);
+  return Math.max(0, time - s.startedAt - paused);
+}
+
+// A big one: level 4-5 in Simple mode ("A lot", "Completely"), 5 min or longer in Advanced mode.
+function isBigDistraction(s, d) {
+  return s.mode === "advanced" ? (d.ms || 0) >= 5 * MIN : d.level >= 4;
+}
+
+// "rough", "steady" or null, at elapsed (session time so far, without breaks).
+function motivationState(s, elapsed) {
+  const ago = s.distractions.map((d) => ({ d, ms: elapsed - activeAt(s, distractionMoment(d)) }));
+  const within = (item, ms) => item.ms <= ms;
+  if (ago.filter((item) => within(item, 10 * MIN)).length >= 3) return "rough";
+  if (ago.some((item) => within(item, 5 * MIN) && isBigDistraction(s, item.d))) return "rough";
+  if (elapsed >= 15 * MIN && !ago.some((item) => within(item, 15 * MIN))) return "steady";
+  return null;
+}
+
+function motivationGroup(elapsed) {
+  const phase = motivationPhase(elapsed, session.durationMs);
+  if (phase === "final" || !MOTIVATION_STATES_ENABLED) return phase;
+  return motivationState(session, elapsed) || phase;
+}
+
+// A new session (or plan block): every group starts again at a random message.
+function resetMotivation() {
+  Object.assign(motivation, { phase: null, group: null, positions: {} });
+}
+
+// A new phase while the card shows a phase message: the card quietly shows what a tap would show
+// now (no separate notification). A Rough patch or Steady message on the card stays.
 function updateMotivationPhase(elapsed) {
   const phase = motivationPhase(elapsed, session.durationMs);
   if (phase === motivation.phase) return;
-
   motivation.phase = phase;
-  motivation.index = Math.floor(Math.random() * MOTIVATION[phase].length);
-  motivation.shown = false;
-
-  // New phase: swap the visible message quietly, no separate notification.
-  if (!$("#motivationCard").hidden) showMotivation();
+  const stateShown = motivation.group === "rough" || motivation.group === "steady";
+  if (!$("#motivationCard").hidden && !stateShown) showMotivation(motivationGroup(elapsed));
 }
 
 function onMotivateClick() {
-  if (motivation.shown) {
-    motivation.index = (motivation.index + 1) % MOTIVATION[motivation.phase].length;
-  }
-  showMotivation();
+  if (!session || session.endedAt) return;
+  showMotivation(motivationGroup(activeElapsed(session)));
   scrollMotivationIntoView();
 }
 
@@ -4024,9 +4160,13 @@ function initMotivationFit() {
   if (typeof COMPACT_LANDSCAPE.addEventListener === "function") COMPACT_LANDSCAPE.addEventListener("change", fitMotivationCard);
 }
 
-function showMotivation() {
-  const message = MOTIVATION[motivation.phase][motivation.index];
-  motivation.shown = true;
+// The group's next message: the first time in this session a random one, then the next in order.
+function showMotivation(group) {
+  const messages = MOTIVATION[group];
+  const positions = motivation.positions;
+  positions[group] = group in positions ? (positions[group] + 1) % messages.length : Math.floor(Math.random() * messages.length);
+  motivation.group = group;
+  const message = messages[positions[group]];
   $("#motivationBadge").textContent = t(message.type === "fact" ? "motivation.fact" : "motivation.boost");
   $("#motivationBadge").dataset.type = message.type;
   $("#motivationText").textContent = message.text;
@@ -5044,6 +5184,7 @@ function init() {
   cancelLeaveReminder(); // e.g. its tap reopened the app after the browser discarded the page
   buildCategoryButtons();
   initMotivationFit();
+  initBreakIdeaFit();
   initPlanFit();
   setupPicker = durationPicker($("#setupDuration"), prefs.minutes);
   bindDurationKind();

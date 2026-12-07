@@ -428,13 +428,27 @@
           <div id="pausedCard" class="paused-card" hidden>
             <p class="paused-title" data-i18n="session.paused">Paused</p>
             <p class="paused-break"><span data-i18n="session.break">Break</span> · <span id="breakClock">0:00</span></p>
+            <!-- "Idea: …" and "Another idea" (renderBreakIdea in app.js), on both break cards. -->
+            <div class="break-idea-row" hidden>
+              <p class="break-idea muted"></p>
+              <button type="button" class="text-btn break-idea-next" data-i18n="session.anotherIdea">Another idea</button>
+            </div>
           </div>
           <!-- During a planned break (and once it's over): placed over the prompt and buttons like the
                paused card ("Plans" in app.js). -->
           <div id="planBreakCard" class="paused-card plan-break-card" hidden>
             <p id="planBreakHeading" class="paused-title"></p>
-            <p id="planBreakText" class="paused-break"></p>
-            <span id="planBreakChip" class="plan-chip"></span>
+            <!-- No box of its own (display: contents), except with an idea: then "Next: block 2/4" and
+                 the chip share one row, so the idea fits over the distraction block. -->
+            <div class="plan-break-next">
+              <p id="planBreakText" class="paused-break"></p>
+              <span id="planBreakChip" class="plan-chip"></span>
+            </div>
+            <!-- Only while the break runs, and not while the "couldn't be saved" line shows. -->
+            <div class="break-idea-row" hidden>
+              <p class="break-idea muted"></p>
+              <button type="button" class="text-btn break-idea-next" data-i18n="session.anotherIdea">Another idea</button>
+            </div>
           </div>
         </div>
 
