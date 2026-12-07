@@ -84,6 +84,7 @@ I18N_TEXTS.pl = {
   "setup.soundHint": "Używa głośności multimediów. Na iPhonie tryb cichy może go wyciszyć.",
   "setup.keepScreenOn": "Nie wygaszaj ekranu w trakcie sesji",
   "setup.leaveReminder": "Przypomnij mi, gdy wyjdę z aplikacji",
+  "setup.breath": "Jeden oddech przed startem",
   "setup.leaveReminderBlocked": "Powiadomienia są zablokowane dla tej witryny. Możesz je włączyć w ustawieniach witryny w przeglądarce.",
   "setup.stepSound": "3. Szum w tle",
   "setup.optional": "(opcjonalnie)",
@@ -172,6 +173,10 @@ I18N_TEXTS.pl = {
   "session.promptSimple": "Coś cię rozproszyło? Jak bardzo?",
   "session.promptAdvanced": "Coś cię rozproszyło? Na jak długo?",
   "session.screenNote": "Ekran może się wygasić. Jeśli tak się stanie, nie usłyszysz sygnału.",
+  "breath.in": "Wdech…",
+  "breath.out": "Wydech…",
+  "breath.sub": "Jeden spokojny oddech, potem rusza czas.",
+  "breath.skip": "Pomiń",
   "session.paused": "Wstrzymano",
   "session.break": "Przerwa",
   "session.hideMessage": "Ukryj wiadomość",
@@ -537,7 +542,7 @@ I18N_TEXTS.pl = {
 
   "history.backupTitle": "Kopia zapasowa",
   "history.backupText":
-    "Twoje sesje zapisują się automatycznie na tym urządzeniu. Wyeksportuj kopię, zanim zmienisz telefon albo wyczyścisz dane przeglądarki. Eksport zapisuje wszystkie sesje, oznaczenia wewnętrznej pogody i kapsuły czasu w pliku .json. Import dodaje z takiego pliku to, co nowe: to, co już masz, zostaje bez zmian, a żadna z twoich sesji nigdy nie zostanie usunięta (sesje, które się nie zmieszczą, nie zostaną dodane). Przechowywanych jest tylko {max} najnowszych sesji: gdy jest ich więcej, każda nowa sesja usuwa najstarszą.",
+    "Twoje sesje zapisują się automatycznie na tym urządzeniu. Wyeksportuj kopię, zanim zmienisz telefon albo wyczyścisz dane przeglądarki. Eksport zapisuje wszystkie sesje, oznaczenia wewnętrznej pogody, kapsuły czasu i notatki w pliku .json. Import dodaje z takiego pliku to, co nowe: to, co już masz, zostaje bez zmian, a żadna z twoich sesji nigdy nie zostanie usunięta (sesje, które się nie zmieszczą, nie zostaną dodane). Przechowywanych jest tylko {max} najnowszych sesji: gdy jest ich więcej, każda nowa sesja usuwa najstarszą.",
   "history.export": "Eksportuj historię",
   "history.import": "Importuj historię",
 
@@ -625,6 +630,16 @@ I18N_TEXTS.pl = {
   "mood.none": "Brak oznaczenia",
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Ostatnie 7 dni",
+  
+  "notes.open": "Nad czym pracujesz?",
+  "notes.label": "Nad czym pracujesz? (opcjonalnie)",
+  "notes.placeholder": "np. 20 słówek z niemieckiego z lekcji 3",
+  "notes.workingOn": "Pracujesz nad: {intention}",
+  "notes.planned": "Twój plan: {intention}",
+  "notes.addNote": "Dodaj notatkę",
+  "notes.noteLabel": "Notatka (opcjonalnie)",
+  "notes.notePlaceholder": "Jak poszło?",
+  "notes.saveError": "Nie udało się zapisać notatki. Twój tekst nadal tu jest.",
 
   // ---------- when it goes easiest (history page) ----------
   "ease.title": "Kiedy idzie najłatwiej",
@@ -688,8 +703,10 @@ I18N_TEXTS.pl = {
   "import.nothingNewValid": "Brak nowych sesji do importu: masz już wszystkie prawidłowe sesje z tego pliku ({count}).",
   "import.exportedMoods": { one: " Dołączono {count} oznaczenie wewnętrznej pogody.", few: " Dołączono {count} oznaczenia wewnętrznej pogody.", many: " Dołączono {count} oznaczeń wewnętrznej pogody.", other: " Dołączono {count} oznaczeń wewnętrznej pogody." },
   "import.exportedCapsules": { one: " Dołączono {count} kapsułę czasu.", few: " Dołączono {count} kapsuły czasu.", many: " Dołączono {count} kapsuł czasu.", other: " Dołączono {count} kapsuł czasu." },
+  "import.exportedNotes": { one: " Dołączono {count} notatkę.", few: " Dołączono {count} notatki.", many: " Dołączono {count} notatek.", other: " Dołączono {count} notatek." },
   "import.exportBadMoods": { one: " Nie dałoby się zaimportować {count} oznaczenia wewnętrznej pogody z pliku.", few: " Nie dałoby się zaimportować {count} oznaczeń wewnętrznej pogody z pliku.", many: " Nie dałoby się zaimportować {count} oznaczeń wewnętrznej pogody z pliku.", other: " Nie dałoby się zaimportować {count} oznaczeń wewnętrznej pogody z pliku." },
   "import.exportBadCapsules": { one: " Nie dałoby się zaimportować {count} kapsuły czasu z pliku.", few: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku.", many: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku.", other: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku." },
+  "import.exportBadNotes": { one: " Nie dałoby się zaimportować {count} notatki z pliku.", few: " Nie dałoby się zaimportować {count} notatek z pliku.", many: " Nie dałoby się zaimportować {count} notatek z pliku.", other: " Nie dałoby się zaimportować {count} notatek z pliku." },
   "import.exportDamaged": { one: " Pominięto {count} uszkodzoną sesję (nadal jest zapisana na tym urządzeniu).", few: " Pominięto {count} uszkodzone sesje (nadal są zapisane na tym urządzeniu).", many: " Pominięto {count} uszkodzonych sesji (nadal są zapisane na tym urządzeniu).", other: " Pominięto {count} uszkodzonych sesji (nadal są zapisane na tym urządzeniu)." },
   "import.fullNoSessions": "Nie zaimportowano żadnych sesji: twoja historia jest pełna ({max} sesji).",
   "import.noNewSessions": "Brak nowych sesji.",
@@ -697,7 +714,8 @@ I18N_TEXTS.pl = {
   "import.moodsAdded": { one: " Dodano {count} oznaczenie wewnętrznej pogody.", few: " Dodano {count} oznaczenia wewnętrznej pogody.", many: " Dodano {count} oznaczeń wewnętrznej pogody.", other: " Dodano {count} oznaczeń wewnętrznej pogody." },
   "import.capsulesAdded": { one: " Dodano {count} kapsułę czasu.", few: " Dodano {count} kapsuły czasu.", many: " Dodano {count} kapsuł czasu.", other: " Dodano {count} kapsuł czasu." },
   "import.capsulesBroken": { one: " Pominięto {count} uszkodzoną kapsułę czasu.", few: " Pominięto {count} uszkodzone kapsuły czasu.", many: " Pominięto {count} uszkodzonych kapsuł czasu.", other: " Pominięto {count} uszkodzonych kapsuł czasu." },
-  "import.extrasSaveFailed": " Nie udało się zapisać oznaczeń wewnętrznej pogody ani kapsuł czasu: pamięć tej przeglądarki jest pełna lub zablokowana.",
+  "import.notesAdded": { one: " Dodano {count} notatkę.", few: " Dodano {count} notatki.", many: " Dodano {count} notatek.", other: " Dodano {count} notatek." },
+  "import.extrasSaveFailed": " Nie udało się zapisać oznaczeń wewnętrznej pogody, kapsuł czasu ani notatek: pamięć tej przeglądarki jest pełna lub zablokowana.",
   "import.invalid": {
     one: " Pominięto {count} nieprawidłową sesję ({why}).",
     few: " Pominięto {count} nieprawidłowe sesje ({why}).",
@@ -741,7 +759,7 @@ I18N_TEXTS.pl = {
   // ---------- saved data that couldn't be read ----------
   "savedData.unreadable": "Nie udało się odczytać części zapisanych danych. Zostają na tym urządzeniu w niezmienionej postaci, więc nic nie zginęło.",
   "savedData.damagedSessions": { one: "Nie udało się odczytać {count} zapisanej sesji, więc nie jest pokazywana ani liczona. Nadal jest zapisana na tym urządzeniu.", few: "Nie udało się odczytać {count} zapisanych sesji, więc nie są pokazywane ani liczone. Nadal są zapisane na tym urządzeniu.", many: "Nie udało się odczytać {count} zapisanych sesji, więc nie są pokazywane ani liczone. Nadal są zapisane na tym urządzeniu.", other: "Nie udało się odczytać {count} zapisanych sesji, więc nie są pokazywane ani liczone. Nadal są zapisane na tym urządzeniu." },
-  "savedData.damagedOther": "Nie udało się odczytać części zapisanych postaci, kapsuł czasu lub oznaczeń wewnętrznej pogody. Nadal są zapisane na tym urządzeniu.",
+  "savedData.damagedOther": "Nie udało się odczytać części zapisanych postaci, kapsuł czasu, oznaczeń wewnętrznej pogody lub notatek. Nadal są zapisane na tym urządzeniu.",
   "savedData.download": "Pobierz nieczytelne dane",
   "savedData.remove": "Usuń je",
   "savedData.removeTitle": "Usunąć nieczytelne dane?",

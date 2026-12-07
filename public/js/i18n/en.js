@@ -89,6 +89,7 @@ I18N_TEXTS.en = {
   "setup.soundHint": "Uses your media volume. On iPhone, silent mode can mute it.",
   "setup.keepScreenOn": "Keep the screen on during the session",
   "setup.leaveReminder": "Remind me if I leave the app",
+  "setup.breath": "One breath before the start",
   "setup.leaveReminderBlocked": "Notifications are blocked for this site. You can allow them in your browser's site settings.",
   "setup.stepSound": "3. Focus sound",
   "setup.optional": "(optional)",
@@ -179,6 +180,10 @@ I18N_TEXTS.en = {
   "session.promptSimple": "Got distracted? How much?",
   "session.promptAdvanced": "Got distracted? For how long?",
   "session.screenNote": "Your screen may turn off. If it does, you won't hear the sound.",
+  "breath.in": "Breathe in…",
+  "breath.out": "Breathe out…",
+  "breath.sub": "One calm breath, then the time starts.",
+  "breath.skip": "Skip",
   "session.paused": "Paused",
   "session.break": "Break",
   "session.hideMessage": "Hide message",
@@ -524,7 +529,7 @@ I18N_TEXTS.en = {
 
   "history.backupTitle": "Backup",
   "history.backupText":
-    "Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.",
+    "Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks, time capsules and notes as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.",
   "history.export": "Export history",
   "history.import": "Import history",
 
@@ -622,6 +627,16 @@ I18N_TEXTS.en = {
   // A day of the strip for screen readers: "Monday 24 November, Rainy: it was hard going".
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Last 7 days",
+  
+  "notes.open": "What are you working on?",
+  "notes.label": "What are you working on? (optional)",
+  "notes.placeholder": "e.g. 20 German words from lesson 3",
+  "notes.workingOn": "Working on: {intention}",
+  "notes.planned": "You planned: {intention}",
+  "notes.addNote": "Add a note",
+  "notes.noteLabel": "Note (optional)",
+  "notes.notePlaceholder": "How did it go?",
+  "notes.saveError": "Couldn't save your note. Your text is still here.",
 
   // ---------- when it goes easiest (history page; moodTimes in js/mood.js, renderEase in history.js) ----------
   // The ease map: the average of the user's own Inner weather marks (sunny 5 … stormy 0) per hour of
@@ -673,8 +688,10 @@ I18N_TEXTS.en = {
   "import.nothingNewValid": "Nothing new to import: you already have every valid session in this file ({count}).",
   "import.exportedMoods": { one: " Included {count} inner weather mark.", other: " Included {count} inner weather marks." },
   "import.exportedCapsules": { one: " Included {count} time capsule.", other: " Included {count} time capsules." },
+  "import.exportedNotes": { one: " Included {count} note.", other: " Included {count} notes." },
   "import.exportBadMoods": { one: " {count} inner weather mark in the file wouldn't import.", other: " {count} inner weather marks in the file wouldn't import." },
   "import.exportBadCapsules": { one: " {count} time capsule in the file wouldn't import.", other: " {count} time capsules in the file wouldn't import." },
+  "import.exportBadNotes": { one: " {count} note in the file wouldn't import.", other: " {count} notes in the file wouldn't import." },
   "import.exportDamaged": { one: " {count} damaged session was left out (it's still saved on this device).", other: " {count} damaged sessions were left out (they're still saved on this device)." },
   "import.fullNoSessions": "No sessions were imported: your history is full ({max} sessions).",
   "import.noNewSessions": "No new sessions.",
@@ -682,7 +699,8 @@ I18N_TEXTS.en = {
   "import.moodsAdded": { one: " Added {count} inner weather mark.", other: " Added {count} inner weather marks." },
   "import.capsulesAdded": { one: " Added {count} time capsule.", other: " Added {count} time capsules." },
   "import.capsulesBroken": { one: " Skipped {count} broken time capsule.", other: " Skipped {count} broken time capsules." },
-  "import.extrasSaveFailed": " Couldn't save the inner weather marks or time capsules: this browser's storage is full or blocked.",
+  "import.notesAdded": { one: " Added {count} note.", other: " Added {count} notes." },
+  "import.extrasSaveFailed": " Couldn't save the inner weather marks, time capsules or notes: this browser's storage is full or blocked.",
   "import.invalid": {
     one: " Skipped {count} invalid session ({why}).",
     other: " Skipped {count} invalid sessions ({why}).",
@@ -723,7 +741,7 @@ I18N_TEXTS.en = {
   // ---------- saved data that couldn't be read (the note at the top of the History page) ----------
   "savedData.unreadable": "Some saved data couldn't be read. It's kept on this device as it was, so nothing is lost.",
   "savedData.damagedSessions": { one: "{count} saved session couldn't be read, so it isn't shown or counted. It stays saved on this device.", other: "{count} saved sessions couldn't be read, so they aren't shown or counted. They stay saved on this device." },
-  "savedData.damagedOther": "Some saved characters, time capsules or inner weather marks couldn't be read. They stay saved on this device.",
+  "savedData.damagedOther": "Some saved characters, time capsules, inner weather marks or notes couldn't be read. They stay saved on this device.",
   "savedData.download": "Download the unreadable data",
   "savedData.remove": "Remove it",
   "savedData.removeTitle": "Remove the unreadable data?",

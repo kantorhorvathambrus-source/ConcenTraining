@@ -82,6 +82,7 @@ I18N_TEXTS.id = {
   "setup.soundHint": "Memakai volume media. Di iPhone, mode senyap bisa membuatnya tidak terdengar.",
   "setup.keepScreenOn": "Biarkan layar tetap menyala selama sesi",
   "setup.leaveReminder": "Ingatkan aku kalau aku keluar dari aplikasi",
+  "setup.breath": "Satu tarikan napas sebelum mulai",
   "setup.leaveReminderBlocked": "Notifikasi diblokir untuk situs ini. Kamu bisa mengizinkannya di pengaturan situs browser-mu.",
   "setup.stepSound": "3. Suara latar",
   "setup.optional": "(opsional)",
@@ -169,6 +170,10 @@ I18N_TEXTS.id = {
   "session.promptSimple": "Terdistraksi? Seberapa banyak?",
   "session.promptAdvanced": "Terdistraksi? Berapa lama?",
   "session.screenNote": "Layarmu mungkin mati sendiri. Kalau itu terjadi, kamu tidak akan mendengar bunyi tanda selesai.",
+  "breath.in": "Tarik napas…",
+  "breath.out": "Embuskan…",
+  "breath.sub": "Satu napas yang tenang, lalu waktunya mulai.",
+  "breath.skip": "Lewati",
   "session.paused": "Dijeda",
   "session.break": "Istirahat",
   "session.hideMessage": "Sembunyikan pesan",
@@ -488,7 +493,7 @@ I18N_TEXTS.id = {
 
   "history.backupTitle": "Cadangan",
   "history.backupText":
-    "Sesimu tersimpan otomatis di perangkat ini. Ekspor salinannya sebelum kamu ganti HP atau menghapus data browser. Ekspor menyimpan semua sesi, tanda cuaca batin, dan kapsul waktumu sebagai file .json. Impor menambahkan yang baru dari file seperti itu: yang sudah kamu punya tetap seperti semula, dan sesimu tidak akan pernah dihapus (sesi yang tidak muat tidak dimasukkan). Hanya {max} sesi terbaru yang disimpan: kalau lebih dari itu, setiap sesi baru akan menghapus sesi tertua.",
+    "Sesimu tersimpan otomatis di perangkat ini. Ekspor salinannya sebelum kamu ganti HP atau menghapus data browser. Ekspor menyimpan semua sesi, tanda cuaca batin, kapsul waktu, dan catatanmu sebagai file .json. Impor menambahkan yang baru dari file seperti itu: yang sudah kamu punya tetap seperti semula, dan sesimu tidak akan pernah dihapus (sesi yang tidak muat tidak dimasukkan). Hanya {max} sesi terbaru yang disimpan: kalau lebih dari itu, setiap sesi baru akan menghapus sesi tertua.",
   "history.export": "Ekspor riwayat",
   "history.import": "Impor riwayat",
 
@@ -576,6 +581,16 @@ I18N_TEXTS.id = {
   "mood.none": "Belum ditandai",
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "7 hari terakhir",
+  
+  "notes.open": "Kamu sedang mengerjakan apa?",
+  "notes.label": "Kamu sedang mengerjakan apa? (opsional)",
+  "notes.placeholder": "mis. 20 kosakata bahasa Jerman dari pelajaran 3",
+  "notes.workingOn": "Sedang dikerjakan: {intention}",
+  "notes.planned": "Rencanamu: {intention}",
+  "notes.addNote": "Tambahkan catatan",
+  "notes.noteLabel": "Catatan (opsional)",
+  "notes.notePlaceholder": "Bagaimana hasilnya?",
+  "notes.saveError": "Catatanmu tidak bisa disimpan. Teksnya masih ada di sini.",
 
   // ---------- when it goes easiest (history page) ----------
   "ease.title": "Kapan terasa paling mudah",
@@ -614,8 +629,10 @@ I18N_TEXTS.id = {
   "import.nothingNewValid": "Tidak ada yang baru untuk diimpor: kamu sudah punya semua sesi yang valid di file ini ({count}).",
   "import.exportedMoods": { other: " Termasuk {count} tanda cuaca batin." },
   "import.exportedCapsules": { other: " Termasuk {count} kapsul waktu." },
+  "import.exportedNotes": { other: " Termasuk {count} catatan." },
   "import.exportBadMoods": { other: " {count} tanda cuaca batin di file ini tidak akan bisa diimpor." },
   "import.exportBadCapsules": { other: " {count} kapsul waktu di file ini tidak akan bisa diimpor." },
+  "import.exportBadNotes": { other: " {count} catatan di file ini tidak akan bisa diimpor." },
   "import.exportDamaged": { other: " {count} sesi yang rusak tidak disertakan (masih tersimpan di perangkat ini)." },
   "import.fullNoSessions": "Tidak ada sesi yang diimpor: riwayatmu sudah penuh ({max} sesi).",
   "import.noNewSessions": "Tidak ada sesi baru.",
@@ -623,7 +640,8 @@ I18N_TEXTS.id = {
   "import.moodsAdded": { other: " {count} tanda cuaca batin ditambahkan." },
   "import.capsulesAdded": { other: " {count} kapsul waktu ditambahkan." },
   "import.capsulesBroken": { other: " {count} kapsul waktu yang rusak dilewati." },
-  "import.extrasSaveFailed": " Tanda cuaca batin atau kapsul waktu tidak bisa disimpan: penyimpanan browser ini penuh atau diblokir.",
+  "import.notesAdded": { other: " {count} catatan ditambahkan." },
+  "import.extrasSaveFailed": " Tanda cuaca batin, kapsul waktu, atau catatan tidak bisa disimpan: penyimpanan browser ini penuh atau diblokir.",
   "import.invalid": { other: " {count} sesi tidak valid dilewati ({why})." },
   // One reason with its count inside the brackets of import.invalid: "(bukan sesi: 2, mode tidak dikenal: 1)".
   "import.reasonCount": "{reason}: {count}",
@@ -660,7 +678,7 @@ I18N_TEXTS.id = {
   // ---------- saved data that couldn't be read ----------
   "savedData.unreadable": "Sebagian data tersimpan tidak bisa dibaca. Data itu tetap disimpan di perangkat ini apa adanya, jadi tidak ada yang hilang.",
   "savedData.damagedSessions": { other: "{count} sesi tersimpan tidak bisa dibaca, jadi tidak ditampilkan atau dihitung. Sesi itu tetap tersimpan di perangkat ini." },
-  "savedData.damagedOther": "Sebagian karakter, kapsul waktu, atau tanda cuaca batin yang tersimpan tidak bisa dibaca. Semuanya tetap tersimpan di perangkat ini.",
+  "savedData.damagedOther": "Sebagian karakter, kapsul waktu, tanda cuaca batin, atau catatan yang tersimpan tidak bisa dibaca. Semuanya tetap tersimpan di perangkat ini.",
   "savedData.download": "Unduh data yang tidak terbaca",
   "savedData.remove": "Hapus",
   "savedData.removeTitle": "Hapus data yang tidak terbaca?",

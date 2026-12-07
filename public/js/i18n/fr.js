@@ -86,6 +86,7 @@ I18N_TEXTS.fr = {
   "setup.soundHint": "Utilise le volume multimédia. Sur iPhone, le mode silencieux peut le couper.",
   "setup.keepScreenOn": "Garder l'écran allumé pendant la séance",
   "setup.leaveReminder": "Me prévenir si je quitte l'appli",
+  "setup.breath": "Une respiration avant de commencer",
   "setup.leaveReminderBlocked": "Les notifications sont bloquées pour ce site. Tu peux les autoriser dans les paramètres du site de ton navigateur.",
   "setup.stepSound": "3. Bruit de fond",
   "setup.optional": "(facultatif)",
@@ -173,6 +174,10 @@ I18N_TEXTS.fr = {
   "session.promptSimple": "Tu as décroché\u202f? À quel point\u202f?",
   "session.promptAdvanced": "Tu as décroché\u202f? Combien de temps\u202f?",
   "session.screenNote": "Ton écran peut s'éteindre. Dans ce cas, tu n'entendras pas le signal sonore.",
+  "breath.in": "Inspire…",
+  "breath.out": "Expire…",
+  "breath.sub": "Une respiration calme, puis le temps démarre.",
+  "breath.skip": "Passer",
   "session.paused": "En pause",
   "session.break": "Pause",
   "session.hideMessage": "Masquer le message",
@@ -512,7 +517,7 @@ I18N_TEXTS.fr = {
 
   "history.backupTitle": "Sauvegarde",
   "history.backupText":
-    "Tes séances sont enregistrées automatiquement sur cet appareil. Exporte une copie avant de changer de téléphone ou d'effacer les données de ton navigateur. L'export enregistre toutes tes séances, tes notes de météo intérieure et tes capsules temporelles dans un fichier .json. L'import ajoute ce qui est nouveau dans un tel fichier : ce que tu as déjà reste tel quel, et il ne supprime jamais aucune de tes séances (celles qui ne rentrent pas sont laissées de côté). Seules les {max} séances les plus récentes sont conservées : au-delà, chaque nouvelle séance supprime la plus ancienne.",
+    "Tes séances sont enregistrées automatiquement sur cet appareil. Exporte une copie avant de changer de téléphone ou d'effacer les données de ton navigateur. L'export enregistre toutes tes séances, tes notes de météo intérieure, tes capsules temporelles et tes notes de séance dans un fichier .json. L'import ajoute ce qui est nouveau dans un tel fichier : ce que tu as déjà reste tel quel, et il ne supprime jamais aucune de tes séances (celles qui ne rentrent pas sont laissées de côté). Seules les {max} séances les plus récentes sont conservées : au-delà, chaque nouvelle séance supprime la plus ancienne.",
   "history.export": "Exporter l'historique",
   "history.import": "Importer l'historique",
 
@@ -600,6 +605,16 @@ I18N_TEXTS.fr = {
   "mood.none": "Non noté",
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "7 derniers jours",
+  
+  "notes.open": "Sur quoi tu travailles\u202f?",
+  "notes.label": "Sur quoi tu travailles\u202f? (facultatif)",
+  "notes.placeholder": "p.\u00a0ex. 20 mots d'allemand de la leçon 3",
+  "notes.workingOn": "Tu travailles sur\u202f: {intention}",
+  "notes.planned": "Tu avais prévu\u202f: {intention}",
+  "notes.addNote": "Ajouter une note",
+  "notes.noteLabel": "Note (facultatif)",
+  "notes.notePlaceholder": "Comment ça s'est passé\u202f?",
+  "notes.saveError": "Impossible d'enregistrer ta note. Ton texte est toujours là.",
 
   // ---------- when it goes easiest (history page) ----------
   "ease.title": "Quand c'est le plus facile",
@@ -650,8 +665,10 @@ I18N_TEXTS.fr = {
   "import.nothingNewValid": "Rien de nouveau à importer\u202f: tu as déjà toutes les séances valides de ce fichier ({count}).",
   "import.exportedMoods": { one: " Avec {count} note de météo intérieure.", many: " Avec {count} notes de météo intérieure.", other: " Avec {count} notes de météo intérieure." },
   "import.exportedCapsules": { one: " Avec {count} capsule temporelle.", many: " Avec {count} capsules temporelles.", other: " Avec {count} capsules temporelles." },
+  "import.exportedNotes": { one: " Avec {count} note de séance.", many: " Avec {count} notes de séance.", other: " Avec {count} notes de séance." },
   "import.exportBadMoods": { one: " {count} note de météo intérieure du fichier ne pourrait pas être importée.", many: " {count} notes de météo intérieure du fichier ne pourraient pas être importées.", other: " {count} notes de météo intérieure du fichier ne pourraient pas être importées." },
   "import.exportBadCapsules": { one: " {count} capsule temporelle du fichier ne pourrait pas être importée.", many: " {count} capsules temporelles du fichier ne pourraient pas être importées.", other: " {count} capsules temporelles du fichier ne pourraient pas être importées." },
+  "import.exportBadNotes": { one: " {count} note de séance du fichier ne pourrait pas être importée.", many: " {count} notes de séance du fichier ne pourraient pas être importées.", other: " {count} notes de séance du fichier ne pourraient pas être importées." },
   "import.exportDamaged": { one: " {count} séance endommagée a été laissée de côté (elle reste enregistrée sur cet appareil).", many: " {count} séances endommagées ont été laissées de côté (elles restent enregistrées sur cet appareil).", other: " {count} séances endommagées ont été laissées de côté (elles restent enregistrées sur cet appareil)." },
   "import.fullNoSessions": "Aucune séance importée\u202f: ton historique est plein ({max} séances).",
   "import.noNewSessions": "Aucune nouvelle séance.",
@@ -659,7 +676,8 @@ I18N_TEXTS.fr = {
   "import.moodsAdded": { one: " {count} note de météo intérieure ajoutée.", many: " {count} notes de météo intérieure ajoutées.", other: " {count} notes de météo intérieure ajoutées." },
   "import.capsulesAdded": { one: " {count} capsule temporelle ajoutée.", many: " {count} capsules temporelles ajoutées.", other: " {count} capsules temporelles ajoutées." },
   "import.capsulesBroken": { one: " {count} capsule temporelle abîmée ignorée.", many: " {count} capsules temporelles abîmées ignorées.", other: " {count} capsules temporelles abîmées ignorées." },
-  "import.extrasSaveFailed": " Impossible d'enregistrer les notes de météo intérieure ou les capsules temporelles\u202f: le stockage de ce navigateur est plein ou bloqué.",
+  "import.notesAdded": { one: " {count} note de séance ajoutée.", many: " {count} notes de séance ajoutées.", other: " {count} notes de séance ajoutées." },
+  "import.extrasSaveFailed": " Impossible d'enregistrer les notes de météo intérieure, les capsules temporelles ou les notes de séance\u202f: le stockage de ce navigateur est plein ou bloqué.",
   "import.invalid": {
     one: " {count} séance invalide ignorée ({why}).",
     many: " {count} séances invalides ignorées ({why}).",
@@ -700,7 +718,7 @@ I18N_TEXTS.fr = {
   // ---------- saved data that couldn't be read ----------
   "savedData.unreadable": "Certaines données enregistrées n'ont pas pu être lues. Elles sont gardées telles quelles sur cet appareil, donc rien n'est perdu.",
   "savedData.damagedSessions": { one: "{count} séance enregistrée n'a pas pu être lue, elle n'est donc ni affichée ni comptée. Elle reste enregistrée sur cet appareil.", many: "{count} séances enregistrées n'ont pas pu être lues, elles ne sont donc ni affichées ni comptées. Elles restent enregistrées sur cet appareil.", other: "{count} séances enregistrées n'ont pas pu être lues, elles ne sont donc ni affichées ni comptées. Elles restent enregistrées sur cet appareil." },
-  "savedData.damagedOther": "Certains personnages, capsules temporelles ou notes de météo intérieure enregistrés n'ont pas pu être lus. Ils restent enregistrés sur cet appareil.",
+  "savedData.damagedOther": "Certains personnages, capsules temporelles, notes de météo intérieure ou notes de séance enregistrés n'ont pas pu être lus. Ils restent enregistrés sur cet appareil.",
   "savedData.download": "Télécharger les données illisibles",
   "savedData.remove": "Les supprimer",
   "savedData.removeTitle": "Supprimer les données illisibles\u202f?",

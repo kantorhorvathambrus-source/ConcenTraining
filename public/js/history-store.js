@@ -33,13 +33,17 @@ const SIMPLE_POINTS_PER_MS = 25 * 60 * 1000; // shorter sessions count as 25 min
 // Version 9 adds two top-level lists next to the sessions (the sessions are exactly as in version
 // 8): "moods" ([{ startedAt, mood }], Inner weather, see js/mood.js) and "capsules" (every time
 // capsule in its saved shape, see js/capsules.js). Version 1-8 files have neither: no moods, no
-// capsules. Version 1-8 files still import.
+// capsules. Version 10 adds a third list, "notes" ([{ startedAt, intention?, note? }], the intention
+// and note of each session, see js/notes.js); the sessions and the other lists are exactly as in
+// version 9, and version 1-9 files have no notes. Every older version still imports.
 const EXPORT_APP = "ConcenTraining";
 const EXPORT_TYPE = "session-history";
-const EXPORT_VERSION = 9;
-const IMPORT_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const EXPORT_VERSION = 10;
+const IMPORT_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 // The first version with the "moods" and "capsules" lists.
 const EXPORT_EXTRAS_VERSION = 9;
+// The first version with the "notes" list.
+const EXPORT_NOTES_VERSION = 10;
 const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 
 // How a session can end, and what that says about its times (see saveFinishedSession):
@@ -528,17 +532,47 @@ function iosSafariNotInstalled() {
   return isIOS() && safari && !inHomeScreenApp();
 }
 
+// The startedAt of every session in the history, or null if the history couldn't be read (broken
+// JSON, storage blocked, not a list, or a non-empty list without one readable start time). null
+// means "don't know": then nothing keyed by a session (Inner weather marks in js/mood.js, notes in
+// js/notes.js) is dropped, so one bad read can't wipe them all. Only no history saved at all (the key
+// is missing) or an empty list is an empty history: every mark and note is dropped then.
+// While a copy of unreadable history is kept (ct_history_v1_unreadable, see js/saved-data.js) it's
+// "don't know" too: the sessions in that copy may still come back, with their marks and notes.
+function historyStartTimes() {
+  if (readUnreadableCopy(HISTORY_KEY) !== null) return null;
+  let raw;
+  try {
+    raw = localStorage.getItem(HISTORY_KEY);
+  } catch {
+    return null;
+  }
+  if (raw === null) return new Set();
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const times = new Set(parsed.filter((entry) => entry && Number.isFinite(entry.startedAt)).map((entry) => entry.startedAt));
+    // Saved sessions, but not one readable start time: damaged data, not an empty history.
+    if (times.size === 0 && parsed.length > 0) return null;
+    return times;
+  } catch {
+    return null;
+  }
+}
+
 // ---------- export / import ----------
 
 // The whole export file. moods: a Map of startedAt → mood id (loadMoods in js/mood.js); only the
 // moods of sessions in the file are written, newest first like the sessions. capsules: the saved
-// capsules (loadCapsules in js/capsules.js), written as they are. history.js passes both (empty
-// when js/mood.js or js/capsules.js is missing, or their code switch is off), so this file needs
-// neither. entries: the sessions to write, the saved history unless given (the summary's "Download
-// this session" passes its one entry, built from memory, so it works while site data is blocked).
+// capsules (loadCapsules in js/capsules.js), written as they are. notes: a Map of startedAt →
+// { intention?, note? } (loadNotes in js/notes.js); like the moods, only those of sessions in the file,
+// newest first. history.js passes all three (empty when their file is missing or their code switch is
+// off), so this file needs none of them. entries: the sessions to write, the saved history unless
+// given (the summary's "Download this session" passes its one entry, built from memory, so it works
+// while site data is blocked, with that session's intention and note).
 // The saved history's damaged entries (isUsableEntry) are left out: History's Export says how many
 // (they stay on the device, and "Download the unreadable data" on the History page has them).
-function buildHistoryExport(moods = new Map(), capsules = [], entries = loadHistory()) {
+function buildHistoryExport(moods = new Map(), capsules = [], entries = loadHistory(), notes = new Map()) {
   const sessions = entries.map((entry) => ({ ...entry, distractions: entry.distractions.map(withCategory) }));
   return {
     app: EXPORT_APP,
@@ -548,6 +582,7 @@ function buildHistoryExport(moods = new Map(), capsules = [], entries = loadHist
     sessions,
     moods: sessions.filter((entry) => moods.has(entry.startedAt)).map((entry) => ({ startedAt: entry.startedAt, mood: moods.get(entry.startedAt) })),
     capsules,
+    notes: sessions.filter((entry) => notes.has(entry.startedAt)).map((entry) => ({ startedAt: entry.startedAt, ...notes.get(entry.startedAt) })),
   };
 }
 
@@ -725,12 +760,12 @@ function exportProblems(data, now = Date.now()) {
   return reasons;
 }
 
-// Reads the text of an import file. Returns { sessions, invalidReasons, moods, capsules }: the
+// Reads the text of an import file. Returns { sessions, invalidReasons, moods, capsules, notes }: the
 // cleaned sessions, one reason code per session that was skipped because it's invalid, and the
-// file's "moods" and "capsules" lists as they are in the file (checked and merged later, by
-// importMoods in js/mood.js and importCapsules in js/capsules.js). Before version 9 both lists are
-// empty, whatever the file says; in a version 9 file a missing list (or one that isn't a list)
-// counts as empty. A problem with the file itself throws an Error whose message is a code:
+// file's "moods", "capsules" and "notes" lists as they are in the file (checked and merged later, by
+// importMoods in js/mood.js, importCapsules in js/capsules.js and importNotes in js/notes.js). Before
+// version 9 the moods and capsules lists are empty, and before version 10 the notes list, whatever the
+// file says; from those versions a missing list (or one that isn't a list) counts as empty. A problem with the file itself throws an Error whose message is a code:
 // import.file.<code> in js/i18n/en.js. now: the moment of the import (for "date in the future").
 function parseHistoryExport(text, now = Date.now()) {
   let data;
@@ -755,8 +790,10 @@ function parseHistoryExport(text, now = Date.now()) {
       invalidReasons.push(error.message);
     }
   }
-  const extra = (list) => (data.version >= EXPORT_EXTRAS_VERSION && Array.isArray(list) ? list : []);
-  return { sessions, invalidReasons, moods: extra(data.moods), capsules: extra(data.capsules) };
+  const extra = (list, from = EXPORT_EXTRAS_VERSION) => (data.version >= from && Array.isArray(list) ? list : []);
+  return {
+    sessions, invalidReasons, moods: extra(data.moods), capsules: extra(data.capsules), notes: extra(data.notes, EXPORT_NOTES_VERSION),
+  };
 }
 
 // Adds imported sessions to the history. It never removes a session you have: a session whose
