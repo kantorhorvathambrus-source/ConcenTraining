@@ -5225,13 +5225,7 @@ dialog.duration-sheet,
 
 /* ---------- the ideas sheet (js/ideas.js) ---------- */
 
-/* The duration sheet's look (dialog.duration-sheet); these are its own parts. No scroll
-   anchoring: when an open panel above closes, the browser would move the scroll again after
-   keepIdeaInView (js/ideas.js) has brought the newly opened idea into view. */
-.ideas-sheet {
-  overflow-anchor: none;
-}
-
+/* The duration sheet's look (dialog.duration-sheet); these are its own parts. */
 .ideas-intro {
   margin: -4px 0 16px;
   font-size: var(--fs-14);

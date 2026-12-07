@@ -214,7 +214,7 @@ function keepIdeaInView(item) {
   const dialog = ideasState.dialog;
   const sheet = dialog.getBoundingClientRect();
   const box = item.getBoundingClientRect();
-  if (box.bottom > sheet.bottom) dialog.scrollTop += box.bottom - sheet.bottom;
+  if (box.bottom > sheet.bottom || box.height > sheet.height) dialog.scrollTop += box.bottom - sheet.bottom;
   else if (box.top < sheet.top) dialog.scrollTop -= sheet.top - box.top;
 }
 

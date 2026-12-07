@@ -1329,8 +1329,7 @@ the title and the button don't fit on one line (large text), the button wraps un
     the panel under the row and closes any other open one; a second tap closes it. The arrow turns
     (no animation with "reduce motion"). The opened idea is scrolled into view inside the sheet; if
     it's taller than the sheet (a landscape phone with large text), its bottom wins, so **Start
-    session** shows. The sheet has no scroll anchoring (`overflow-anchor: none`), so the browser
-    doesn't move it again when a panel above closes.
+    session** shows.
 - **The panel:** for plan ideas the break ("15 min break between blocks"), the reason (at most 10
   words), and **Start session** (the `setup.start` text; its screen reader name adds the idea's
   name). It sets the idea in step 2, closes the sheet, then runs the main Start button's own
