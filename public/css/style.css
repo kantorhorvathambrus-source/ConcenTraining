@@ -451,6 +451,28 @@ h2 {
   margin-bottom: 28px;
 }
 
+/* A step's title with a small button on its right (step 2: "Ideas"). The button wraps under the
+   title when both don't fit on one line (large text), so nothing scrolls sideways. */
+.step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.step-head h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.step-head-btn {
+  flex: none;
+  max-width: 100%;
+}
+
 /* Start without a character (and "Pick someone else" in the ragebait warning) scrolls to step 1
    (onStartClick); keep a little space above the heading. */
 #characterStep {
@@ -1169,6 +1191,143 @@ a:focus-visible {
 .paused-break {
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums; /* the counter doesn't wobble as it counts */
+}
+
+/* A break's idea: "Idea: …" and "Another idea" under the break clock (renderBreakIdea in app.js),
+   on the paused card and on a running planned break's card. The card stays exactly over the
+   distraction block (absolute), so it never pushes Resume / Start now down. With an idea it's laid
+   out from the top and centred with auto margins: if it's taller than the block, it scrolls inside
+   itself from its start instead of being cut off at the top. Before that, fitBreakCards tries two
+   steps: fit-1 puts the idea and its button side by side (the button's own row was the tallest
+   part), fit-2 also makes every text on the card smaller. */
+.paused-card.has-idea {
+  justify-content: flex-start;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.paused-card.has-idea > :first-child {
+  margin-top: auto;
+}
+
+.paused-card.has-idea > :last-child {
+  margin-bottom: auto;
+}
+
+/* The plan card's "Next: block 2/4" and its chip: as if there were no wrapper, except with an
+   idea, where they share one row (two again if they don't fit). */
+.plan-break-next {
+  display: contents;
+}
+
+.plan-break-card.has-idea .plan-break-next {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+
+.plan-break-card.has-idea .plan-chip {
+  margin-top: 0;
+}
+
+.break-idea-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 34em;
+  margin-top: 4px;
+}
+
+.paused-card .break-idea {
+  font-size: var(--fs-14);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* A text button with a 44px tap height. */
+.break-idea-next {
+  flex-shrink: 0;
+  font-size: var(--fs-14);
+}
+
+/* Side by side: the idea on the left (start-aligned, the width that's left), the button on the
+   right, at most 40% of the row and never narrower than its longest word (its label may take two
+   lines). */
+.paused-card.fit-1 .break-idea-row,
+.paused-card.fit-2 .break-idea-row,
+.paused-card.fit-3 .break-idea-row {
+  flex-direction: row;
+  align-self: stretch;
+  gap: 10px;
+  margin-top: 2px;
+  margin-inline: auto;
+}
+
+.paused-card.fit-1 .break-idea,
+.paused-card.fit-2 .break-idea,
+.paused-card.fit-3 .break-idea {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: start;
+  text-wrap: pretty;
+}
+
+.paused-card.fit-1 .break-idea-next,
+.paused-card.fit-2 .break-idea-next,
+.paused-card.fit-3 .break-idea-next {
+  flex: 0 1 auto;
+  min-width: min-content;
+  max-width: 40%;
+  justify-content: center;
+  text-align: center;
+}
+
+.paused-card.fit-2,
+.paused-card.fit-3 {
+  padding: 0 8px;
+}
+
+.paused-card.fit-2 .paused-title {
+  font-size: var(--fs-15);
+}
+
+.paused-card.fit-2 .paused-break,
+.paused-card.fit-2 .plan-chip,
+.paused-card.fit-2 .break-idea-next,
+.paused-card.fit-3 .paused-break,
+.paused-card.fit-3 .plan-chip,
+.paused-card.fit-3 .break-idea-next {
+  font-size: var(--fs-13);
+}
+
+.paused-card.fit-2 .break-idea,
+.paused-card.fit-3 .break-idea {
+  font-size: var(--fs-12);
+  line-height: 1.25;
+}
+
+.paused-card.fit-2 .plan-chip,
+.paused-card.fit-3 .plan-chip {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* The last step before scrolling (the longest ideas on the smallest landscape phones): fit-2
+   without the card's title ("Paused" / "Block 1 of 3 done"). The rest still says it: the dimmed
+   timer and "Break · 2:14", or a plan's "BREAK" label, timeline and "Next: block 2/4". */
+.paused-card.fit-3 .paused-title {
+  display: none;
+}
+
+.paused-card.fit-3 {
+  gap: 0;
+}
+
+.paused-card.fit-3 .break-idea-row {
+  margin-top: 0;
 }
 
 .distraction-buttons {
@@ -3754,6 +3913,16 @@ a {
   margin-top: 10px;
 }
 
+/* "Today: 1 h 20 min · Total: 34 h 5 min" above the streak cards: one plain line. */
+.time-totals {
+  margin: 0 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-totals-part {
+  white-space: nowrap;
+}
+
 .stat-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3922,6 +4091,27 @@ a {
 
 .session-delete:hover {
   border-color: var(--color-danger);
+}
+
+/* Backup's "Delete all data": the same look as a session's Delete (red text, red edge on hover), on a
+   row of its own under Export / Import, so it's quieter than those two. Disabled (a session or plan
+   is running) it looks like any disabled button (.btn:disabled), with the line under it saying why. */
+.delete-all {
+  display: block;
+  margin-top: 16px;
+  color: var(--color-danger);
+}
+
+.delete-all:hover:not(:disabled) {
+  border-color: var(--color-danger);
+}
+
+.delete-all-blocked {
+  margin: 8px 0 0;
+}
+
+.delete-all-blocked:focus {
+  outline: none;
 }
 
 .session-list {
@@ -4518,6 +4708,205 @@ a {
     height: clamp(76px, calc(100vh - 506px), 260px);
     height: clamp(76px, calc(100svh - 506px), 260px);
   }
+
+  /* "Working on: …" (intention and note): the character gives up the line's measured height
+     (--intention-h, measureSessionIntention in app.js), down to 56px. The line itself is a little
+     smaller on these screens (see "intention and note" below). */
+  .has-intention #sessionImg {
+    height: clamp(56px, calc(100vh - 460px - var(--intention-h, 0px)), 260px);
+    height: clamp(56px, calc(100svh - 460px - var(--intention-h, 0px)), 260px);
+  }
+
+  .in-plan.has-intention #sessionImg {
+    height: clamp(56px, calc(100vh - 506px - var(--intention-h, 0px)), 260px);
+    height: clamp(56px, calc(100svh - 506px - var(--intention-h, 0px)), 260px);
+  }
+}
+
+/* ---------- intention and note (js/notes.js; "Intention and note" in the README) ---------- */
+
+/* Setup: right above Start. "+ What are you working on?" is a link-style button with a 44px tap
+   target; once tapped, the labelled one-line field takes its place. */
+.intention-box {
+  margin: 0 0 16px;
+}
+
+.intention-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-align: left;
+}
+
+.intention-label,
+.summary-note-label {
+  display: block;
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+/* Session screen: "Working on: …", one small muted line under the timer (or the block line), wrapping
+   when long. A very long word breaks instead of scrolling sideways. */
+.session-intention {
+  margin: 6px 0 0;
+  font-size: var(--fs-14);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Short screens: a little smaller, so it takes less of the character's height (#sessionImg above). */
+@media (max-height: 740px) {
+  .session-intention {
+    margin-top: 4px;
+    font-size: var(--fs-13);
+    line-height: 1.3;
+  }
+}
+
+/* Summary: "You planned: …" under the title, and the note under the details. */
+.summary-intention {
+  max-width: 34rem;
+  margin: 8px auto 0;
+  overflow-wrap: anywhere;
+}
+
+.summary-note {
+  max-width: 34rem;
+  margin: 0 auto 28px;
+}
+
+.summary-note-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.summary-note-field {
+  text-align: left;
+}
+
+.summary-note-input {
+  display: block;
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.summary-note .summary-text.error {
+  text-align: left;
+}
+
+/* Progress page: the intention and the note under a session's other lines. */
+.session-item-intention,
+.session-item-note {
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- one breath before the start (js/breath.js) ---------- */
+
+/* The whole screen, in the page colour, over everything (a modal dialog in the top layer). The second
+   selector beats the landscape rule for index.html's dialogs (.app-timer ~ dialog), which would
+   otherwise make it shorter than the screen. */
+dialog.breath-dialog,
+.app-timer ~ dialog.breath-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  border-radius: 0;
+  background: var(--color-bg);
+  box-shadow: none;
+}
+
+dialog.breath-dialog::backdrop {
+  background: var(--color-bg);
+}
+
+.breath-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+}
+
+/* The circle's room is fixed, so the texts under it never move while it grows and shrinks. In vmin,
+   so it fits a landscape phone too. */
+.breath-stage {
+  display: grid;
+  place-items: center;
+  width: min(56vmin, 240px);
+  height: min(56vmin, 240px);
+  margin-bottom: 16px;
+}
+
+.breath-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-accent) 0%, transparent 72%);
+  opacity: 0.55;
+  transform: scale(0.45);
+}
+
+/* In for 4 s, out for 6 s (BREATH_IN_MS / BREATH_OUT_MS in js/breath.js). */
+.breath-circle.breath-in {
+  transform: scale(1);
+  transition: transform 4s ease-in-out;
+}
+
+.breath-circle.breath-out {
+  transform: scale(0.45);
+  transition: transform 6s ease-in-out;
+}
+
+dialog .breath-phase {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-26);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+}
+
+dialog .breath-sub {
+  max-width: 22rem;
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+}
+
+dialog .breath-count {
+  margin: 12px 0 0;
+  font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.breath-skip {
+  margin-top: 20px;
+  min-width: 8rem;
+}
+
+/* Short screens (a landscape phone, 740x340): a smaller circle and less space, so everything fits
+   without scrolling. With very large text the view scrolls inside itself. */
+@media (max-height: 500px) {
+  .breath-stage {
+    width: min(36vmin, 240px);
+    height: min(36vmin, 240px);
+    margin-bottom: 8px;
+  }
+
+  dialog .breath-count {
+    margin-top: 6px;
+  }
+
+  .breath-skip {
+    margin-top: 12px;
+  }
 }
 
 /* ---------- wide and landscape screens (index.html: setup and session) ---------- */
@@ -4735,6 +5124,13 @@ a {
   .block-line {
     margin-top: 4px;
     font-size: var(--fs-13);
+  }
+
+  /* "Working on: …", tighter too. */
+  .session-intention {
+    margin-top: 2px;
+    font-size: var(--fs-13);
+    line-height: 1.3;
   }
 
   #endButton {
@@ -5201,6 +5597,143 @@ dialog.duration-sheet,
   font-weight: 400;
 }
 
+/* ---------- the ideas sheet (js/ideas.js) ---------- */
+
+/* The duration sheet's look (dialog.duration-sheet); these are its own parts. */
+.ideas-intro {
+  margin: -4px 0 16px;
+  font-size: var(--fs-14);
+}
+
+.ideas-group + .ideas-group {
+  margin-top: 16px;
+}
+
+.ideas-group-title {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ideas-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-divider);
+}
+
+.idea {
+  border-bottom: 1px solid var(--color-divider);
+}
+
+/* Two tap targets side by side: the idea (name and length) and its arrow. */
+.idea-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.idea-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-height: 48px;
+  padding: 8px 4px 8px 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.idea-name {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.idea-length {
+  flex: none;
+  max-width: 100%;
+  margin-left: auto;
+  color: var(--color-accent-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.idea-more {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 48px;
+  margin-right: -8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.idea-main:focus-visible,
+.idea-more:focus-visible {
+  outline-offset: -3px;
+}
+
+.idea-chevron {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur) var(--ease);
+}
+
+.idea-more[aria-expanded="true"] .idea-chevron {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+  .idea-main:hover .idea-name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .idea-more:hover {
+    color: var(--color-text);
+  }
+}
+
+.idea-panel {
+  padding: 0 0 14px;
+}
+
+.idea-panel p {
+  margin: 0 0 8px;
+  font-size: var(--fs-15);
+  overflow-wrap: break-word;
+}
+
+.idea-panel .idea-break {
+  margin-bottom: 4px;
+  font-size: var(--fs-14);
+}
+
+.idea-start {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+}
+
 /* Both sheets slide up when they open, and the page behind them dims in. */
 @keyframes sheet-up {
   from {
@@ -5320,6 +5853,23 @@ dialog {
 
 /* The page column is narrow for its text. */
 @container ct-page (max-width: 17.5em) {
+  /* A break's idea and "Another idea" stay one under the other in every fit step: side by side, the
+     idea would get only a few letters per line. */
+  .paused-card.has-idea .break-idea-row {
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+  }
+
+  .paused-card.has-idea .break-idea {
+    flex: none;
+    text-align: center;
+  }
+
+  .paused-card.has-idea .break-idea-next {
+    max-width: none;
+  }
+
   /* One column: characters, the mode cards, the streak cards, Export / Import, the capsule's
      "Opens" choice. */
   .character-list,
@@ -5575,6 +6125,7 @@ dialog {
   .editor-group > summary::after,
   .settings-chevron,
   .ease-more-chevron,
+  .idea-chevron,
   .btn,
   .chip,
   .segmented-option,
@@ -5597,5 +6148,9 @@ dialog {
   dialog.language-sheet[open]::backdrop,
   dialog.duration-sheet[open]::backdrop {
     animation: none;
+  }
+  /* One breath: no growing circle, only the texts and the countdown. */
+  .breath-stage {
+    display: none;
   }
 }

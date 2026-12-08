@@ -89,6 +89,7 @@ I18N_TEXTS.en = {
   "setup.soundHint": "Uses your media volume. On iPhone, silent mode can mute it.",
   "setup.keepScreenOn": "Keep the screen on during the session",
   "setup.leaveReminder": "Remind me if I leave the app",
+  "setup.breath": "One breath before the start",
   "setup.leaveReminderBlocked": "Notifications are blocked for this site. You can allow them in your browser's site settings.",
   "setup.stepSound": "3. Focus sound",
   "setup.optional": "(optional)",
@@ -179,6 +180,10 @@ I18N_TEXTS.en = {
   "session.promptSimple": "Got distracted? How much?",
   "session.promptAdvanced": "Got distracted? For how long?",
   "session.screenNote": "Your screen may turn off. If it does, you won't hear the sound.",
+  "breath.in": "Breathe in…",
+  "breath.out": "Breathe out…",
+  "breath.sub": "One calm breath, then the time starts.",
+  "breath.skip": "Skip",
   "session.paused": "Paused",
   "session.break": "Break",
   "session.hideMessage": "Hide message",
@@ -188,6 +193,9 @@ I18N_TEXTS.en = {
   "session.stop": "Stop",
   "session.endSession": "End session",
   "session.pausedTitle": "Paused · ConcenTraining",
+  // A break's card: one optional idea for the break (js/data/messages.js, BREAK_IDEAS).
+  "session.breakIdea": "Idea: {text}",
+  "session.anotherIdea": "Another idea",
 
   // Simple mode's 5 buttons (by level): they answer "How much?", so they're plain and clearly
   // increase. Advanced mode's 7 lengths (in order).
@@ -367,6 +375,46 @@ I18N_TEXTS.en = {
   "durationSheet.more": "1 minute more",
   "durationSheet.close": "Close",
 
+  // Ideas (js/ideas.js): suggested lengths for common study tasks, from the button on step 2's
+  // title row. Starting points, not rules: never "recommended" or "scientific". ideas.<id>.reason:
+  // at most 10 words, as short in every language. ideas.planLength: "2 × 45 min" ({length} is
+  // duration.chip). ideas.more: the arrow's name for screen readers. ideas.applied: read out after
+  // an idea is tapped. The sheet's × reuses durationSheet.close, its Start button setup.start.
+  "ideas.button": "Ideas",
+  "ideas.title": "Ideas for how long",
+  "ideas.intro": "Starting points, not rules. Tap one to set it, or the arrow to see why.",
+  "ideas.group.start": "Getting started",
+  "ideas.group.memory": "Learning by heart",
+  "ideas.group.reading": "Reading and thinking",
+  "ideas.group.writing": "Writing and projects",
+  "ideas.group.exam": "Before an exam",
+  "ideas.hardStart.name": "Hard to get going",
+  "ideas.hardStart.reason": "Small enough to start right away.",
+  "ideas.homework.name": "Homework, several small tasks",
+  "ideas.homework.reason": "One small task per block, with short breaks.",
+  "ideas.vocab.name": "Vocabulary and flashcards",
+  "ideas.vocab.reason": "Short and often works better. Repeat tomorrow.",
+  "ideas.facts.name": "Dates, definitions, formulas",
+  "ideas.facts.reason": "One round of testing yourself: cover, recall, check.",
+  "ideas.reading.name": "Reading and taking notes",
+  "ideas.reading.reason": "About one section, then write down the main points.",
+  "ideas.problems.name": "Math, physics, chemistry problems",
+  "ideas.problems.reason": "Enough time to stay with a hard problem.",
+  "ideas.essay.name": "Essay or report",
+  "ideas.essay.reason": "Draft first, then reread with fresh eyes after the break.",
+  "ideas.project.name": "Project or long assignment",
+  "ideas.project.reason": "Long blocks for work that takes time to get into.",
+  "ideas.revision.name": "Revision day",
+  "ideas.revision.reason": "Short blocks keep a long revision day manageable.",
+  "ideas.practiceTest.name": "Practice test",
+  "ideas.practiceTest.reason": "Like a real exam. Set it to your exam's length.",
+  "ideas.oral.name": "Oral exam or presentation",
+  "ideas.oral.reason": "About one topic, out loud, start to finish.",
+  "ideas.more": "More about {name}",
+  "ideas.breakLine": "{minutes} min break between blocks",
+  "ideas.planLength": "{count}\u00a0×\u00a0{length}",
+  "ideas.applied": "Step 2 set: {name}",
+
   // A plan on the session screen: its blocks, the planned break and "Break over".
   "session.infoPlan": "{name} · {style} · {mode} · Plan",
   "session.blockOf": "Block {n}/{total}",
@@ -431,6 +479,11 @@ I18N_TEXTS.en = {
   "history.sessions": { one: "{count} session", other: "{count} sessions" },
   "history.distractions": { one: "{count} distraction", other: "{count} distractions" },
 
+  // Above the streak cards, joined with " · ": "Today: 1 h 20 min · Total: 34 h 5 min".
+  "history.today": "Today: {time}",
+  "history.todayNone": "Today: none yet",
+  "history.total": "Total: {time}",
+
   "history.timeTitle": "Time per week",
   "history.timeNote": "All sessions over the last 12 weeks, Simple and Advanced.",
   "history.timeNone": "No sessions in the last 12 weeks.",
@@ -484,9 +537,23 @@ I18N_TEXTS.en = {
 
   "history.backupTitle": "Backup",
   "history.backupText":
-    "Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.",
+    "Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks, time capsules and notes as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.",
   "history.export": "Export history",
   "history.import": "Import history",
+
+  // Delete all data (Backup on the history page). The *NoCustom texts are used while custom
+  // characters are off.
+  "deleteAll.button": "Delete all data",
+  "deleteAll.blocked": "End the running session or plan first.",
+  "deleteAll.title": "Delete all your data?",
+  "deleteAll.text": "This deletes everything ConcenTraining saved in this browser: your sessions, inner weather marks, time capsules (sealed ones too), notes, your own characters and your settings. It can't be undone.",
+  "deleteAll.textNoCustom": "This deletes everything ConcenTraining saved in this browser: your sessions, inner weather marks, time capsules (sealed ones too), notes and your settings. It can't be undone.",
+  "deleteAll.exportNote": "Export first if you want a copy. The export file doesn't include your own characters or your settings.",
+  "deleteAll.exportNoteNoCustom": "Export first if you want a copy. The export file doesn't include your settings.",
+  "deleteAll.confirm": "I understand that this can't be undone.",
+  "deleteAll.exportFirst": "Export first",
+  "deleteAll.submit": "Delete everything",
+  "deleteAll.failed": "Couldn't delete everything: your browser didn't allow the change.",
 
   // ---------- time capsule (history page; js/capsules.js) ----------
   "capsule.title": "Time capsule",
@@ -582,6 +649,16 @@ I18N_TEXTS.en = {
   // A day of the strip for screen readers: "Monday 24 November, Rainy: it was hard going".
   "mood.dayLabel": "{day}, {mood}",
   "mood.stripLabel": "Last 7 days",
+  
+  "notes.open": "What are you working on?",
+  "notes.label": "What are you working on? (optional)",
+  "notes.placeholder": "e.g. 20 German words from lesson 3",
+  "notes.workingOn": "Working on: {intention}",
+  "notes.planned": "You planned: {intention}",
+  "notes.addNote": "Add a note",
+  "notes.noteLabel": "Note (optional)",
+  "notes.notePlaceholder": "How did it go?",
+  "notes.saveError": "Couldn't save your note. Your text is still here.",
 
   // ---------- when it goes easiest (history page; moodTimes in js/mood.js, renderEase in history.js) ----------
   // The ease map: the average of the user's own Inner weather marks (sunny 5 … stormy 0) per hour of
@@ -633,8 +710,10 @@ I18N_TEXTS.en = {
   "import.nothingNewValid": "Nothing new to import: you already have every valid session in this file ({count}).",
   "import.exportedMoods": { one: " Included {count} inner weather mark.", other: " Included {count} inner weather marks." },
   "import.exportedCapsules": { one: " Included {count} time capsule.", other: " Included {count} time capsules." },
+  "import.exportedNotes": { one: " Included {count} note.", other: " Included {count} notes." },
   "import.exportBadMoods": { one: " {count} inner weather mark in the file wouldn't import.", other: " {count} inner weather marks in the file wouldn't import." },
   "import.exportBadCapsules": { one: " {count} time capsule in the file wouldn't import.", other: " {count} time capsules in the file wouldn't import." },
+  "import.exportBadNotes": { one: " {count} note in the file wouldn't import.", other: " {count} notes in the file wouldn't import." },
   "import.exportDamaged": { one: " {count} damaged session was left out (it's still saved on this device).", other: " {count} damaged sessions were left out (they're still saved on this device)." },
   "import.fullNoSessions": "No sessions were imported: your history is full ({max} sessions).",
   "import.noNewSessions": "No new sessions.",
@@ -642,7 +721,8 @@ I18N_TEXTS.en = {
   "import.moodsAdded": { one: " Added {count} inner weather mark.", other: " Added {count} inner weather marks." },
   "import.capsulesAdded": { one: " Added {count} time capsule.", other: " Added {count} time capsules." },
   "import.capsulesBroken": { one: " Skipped {count} broken time capsule.", other: " Skipped {count} broken time capsules." },
-  "import.extrasSaveFailed": " Couldn't save the inner weather marks or time capsules: this browser's storage is full or blocked.",
+  "import.notesAdded": { one: " Added {count} note.", other: " Added {count} notes." },
+  "import.extrasSaveFailed": " Couldn't save the inner weather marks, time capsules or notes: this browser's storage is full or blocked.",
   "import.invalid": {
     one: " Skipped {count} invalid session ({why}).",
     other: " Skipped {count} invalid sessions ({why}).",
@@ -683,7 +763,7 @@ I18N_TEXTS.en = {
   // ---------- saved data that couldn't be read (the note at the top of the History page) ----------
   "savedData.unreadable": "Some saved data couldn't be read. It's kept on this device as it was, so nothing is lost.",
   "savedData.damagedSessions": { one: "{count} saved session couldn't be read, so it isn't shown or counted. It stays saved on this device.", other: "{count} saved sessions couldn't be read, so they aren't shown or counted. They stay saved on this device." },
-  "savedData.damagedOther": "Some saved characters, time capsules or inner weather marks couldn't be read. They stay saved on this device.",
+  "savedData.damagedOther": "Some saved characters, time capsules, inner weather marks or notes couldn't be read. They stay saved on this device.",
   "savedData.download": "Download the unreadable data",
   "savedData.remove": "Remove it",
   "savedData.removeTitle": "Remove the unreadable data?",

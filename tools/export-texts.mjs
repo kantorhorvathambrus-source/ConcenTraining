@@ -63,18 +63,30 @@ function loadTexts() {
     languages,
     texts: vm.runInContext("I18N_TEXTS", context),
     motivation: vm.runInContext("MOTIVATION", context),
+    breakIdeas: vm.runInContext("BREAK_IDEAS", context),
   };
 }
 
-// Each motivation's phase and type from the data, and its "// source:" comment from the file.
-function motivationNotes(motivation) {
+// Each motivation's section (its phase or state group) and type from the data, each break idea's
+// type and "short" mark, and their "// source:" comments from the file.
+function motivationNotes(motivation, breakIdeas) {
   const notes = new Map();
-  for (const [phase, messages] of Object.entries(motivation)) {
-    for (const message of messages) notes.set(`motivation.${message.id}`, { phase, type: message.type, source: "" });
+  const byId = new Map();
+  for (const [group, messages] of Object.entries(motivation)) {
+    for (const message of messages) {
+      const note = { section: `motivation-${group}`, type: message.type, source: "" };
+      notes.set(`motivation.${message.id}`, note);
+      byId.set(message.id, note);
+    }
+  }
+  for (const idea of breakIdeas) {
+    const note = { section: "break-ideas", type: idea.short ? `${idea.type} · short` : idea.type, source: "" };
+    notes.set(`breakIdea.${idea.id}`, note);
+    byId.set(idea.id, note);
   }
   const file = fs.readFileSync(path.join(PUBLIC, "js/data/messages.js"), "utf8");
   for (const match of file.matchAll(/\/\/ source: (.+)\r?\n\s*\{ id: "([\w-]+)"/g)) {
-    const note = notes.get(`motivation.${match[2]}`);
+    const note = byId.get(match[2]);
     if (note) note.source = match[1].trim();
   }
   return notes;
@@ -96,12 +108,17 @@ const SECTIONS = [
   ["motivation-middle", "Motivations: the middle of a long session"],
   ["motivation-final", "Motivations: the last part of any session"],
   ["motivation-short", "Motivations: short sessions"],
+  ["motivation-rough", "Motivations: rough patch (several distractions recently, any session)"],
+  ["motivation-steady", "Motivations: steady stretch (no distraction for 15 min, any session)"],
+  ["break-ideas", "Break ideas (on the break card: Stop → Take a break, and a plan's planned break)"],
   ["dialogs", "Dialogs"],
   ["summary", "Summary"],
   ["history", "Progress page (history.html)"],
   ["capsule", "Time capsule (Progress page, its date and time sheets, its line on the summary and the ready badge)"],
   ["mood", "Inner weather (the summary's question, the setup checkbox and the Progress page's 7-day strip)"],
   ["ease", "When it goes easiest (the ease map on the Progress page, from Inner weather marks)"],
+  ["notes", "Intention and note (the setup field, the line under the timer, the summary's note and the Progress page's lines)"],
+  ["breath", "One breath before the start (the full-screen view between Start and the timer)"],
   ["import", "Export and import messages"],
   ["editor", "Character editor"],
   ["editor-base", "Editor options: base (gender, skin, hair, face)"],
@@ -120,13 +137,13 @@ const EDITOR_MESSAGES = ["custom.nameMissing", "custom.nameTooLong", "custom.nam
 // The section of a key. The more specific rules come first.
 function sectionOf(key, notes) {
   const [area, second] = key.split(".");
-  if (notes.has(key)) return `motivation-${notes.get(key).phase}`;
+  if (notes.has(key)) return notes.get(key).section;
   if (["common", "mode", "time"].includes(area)) return "shared";
   if (["language", "darkMode"].includes(area)) return "buttons";
   if (area === "tabs") return "tabs";
   if (area === "storage") return { setupNote: "setup", sessionNote: "session", historyNote: "history" }[second] || "other";
   if (EDITOR_MESSAGES.includes(key)) return "editor";
-  if (["setup", "how", "tip", "duration", "durationSheet", "custom", "plan"].includes(area)) return "setup";
+  if (["setup", "how", "tip", "duration", "durationSheet", "custom", "plan", "ideas"].includes(area)) return "setup";
   if (key === "group.ragebait.warning") return "dialogs";
   if (area === "group") return "characters";
   if (area === "pose" || key === "character.poseAlt") return "poses";
@@ -138,10 +155,12 @@ function sectionOf(key, notes) {
   if (["session", "distraction", "category", "announce", "motivation", "notification"].includes(area)) return "session";
   if (["restart", "firstPart", "unsaved", "end", "away", "late", "elsewhere", "older"].includes(area)) return "dialogs";
   if (["summary", "pauses", "save"].includes(area)) return "summary"; // save.*: the "Couldn't save" lines
-  if (["history", "dayPart", "savedData"].includes(area)) return "history";
+  if (["history", "dayPart", "savedData", "deleteAll"].includes(area)) return "history";
   if (["capsule", "dateSheet", "timeSheet"].includes(area)) return "capsule";
   if (area === "mood") return "mood";
   if (area === "ease") return "ease";
+  if (area === "notes") return "notes";
+  if (area === "breath") return "breath";
   if (area === "import") return "import";
   if (area === "avatar") {
     if (BASE_FIELDS.includes(second)) return "editor-base";
@@ -247,7 +266,7 @@ function buildFile(language, { texts, notes, keysBySection }) {
   lines.push("How to read it:", "");
   for (const item of LEGEND) lines.push(`- ${item}`);
   lines.push("- a text with plural forms shows every form (`one`, `few`, `many`, `other`, `zero`), one per line");
-  lines.push("- motivations are marked `fact` (with its source) or `boost`", "");
+  lines.push("- motivations are marked `fact` (with its source) or `boost`; break ideas `fact` (with its source) or `idea`, and `short` if they fit a break under 5 minutes", "");
 
   for (const [id, title] of SECTIONS) {
     const sectionKeys = keysBySection.get(id) || [];
@@ -275,8 +294,8 @@ function buildFile(language, { texts, notes, keysBySection }) {
 }
 
 function main() {
-  const { languages, texts, motivation } = loadTexts();
-  const notes = motivationNotes(motivation);
+  const { languages, texts, motivation, breakIdeas } = loadTexts();
+  const notes = motivationNotes(motivation, breakIdeas);
 
   const keysBySection = new Map();
   for (const key of Object.keys(texts.en)) {

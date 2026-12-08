@@ -202,7 +202,14 @@
       </div>
 
       <div class="step" id="durationStep">
-        <h2 id="durationStepTitle" data-i18n="setup.stepDuration">2. How long?</h2>
+        <!-- The title row: "Ideas" (js/ideas.js) opens a sheet of suggested lengths for common study
+             tasks. Hidden unless the switch is on (initIdeas); its name also says which step it sets
+             ("Ideas 2. How long?"). -->
+        <div class="step-head">
+          <h2 id="durationStepTitle" data-i18n="setup.stepDuration">2. How long?</h2>
+          <button id="ideasButton" type="button" class="btn compact step-head-btn" aria-haspopup="dialog"
+                  aria-labelledby="ideasButton durationStepTitle" data-i18n="ideas.button" hidden>Ideas</button>
+        </div>
         <!-- Plans (js/plans.js): "Single block" shows the duration picker, "Plan" the plan builder.
              Only while plans are on (PLANS_ON); otherwise the toggle stays hidden (bindDurationKind in app.js). -->
         <div id="durationKind" class="segmented" role="group" aria-labelledby="durationStepTitle" hidden>
@@ -272,6 +279,21 @@
            without scrolling; at the end of the page it sits in its own place. Sticky can only move it up
            from its place, so it never covers Settings or the footer after it. The top padding is a fade
            into the page colour: invisible while it sits in its place. See "Pages and navigation" in the README. -->
+      <!-- "What are you working on?" (js/notes.js; "Intention and note" in the README): an optional
+           one-line intention for this session. A link-style button that turns into the labelled field
+           (focus moves into it); once opened it stays open on later visits (intentionOpen in
+           ct_prefs_v1). The field is empty for every new session: Start reads it, and it's cleared once
+           the session has started. Hidden while NOTES_ON is false (initIntention in app.js). -->
+      <div id="intentionBox" class="intention-box" hidden>
+        <button id="intentionOpenButton" type="button" class="text-btn intention-open"><span aria-hidden="true">+ </span><span data-i18n="notes.open">What are you working on?</span></button>
+        <div id="intentionField" class="intention-field" hidden>
+          <label for="intentionInput" class="intention-label" data-i18n="notes.label">What are you working on? (optional)</label>
+          <input id="intentionInput" class="text-input" type="text" maxlength="80" autocomplete="off"
+                 enterkeyhint="done" placeholder="e.g. 20 German words from lesson 3"
+                 data-i18n-attr="placeholder:notes.placeholder">
+        </div>
+      </div>
+
       <div class="start-bar">
         <button id="startButton" type="button" class="btn primary big" data-i18n="setup.start">Start session</button>
       </div>
@@ -306,6 +328,12 @@
 
           <p id="settingsSessionLabel" class="settings-label" data-i18n="setup.duringSession">During the session</p>
           <div class="session-settings" role="group" aria-labelledby="settingsSessionLabel">
+            <!-- One breath before the start (js/breath.js): off by default. Hidden while BREATH_ON is
+                 false (init in app.js). -->
+            <label id="breathRow" class="check-row" hidden>
+              <input id="breathCheck" type="checkbox" data-pref="breathBeforeStart">
+              <span data-i18n="setup.breath">One breath before the start</span>
+            </label>
             <div class="setting-row">
               <label class="check-row">
                 <input id="endSoundCheck" type="checkbox" data-pref="endSound">
@@ -387,6 +415,9 @@
                which block this is ("Block 2/4 · 10 min break after"). -->
           <div id="planTimeline" class="plan-timeline" aria-hidden="true" hidden></div>
           <p id="blockLine" class="block-line muted" hidden></p>
+          <!-- "Working on: …": the intention typed on the setup screen, so a drifting mind sees what to
+               come back to (renderSessionIntention in app.js). Only when there is one. -->
+          <p id="sessionIntention" class="session-intention muted" hidden></p>
         </div>
 
         <div class="distraction">
@@ -397,13 +428,27 @@
           <div id="pausedCard" class="paused-card" hidden>
             <p class="paused-title" data-i18n="session.paused">Paused</p>
             <p class="paused-break"><span data-i18n="session.break">Break</span> · <span id="breakClock">0:00</span></p>
+            <!-- "Idea: …" and "Another idea" (renderBreakIdea in app.js), on both break cards. -->
+            <div class="break-idea-row" hidden>
+              <p class="break-idea muted"></p>
+              <button type="button" class="text-btn break-idea-next" data-i18n="session.anotherIdea">Another idea</button>
+            </div>
           </div>
           <!-- During a planned break (and once it's over): placed over the prompt and buttons like the
                paused card ("Plans" in app.js). -->
           <div id="planBreakCard" class="paused-card plan-break-card" hidden>
             <p id="planBreakHeading" class="paused-title"></p>
-            <p id="planBreakText" class="paused-break"></p>
-            <span id="planBreakChip" class="plan-chip"></span>
+            <!-- No box of its own (display: contents), except with an idea: then "Next: block 2/4" and
+                 the chip share one row, so the idea fits over the distraction block. -->
+            <div class="plan-break-next">
+              <p id="planBreakText" class="paused-break"></p>
+              <span id="planBreakChip" class="plan-chip"></span>
+            </div>
+            <!-- Only while the break runs, and not while the "couldn't be saved" line shows. -->
+            <div class="break-idea-row" hidden>
+              <p class="break-idea muted"></p>
+              <button type="button" class="text-btn break-idea-next" data-i18n="session.anotherIdea">Another idea</button>
+            </div>
           </div>
         </div>
 
@@ -467,6 +512,8 @@
         <img id="summaryImg" class="char-img" alt="">
       </div>
       <h1 id="summaryTitle" class="summary-title" tabindex="-1"></h1>
+      <!-- "You planned: …": the session's intention (renderSummaryNote in app.js). -->
+      <p id="summaryIntention" class="summary-intention" hidden></p>
       <p id="summaryPercent" class="summary-percent" hidden></p>
       <div class="summary-details">
         <p id="summaryMessage" class="summary-text" hidden></p>
@@ -491,6 +538,19 @@
         <!-- "A time capsule is ready to open in your history.": once per capsule (renderCapsuleNote in
              app.js, js/capsules.js). -->
         <p id="summaryCapsule" class="summary-text" hidden></p>
+      </div>
+      <!-- The note (js/notes.js; renderSummaryNote in app.js): open at once after a session with an
+           intention, otherwise behind "+ Add a note". Optional, saved while typing and on leaving the
+           summary. Not for a session under 1 minute (it isn't saved). The error line shows when the
+           note couldn't be saved; the text stays in the field. -->
+      <div id="summaryNoteBox" class="summary-note" hidden>
+        <button id="summaryNoteOpen" type="button" class="text-btn summary-note-open"><span aria-hidden="true">+ </span><span data-i18n="notes.addNote">Add a note</span></button>
+        <div id="summaryNoteField" class="summary-note-field" hidden>
+          <label for="summaryNoteInput" class="summary-note-label" data-i18n="notes.noteLabel">Note (optional)</label>
+          <textarea id="summaryNoteInput" class="text-input summary-note-input" rows="3" maxlength="280"
+                    placeholder="How did it go?" data-i18n-attr="placeholder:notes.notePlaceholder"></textarea>
+        </div>
+        <p id="summaryNoteError" class="summary-text error" role="status" hidden></p>
       </div>
       <!-- Inner weather (js/mood.js; renderMoodRow in app.js): "What was the weather like inside?"
            and six icon toggle buttons in one row, from sunny (easy) to stormy (hard), so the row
@@ -526,6 +586,21 @@
 
   <!-- ========== DIALOGS ========== -->
   <!-- aria-labelledby / aria-describedby: screen readers read the question when focus moves into the dialog. -->
+  <!-- One breath before the start (js/breath.js): full screen, between Start and the timer. Esc /
+       Android Back (the dialog's cancel) and hiding the page cancel it; Skip starts at once. The phase
+       text is for the eyes; screen readers hear it once per phase from the announcer. Under reduced
+       motion the circle isn't drawn. -->
+  <dialog id="breathDialog" class="breath-dialog" aria-labelledby="breathSub">
+    <div class="breath-body">
+      <div class="breath-stage" aria-hidden="true"><div id="breathCircle" class="breath-circle"></div></div>
+      <p id="breathPhase" class="breath-phase" aria-hidden="true"></p>
+      <p id="breathSub" class="breath-sub" data-i18n="breath.sub">One calm breath, then the time starts.</p>
+      <p id="breathCount" class="breath-count" aria-hidden="true"></p>
+      <p id="breathAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+      <button id="breathSkip" type="button" class="btn breath-skip" data-i18n="breath.skip">Skip</button>
+    </div>
+  </dialog>
+
   <dialog id="ragebaitDialog" aria-labelledby="ragebaitTitle" aria-describedby="ragebaitText">
     <form method="dialog">
       <h2 id="ragebaitTitle" data-i18n="character.ragebaitTitle">Heads up!</h2>
@@ -684,8 +759,11 @@
   <script src="js/history-store.js"></script>
   <script src="js/plans.js"></script>
   <script src="js/duration-sheet.js"></script>
+  <script src="js/ideas.js"></script>
   <script src="js/capsules.js"></script>
   <script src="js/mood.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/breath.js"></script>
   <script src="js/language-picker.js"></script>
   <script src="js/focus-sound.js"></script>
   <script src="js/app.js"></script>

@@ -1,4 +1,4 @@
-// Motivation messages. Each phase has 12 messages that rotate in order;
+// Motivation messages and break ideas (further down). Each phase has 12 messages that rotate in order;
 // id: the message's translation key (motivation.<id>), given once and never reused or renumbered,
 // so moving a message doesn't mix up its translations. A new message gets the next free number.
 // the starting message is picked at random when the phase begins.
@@ -13,6 +13,17 @@
 // Sessions of 35+ minutes: general (0-10 min) -> hardest (10-20 min)
 //                          -> middle (20 min - 85%) -> final (85-100%)
 // Shorter sessions:        short (0-85%) -> final (85-100%)
+//
+// Two more groups follow how the session is going right now, not its phase (motivationGroup in
+// app.js). Each Motivate me tap picks the group; "active time" leaves out breaks (time away counts).
+//   rough  = "Rough patch": 3 or more distractions in the last 10 minutes of active time, or one
+//            big one in the last 5 (Simple: level 4-5, Advanced: 5 min or longer). Normalise it,
+//            make the next step tiny, one small reset. Never "again", never count the distractions.
+//   steady = "Steady": at least 15 minutes of active time and no distraction in the last 15.
+//            Calm, no hype, no "don't break the streak" pressure; a later wobble is normal.
+//   Order: final (85-100%) keeps its own messages; otherwise rough, then steady, then the phase.
+//   Each group keeps its own place in the rotation and starts at a random message.
+//   MOTIVATION_STATES_ENABLED = false: the phases only, as before these groups existed.
 //
 // References (short names used in the source comments):
 //   Amabile & Kramer 2011   - The Progress Principle. Harvard Business Review Press.
@@ -45,6 +56,8 @@
 //                             capacity. Journal of the Association for Consumer Research 2(2).
 //   Böttger, Poschik & Zierer 2023 - Does the brain drain effect really exist? A meta-analysis.
 //                             Behavioral Sciences 13(9). (Found an effect; some replications didn't, hence "some studies".)
+
+const MOTIVATION_STATES_ENABLED = true;
 
 const MOTIVATION = {
   general: [
@@ -140,7 +153,69 @@ const MOTIVATION = {
     { id: "short-11", type: "boost", text: "Stuck? Say to yourself in one sentence exactly what you don't get. Often the next step shows up while you say it." },
     { id: "short-12", type: "boost", text: "Short sessions add up. A few focused minutes today do more than a perfect plan for tomorrow." },
   ],
+  rough: [
+    { id: "rough-1", type: "boost", text: "Focus comes and goes in waves. A bumpy stretch doesn't decide how the rest of the session goes." },
+    { id: "rough-2", type: "boost", text: "Make the next step tiny: one sentence, one line, one problem. Just that." },
+    // source: Killingsworth & Gilbert 2010
+    { id: "rough-3", type: "fact", text: "People's minds wander from what they're doing close to half the time. A bumpy stretch is part of how attention works." },
+    { id: "rough-4", type: "boost", text: "One slow breath in, a longer breath out. Then back to the exact line you were on." },
+    { id: "rough-5", type: "boost", text: "Is your phone within reach? Move it somewhere you'd have to get up for." },
+    // source: Stothart, Mitchum & Yehnert 2015
+    { id: "rough-6", type: "fact", text: "Even a notification you don't check can pull your attention away for a moment. Turning notifications off for the session avoids it." },
+    { id: "rough-7", type: "boost", text: "Set a smaller goal for the next five minutes, small enough that it feels easy." },
+    { id: "rough-8", type: "boost", text: "Each time you notice and come back, you're doing exactly what this session trains." },
+    // source: Mrazek et al. 2013
+    { id: "rough-9", type: "fact", text: "In one study, two weeks of mindfulness training, which is largely noticing and coming back, reduced mind wandering. Every return is a rep of that." },
+    { id: "rough-10", type: "boost", text: "Sit up, feet flat on the floor, shoulders down. A small reset, then the next line." },
+    // source: Kross et al. 2014
+    { id: "rough-11", type: "fact", text: "In experiments, people who talked to themselves as \"you\" instead of \"I\" stayed calmer under stress. Try: \"Okay, you're back. Next line.\"" },
+    { id: "rough-12", type: "boost", text: "No need to make up for lost time. Start from where you are now." },
+  ],
+  steady: [
+    { id: "steady-1", type: "boost", text: "This stretch is going smoothly. No need to change anything." },
+    { id: "steady-2", type: "boost", text: "Quick check: shoulders down, jaw loose, back against the chair. Then carry on." },
+    { id: "steady-3", type: "boost", text: "Have a sip of water while you're in a good rhythm." },
+    { id: "steady-4", type: "boost", text: "If a wobble comes later, that's normal. This calm stretch still counts, whatever happens next." },
+    // source: Amabile & Kramer 2011
+    { id: "steady-5", type: "fact", text: "In a diary study, small steps forward on work that mattered were what most often made a day feel good. This is what that looks like." },
+    { id: "steady-6", type: "boost", text: "Notice what's helping right now: the place, the time, the task, where your phone is. Worth knowing for next time." },
+    // source: Harkin et al. 2016
+    { id: "steady-7", type: "fact", text: "Keeping track of progress makes reaching a goal more likely. Take a second to notice how far you've come in this session." },
+    { id: "steady-8", type: "boost", text: "Look up from your work at something far away for a few seconds. Then back to where you were." },
+    // source: Roediger & Karpicke 2006
+    { id: "steady-9", type: "fact", text: "While it's going well, try a quick self-test: recall the last main point without looking. Recalling makes things stick better than rereading." },
+    { id: "steady-10", type: "boost", text: "Steady beats fast here. Keep the pace that's working." },
+    { id: "steady-11", type: "boost", text: "Roll your shoulders back once or twice. Small movements keep a long stretch comfortable." },
+    { id: "steady-12", type: "boost", text: "Focus like this comes and goes. Enjoy it while it's here, without holding on to it." },
+  ],
 };
+
+// Break ideas: one short, optional idea on the break card ("Idea: …", with "Another idea"), during
+// a planned break while it runs and during Stop -> Take a break. Same id rules as the motivations
+// (translation key breakIdea.<id>). The first one is picked at random when the break starts, then
+// they rotate in order. Each is doable in a break of 5+ minutes, without a phone.
+//   type "fact" = rests on a source in the reference list above (hedged, "// source:" comment).
+//   type "idea" = a plain idea.
+//   short: true = fits in a minute or two; a planned break under 5 minutes shows only these.
+// BREAK_IDEAS_ENABLED = false hides the line and the button.
+const BREAK_IDEAS_ENABLED = true;
+
+const BREAK_IDEAS = [
+  { id: "break-1", type: "idea", short: true, text: "Stand up and stretch: arms over your head, then roll your shoulders back a few times." },
+  { id: "break-2", type: "idea", short: true, text: "Get a glass of water and drink it slowly." },
+  { id: "break-3", type: "idea", short: true, text: "Look out of a window at something far away for a minute or two." },
+  // source: Balban et al. 2023
+  { id: "break-4", type: "fact", text: "Breathe slowly for a few minutes, with each exhale longer than the inhale. In a month-long study, five minutes a day of breathing like this improved mood." },
+  { id: "break-5", type: "idea", short: true, text: "Take a short walk, even just around the room or down the hall and back." },
+  // source: Dewar et al. 2012
+  { id: "break-6", type: "fact", text: "Sit quietly and let your mind wander, with no screen and no new input. In one study, a few minutes of quiet rest after learning helped people remember more a week later." },
+  { id: "break-7", type: "idea", short: true, text: "Open a window or step outside for some fresh air." },
+  { id: "break-8", type: "idea", short: true, text: "Tidy your desk for what comes next: clear away what you're done with, set out what you need." },
+  { id: "break-9", type: "idea", text: "Eat something small, like a piece of fruit, away from your desk if you can." },
+  { id: "break-10", type: "idea", short: true, text: "Shake out your hands and arms, then let your shoulders drop." },
+  { id: "break-11", type: "idea", short: true, text: "Close your eyes and listen. How many different sounds can you hear?" },
+  { id: "break-12", type: "idea", short: true, text: "Move a little: a few squats, calf raises, or marching on the spot." },
+];
 
 // The summary titles, the "not saved" notes and the storage notes are UI texts: they're in
 // js/i18n/en.js (summary.*, storage.*, session.saveFirstPartFailed).
@@ -176,11 +251,13 @@ const SIMPLE_SUMMARY_MESSAGES = {
 
 // ---------- translations ----------
 // The English above goes to the translation system (localize in js/i18n.js); each text becomes a
-// getter that gives the current language. Keys: motivation.<id>, and summary.simple.<result>.<n>
-// for the Simple summary sentences (n from 1, in the order above; one is picked at random).
+// getter that gives the current language. Keys: motivation.<id>, breakIdea.<id>, and
+// summary.simple.<result>.<n> for the Simple summary sentences (n from 1, in the order above; one
+// is picked at random).
 for (const messages of Object.values(MOTIVATION)) {
   for (const message of messages) I18N.localize(message, "text", `motivation.${message.id}`);
 }
+for (const idea of BREAK_IDEAS) I18N.localize(idea, "text", `breakIdea.${idea.id}`);
 for (const [result, messages] of Object.entries(SIMPLE_SUMMARY_MESSAGES)) {
   messages.forEach((message, i) => I18N.localize(messages, String(i), `summary.simple.${result}.${i + 1}`));
 }

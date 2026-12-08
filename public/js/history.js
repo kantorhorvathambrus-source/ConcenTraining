@@ -327,6 +327,31 @@ function renderStreaks(history, now) {
   document.getElementById("longestStreak").textContent = counted("history.days", longest);
 }
 
+// "Today: 1 h 20 min · Total: 34 h 5 min" above the streak cards. Session time is the sum of
+// elapsedMs, exactly like Time per week: breaks inside a session don't count, each plan block is its own
+// session and the planned breaks between blocks aren't sessions. Today: the sessions whose day
+// (sessionDay: the day a session started) is the device's current date; "Today: none yet" without
+// one. Total: every session in the history.
+function renderTotals(history, now) {
+  const today = dayKey(startOfDay(now));
+  const todays = history.filter((entry) => dayKey(sessionDay(entry)) === today);
+  const sum = (entries) => entries.reduce((total, entry) => total + entry.elapsedMs, 0);
+  const todayText = todays.length
+    ? t("history.today", { time: formatTotalTime(sum(todays)) })
+    : t("history.todayNone");
+  // Each part stays on one line (.time-totals-part): on a narrow screen the line breaks after " ·",
+  // never inside "2 h 5 min".
+  const part = (text) => {
+    const span = document.createElement("span");
+    span.className = "time-totals-part";
+    span.textContent = text;
+    return span;
+  };
+  document.getElementById("timeTotals").replaceChildren(
+    part(`${todayText} ·`), " ", part(t("history.total", { time: formatTotalTime(sum(history)) }))
+  );
+}
+
 function renderWeeklyTime(history, now) {
   const weeks = calcWeeklyTime(history, now);
   const chart = document.getElementById("timeChart");
@@ -452,7 +477,9 @@ function renderCategories(history) {
 // Only the first LIST_COLLAPSED rows are drawn until the list is expanded (listExpanded); the button
 // under it says "Show all {count}" (the rows listed, at most LIST_SIZE) or "Show fewer", and is hidden
 // while there are LIST_COLLAPSED sessions or fewer. Rows that don't show aren't drawn at all.
-function renderSessionList(history, moods) {
+// notes: startedAt → { intention?, note? } (shownNotes): the intention and the note as two muted
+// lines under the row's text, as plain text (textContent), both wrapping. Not editable here.
+function renderSessionList(history, moods, notes = new Map()) {
   const listed = Math.min(history.length, LIST_SIZE);
   const toggle = document.getElementById("listToggle");
   toggle.hidden = listed <= LIST_COLLAPSED;
@@ -512,6 +539,23 @@ function renderSessionList(history, moods) {
       line.textContent = formatPauses(pauses, (ms) => t("time.min", { minutes: Math.max(1, Math.round(ms / 60000)) }));
       item.querySelector(".session-item-meta").after(line);
     }
+    // Intention and note (js/notes.js): "You planned: …" and the note under it, after the other lines.
+    const entryNotes = notes.get(entry.startedAt);
+    if (entryNotes) {
+      const main = item.querySelector(".session-item-main");
+      if (entryNotes.intention) {
+        const line = document.createElement("div");
+        line.className = "muted small session-item-intention";
+        line.textContent = t("notes.planned", { intention: entryNotes.intention });
+        main.append(line);
+      }
+      if (entryNotes.note) {
+        const line = document.createElement("div");
+        line.className = "muted small session-item-note";
+        line.textContent = entryNotes.note;
+        main.append(line);
+      }
+    }
 
     const focus = item.querySelector(".session-item-focus");
     if (entry.focusPercent === null) {
@@ -568,6 +612,8 @@ function render() {
   document.getElementById("historyMore").hidden = empty;
   // Export also works without sessions while there are time capsules to back up.
   document.getElementById("exportButton").disabled = empty && exportedCapsules().length === 0;
+  // Delete all data: shows with no sessions too (characters, capsules or settings may be saved).
+  updateDeleteAll();
   // The pill on the Progress tab: the same current streak as the card below (calcStreaks).
   renderStreakPill(empty ? 0 : calcStreaks(history, Date.now()).current);
   if (empty) {
@@ -576,6 +622,7 @@ function render() {
   }
 
   const now = Date.now();
+  renderTotals(history, now);
   renderStreaks(history, now);
   // An ease map problem only leaves that section out: the rest of the page is drawn as always.
   try {
@@ -598,7 +645,14 @@ function render() {
     document.getElementById("moodSection").hidden = true;
   }
   renderCategories(history);
-  renderSessionList(history, moods);
+  // A notes problem only leaves the two lines out.
+  let notes = new Map();
+  try {
+    notes = shownNotes();
+  } catch (error) {
+    console.error(error);
+  }
+  renderSessionList(history, moods, notes);
 }
 
 // ---------- inner weather (data and rules: js/mood.js; "Inner weather" in the README) ----------
@@ -613,6 +667,20 @@ function moodOn() {
 // weather is off (saved moods are then ignored, but kept).
 function shownMoods() {
   return moodOn() ? loadMoods() : new Map();
+}
+
+// ---------- intention and note (data and rules: js/notes.js; "Intention and note" in the README) ----------
+
+// Whether intentions and notes are on in this page. typeof: js/notes.js can be missing from a
+// mixed-version cache; the page then simply has no note lines.
+function notesOn() {
+  return typeof NOTES_ON === "boolean" && NOTES_ON && typeof loadNotes === "function";
+}
+
+// The saved intentions and notes (startedAt → { intention?, note? }), or none while they're off
+// (saved notes are then ignored, but kept).
+function shownNotes() {
+  return notesOn() ? loadNotes() : new Map();
 }
 
 // The day picked in the strip ("YYYY-MM-DD", see dayKey), or null: its line stays through redraws
@@ -973,7 +1041,8 @@ function renderStorageNote() {
 // copy in the way). damaged: the damaged entries of lists that are otherwise readable
 // ([{ key, position, entry }]): the history's sessions that fail isUsableEntry, the characters that
 // fail cleanCustomCharacter, the capsules that fail cleanCapsule and the Inner weather entries with an
-// unknown id or an odd name. damagedSessions: how many of those are sessions. copies: whether there's
+// unknown id or an odd name, and the notes entries that aren't an object of texts. damagedSessions:
+// how many of those are sessions. copies: whether there's
 // a rescue copy that "Remove it" can delete. typeof: js/mood.js or js/capsules.js from a mixed-version
 // cache then simply adds nothing.
 function savedDataReport() {
@@ -981,6 +1050,7 @@ function savedDataReport() {
   const copies = texts.length > 0;
   const stores = [[HISTORY_KEY, readSavedHistory()], [CUSTOM_KEY, readSavedCustom()]];
   if (typeof readSavedMoods === "function") stores.push([MOOD_KEY, readSavedMoods()]);
+  if (typeof readSavedNotes === "function") stores.push([NOTES_KEY, readSavedNotes()]);
   if (typeof readSavedCapsules === "function") stores.push([CAPSULES_KEY, readSavedCapsules()]);
   const damaged = [];
   let damagedSessions = 0;
@@ -1077,10 +1147,12 @@ function historySource() {
   const capsules = CAPSULES_ON ? `${readCapsulesRaw()}|${dueCapsuleCount()}` : "";
   // And the moods: one picked or removed on a summary in another tab shows up.
   const moods = moodOn() ? readMoodsRaw() : "";
+  // And the notes: a note written on a summary in another tab shows up.
+  const notes = notesOn() ? readNotesRaw() : "";
   // And the setup checkbox "Ask how it felt at the end": it decides whether an empty ease map shows.
   const ask = easeOn() ? moodQuestionOn() : "";
   // And the copies of unreadable data (js/saved-data.js): one made or removed in another tab.
-  return `${dayKey(new Date())}|${canSave}|${saved}|${readCustomRaw()}|${capsules}|${moods}|${ask}|${unreadableCopiesRaw()}`;
+  return `${dayKey(new Date())}|${canSave}|${saved}|${readCustomRaw()}|${capsules}|${moods}|${notes}|${ask}|${unreadableCopiesRaw()}`;
 }
 
 // "Today" changes at midnight, and with it the current streak and "this week". A page that stays
@@ -1127,8 +1199,8 @@ function scheduleMidnightRedraw() {
 // Edit mode stays as it is, and so do the "Session deleted." and Backup lines.
 function refreshInBackground() {
   if (document.getElementById("deleteDialog").open || document.getElementById("capsuleDeleteDialog").open ||
-      document.getElementById("savedDataDialog").open) {
-    renderPending = true; // drawn when the dialog closes (confirmDelete, confirmCapsuleDelete)
+      document.getElementById("savedDataDialog").open || document.getElementById("deleteAllDialog").open) {
+    renderPending = true; // drawn when the dialog closes (confirmDelete, confirmCapsuleDelete, confirmDeleteAll)
     return;
   }
   if (historySource() === drawnFrom) return;
@@ -1243,6 +1315,14 @@ async function confirmDelete(button) {
   if (deleted && deleted !== "failed" && moodOn()) {
     try {
       removeMood(startedAt);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  // Its intention and note go too, the same way (removeNote in js/notes.js).
+  if (deleted && deleted !== "failed" && notesOn()) {
+    try {
+      removeNote(startedAt);
     } catch (error) {
       console.error(error);
     }
@@ -1793,9 +1873,15 @@ function exportedCapsules() {
   return CAPSULES_ON ? loadCapsules() : [];
 }
 
-// The export's self-test for the moods and capsules lists: how many entries a restore from this file
-// would skip. A mood must pass the import's check (cleanFileMood) and belong to a session in the
-// file; a capsule must pass cleanCapsule. Those entries are still in the file.
+// What Export writes in the "notes" list (version 10). Only the code switch (NOTES_ON) leaves it out.
+function exportedNotes() {
+  return notesOn() ? loadNotes() : new Map();
+}
+
+// The export's self-test for the moods, capsules and notes lists: how many entries a restore from this
+// file would skip. A mood must pass the import's check (cleanFileMood) and belong to a session in the
+// file; a capsule must pass cleanCapsule; a note must pass cleanFileNote and belong to a session in the
+// file. Those entries are still in the file.
 function extrasProblems(data) {
   const startedAts = new Set(data.sessions.map((entry) => entry.startedAt));
   const badMoods = typeof cleanFileMood === "function"
@@ -1805,19 +1891,26 @@ function extrasProblems(data) {
     }).length
     : 0;
   const badCapsules = data.capsules.filter((raw) => !cleanCapsule(raw)).length;
-  return { badMoods, badCapsules };
+  const badNotes = typeof cleanFileNote === "function"
+    ? data.notes.filter((raw) => {
+      const note = cleanFileNote(raw);
+      return !note || !startedAts.has(note.startedAt);
+    }).length
+    : 0;
+  return { badMoods, badCapsules, badNotes };
 }
 
 function exportHistory() {
-  const data = buildHistoryExport(exportedMoods(), exportedCapsules());
+  const data = buildHistoryExport(exportedMoods(), exportedCapsules(), loadHistory(), exportedNotes());
   downloadJson(data, `concentraining-history-${dayKey(new Date())}.json`);
   // Self-test: the sessions a restore from this file would skip are still in it, but the user hears
   // about them now, not at restore time.
   const problems = exportProblems(data, Date.now());
-  const { badMoods, badCapsules } = extrasProblems(data);
+  const { badMoods, badCapsules, badNotes } = extrasProblems(data);
   let message = t("import.exported", { count: data.sessions.length });
   if (data.moods.length > 0) message += t("import.exportedMoods", { count: data.moods.length });
   if (data.capsules.length > 0) message += t("import.exportedCapsules", { count: data.capsules.length });
+  if (data.notes.length > 0) message += t("import.exportedNotes", { count: data.notes.length });
   if (problems.length > 0) message += t("import.exportInvalid", { count: problems.length, why: reasonsText(problems) });
   // Damaged sessions in the saved history (isUsableEntry) aren't in the file: they stay on this device,
   // and "Download the unreadable data" at the top of the page has them.
@@ -1825,7 +1918,8 @@ function exportHistory() {
   if (damaged > 0) message += t("import.exportDamaged", { count: damaged });
   if (badMoods > 0) message += t("import.exportBadMoods", { count: badMoods });
   if (badCapsules > 0) message += t("import.exportBadCapsules", { count: badCapsules });
-  showBackupStatus(message, problems.length > 0 || badMoods > 0 || badCapsules > 0 || damaged > 0);
+  if (badNotes > 0) message += t("import.exportBadNotes", { count: badNotes });
+  showBackupStatus(message, problems.length > 0 || badMoods > 0 || badCapsules > 0 || badNotes > 0 || damaged > 0);
 }
 
 async function importHistory(file) {
@@ -1834,9 +1928,9 @@ async function importHistory(file) {
     return;
   }
 
-  let sessions, invalidReasons, fileMoods, fileCapsules;
+  let sessions, invalidReasons, fileMoods, fileCapsules, fileNotes;
   try {
-    ({ sessions, invalidReasons, moods: fileMoods, capsules: fileCapsules } = parseHistoryExport(await file.text(), Date.now()));
+    ({ sessions, invalidReasons, moods: fileMoods, capsules: fileCapsules, notes: fileNotes } = parseHistoryExport(await file.text(), Date.now()));
   } catch (error) {
     // A problem with the file (a code from parseHistoryExport), or the browser couldn't read it.
     const key = `import.file.${error.message}`;
@@ -1857,8 +1951,11 @@ async function importHistory(file) {
   const capsuleResult = CAPSULES_ON && typeof importCapsules === "function"
     ? importCapsules(fileCapsules)
     : { added: 0, broken: 0, saved: true };
-  const extrasAdded = moodResult.added + capsuleResult.added;
-  const extrasFailed = !moodResult.saved || !capsuleResult.saved;
+  // Version 10: the notes, the same way (a note only for a session that's in the history now, never
+  // over a text you have). Empty for older files.
+  const noteResult = notesOn() && typeof importNotes === "function" ? importNotes(fileNotes || []) : { added: 0, saved: true };
+  const extrasAdded = moodResult.added + capsuleResult.added + noteResult.added;
+  const extrasFailed = !moodResult.saved || !capsuleResult.saved || !noteResult.saved;
 
   // The added parts start with their own space (in the language files). An import never removes a
   // session you have: what doesn't fit under HISTORY_LIMIT is left out (see mergeIntoHistory).
@@ -1887,6 +1984,7 @@ async function importHistory(file) {
   if (moodResult.added > 0) message += t("import.moodsAdded", { count: moodResult.added });
   if (capsuleResult.added > 0) message += t("import.capsulesAdded", { count: capsuleResult.added });
   if (capsuleResult.broken > 0) message += t("import.capsulesBroken", { count: capsuleResult.broken });
+  if (noteResult.added > 0) message += t("import.notesAdded", { count: noteResult.added });
   if (extrasFailed) message += t("import.extrasSaveFailed");
   const problem = invalidReasons.length > 0 || full || capsuleResult.broken > 0;
   showBackupStatus(message, extrasFailed || (added === 0 && extrasAdded === 0 && problem));
@@ -1920,9 +2018,71 @@ function renderBackupText() {
   document.getElementById("backupText").textContent = t("history.backupText", { max: historyLimitText() });
 }
 
+// ---------- deleting all data (deleteAllData in history-store.js; "Deleting all data" in the README) ----------
+
+// The button is disabled while a session or plan runs in any tab (sessionOrPlanRunning), and the line
+// under it says why. Checked on every draw, when another tab changes the running session or plan,
+// and when the page is shown again. Its own Export first mirrors the Export button.
+function updateDeleteAll() {
+  let running = false;
+  try {
+    running = sessionOrPlanRunning();
+  } catch (error) {
+    console.error(error);
+  }
+  byId("deleteAllButton").disabled = running;
+  byId("deleteAllBlocked").hidden = !running;
+  byId("deleteAllExport").disabled = byId("exportButton").disabled;
+}
+
+// The dialog's two texts, without "your own characters" while custom characters are off.
+function fillDeleteAllTexts() {
+  const custom = typeof CUSTOM_CHARACTERS_ON === "boolean" && CUSTOM_CHARACTERS_ON;
+  byId("deleteAllText").textContent = t(custom ? "deleteAll.text" : "deleteAll.textNoCustom");
+  byId("deleteAllExportNote").textContent = t(custom ? "deleteAll.exportNote" : "deleteAll.exportNoteNoCustom");
+}
+
+// Two steps: the dialog, and in it the box that has to be ticked before "Delete everything" can be
+// tapped. Cancel, Esc and Back keep everything. Whether something runs is checked again at the final
+// tap (deleteAllData), since a session may have started in another tab meanwhile. After a delete the
+// app starts like a first visit (replace: Back can't return to this page). If the browser refused, the
+// page stays and is drawn again from what's left.
+async function confirmDeleteAll() {
+  updateDeleteAll();
+  if (byId("deleteAllButton").disabled) return;
+  fillDeleteAllTexts();
+  const box = byId("deleteAllConfirm");
+  box.checked = false;
+  byId("deleteAllSubmit").disabled = true;
+  const answer = await ask(byId("deleteAllDialog"));
+  if (answer !== "delete") {
+    if (renderPending) render();
+    else updateDeleteAll();
+    const button = byId("deleteAllButton");
+    (button.disabled ? byId("deleteAllBlocked") : button).focus();
+    return;
+  }
+  const result = deleteAllData();
+  if (result === "deleted") {
+    location.replace("./");
+    return;
+  }
+  render();
+  if (result === "running") {
+    byId("deleteAllBlocked").focus(); // the button is disabled now, with the line under it
+    return;
+  }
+  showBackupStatus(t("deleteAll.failed"), true);
+  byId("backupStatus").scrollIntoView({ block: "nearest" });
+  const button = byId("deleteAllButton");
+  (button.disabled ? byId("deleteAllBlocked") : button).focus();
+}
+
 // Shown again: site data may have been allowed or blocked meanwhile, and the history may have changed.
+// A session or plan may have started or ended meanwhile too (Delete all data).
 function recheckAndRefresh() {
   canSave = storageWorks();
+  updateDeleteAll();
   refreshInBackground();
 }
 
@@ -1954,6 +2114,11 @@ function init() {
   document.getElementById("listToggle").addEventListener("click", toggleListExpanded);
   document.getElementById("savedDataDownload").addEventListener("click", downloadUnreadableData);
   document.getElementById("savedDataRemove").addEventListener("click", confirmRemoveUnreadable);
+  document.getElementById("deleteAllButton").addEventListener("click", confirmDeleteAll);
+  document.getElementById("deleteAllExport").addEventListener("click", exportHistory);
+  document.getElementById("deleteAllConfirm").addEventListener("change", (event) => {
+    document.getElementById("deleteAllSubmit").disabled = !event.target.checked;
+  });
   document.getElementById("moodWeek").addEventListener("click", onMoodDayClick);
   document.getElementById("easeSection").addEventListener("click", onEaseClick);
   document.getElementById("sessionList").addEventListener("click", (event) => {
@@ -1966,12 +2131,17 @@ function init() {
     // changed or removed on a summary in another tab.
     // HISTORY_PREFS_KEY: "Ask how it felt at the end" ticked or unticked in another tab (ease map).
     const moodKey = moodOn() ? MOOD_KEY : "";
+    // NOTES_KEY: a note written on a summary in another tab.
+    const notesKey = notesOn() ? NOTES_KEY : "";
     const prefsKey = easeOn() ? HISTORY_PREFS_KEY : "";
     // A key ending in "_unreadable": a copy of unreadable data made or removed elsewhere.
-    if (event.key === HISTORY_KEY || event.key === CUSTOM_KEY || event.key === CAPSULES_KEY || event.key === moodKey || event.key === prefsKey || event.key === null ||
+    if (event.key === HISTORY_KEY || event.key === CUSTOM_KEY || event.key === CAPSULES_KEY || event.key === moodKey || event.key === notesKey || event.key === prefsKey || event.key === null ||
         event.key.endsWith(UNREADABLE_SUFFIX)) {
       refreshInBackground();
     }
+    // A session or plan started, paused or ended in another tab: Delete all data is disabled while
+    // one runs. Not a redraw: only the button and its line change.
+    if (event.key === RUNNING_SESSION_KEY || event.key === RUNNING_PLAN_KEY || event.key === null) updateDeleteAll();
   });
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) recheckAndRefresh();

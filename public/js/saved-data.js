@@ -5,7 +5,7 @@
 // It touches no DOM when it loads and needs no other file.
 //
 // Every stored list the app writes back (the history, custom characters, Inner weather marks, time
-// capsules, the running plan and the running session) is read in one of four states (readSaved):
+// capsules, intentions and notes, the running plan and the running session) is read in one of four states (readSaved):
 //   "none"        nothing is saved under the key
 //   "blocked"     the browser refused to read it (site data blocked): NEVER write then
 //   "unreadable"  saved text that doesn't parse, or has the wrong top-level shape
@@ -24,6 +24,7 @@ const SAVED_DATA_KEYS = [
   "ct_custom_characters_v1",
   "ct_moods_v1",
   "ct_capsules_v1",
+  "ct_notes_v1",
   "ct_plan_v1",
   "ct_session_v1",
 ];

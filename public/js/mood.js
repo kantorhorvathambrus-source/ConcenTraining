@@ -6,7 +6,7 @@
 // Loaded by index.html (the question on the summary, drawn by app.js) and history.html (the icon in
 // the session list, the "Inner weather" strip and the "When it goes easiest" map, drawn by
 // history.js), after js/history-store.js.
-// It only relies on history-store.js (HISTORY_KEY, sessionDay, sessionClock) and the i18n files (t), never on
+// It only relies on history-store.js (HISTORY_KEY, historyStartTimes, sessionDay, sessionClock) and the i18n files (t), never on
 // history.js or app.js, and it touches no DOM when it loads.
 //
 // Saved data:
@@ -113,32 +113,8 @@ function loadMoods() {
   return moods;
 }
 
-// The startedAt of every session in the history, or null if the history couldn't be read (broken
-// JSON, storage blocked, not a list, or a non-empty list without one readable start time). null
-// means "don't know": then no mood is dropped, so one bad read can't wipe them all. Only no history
-// saved at all (the key is missing) or an empty list is an empty history: every mood is dropped then.
-// While a copy of unreadable history is kept (ct_history_v1_unreadable, see js/saved-data.js) it's
-// "don't know" too: the sessions in that copy may still come back, with their moods.
-function historyStartTimes() {
-  if (readUnreadableCopy(HISTORY_KEY) !== null) return null;
-  let raw;
-  try {
-    raw = localStorage.getItem(HISTORY_KEY);
-  } catch {
-    return null;
-  }
-  if (raw === null) return new Set();
-  try {
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return null;
-    const times = new Set(parsed.filter((entry) => entry && Number.isFinite(entry.startedAt)).map((entry) => entry.startedAt));
-    // Saved sessions, but not one readable start time: damaged data, not an empty history.
-    if (times.size === 0 && parsed.length > 0) return null;
-    return times;
-  } catch {
-    return null;
-  }
-}
+// historyStartTimes() (the startedAt of every session in the history, or null when it couldn't be
+// read) is in js/history-store.js: js/notes.js uses the same rule.
 
 // ---------- writing ----------
 

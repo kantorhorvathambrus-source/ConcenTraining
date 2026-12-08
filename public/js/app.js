@@ -193,6 +193,9 @@ function countCharacterPick(character) {
 // (see confirmRagebait).
 // moodQuestion: the setup checkbox "Ask how it felt at the end" (see "inner weather"). Prefs saved
 // before it existed get true.
+// intentionOpen: "+ What are you working on?" was tapped once, so the field stays open on later
+// visits (see "intention and note"). breathBeforeStart: the setup checkbox "One breath before the
+// start" (see "one breath before the start"). Prefs saved before them get false for both.
 // focusNoise / focusNoiseVolume / focusMix / focusVolume: the Focus sound setting (see "focus sound"
 // and cleanFocusMix in js/focus-sound.js): the noise that's on ("off" or a noise) and its volume, the
 // Ambient mixer ({ rain: { on, volume } }, a sound is in it once it has been on) and the master volume,
@@ -202,12 +205,12 @@ const PREFS_DEFAULTS = {
   characterId: null, mode: "simple", minutes: 25, endSound: true, keepScreenOn: true, leaveReminder: false,
   homeScreenTipDismissed: false, persistRequested: false, howItWorksDismissed: false, usePlan: false,
   ragebaitAccepted: [], focusNoise: "off", focusNoiseVolume: FOCUS_LAYER_DEFAULT, focusMix: {},
-  focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true,
+  focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true, intentionOpen: false, breathBeforeStart: false,
 };
 // The true/false settings: anything else saved under them gets the default.
 const PREFS_FLAGS = [
   "endSound", "keepScreenOn", "leaveReminder", "homeScreenTipDismissed", "persistRequested",
-  "howItWorksDismissed", "usePlan", "moodQuestion",
+  "howItWorksDismissed", "usePlan", "moodQuestion", "intentionOpen", "breathBeforeStart",
 ];
 
 // The saved prefs, or {} if what's saved isn't an object (a damaged value is never spread in).
@@ -262,7 +265,10 @@ prefs.focusVolume = cleanFocusVolume(prefs.focusVolume);
 // utcOffsetMin: the device's offset from UTC in minutes at startedAt, copied into the history: the
 // session counts on the day it started by that clock (see history-store.js). A session started
 // before the field existed doesn't have it; saveFinishedSession works it out then.
-let session = null; // { characterId, characterName, style, mode, durationMs, startedAt, utcOffsetMin, distractions: [], endedAt, restartPending, leftAt, pausedAt, pauses: [] }
+// intention: "What are you working on?" from the setup screen (see "intention and note"), only when
+// one was typed. Never copied into the history entry: once the session is in the history it's written
+// to ct_notes_v1 (rememberIntention). Older code ignores the field.
+let session = null; // { characterId, characterName, style, mode, durationMs, startedAt, utcOffsetMin, intention, distractions: [], endedAt, restartPending, leftAt, pausedAt, pauses: [] }
 // The running plan (ct_plan_v1, see cleanStoredPlan in js/plans.js), or null outside a plan. During
 // a block, session is that block; during a planned break session is null and plan.phase is "break".
 let plan = null;
@@ -280,7 +286,10 @@ const picker = { distraction: null, showTimer: 0, hideTimer: 0, closesAt: 0, ret
 // before that tap. setRestart: that tap set session.restartPending (it wasn't set before).
 // closesAt: when the window ends. countdownTimer: updates the seconds shown on the button.
 const undo = { distraction: null, prevNextGoodAt: 0, setRestart: false, timer: 0, closesAt: 0, countdownTimer: 0 };
-const motivation = { phase: null, index: 0, shown: false };
+// phase: the session's current phase (motivationPhase). group: the group of the message on the card.
+// positions: each group's current message (index in MOTIVATION[group]); a group that isn't in it
+// hasn't been shown yet in this session (its first message is picked at random).
+const motivation = { phase: null, group: null, positions: {} };
 // from / ms: when the page was left and for how long (whole seconds) the card asks about, also
 // while it waits for another dialog to close (ms 0: none). open: the card is on screen.
 // yes: "Yes" was tapped, logged once the card has closed. hiddenAt: the latest time the page
@@ -1060,6 +1069,8 @@ let pressCount = 0;
 // only once per correction, so a click without a press (TalkBack, Voice Access, Switch Access)
 // can't get stuck. value() returns the minutes without blocking. clearNote() hides the line.
 // relabel() puts its texts in the current language, keeping the typed value (language switch).
+// set(minutes) puts a value in the field (an idea, js/ideas.js): its chip shows as picked, and any
+// correction message goes away, so the next read() isn't blocked by an earlier correction.
 function durationPicker(container, initialMinutes) {
   container.innerHTML = "";
 
@@ -1153,6 +1164,12 @@ function durationPicker(container, initialMinutes) {
       return clampMinutes(input.value);
     },
     value: () => clampMinutes(input.value),
+    set: (minutes) => {
+      input.value = clampMinutes(minutes);
+      sync();
+      clearNote();
+      correctedAtPress = -1;
+    },
     clearNote,
     relabel,
   };
@@ -1186,7 +1203,7 @@ function updateSetupStorageNote(ok) {
 
 // ---------- setup screen ----------
 
-let setupPicker = { read: () => prefs.minutes, value: () => prefs.minutes, clearNote() {}, relabel() {} };
+let setupPicker = { read: () => prefs.minutes, value: () => prefs.minutes, set() {}, clearNote() {}, relabel() {} };
 // The plan builder (planBuilder in js/plans.js), only while plans are on.
 let setupPlan = null;
 
@@ -1227,6 +1244,42 @@ function syncDurationKind() {
   $("#setupDuration").hidden = usePlan;
   $("#planBuilder").hidden = !usePlan;
   if (usePlan) setupPlan.refreshTime();
+}
+
+// Ideas (js/ideas.js): the button on step 2's title row and its sheet. Tapping an idea sets it in
+// step 2; its panel's "Start session" sets it and then runs the same Start as the main button, so
+// every check there still applies (no character, an older or unsaved session, the ragebait
+// warning, storage). If that Start stops, step 2 keeps the idea.
+function bindIdeas() {
+  initIdeas({
+    button: $("#ideasButton"),
+    onPick: (idea) => {
+      applyIdea(idea);
+      announce(t("ideas.applied", { name: t(`ideas.${idea.id}.name`) }));
+    },
+    // No announcement here: a session that starts moves focus and is read out at once, and a Start
+    // that stops has its own message (e.g. "Pick a character first.").
+    onStart: (idea) => {
+      applyIdea(idea);
+      onStartClick();
+    },
+  });
+}
+
+// Puts an idea into step 2 and saves it like a change made there by hand. A single block: the
+// toggle on "Single block", the picker on its minutes (its chip picked, any correction message
+// gone). A plan: the toggle on "Plan" and the builder's rows replaced (timeline and "ends around"
+// follow). While plans are off only the minutes are saved: the saved usePlan stays as it was.
+function applyIdea(idea) {
+  if (idea.kind === "plan") {
+    if (!setupPlan) return; // plan ideas aren't listed while plans are off
+    setupPlan.setRows(ideaRows(idea));
+    savePrefs({ usePlan: true, plan: { rows: setupPlan.rows() } });
+  } else {
+    setupPicker.set(idea.minutes);
+    savePrefs(PLANS_ON ? { usePlan: false, minutes: idea.minutes } : { minutes: idea.minutes });
+  }
+  if (PLANS_ON) syncDurationKind();
 }
 
 // Saves only the given fields on top of what's saved now, so a field another tab changed since
@@ -1407,6 +1460,19 @@ function onPageShow(event) {
   }
   checkSessionElsewhere();
   updateWakeLock(); // the browser dropped the screen lock while the page was away
+}
+
+// Delete all data (Backup on the history page, deleteAllData in history-store.js) removes every ct_
+// key, ct_prefs_v1 last. This tab still holds the old prefs in memory (and maybe a summary or a held
+// "Couldn't save" session), and savePrefs would write the old settings back on the next tap. So once
+// ct_prefs_v1 is removed in another tab (only Delete all data does that) or all storage is cleared, a
+// tab without a running session or plan reloads and starts like a first visit, like the tab that
+// deleted. A tab whose session or plan runs (only in a race: Delete all data is disabled while one
+// runs) keeps going.
+function onPrefsRemoved(event) {
+  if (event.key !== null && (event.key !== PREFS_KEY || event.newValue !== null)) return;
+  if ((session && !session.endedAt) || plan) return;
+  location.reload();
 }
 
 // The history changed in another tab (a session saved or deleted there): the streak on the
@@ -1736,8 +1802,11 @@ async function onStartClick() {
   allowFocusSound(); // and the focus sound, which fades in once the session is on screen
   // A finished session whose save failed is still held here: never dropped without a choice.
   if (stillUnsaved() && !(await confirmDropUnsaved())) return;
+  // The intention is read now, at the tap, and travels with the choice (also through the question
+  // about an older session and pendingStart). The field is cleared once the session has started.
   const choice = {
     character, usePlan, mode: prefs.mode, minutes: prefs.minutes, blocks: usePlan ? expandPlan(setupPlan.rows()) : null,
+    intention: readIntention(),
   };
   // An older session or plan is still saved: asked about first (the ragebait warning only comes if
   // the new one is chosen).
@@ -1763,14 +1832,48 @@ async function onStartClick() {
   startChosen(choice);
 }
 
-// The start chosen on the setup screen: { character, usePlan, mode, minutes, blocks }. The character
-// pick is counted here, not in startSession(): Start over and a plan's next block are not a new
-// choice, and neither is Continue it in the question about an older session. A plan counts once,
-// however many blocks it has.
-function startChosen(choice) {
+// The start chosen on the setup screen: { character, usePlan, mode, minutes, blocks, intention }.
+// Every new start comes here (Start, Start from the Ideas sheet, and a start that waited for an older
+// session to end, startPending), always with every check passed and the lock held.
+// With "One breath before the start" on (breathWanted), the breath view shows first (js/breath.js).
+// Nothing that must run inside the user's tap is moved after it: unlockAudio and allowFocusSound
+// already ran in the tap (onStartClick, or "Bring it on" in the ragebait warning), and the focus sound
+// only fades in once the session is on screen. Back / Esc, hiding the page, or another tab's Continue
+// here cancel it: the lock is freed and the setup screen stays, nothing is saved or counted, and the
+// typed intention is still in its field. Skip starts at once. So startedAt is when the timer really
+// starts, after the breath. Start over and a plan's next block never come here: no breath for them.
+async function startChosen(choice) {
+  if (breathWanted()) {
+    const takeovers = control.takeovers;
+    const result = await runBreath();
+    if (control.takeovers !== takeovers) return; // another tab took it over: loseControl showed the notice
+    if (result === "cancel") {
+      releaseControl();
+      if ($("#setupScreen").hidden) {
+        renderCharacterList();
+        showScreen("setupScreen");
+      }
+      return;
+    }
+    if (session || plan) return;
+  }
+  beginChosen(choice);
+}
+
+// Whether the breath shows before a new start. typeof: js/breath.js can be missing from a
+// mixed-version cache; the session then simply starts.
+function breathWanted() {
+  return typeof BREATH_ON === "boolean" && BREATH_ON && prefs.breathBeforeStart && typeof runBreath === "function";
+}
+
+// The start itself. The character pick is counted here, not in startSession(): Start over and a plan's
+// next block are not a new choice, and neither is Continue it in the question about an older session
+// (and a cancelled breath isn't a start). A plan counts once, however many blocks it has.
+function beginChosen(choice) {
   countCharacterPick(choice.character);
-  if (choice.usePlan) startPlan(choice.character, choice.mode, choice.blocks);
-  else startSession(choice.character, choice.mode, choice.minutes);
+  clearIntentionField();
+  if (choice.usePlan) startPlan(choice.character, choice.mode, choice.blocks, choice.intention);
+  else startSession(choice.character, choice.mode, choice.minutes, choice.intention);
 }
 
 // ---------- an unfinished session at Start (see "One tab at a time" in the README) ----------
@@ -1977,8 +2080,9 @@ function migrateRagebaitAccepted() {
 // Start and Start new session (Start over). Returns whether this browser can save
 // (checkStorage): if it can't, the new session's screen says so (after enterSession, which clears
 // that line). It's the only place that creates a session, so every new startedAt gets its
-// utcOffsetMin (the day it counts on, see history-store.js).
-function startSession(character, mode, minutes) {
+// utcOffsetMin (the day it counts on, see history-store.js). intention: "What are you working on?"
+// (cleaned already, "" for none): Start over and a plan's next block pass the one it had.
+function startSession(character, mode, minutes, intention = "") {
   const startedAt = Date.now();
   session = {
     characterId: character.id,
@@ -1988,6 +2092,7 @@ function startSession(character, mode, minutes) {
     durationMs: minutes * MIN,
     startedAt,
     utcOffsetMin: utcOffsetAt(startedAt),
+    ...(typeof intention === "string" && intention && { intention }),
     distractions: [],
     endedAt: null,
     pausedAt: null,
@@ -2046,13 +2151,14 @@ function enterSession() {
   closeUndo(false);
   hideSaveErrorNote();
   Object.assign(away, { from: 0, ms: 0, open: false, yes: false, hiddenAt: 0 });
-  motivation.phase = null;
+  resetMotivation();
   $("#motivationCard").hidden = true;
   nextGoodAt = Date.now() + GOOD_EVERY_MS;
   updatePlanView();
   updatePausedView(); // a session reloaded or taken over during a break comes back paused
 
   showScreen("sessionScreen");
+  measureSessionIntention(); // now that the screen shows
   mountStage(character);
   // The button that started it is gone now: without this, focus would be lost and a screen reader
   // would say nothing. Without scrolling, so nothing moves on screen.
@@ -2115,6 +2221,7 @@ function addDistraction(distraction, askRestart) {
   if (session.distractions.length >= distractionLimit(activeElapsed(session))) return false;
   const setRestart = askRestart && !session.restartPending;
   session.distractions.push(distraction);
+  loggedAt.set(distraction, Date.now()); // for Motivate me's state (distractionMoment)
   if (askRestart) session.restartPending = true;
   save(SESSION_KEY, session);
 
@@ -2399,6 +2506,7 @@ async function askContinueOrRestart() {
       if (session !== asked) return; // another tab took the session over meanwhile (loseControl)
     }
     if (saved === "saved" || saved === "exists") requestPersistentStorage();
+    rememberIntention(session.startedAt, session.intention, saved); // the first part's
     // In a plan, Start over restarts this block with the new length; the rest of the plan stays.
     // A first part that went into the history counts in the plan's summary ("started over").
     // A first part dropped with Start new session (rescueFirstPart: "it isn't kept") is listed as
@@ -2409,8 +2517,8 @@ async function askContinueOrRestart() {
       plan.blocks[plan.index].minutes = restartPicker.value();
     }
     // value(), not read(): Start new session's click already let it through, so it must never block here.
-    // a waiting time away card is dropped with the old session
-    startSession(character, mode, restartPicker.value());
+    // a waiting time away card is dropped with the old session. The new session keeps the intention.
+    startSession(character, mode, restartPicker.value(), session.intention);
   } else {
     askPendingAway();
   }
@@ -2502,6 +2610,7 @@ function updatePausedView() {
     $("#motivationCard").hidden = true;
     $("#categoryPicker").hidden = true;
   }
+  renderBreakIdea();
 }
 
 // "Take a break" in Stop's dialog. The break starts now. A picker that was open closes as Skip
@@ -2558,6 +2667,88 @@ function formatBreak(ms) {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
 }
 
+// ---------- break ideas ----------
+
+// One short, optional idea on the break card ("Idea: …" and "Another idea"): on the paused card for
+// the whole Stop → Take a break pause, on the planned break's card while the break runs (not once
+// it's over, not before a "No break" block, not while the "couldn't be saved" line needs the space).
+// key: which break the ideas belong to; a new break picks a new random start. ids: the ideas that
+// fit (a planned break under 5 minutes: only the short ones). Only the id is kept: the text is read
+// each time it's drawn, so it's always in the current language. Nothing is saved: a reload during
+// the break may pick another one.
+const breakIdea = { key: "", ids: [], index: 0 };
+const BREAK_IDEA_SHORT_MS = 5 * MIN;
+
+// The card that shows an idea now and the break it belongs to, or null.
+function breakIdeaTarget() {
+  if (!BREAK_IDEAS_ENABLED) return null;
+  if (session && !session.endedAt && session.pausedAt) {
+    return { card: $("#pausedCard"), key: `pause:${session.startedAt}:${session.pausedAt}`, shortOnly: false };
+  }
+  if (planBreakRunning() && !breakRescueOn) {
+    return { card: $("#planBreakCard"), key: `plan:${plan.startedAt}:${plan.index}`, shortOnly: planBreakMs(plan) < BREAK_IDEA_SHORT_MS };
+  }
+  return null;
+}
+
+function currentBreakIdea() {
+  return BREAK_IDEAS.find((idea) => idea.id === breakIdea.ids[breakIdea.index]);
+}
+
+// Shows the idea on the card that needs one and hides it on the other. Called whenever a break card
+// changes (updatePausedView, updatePlanView), so a new break, its end and a reload all come here.
+function renderBreakIdea() {
+  const target = breakIdeaTarget();
+  if (target && target.key !== breakIdea.key) {
+    breakIdea.key = target.key;
+    breakIdea.ids = BREAK_IDEAS.filter((idea) => !target.shortOnly || idea.short).map((idea) => idea.id);
+    breakIdea.index = Math.floor(Math.random() * breakIdea.ids.length);
+  }
+  for (const card of [$("#pausedCard"), $("#planBreakCard")]) {
+    const on = Boolean(target && target.card === card);
+    card.classList.toggle("has-idea", on);
+    card.querySelector(".break-idea-row").hidden = !on;
+    if (on) card.querySelector(".break-idea").textContent = t("session.breakIdea", { text: currentBreakIdea().text });
+  }
+  fitBreakCards();
+}
+
+// "Another idea": the next one in order. Focus stays on the button; screen readers hear the idea.
+function onAnotherIdea() {
+  if (!breakIdeaTarget() || !breakIdea.ids.length) return;
+  breakIdea.index = (breakIdea.index + 1) % breakIdea.ids.length;
+  renderBreakIdea();
+  announce(t("session.breakIdea", { text: currentBreakIdea().text }));
+}
+
+// The break cards sit over the distraction block and are exactly its size (absolute, so they can't
+// make it taller and Resume / Start now never move). If a card with an idea doesn't fit, the idea
+// and "Another idea" go side by side (fit-1; not with large text), then the text gets smaller too
+// (fit-2), then the card's title goes (fit-3, in style.css); only if even that doesn't fit does the
+// card scroll inside itself. Again whenever a card's size changes (initBreakIdeaFit: rotating the phone).
+const BREAK_CARD_FIT_STEPS = ["fit-1", "fit-2", "fit-3"];
+
+function fitBreakCards() {
+  for (const card of [$("#pausedCard"), $("#planBreakCard")]) {
+    card.classList.remove(...BREAK_CARD_FIT_STEPS);
+    if (card.hidden || !card.classList.contains("has-idea")) continue;
+    for (const step of BREAK_CARD_FIT_STEPS) {
+      if (card.scrollHeight <= card.clientHeight) break;
+      card.classList.remove(...BREAK_CARD_FIT_STEPS);
+      card.classList.add(step);
+    }
+  }
+}
+
+function initBreakIdeaFit() {
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(fitBreakCards);
+    observer.observe($("#pausedCard"));
+    observer.observe($("#planBreakCard"));
+  }
+  for (const button of document.querySelectorAll(".break-idea-next")) button.addEventListener("click", onAnotherIdea);
+}
+
 // ---------- plans (several blocks with planned breaks, see "Plans" in the README) ----------
 
 // A plan runs its blocks one after the other. Each block is a normal session (ct_session_v1, saved
@@ -2590,8 +2781,9 @@ function planBreakRunning() {
   return planBreakShown() && Date.now() < planBreakEnd(plan);
 }
 
-// Start with Plan picked. The character pick was counted once, for the whole plan.
-function startPlan(character, mode, blocks) {
+// Start with Plan picked. The character pick was counted once, for the whole plan. intention: one for
+// the whole plan, kept in ct_plan_v1 too, so the next block finds it after a break (also after a reload).
+function startPlan(character, mode, blocks, intention = "") {
   unsavedBlocks = null; // Start already asked about blocks of an earlier plan (confirmDropUnsaved)
   plan = {
     v: 1,
@@ -2606,8 +2798,9 @@ function startPlan(character, mode, blocks) {
     blockStartedAt: null,
     breakStartedAt: null,
     parts: [],
+    ...(intention && { intention }),
   };
-  startSession(character, mode, blocks[0].minutes); // saves the plan with its first block
+  startSession(character, mode, blocks[0].minutes, intention); // saves the plan with its first block
   announceBlockStart();
 }
 
@@ -2699,7 +2892,7 @@ function enterBreak(fresh) {
   hideSaveErrorNote();
   breakRescueOn = false; // a new break: its own line (showBreakRescue), if blocks are held
   Object.assign(away, { from: 0, ms: 0, open: false, yes: false, hiddenAt: 0 });
-  motivation.phase = null;
+  resetMotivation();
   planView.segments = buildTimeline($("#planTimeline"), plan.blocks);
   planView.watched = planBreakRunning();
   updatePausedView();
@@ -2726,6 +2919,7 @@ function enterBreak(fresh) {
 // bar, and during a planned break its label, card and Start button. Outside a plan: as before.
 // Only shows, hides and sets text, so nothing on the screen moves.
 function updatePlanView() {
+  renderSessionIntention();
   showBreakRescue();
   const screen = $("#sessionScreen");
   const inPlan = Boolean(plan);
@@ -2740,6 +2934,7 @@ function updatePlanView() {
   $("#timerLabel").hidden = !inPlan;
   $("#planBreakCard").hidden = !onBreak;
   $("#startNextButton").hidden = !onBreak;
+  renderBreakIdea();
   if (!inPlan) return;
   if (!onBreak) {
     $("#timerLabel").textContent = "";
@@ -2767,6 +2962,7 @@ function updatePlanView() {
   $("#planBreakChip").textContent = t("session.focusChip", { minutes: next.minutes });
   $("#startNextButton").textContent = ready ? t("session.startBlock", { minutes: next.minutes }) : t("session.startNow");
   fitStartButton();
+  fitBreakCards(); // the card's texts are set now
 }
 
 // "Start now" / "Start: 120 min" on one line (see style.css): the smallest step it fits at, from
@@ -2850,7 +3046,7 @@ function startNextBlock() {
   if (prefs.endSound) unlockAudio(); // this tap allows the chime at the block's end
   allowFocusSound(); // and the focus sound, which fades in with the block
   clearInterval(tickTimer);
-  startSession(sessionCharacter(plan), plan.mode, plan.blocks[plan.index].minutes);
+  startSession(sessionCharacter(plan), plan.mode, plan.blocks[plan.index].minutes, plan.intention);
   announceBlockStart();
 }
 
@@ -3174,6 +3370,7 @@ function loseControl() {
   Object.assign(away, { from: 0, ms: 0, open: false, yes: false, hiddenAt: 0 });
   session = null;
   plan = null; // a plan (also in its break) is taken over as a whole
+  if (typeof cancelBreath === "function") cancelBreath(); // a breath before a start: that start won't come
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   document.title = PAGE_TITLE;
   showElsewhere();
@@ -3678,6 +3875,7 @@ function finishSession(endedAt, keep = true, endPlan = false) {
   // with Try again and Download (careful loading, audit C10).
   const saved = keep ? saveFinishedSession(session) : "";
   if (saved === "saved" || saved === "exists") requestPersistentStorage();
+  rememberIntention(session.startedAt, session.intention, saved);
   if (plan) {
     afterPlanBlock(keep ? saved : "unsaved", endPlan);
     return;
@@ -3865,23 +4063,70 @@ function motivationPhase(elapsed, duration) {
   return progress < 0.85 ? "short" : "final";
 }
 
+// ---------- motivation: how the session is going (Rough patch / Steady) ----------
+
+// Motivate me picks its group at every tap (motivationGroup): the final phase keeps its own
+// messages; otherwise "rough" after several distractions, "steady" after a long calm stretch,
+// else the phase. The rules are in the header of js/data/messages.js. Worked out from
+// session.distractions each time, so an Undo is left out at once. Nothing is saved for it.
+
+// When the app saw each distraction logged, in this page only (a WeakMap: forgotten with the
+// distraction). For time away that's the return, not the moment the page was left.
+const loggedAt = new WeakMap();
+
+// When a distraction counts: the moment it was logged. After a reload (or from another tab) that
+// isn't known: a tap's own moment (at), and time away's return where its length is saved (Advanced:
+// at + ms). Simple mode doesn't save the length, so there it counts from the moment the page was left.
+function distractionMoment(d) {
+  return loggedAt.get(d) || (d.source === "away" ? d.at + (d.ms || 0) : d.at);
+}
+
+// Session time at a moment, without the breaks before it (a moment inside a break: where it started).
+function activeAt(s, time) {
+  const pauses = Array.isArray(s.pauses) ? s.pauses : [];
+  const paused = pauses.reduce((sum, p) => (p.at < time ? sum + Math.min(p.ms, time - p.at) : sum), 0);
+  return Math.max(0, time - s.startedAt - paused);
+}
+
+// A big one: level 4-5 in Simple mode ("A lot", "Completely"), 5 min or longer in Advanced mode.
+function isBigDistraction(s, d) {
+  return s.mode === "advanced" ? (d.ms || 0) >= 5 * MIN : d.level >= 4;
+}
+
+// "rough", "steady" or null, at elapsed (session time so far, without breaks).
+function motivationState(s, elapsed) {
+  const ago = s.distractions.map((d) => ({ d, ms: elapsed - activeAt(s, distractionMoment(d)) }));
+  const within = (item, ms) => item.ms <= ms;
+  if (ago.filter((item) => within(item, 10 * MIN)).length >= 3) return "rough";
+  if (ago.some((item) => within(item, 5 * MIN) && isBigDistraction(s, item.d))) return "rough";
+  if (elapsed >= 15 * MIN && !ago.some((item) => within(item, 15 * MIN))) return "steady";
+  return null;
+}
+
+function motivationGroup(elapsed) {
+  const phase = motivationPhase(elapsed, session.durationMs);
+  if (phase === "final" || !MOTIVATION_STATES_ENABLED) return phase;
+  return motivationState(session, elapsed) || phase;
+}
+
+// A new session (or plan block): every group starts again at a random message.
+function resetMotivation() {
+  Object.assign(motivation, { phase: null, group: null, positions: {} });
+}
+
+// A new phase while the card shows a phase message: the card quietly shows what a tap would show
+// now (no separate notification). A Rough patch or Steady message on the card stays.
 function updateMotivationPhase(elapsed) {
   const phase = motivationPhase(elapsed, session.durationMs);
   if (phase === motivation.phase) return;
-
   motivation.phase = phase;
-  motivation.index = Math.floor(Math.random() * MOTIVATION[phase].length);
-  motivation.shown = false;
-
-  // New phase: swap the visible message quietly, no separate notification.
-  if (!$("#motivationCard").hidden) showMotivation();
+  const stateShown = motivation.group === "rough" || motivation.group === "steady";
+  if (!$("#motivationCard").hidden && !stateShown) showMotivation(motivationGroup(elapsed));
 }
 
 function onMotivateClick() {
-  if (motivation.shown) {
-    motivation.index = (motivation.index + 1) % MOTIVATION[motivation.phase].length;
-  }
-  showMotivation();
+  if (!session || session.endedAt) return;
+  showMotivation(motivationGroup(activeElapsed(session)));
   scrollMotivationIntoView();
 }
 
@@ -3928,9 +4173,13 @@ function initMotivationFit() {
   if (typeof COMPACT_LANDSCAPE.addEventListener === "function") COMPACT_LANDSCAPE.addEventListener("change", fitMotivationCard);
 }
 
-function showMotivation() {
-  const message = MOTIVATION[motivation.phase][motivation.index];
-  motivation.shown = true;
+// The group's next message: the first time in this session a random one, then the next in order.
+function showMotivation(group) {
+  const messages = MOTIVATION[group];
+  const positions = motivation.positions;
+  positions[group] = group in positions ? (positions[group] + 1) % messages.length : Math.floor(Math.random() * messages.length);
+  motivation.group = group;
+  const message = messages[positions[group]];
   $("#motivationBadge").textContent = t(message.type === "fact" ? "motivation.fact" : "motivation.boost");
   $("#motivationBadge").dataset.type = message.type;
   $("#motivationText").textContent = message.text;
@@ -3991,9 +4240,10 @@ function exportFileName(kind, startedAt) {
 // A normal export file (same format and version as History's Export, built by buildHistoryExport)
 // with exactly this one session, built from memory, so it also works while site data is blocked.
 // Import on the History page adds it (its own check skips it if it's already there).
+// Its intention and the note typed on its summary (heldNotes) go into the file's "notes" list.
 function downloadSession(s, endedBy) {
   const entry = historyEntry(s, endedBy);
-  if (entry) downloadJson(buildHistoryExport(new Map(), [], [entry]), exportFileName("session", s.startedAt));
+  if (entry) downloadJson(buildHistoryExport(new Map(), [], [entry], heldNotes([entry], s.intention)), exportFileName("session", s.startedAt));
 }
 
 // A status line's text set again even when it's the same, so a screen reader reads it again.
@@ -4028,7 +4278,8 @@ function onSummaryRetry() {
   unsaved = null;
   removeSessionCopy(session);
   requestPersistentStorage();
-  showSummarySaveState(saved);
+  rememberIntention(session.startedAt, session.intention, saved);
+  showSummarySaveState(saved); // the note typed meanwhile is written now (renderSummaryNote)
   setStatus($("#summaryRescueStatus"), t("summary.retrySaved"));
   // The tapped button is gone: focus goes to the next thing to do, without scrolling.
   $("#newSessionButton").focus({ preventScroll: true });
@@ -4052,6 +4303,8 @@ function onSummaryDownload() {
 function stillUnsaved() {
   if (unsaved && loadHistory().some((entry) => entry.startedAt === unsaved.session.startedAt)) {
     removeSessionCopy(unsaved.session);
+    rememberIntention(unsaved.session.startedAt, unsaved.session.intention, "exists");
+    writeHeldNote(unsaved.session.startedAt);
     unsaved = null;
   }
   refreshUnsavedBlocks();
@@ -4071,6 +4324,7 @@ async function confirmDropUnsaved() {
   if ((await ask(dialog)) === "start") {
     unsaved = null;
     unsavedBlocks = null;
+    summaryNote.startedAt = null; // its note goes with it: a choice, not a silent loss
     return true;
   }
   if (session || plan) return false; // e.g. another tab's session took this one over meanwhile
@@ -4114,10 +4368,14 @@ function holdUnsavedBlock(s) {
 
 // The plan's block went into the history after all: its part says so ("saved" or "exists"), so the
 // mood question includes it. A plan that still runs is saved again (this tab holds the lock).
+// Its intention (the plan's) goes into ct_notes_v1 now, and so does a note typed on the plan's summary
+// for it (writeHeldNote).
 function markBlockSaved(p, startedAt, status) {
   const part = p.parts.find((item) => item.startedAt === startedAt);
   if (part) part.status = status;
   if (p === plan) savePlan();
+  rememberIntention(startedAt, p.intention, status);
+  writeHeldNote(startedAt);
 }
 
 // Blocks that got into the history meanwhile (their file imported in another tab) are no longer held.
@@ -4166,7 +4424,7 @@ function retryUnsavedBlocks() {
 function downloadUnsavedBlocks() {
   if (!unsavedBlocks) return;
   const entries = [...unsavedBlocks.entries].sort((a, b) => b.startedAt - a.startedAt); // newest first, like the history
-  downloadJson(buildHistoryExport(new Map(), [], entries), exportFileName("plan", unsavedBlocks.plan.startedAt));
+  downloadJson(buildHistoryExport(new Map(), [], entries, heldNotes(entries, unsavedBlocks.plan.intention)), exportFileName("plan", unsavedBlocks.plan.startedAt));
 }
 
 // The line and buttons under the planned break's card: shown when a break starts with blocks of this
@@ -4321,6 +4579,21 @@ function showPlanSaveState(p) {
   $("#summaryRescueStatus").textContent = "";
   // How it felt: one question for the whole plan, saved for every block that's in the history.
   safeRenderMoodRow(p.parts.filter((part) => part.status === "saved" || part.status === "exists").map((part) => part.startedAt));
+  // The note: one for the whole plan, kept with its last block that's in the history (or held).
+  const target = planNoteTarget(p, held);
+  safeRenderSummaryNote(target ? target.startedAt : null, p.intention, Boolean(target && target.inHistory));
+}
+
+// The block a plan's note belongs to: the latest block (by its start) that is in the history
+// ("saved" / "exists") or held unsaved (then its note waits for Try again). null: none (every block
+// was under 1 minute, unticked or discarded). held: heldBlocks(p).
+function planNoteTarget(p, held) {
+  const heldTimes = new Set(held.map((entry) => entry.startedAt));
+  const inHistory = (part) => part.status === "saved" || part.status === "exists";
+  const candidates = p.parts.filter((part) => inHistory(part) || heldTimes.has(part.startedAt));
+  if (!candidates.length) return null;
+  const last = candidates.reduce((a, b) => (b.startedAt > a.startedAt ? b : a));
+  return { startedAt: last.startedAt, inHistory: inHistory(last) };
 }
 
 // Start over's first part couldn't be saved: a dialog before the new session starts, "Couldn't save
@@ -4361,7 +4634,10 @@ function rescueFirstPart(part) {
       if (button.value === "retry") {
         const saved = saveFinishedSession(part, "startOver");
         if (saved === "failed") setSaveLine(textEl, t("firstPart.text"));
-        else finish(saved);
+        else {
+          rememberIntention(part.startedAt, part.intention, saved);
+          finish(saved);
+        }
       } else if (button.value === "download") {
         downloadSession(part, "startOver");
         setStatus(statusEl, t("summary.downloaded"));
@@ -4472,7 +4748,11 @@ function showSummarySaveState(saved) {
   $("#summaryRescue").hidden = !failed;
   $("#summaryDownloadButton").textContent = t("summary.download"); // a plan's summary has its own label
   $("#summaryRescueStatus").textContent = "";
-  safeRenderMoodRow(saved === "saved" || saved === "exists" ? [session.startedAt] : []);
+  const inHistory = saved === "saved" || saved === "exists";
+  safeRenderMoodRow(inHistory ? [session.startedAt] : []);
+  // The note: for a session that's in the history or held unsaved (Try again writes it), never for one
+  // under 1 minute (it isn't saved).
+  safeRenderSummaryNote(inHistory || failed ? session.startedAt : null, session.intention, inHistory);
 }
 
 // ---------- inner weather (js/mood.js; "Inner weather" in the README) ----------
@@ -4597,6 +4877,246 @@ function onMoodStorage(event) {
   }
 }
 
+// ---------- intention and note (js/notes.js; "Intention and note" in the README) ----------
+
+// Whether intentions and notes are on in this page. typeof: js/notes.js can be missing from a
+// mixed-version cache; the page then simply has none of their parts.
+function notesOn() {
+  return typeof NOTES_ON === "boolean" && NOTES_ON && typeof cleanNoteText === "function";
+}
+
+// The setup screen's "+ What are you working on?": a link-style button that turns into the labelled
+// field, with focus in it. Once opened it stays open on later visits (intentionOpen in ct_prefs_v1).
+// Enter only closes the keyboard: Start is a separate tap.
+function initIntention() {
+  const box = $("#intentionBox");
+  box.hidden = !notesOn();
+  if (box.hidden) return;
+  showIntentionField(prefs.intentionOpen, false);
+  $("#intentionOpenButton").addEventListener("click", () => {
+    savePrefs({ intentionOpen: true });
+    showIntentionField(true, true);
+  });
+  $("#intentionInput").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    event.target.blur();
+  });
+}
+
+function showIntentionField(open, focus) {
+  $("#intentionOpenButton").hidden = open;
+  $("#intentionField").hidden = !open;
+  if (open && focus) $("#intentionInput").focus();
+}
+
+// The intention typed for the next session, cleaned ("" for none: empty, only spaces, or the field
+// isn't shown).
+function readIntention() {
+  if (!notesOn() || $("#intentionField").hidden) return "";
+  return cleanNoteText($("#intentionInput").value, INTENTION_MAX);
+}
+
+// Intentions are per session: the field is emptied once a session has started (beginChosen).
+function clearIntentionField() {
+  $("#intentionInput").value = "";
+}
+
+// "Working on: …" under the timer (and its block line in a plan), in every block and during a plan's
+// breaks, from the running session's intention (or the plan's during a break). Long text wraps. No
+// line without an intention. has-intention on the screen: the character gives up the line's height
+// on short screens (css/style.css).
+function renderSessionIntention() {
+  const line = $("#sessionIntention");
+  const source = session || plan;
+  const text = notesOn() && source ? cleanNoteText(source.intention, INTENTION_MAX) : "";
+  line.hidden = !text;
+  line.textContent = text ? t("notes.workingOn", { intention: text }) : "";
+  $("#sessionScreen").classList.toggle("has-intention", Boolean(text));
+  measureSessionIntention();
+}
+
+// The line's height with its margin, as --intention-h on the session screen: on short screens the
+// character gives up exactly that much (css/style.css), so the line never pushes the distraction
+// buttons under the bottom bar. Measured while the screen shows (enterSession, every draw of the
+// line) and again when the width changes (rotating the phone: the line may wrap differently).
+let intentionWidth = 0;
+
+function measureSessionIntention() {
+  const screen = $("#sessionScreen");
+  const line = $("#sessionIntention");
+  intentionWidth = window.innerWidth;
+  if (screen.hidden || line.hidden) {
+    screen.style.removeProperty("--intention-h");
+    return;
+  }
+  const margin = parseFloat(getComputedStyle(line).marginTop) || 0;
+  screen.style.setProperty("--intention-h", `${Math.ceil(line.getBoundingClientRect().height + margin)}px`);
+}
+
+function onIntentionResize() {
+  if (window.innerWidth !== intentionWidth) measureSessionIntention();
+}
+
+// A session (or a plan's block) that's in the history now (saved: "saved" or "exists"): its intention
+// goes into ct_notes_v1, the only place it's kept after the session. A write that fails needs no
+// message of its own (storage full or blocked: the history save itself reports that).
+function rememberIntention(startedAt, intention, saved) {
+  if ((saved !== "saved" && saved !== "exists") || !notesOn()) return;
+  const text = cleanNoteText(intention, INTENTION_MAX);
+  if (!text) return;
+  try {
+    setNotes([startedAt], { intention: text });
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// The summary's note. startedAt: the session (or a plan's block) it belongs to, null while none is
+// shown. inHistory: that session is in the history, so the note can be written; otherwise it's held
+// here with the unsaved session (Try again writes it, Download puts it in the file, Start anyway drops
+// it). text: what's typed, as typed. savedText: the cleaned note as last written (or as found saved).
+// failed: the last write failed (the error line shows, the text stays in the field). warned: leaving
+// was held back once after a failed write. In memory only.
+const NOTE_SAVE_DELAY_MS = 600;
+const summaryNote = { startedAt: null, inHistory: false, text: "", savedText: "", failed: false, warned: false, timer: 0, errorTimer: 0 };
+
+function initSummaryNote() {
+  $("#summaryNoteOpen").addEventListener("click", () => {
+    $("#summaryNoteOpen").hidden = true;
+    $("#summaryNoteField").hidden = false;
+    $("#summaryNoteInput").focus();
+  });
+  $("#summaryNoteInput").addEventListener("input", () => {
+    const input = $("#summaryNoteInput");
+    // A line break is saved as a space (cleanNoteText), so it shows as one at once (typed or pasted),
+    // with the cursor where it was: what's in the field is what's saved.
+    if (/[\r\n]/.test(input.value)) {
+      const caret = input.selectionStart;
+      input.value = input.value.replace(/\r\n|[\r\n]/g, " ");
+      input.setSelectionRange(caret, caret);
+    }
+    summaryNote.text = input.value;
+    clearTimeout(summaryNote.timer);
+    summaryNote.timer = setTimeout(saveSummaryNote, NOTE_SAVE_DELAY_MS);
+  });
+  // Leaving the page or the summary: the note is written right away.
+  $("#summaryNoteInput").addEventListener("blur", saveSummaryNote);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveSummaryNote();
+  });
+  window.addEventListener("pagehide", saveSummaryNote);
+  $("#summaryHistoryLink").addEventListener("click", (event) => {
+    if (!leaveSummaryNote()) event.preventDefault();
+  });
+}
+
+// "You planned: …" under the title and the note under the details. With an intention the field is
+// open at once; without one "+ Add a note" opens it (a note already typed or saved keeps it open).
+// Drawn again (same startedAt) after Try again or "Back to it": the typed text stays, and once the
+// session is in the history the held text is written.
+function renderSummaryNote(startedAt, intention, inHistory) {
+  clearTimeout(summaryNote.timer);
+  const on = notesOn() && startedAt !== null;
+  const shown = on ? cleanNoteText(intention, INTENTION_MAX) : "";
+  const intentionEl = $("#summaryIntention");
+  intentionEl.hidden = !shown;
+  intentionEl.textContent = shown ? t("notes.planned", { intention: shown }) : "";
+  $("#summaryNoteBox").hidden = !on;
+  if (!on) {
+    summaryNote.startedAt = null;
+    showNoteError(false);
+    return;
+  }
+  if (summaryNote.startedAt !== startedAt) {
+    const saved = inHistory ? (loadNotes().get(startedAt) || {}).note || "" : "";
+    Object.assign(summaryNote, { startedAt, text: saved, savedText: saved, failed: false, warned: false });
+  }
+  summaryNote.inHistory = inHistory;
+  $("#summaryNoteInput").value = summaryNote.text;
+  const open = Boolean(shown || summaryNote.text);
+  $("#summaryNoteOpen").hidden = open;
+  $("#summaryNoteField").hidden = !open;
+  showNoteError(summaryNote.failed);
+  if (inHistory) saveSummaryNote();
+}
+
+// Never lets a note problem break the summary: the note is then just not there.
+function safeRenderSummaryNote(startedAt, intention, inHistory) {
+  try {
+    renderSummaryNote(startedAt, intention, inHistory);
+  } catch (error) {
+    console.error(error);
+    $("#summaryIntention").hidden = true;
+    $("#summaryNoteBox").hidden = true;
+    summaryNote.startedAt = null;
+  }
+}
+
+// Writes the note if it changed since the last write (or the last write failed). Returns false only
+// when a write failed: the error line shows (read out again each time) and the text stays in the
+// field. A note held with an unsaved session isn't written (true): Try again does that.
+function saveSummaryNote() {
+  clearTimeout(summaryNote.timer);
+  if (summaryNote.startedAt === null || !summaryNote.inHistory || !notesOn()) return true;
+  const text = cleanNoteText(summaryNote.text, NOTE_MAX);
+  if (text === summaryNote.savedText && !summaryNote.failed) return true;
+  let ok = false;
+  try {
+    ok = setNotes([summaryNote.startedAt], { note: text });
+  } catch (error) {
+    console.error(error);
+  }
+  summaryNote.failed = !ok;
+  if (ok) {
+    summaryNote.savedText = text;
+    summaryNote.warned = false;
+  }
+  showNoteError(!ok);
+  return ok;
+}
+
+// The session a held note belongs to got into the history (Try again, or its file imported in another
+// tab): the note is written now.
+function writeHeldNote(startedAt) {
+  if (summaryNote.startedAt !== startedAt || summaryNote.inHistory) return;
+  summaryNote.inHistory = true;
+  saveSummaryNote();
+}
+
+// Start another session and See your progress: the note is written first. If that fails, the first
+// tap stays on the summary and the error line is read out again; a second tap leaves (the text is
+// then dropped knowingly, never silently). Returns whether to leave.
+function leaveSummaryNote() {
+  if ($("#summaryScreen").hidden || $("#summaryNoteBox").hidden) return true;
+  if (saveSummaryNote() || summaryNote.warned) return true;
+  summaryNote.warned = true;
+  return false;
+}
+
+// The text is set a moment after the line appears, so a screen reader reads it again on a second
+// failure in a row (as showMoodError).
+function showNoteError(show) {
+  clearTimeout(summaryNote.errorTimer);
+  const error = $("#summaryNoteError");
+  error.textContent = "";
+  error.hidden = !show;
+  if (show) summaryNote.errorTimer = setTimeout(() => (error.textContent = t("notes.saveError")), 100);
+}
+
+// The "notes" of a rescue file (Download this session / these blocks): the intention for each entry,
+// and the note typed on the summary for the one it belongs to. Empty while notes are off.
+function heldNotes(entries, intention) {
+  const notes = new Map();
+  if (!notesOn()) return notes;
+  for (const entry of entries) {
+    const note = summaryNote.startedAt === entry.startedAt ? summaryNote.text : "";
+    const fields = cleanNoteFields({ intention, note });
+    if (fields) notes.set(entry.startedAt, fields);
+  }
+  return notes;
+}
+
 // ---------- formatting ----------
 
 // "simple" / "advanced" as shown: "Simple" / "Advanced" in English.
@@ -4677,9 +5197,11 @@ function init() {
   cancelLeaveReminder(); // e.g. its tap reopened the app after the browser discarded the page
   buildCategoryButtons();
   initMotivationFit();
+  initBreakIdeaFit();
   initPlanFit();
   setupPicker = durationPicker($("#setupDuration"), prefs.minutes);
   bindDurationKind();
+  bindIdeas();
   // Capture phase, so the count goes up before the press moves focus (see pressCount).
   for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, () => pressCount++, true);
 
@@ -4701,6 +5223,7 @@ function init() {
   $("#skipCategoryButton").addEventListener("click", () => closePicker(true));
   // A finished session whose save failed stays held (unsaved): the next Start asks about it.
   $("#newSessionButton").addEventListener("click", () => {
+    if (!leaveSummaryNote()) return; // the note couldn't be saved: said once more before leaving
     session = null;
     plan = null;
     renderCharacterList();
@@ -4729,12 +5252,17 @@ function init() {
   window.addEventListener("storage", onCustomStorage);
   window.addEventListener("storage", onCapsuleStorage);
   window.addEventListener("storage", onMoodStorage);
+  window.addEventListener("storage", onPrefsRemoved);
   $("#summaryMoodOptions").addEventListener("click", onMoodClick);
+  initIntention();
+  initSummaryNote();
+  $("#breathRow").hidden = !(typeof BREATH_ON === "boolean" && BREATH_ON); // the setup checkbox
   $("#summaryRetryButton").addEventListener("click", onSummaryRetry);
   $("#summaryDownloadButton").addEventListener("click", onSummaryDownload);
   $("#breakRetryButton").addEventListener("click", onBreakRetry);
   $("#breakDownloadButton").addEventListener("click", onBreakDownload);
   window.addEventListener("resize", onRescueResize);
+  window.addEventListener("resize", onIntentionResize);
   $("#firstPartDialog").addEventListener("cancel", (event) => event.preventDefault()); // see rescueFirstPart
   $("#moodQuestionRow").hidden = !moodOn(); // the setup checkbox, only while Inner weather is on
   // The time capsule badge: shown again (a capsule may have become ready meanwhile). The streak on

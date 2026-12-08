@@ -145,6 +145,9 @@
          no sessions too (and its form is never rebuilt). Both are hidden while there are none. -->
     <div id="historyContent" hidden>
       <section class="history-section">
+        <!-- "Today: 1 h 20 min · Total: 34 h 5 min": session time today (by the day each session counts
+             on) and in the whole history, summed like Time per week (renderTotals in history.js). -->
+        <p id="timeTotals" class="time-totals"></p>
         <div class="stat-cards">
           <div class="stat-card">
             <span class="stat-label" data-i18n="history.currentStreak">Current streak</span>
@@ -322,7 +325,7 @@
 
     <section id="backup" class="history-section">
       <h2 data-i18n="history.backupTitle">Backup</h2>
-      <p id="backupText" class="muted small">Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks and time capsules as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest 5,000 sessions are kept: once there are more, each new session removes the oldest one.</p>
+      <p id="backupText" class="muted small">Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks, time capsules and notes as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest 5,000 sessions are kept: once there are more, each new session removes the oldest one.</p>
       <!-- Only in Safari on iPhone/iPad, not opened from the Home Screen (iosSafariNotInstalled). -->
       <p id="iosStorageNote" class="muted small" hidden data-i18n="history.iosNote">On iPhone and iPad, Safari may also erase it if you don't visit for 7 days. Adding ConcenTraining to your Home Screen (tap Share, or ••• → Share, then Add to Home Screen) keeps it.</p>
       <div class="backup-actions">
@@ -330,6 +333,10 @@
         <button id="importButton" type="button" class="btn" data-i18n="history.import">Import history</button>
         <input id="importFile" type="file" accept=".json,application/json" hidden>
       </div>
+      <!-- Removes everything the app saved in this browser, after the dialog below. Disabled while a
+           session or plan runs (in any tab), with the line under it saying why (history.js). -->
+      <button id="deleteAllButton" type="button" class="btn compact delete-all" aria-haspopup="dialog" data-i18n="deleteAll.button">Delete all data</button>
+      <p id="deleteAllBlocked" class="muted small delete-all-blocked" tabindex="-1" hidden data-i18n="deleteAll.blocked">End the running session or plan first.</p>
       <p id="backupStatus" class="backup-status" role="status" hidden></p>
     </section>
 
@@ -376,6 +383,27 @@
     </form>
   </dialog>
 
+  <!-- Opened by "Delete all data" in Backup. Like the other delete dialogs: Cancel has the focus when
+       it opens (autofocus: the checkbox comes before it); Esc and Back close it like Cancel. "Delete everything" stays disabled until the box is
+       ticked. "Export first" exports like the Export button and leaves the dialog open. The two texts
+       are set by history.js (they leave out "your own characters" while custom characters are off). -->
+  <dialog id="deleteAllDialog" aria-labelledby="deleteAllTitle" aria-describedby="deleteAllText deleteAllExportNote">
+    <form method="dialog">
+      <h2 id="deleteAllTitle" data-i18n="deleteAll.title">Delete all your data?</h2>
+      <p id="deleteAllText"></p>
+      <p id="deleteAllExportNote"></p>
+      <label class="check-row delete-all-confirm">
+        <input id="deleteAllConfirm" type="checkbox">
+        <span data-i18n="deleteAll.confirm">I understand that this can't be undone.</span>
+      </label>
+      <div class="dialog-actions delete-all-actions">
+        <button value="cancel" class="btn" data-i18n="common.cancel" autofocus>Cancel</button>
+        <button id="deleteAllExport" type="button" class="btn" data-i18n="deleteAll.exportFirst">Export first</button>
+        <button id="deleteAllSubmit" value="delete" class="btn danger" data-i18n="deleteAll.submit" disabled>Delete everything</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="js/data/characters.js"></script>
   <script src="js/data/messages.js"></script>
   <script src="js/avatar-parts.js"></script>
@@ -385,6 +413,7 @@
   <script src="js/history-store.js"></script>
   <script src="js/capsules.js"></script>
   <script src="js/mood.js"></script>
+  <script src="js/notes.js"></script>
   <script src="js/date-sheet.js"></script>
   <script src="js/time-sheet.js"></script>
   <script src="js/language-picker.js"></script>
