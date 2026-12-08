@@ -462,6 +462,10 @@ I18N_TEXTS.es = {
   "history.sessions": { one: "{count} sesión", many: "{count} sesiones", other: "{count} sesiones" },
   "history.distractions": { one: "{count} distracción", many: "{count} distracciones", other: "{count} distracciones" },
 
+  "history.today": "Hoy: {time}",
+  "history.todayNone": "Hoy: todavía nada",
+  "history.total": "Total: {time}",
+
   "history.timeTitle": "Tiempo por semana",
   "history.timeNote": "Todas las sesiones de las últimas 12 semanas, en Simple y en Detallado.",
   "history.timeNone": "Ninguna sesión en las últimas 12 semanas.",
@@ -521,6 +525,18 @@ I18N_TEXTS.es = {
     "Tus sesiones se guardan automáticamente en este dispositivo. Exporta una copia antes de cambiar de teléfono o borrar los datos del navegador. Exportar guarda todas tus sesiones, marcas de clima interior, cápsulas del tiempo y notas en un archivo .json. Importar añade lo nuevo de un archivo así: lo que ya tienes se queda como está, y nunca elimina ninguna de tus sesiones (las que no caben se quedan fuera). Solo se conservan las {max} sesiones más recientes: cuando hay más, cada sesión nueva elimina la más antigua.",
   "history.export": "Exportar historial",
   "history.import": "Importar historial",
+
+  "deleteAll.button": "Eliminar todos los datos",
+  "deleteAll.blocked": "Primero termina la sesión o el plan en curso.",
+  "deleteAll.title": "¿Eliminar todos tus datos?",
+  "deleteAll.text": "Esto elimina todo lo que ConcenTraining guardó en este navegador: tus sesiones, tus marcas de clima interior, tus cápsulas del tiempo (también las selladas), tus notas, tus propios personajes y tus ajustes. No se puede deshacer.",
+  "deleteAll.textNoCustom": "Esto elimina todo lo que ConcenTraining guardó en este navegador: tus sesiones, tus marcas de clima interior, tus cápsulas del tiempo (también las selladas), tus notas y tus ajustes. No se puede deshacer.",
+  "deleteAll.exportNote": "Si quieres una copia, exporta primero. El archivo exportado no incluye tus propios personajes ni tus ajustes.",
+  "deleteAll.exportNoteNoCustom": "Si quieres una copia, exporta primero. El archivo exportado no incluye tus ajustes.",
+  "deleteAll.confirm": "Entiendo que no se puede deshacer.",
+  "deleteAll.exportFirst": "Exportar primero",
+  "deleteAll.submit": "Eliminar todo",
+  "deleteAll.failed": "No se pudo eliminar todo: tu navegador no permitió el cambio.",
 
   // ---------- time capsule ----------
   "capsule.title": "Cápsula del tiempo",

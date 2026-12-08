@@ -441,6 +441,10 @@ I18N_TEXTS.id = {
   "history.sessions": { other: "{count} sesi" },
   "history.distractions": { other: "{count} distraksi" },
 
+  "history.today": "Hari ini: {time}",
+  "history.todayNone": "Hari ini: belum ada",
+  "history.total": "Total: {time}",
+
   "history.timeTitle": "Waktu per minggu",
   "history.timeNote": "Semua sesi dalam 12 minggu terakhir, Sederhana dan Rinci.",
   "history.timeNone": "Tidak ada sesi dalam 12 minggu terakhir.",
@@ -498,6 +502,18 @@ I18N_TEXTS.id = {
     "Sesimu tersimpan otomatis di perangkat ini. Ekspor salinannya sebelum kamu ganti HP atau menghapus data browser. Ekspor menyimpan semua sesi, tanda cuaca batin, kapsul waktu, dan catatanmu sebagai file .json. Impor menambahkan yang baru dari file seperti itu: yang sudah kamu punya tetap seperti semula, dan sesimu tidak akan pernah dihapus (sesi yang tidak muat tidak dimasukkan). Hanya {max} sesi terbaru yang disimpan: kalau lebih dari itu, setiap sesi baru akan menghapus sesi tertua.",
   "history.export": "Ekspor riwayat",
   "history.import": "Impor riwayat",
+
+  "deleteAll.button": "Hapus semua data",
+  "deleteAll.blocked": "Selesaikan dulu sesi atau rencana yang sedang berjalan.",
+  "deleteAll.title": "Hapus semua datamu?",
+  "deleteAll.text": "Ini menghapus semua yang disimpan ConcenTraining di browser ini: sesimu, tanda cuaca batin, kapsul waktu (termasuk yang masih tersegel), catatan, karakter buatanmu sendiri, dan pengaturanmu. Ini tidak bisa dibatalkan.",
+  "deleteAll.textNoCustom": "Ini menghapus semua yang disimpan ConcenTraining di browser ini: sesimu, tanda cuaca batin, kapsul waktu (termasuk yang masih tersegel), catatan, dan pengaturanmu. Ini tidak bisa dibatalkan.",
+  "deleteAll.exportNote": "Kalau kamu ingin salinan, ekspor dulu. Karakter buatanmu sendiri dan pengaturanmu tidak ada di file ekspor.",
+  "deleteAll.exportNoteNoCustom": "Kalau kamu ingin salinan, ekspor dulu. Pengaturanmu tidak ada di file ekspor.",
+  "deleteAll.confirm": "Aku paham ini tidak bisa dibatalkan.",
+  "deleteAll.exportFirst": "Ekspor dulu",
+  "deleteAll.submit": "Hapus semuanya",
+  "deleteAll.failed": "Tidak semuanya bisa dihapus: browser-mu tidak mengizinkan perubahan ini.",
 
   // ---------- time capsule ----------
   "capsule.title": "Kapsul waktu",

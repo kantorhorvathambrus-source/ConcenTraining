@@ -484,6 +484,10 @@ I18N_TEXTS.pl = {
     other: "{count} rozproszenia",
   },
 
+  "history.today": "Dzisiaj: {time}",
+  "history.todayNone": "Dzisiaj: jeszcze nic",
+  "history.total": "Łącznie: {time}",
+
   "history.timeTitle": "Czas tygodniowo",
   "history.timeNote": "Wszystkie sesje z ostatnich 12 tygodni, w trybie Prostym i Szczegółowym.",
   "history.timeNone": "Brak sesji w ostatnich 12 tygodniach.",
@@ -547,6 +551,18 @@ I18N_TEXTS.pl = {
     "Twoje sesje zapisują się automatycznie na tym urządzeniu. Wyeksportuj kopię, zanim zmienisz telefon albo wyczyścisz dane przeglądarki. Eksport zapisuje wszystkie sesje, oznaczenia wewnętrznej pogody, kapsuły czasu i notatki w pliku .json. Import dodaje z takiego pliku to, co nowe: to, co już masz, zostaje bez zmian, a żadna z twoich sesji nigdy nie zostanie usunięta (sesje, które się nie zmieszczą, nie zostaną dodane). Przechowywanych jest tylko {max} najnowszych sesji: gdy jest ich więcej, każda nowa sesja usuwa najstarszą.",
   "history.export": "Eksportuj historię",
   "history.import": "Importuj historię",
+
+  "deleteAll.button": "Usuń wszystkie dane",
+  "deleteAll.blocked": "Najpierw zakończ trwającą sesję albo plan.",
+  "deleteAll.title": "Usunąć wszystkie twoje dane?",
+  "deleteAll.text": "To usunie wszystko, co ConcenTraining zapisał w tej przeglądarce: twoje sesje, oznaczenia wewnętrznej pogody, kapsuły czasu (także zapieczętowane), notatki, twoje własne postacie i ustawienia. Tego nie da się cofnąć.",
+  "deleteAll.textNoCustom": "To usunie wszystko, co ConcenTraining zapisał w tej przeglądarce: twoje sesje, oznaczenia wewnętrznej pogody, kapsuły czasu (także zapieczętowane), notatki i ustawienia. Tego nie da się cofnąć.",
+  "deleteAll.exportNote": "Jeśli chcesz mieć kopię, najpierw zrób eksport. Plik eksportu nie zawiera twoich własnych postaci ani ustawień.",
+  "deleteAll.exportNoteNoCustom": "Jeśli chcesz mieć kopię, najpierw zrób eksport. Plik eksportu nie zawiera twoich ustawień.",
+  "deleteAll.confirm": "Rozumiem, że tego nie da się cofnąć.",
+  "deleteAll.exportFirst": "Najpierw eksportuj",
+  "deleteAll.submit": "Usuń wszystko",
+  "deleteAll.failed": "Nie udało się usunąć wszystkiego: przeglądarka nie pozwoliła na zmianę.",
 
   // ---------- time capsule ----------
   "capsule.title": "Kapsuła czasu",

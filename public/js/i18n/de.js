@@ -449,6 +449,10 @@ I18N_TEXTS.de = {
   "history.sessions": { one: "{count} Runde", other: "{count} Runden" },
   "history.distractions": { one: "{count} Ablenkung", other: "{count} Ablenkungen" },
 
+  "history.today": "Heute: {time}",
+  "history.todayNone": "Heute: noch nichts",
+  "history.total": "Insgesamt: {time}",
+
   "history.timeTitle": "Zeit pro Woche",
   "history.timeNote": "Alle Runden der letzten 12 Wochen, in beiden Modi.",
   "history.timeNone": "Keine Runden in den letzten 12 Wochen.",
@@ -506,6 +510,18 @@ I18N_TEXTS.de = {
     "Deine Runden werden automatisch auf diesem Gerät gespeichert. Exportiere eine Kopie, bevor du das Handy wechselst oder deine Browserdaten löschst. Beim Exportieren werden alle deine Runden, Markierungen für das innere Wetter, Zeitkapseln und Notizen als .json-Datei gespeichert. Beim Importieren wird aus so einer Datei hinzugefügt, was neu ist: Was du schon hast, bleibt, wie es ist, und von deinen Runden wird nie eine entfernt (was keinen Platz mehr hat, bleibt draußen). Nur die neuesten {max} Runden bleiben erhalten: Sind es mehr, entfernt jede neue Runde die älteste.",
   "history.export": "Verlauf exportieren",
   "history.import": "Verlauf importieren",
+
+  "deleteAll.button": "Alle Daten löschen",
+  "deleteAll.blocked": "Beende zuerst die laufende Runde oder den Plan.",
+  "deleteAll.title": "Alle deine Daten löschen?",
+  "deleteAll.text": "Damit wird alles gelöscht, was ConcenTraining in diesem Browser gespeichert hat: deine Runden, deine Markierungen für das innere Wetter, deine Zeitkapseln (auch die versiegelten), deine Notizen, deine eigenen Figuren und deine Einstellungen. Das lässt sich nicht rückgängig machen.",
+  "deleteAll.textNoCustom": "Damit wird alles gelöscht, was ConcenTraining in diesem Browser gespeichert hat: deine Runden, deine Markierungen für das innere Wetter, deine Zeitkapseln (auch die versiegelten), deine Notizen und deine Einstellungen. Das lässt sich nicht rückgängig machen.",
+  "deleteAll.exportNote": "Wenn du eine Kopie willst, exportiere zuerst. Deine eigenen Figuren und deine Einstellungen sind nicht in der Exportdatei.",
+  "deleteAll.exportNoteNoCustom": "Wenn du eine Kopie willst, exportiere zuerst. Deine Einstellungen sind nicht in der Exportdatei.",
+  "deleteAll.confirm": "Mir ist klar, dass sich das nicht rückgängig machen lässt.",
+  "deleteAll.exportFirst": "Zuerst exportieren",
+  "deleteAll.submit": "Alles löschen",
+  "deleteAll.failed": "Es konnte nicht alles gelöscht werden: Dein Browser hat die Änderung nicht erlaubt.",
 
   // ---------- time capsule ----------
   "capsule.title": "Zeitkapsel",

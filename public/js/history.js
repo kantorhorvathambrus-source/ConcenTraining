@@ -327,6 +327,31 @@ function renderStreaks(history, now) {
   document.getElementById("longestStreak").textContent = counted("history.days", longest);
 }
 
+// "Today: 1 h 20 min · Total: 34 h 5 min" above the streak cards. Session time is the sum of
+// elapsedMs, exactly like Time per week: breaks inside a session don't count, each plan block is its own
+// session and the planned breaks between blocks aren't sessions. Today: the sessions whose day
+// (sessionDay: the day a session started) is the device's current date; "Today: none yet" without
+// one. Total: every session in the history.
+function renderTotals(history, now) {
+  const today = dayKey(startOfDay(now));
+  const todays = history.filter((entry) => dayKey(sessionDay(entry)) === today);
+  const sum = (entries) => entries.reduce((total, entry) => total + entry.elapsedMs, 0);
+  const todayText = todays.length
+    ? t("history.today", { time: formatTotalTime(sum(todays)) })
+    : t("history.todayNone");
+  // Each part stays on one line (.time-totals-part): on a narrow screen the line breaks after " ·",
+  // never inside "2 h 5 min".
+  const part = (text) => {
+    const span = document.createElement("span");
+    span.className = "time-totals-part";
+    span.textContent = text;
+    return span;
+  };
+  document.getElementById("timeTotals").replaceChildren(
+    part(`${todayText} ·`), " ", part(t("history.total", { time: formatTotalTime(sum(history)) }))
+  );
+}
+
 function renderWeeklyTime(history, now) {
   const weeks = calcWeeklyTime(history, now);
   const chart = document.getElementById("timeChart");
@@ -587,6 +612,8 @@ function render() {
   document.getElementById("historyMore").hidden = empty;
   // Export also works without sessions while there are time capsules to back up.
   document.getElementById("exportButton").disabled = empty && exportedCapsules().length === 0;
+  // Delete all data: shows with no sessions too (characters, capsules or settings may be saved).
+  updateDeleteAll();
   // The pill on the Progress tab: the same current streak as the card below (calcStreaks).
   renderStreakPill(empty ? 0 : calcStreaks(history, Date.now()).current);
   if (empty) {
@@ -595,6 +622,7 @@ function render() {
   }
 
   const now = Date.now();
+  renderTotals(history, now);
   renderStreaks(history, now);
   // An ease map problem only leaves that section out: the rest of the page is drawn as always.
   try {
@@ -1171,8 +1199,8 @@ function scheduleMidnightRedraw() {
 // Edit mode stays as it is, and so do the "Session deleted." and Backup lines.
 function refreshInBackground() {
   if (document.getElementById("deleteDialog").open || document.getElementById("capsuleDeleteDialog").open ||
-      document.getElementById("savedDataDialog").open) {
-    renderPending = true; // drawn when the dialog closes (confirmDelete, confirmCapsuleDelete)
+      document.getElementById("savedDataDialog").open || document.getElementById("deleteAllDialog").open) {
+    renderPending = true; // drawn when the dialog closes (confirmDelete, confirmCapsuleDelete, confirmDeleteAll)
     return;
   }
   if (historySource() === drawnFrom) return;
@@ -1990,9 +2018,71 @@ function renderBackupText() {
   document.getElementById("backupText").textContent = t("history.backupText", { max: historyLimitText() });
 }
 
+// ---------- deleting all data (deleteAllData in history-store.js; "Deleting all data" in the README) ----------
+
+// The button is disabled while a session or plan runs in any tab (sessionOrPlanRunning), and the line
+// under it says why. Checked on every draw, when another tab changes the running session or plan,
+// and when the page is shown again. Its own Export first mirrors the Export button.
+function updateDeleteAll() {
+  let running = false;
+  try {
+    running = sessionOrPlanRunning();
+  } catch (error) {
+    console.error(error);
+  }
+  byId("deleteAllButton").disabled = running;
+  byId("deleteAllBlocked").hidden = !running;
+  byId("deleteAllExport").disabled = byId("exportButton").disabled;
+}
+
+// The dialog's two texts, without "your own characters" while custom characters are off.
+function fillDeleteAllTexts() {
+  const custom = typeof CUSTOM_CHARACTERS_ON === "boolean" && CUSTOM_CHARACTERS_ON;
+  byId("deleteAllText").textContent = t(custom ? "deleteAll.text" : "deleteAll.textNoCustom");
+  byId("deleteAllExportNote").textContent = t(custom ? "deleteAll.exportNote" : "deleteAll.exportNoteNoCustom");
+}
+
+// Two steps: the dialog, and in it the box that has to be ticked before "Delete everything" can be
+// tapped. Cancel, Esc and Back keep everything. Whether something runs is checked again at the final
+// tap (deleteAllData), since a session may have started in another tab meanwhile. After a delete the
+// app starts like a first visit (replace: Back can't return to this page). If the browser refused, the
+// page stays and is drawn again from what's left.
+async function confirmDeleteAll() {
+  updateDeleteAll();
+  if (byId("deleteAllButton").disabled) return;
+  fillDeleteAllTexts();
+  const box = byId("deleteAllConfirm");
+  box.checked = false;
+  byId("deleteAllSubmit").disabled = true;
+  const answer = await ask(byId("deleteAllDialog"));
+  if (answer !== "delete") {
+    if (renderPending) render();
+    else updateDeleteAll();
+    const button = byId("deleteAllButton");
+    (button.disabled ? byId("deleteAllBlocked") : button).focus();
+    return;
+  }
+  const result = deleteAllData();
+  if (result === "deleted") {
+    location.replace("./");
+    return;
+  }
+  render();
+  if (result === "running") {
+    byId("deleteAllBlocked").focus(); // the button is disabled now, with the line under it
+    return;
+  }
+  showBackupStatus(t("deleteAll.failed"), true);
+  byId("backupStatus").scrollIntoView({ block: "nearest" });
+  const button = byId("deleteAllButton");
+  (button.disabled ? byId("deleteAllBlocked") : button).focus();
+}
+
 // Shown again: site data may have been allowed or blocked meanwhile, and the history may have changed.
+// A session or plan may have started or ended meanwhile too (Delete all data).
 function recheckAndRefresh() {
   canSave = storageWorks();
+  updateDeleteAll();
   refreshInBackground();
 }
 
@@ -2024,6 +2114,11 @@ function init() {
   document.getElementById("listToggle").addEventListener("click", toggleListExpanded);
   document.getElementById("savedDataDownload").addEventListener("click", downloadUnreadableData);
   document.getElementById("savedDataRemove").addEventListener("click", confirmRemoveUnreadable);
+  document.getElementById("deleteAllButton").addEventListener("click", confirmDeleteAll);
+  document.getElementById("deleteAllExport").addEventListener("click", exportHistory);
+  document.getElementById("deleteAllConfirm").addEventListener("change", (event) => {
+    document.getElementById("deleteAllSubmit").disabled = !event.target.checked;
+  });
   document.getElementById("moodWeek").addEventListener("click", onMoodDayClick);
   document.getElementById("easeSection").addEventListener("click", onEaseClick);
   document.getElementById("sessionList").addEventListener("click", (event) => {
@@ -2044,6 +2139,9 @@ function init() {
         event.key.endsWith(UNREADABLE_SUFFIX)) {
       refreshInBackground();
     }
+    // A session or plan started, paused or ended in another tab: Delete all data is disabled while
+    // one runs. Not a redraw: only the button and its line change.
+    if (event.key === RUNNING_SESSION_KEY || event.key === RUNNING_PLAN_KEY || event.key === null) updateDeleteAll();
   });
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) recheckAndRefresh();

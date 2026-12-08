@@ -155,7 +155,7 @@ function sectionOf(key, notes) {
   if (["session", "distraction", "category", "announce", "motivation", "notification"].includes(area)) return "session";
   if (["restart", "firstPart", "unsaved", "end", "away", "late", "elsewhere", "older"].includes(area)) return "dialogs";
   if (["summary", "pauses", "save"].includes(area)) return "summary"; // save.*: the "Couldn't save" lines
-  if (["history", "dayPart", "savedData"].includes(area)) return "history";
+  if (["history", "dayPart", "savedData", "deleteAll"].includes(area)) return "history";
   if (["capsule", "dateSheet", "timeSheet"].includes(area)) return "capsule";
   if (area === "mood") return "mood";
   if (area === "ease") return "ease";

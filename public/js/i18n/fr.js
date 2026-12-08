@@ -464,6 +464,10 @@ I18N_TEXTS.fr = {
   "history.sessions": { one: "{count} séance", many: "{count} séances", other: "{count} séances" },
   "history.distractions": { one: "{count} distraction", many: "{count} distractions", other: "{count} distractions" },
 
+  "history.today": "Aujourd'hui\u202f: {time}",
+  "history.todayNone": "Aujourd'hui\u202f: rien pour l'instant",
+  "history.total": "Total\u202f: {time}",
+
   "history.timeTitle": "Temps par semaine",
   "history.timeNote": "Toutes les séances des 12 dernières semaines, Simple et Détaillé.",
   "history.timeNone": "Aucune séance ces 12 dernières semaines.",
@@ -522,6 +526,18 @@ I18N_TEXTS.fr = {
     "Tes séances sont enregistrées automatiquement sur cet appareil. Exporte une copie avant de changer de téléphone ou d'effacer les données de ton navigateur. L'export enregistre toutes tes séances, tes notes de météo intérieure, tes capsules temporelles et tes notes de séance dans un fichier .json. L'import ajoute ce qui est nouveau dans un tel fichier : ce que tu as déjà reste tel quel, et il ne supprime jamais aucune de tes séances (celles qui ne rentrent pas sont laissées de côté). Seules les {max} séances les plus récentes sont conservées : au-delà, chaque nouvelle séance supprime la plus ancienne.",
   "history.export": "Exporter l'historique",
   "history.import": "Importer l'historique",
+
+  "deleteAll.button": "Supprimer toutes les données",
+  "deleteAll.blocked": "Termine d'abord la séance ou le plan en cours.",
+  "deleteAll.title": "Supprimer toutes tes données\u202f?",
+  "deleteAll.text": "Cela supprime tout ce que ConcenTraining a enregistré dans ce navigateur\u202f: tes séances, tes notes de météo intérieure, tes capsules temporelles (même scellées), tes notes de séance, tes propres personnages et tes réglages. C'est définitif.",
+  "deleteAll.textNoCustom": "Cela supprime tout ce que ConcenTraining a enregistré dans ce navigateur\u202f: tes séances, tes notes de météo intérieure, tes capsules temporelles (même scellées), tes notes de séance et tes réglages. C'est définitif.",
+  "deleteAll.exportNote": "Si tu veux une copie, exporte d'abord. Le fichier exporté ne contient ni tes propres personnages ni tes réglages.",
+  "deleteAll.exportNoteNoCustom": "Si tu veux une copie, exporte d'abord. Le fichier exporté ne contient pas tes réglages.",
+  "deleteAll.confirm": "Je comprends que c'est définitif.",
+  "deleteAll.exportFirst": "Exporter d'abord",
+  "deleteAll.submit": "Tout supprimer",
+  "deleteAll.failed": "Impossible de tout supprimer\u202f: ton navigateur n'a pas permis la modification.",
 
   // ---------- time capsule ----------
   "capsule.title": "Capsule temporelle",
