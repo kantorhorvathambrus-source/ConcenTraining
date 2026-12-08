@@ -507,6 +507,57 @@ function deleteFromHistory(startedAt) {
   return writeHistory(mergeKeepingDamaged(saved.data, isUsableEntry, kept)) ? "deleted" : "failed";
 }
 
+// ---------- deleting all data (Delete all data on the History page) ----------
+
+// Every key the app saves starts with this. Delete all data finds them by the prefix, so a key
+// added later goes too, without a list to keep up to date.
+const APP_KEY_PREFIX = "ct_";
+// The running session (app.js: SESSION_KEY), the running plan (plans.js: PLAN_KEY) and the prefs
+// (app.js: PREFS_KEY). Own names here: history-store.js is loaded on index.html next to those files.
+const RUNNING_SESSION_KEY = "ct_session_v1";
+const RUNNING_PLAN_KEY = "ct_plan_v1";
+const APP_PREFS_KEY = "ct_prefs_v1";
+
+// Whether a session or a plan is running right now, in any tab: ct_session_v1 holds a readable
+// session without endedAt (running or paused; a finished session kept after a failed save has endedAt
+// and doesn't count), or ct_plan_v1 holds a readable plan (a block or a planned break). Unreadable
+// text doesn't count: the Timer page moves it aside. Read fresh every time; storage blocked: false.
+function sessionOrPlanRunning() {
+  const session = readSaved(RUNNING_SESSION_KEY, isPlainObject);
+  if (session.state === "ok" && (session.data.endedAt === undefined || session.data.endedAt === null)) return true;
+  return readSaved(RUNNING_PLAN_KEY, isPlainObject).state === "ok";
+}
+
+// Removes every localStorage key that starts with "ct_": all the app's data, their *_unreadable
+// rescue copies, ct_storage_test and anything else with the prefix. The service worker's caches stay
+// (app files, not personal data). ct_prefs_v1 goes last, after everything else: a Timer tab reloads
+// when it's removed (app.js), so it never loads a half-deleted state.
+// Returns "deleted" (no ct_ key is left; also when there was nothing to remove), "running" (a session
+// or plan is running: nothing is removed) or "failed" (storage blocked, an exception, or a key that
+// stayed: what's left stays).
+function deleteAllData() {
+  try {
+    if (sessionOrPlanRunning()) return "running";
+    const appKeys = () => {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (typeof key === "string" && key.startsWith(APP_KEY_PREFIX)) keys.push(key);
+      }
+      return keys;
+    };
+    const keys = appKeys();
+    for (const key of keys) {
+      if (key !== APP_PREFS_KEY) localStorage.removeItem(key);
+    }
+    localStorage.removeItem(APP_PREFS_KEY);
+    return appKeys().length === 0 ? "deleted" : "failed";
+  } catch (error) {
+    console.error(error);
+    return "failed";
+  }
+}
+
 // ---------- iPhone storage ----------
 
 // True on an iPhone, iPad or iPod, in any browser or the Home Screen app. iPads in desktop

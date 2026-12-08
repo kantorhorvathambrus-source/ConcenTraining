@@ -1462,6 +1462,19 @@ function onPageShow(event) {
   updateWakeLock(); // the browser dropped the screen lock while the page was away
 }
 
+// Delete all data (Backup on the history page, deleteAllData in history-store.js) removes every ct_
+// key, ct_prefs_v1 last. This tab still holds the old prefs in memory (and maybe a summary or a held
+// "Couldn't save" session), and savePrefs would write the old settings back on the next tap. So once
+// ct_prefs_v1 is removed in another tab (only Delete all data does that) or all storage is cleared, a
+// tab without a running session or plan reloads and starts like a first visit, like the tab that
+// deleted. A tab whose session or plan runs (only in a race: Delete all data is disabled while one
+// runs) keeps going.
+function onPrefsRemoved(event) {
+  if (event.key !== null && (event.key !== PREFS_KEY || event.newValue !== null)) return;
+  if ((session && !session.endedAt) || plan) return;
+  location.reload();
+}
+
 // The history changed in another tab (a session saved or deleted there): the streak on the
 // Progress tab follows. null: all storage was cleared.
 function onHistoryStorage(event) {
@@ -5239,6 +5252,7 @@ function init() {
   window.addEventListener("storage", onCustomStorage);
   window.addEventListener("storage", onCapsuleStorage);
   window.addEventListener("storage", onMoodStorage);
+  window.addEventListener("storage", onPrefsRemoved);
   $("#summaryMoodOptions").addEventListener("click", onMoodClick);
   initIntention();
   initSummaryNote();

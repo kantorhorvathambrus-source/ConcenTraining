@@ -443,6 +443,10 @@ I18N_TEXTS.it = {
   "history.sessions": { one: "{count} sessione", many: "{count} sessioni", other: "{count} sessioni" },
   "history.distractions": { one: "{count} distrazione", many: "{count} distrazioni", other: "{count} distrazioni" },
 
+  "history.today": "Oggi: {time}",
+  "history.todayNone": "Oggi: ancora niente",
+  "history.total": "Totale: {time}",
+
   "history.timeTitle": "Tempo a settimana",
   "history.timeNote": "Tutte le sessioni delle ultime 12 settimane, in modalità Semplice e Dettagliata.",
   "history.timeNone": "Nessuna sessione nelle ultime 12 settimane.",
@@ -497,6 +501,18 @@ I18N_TEXTS.it = {
     "Le sessioni si salvano automaticamente su questo dispositivo. Esportane una copia prima di cambiare telefono o cancellare i dati del browser. Esporta cronologia salva tutte le sessioni, i segni di meteo interiore, le capsule del tempo e le note in un file .json. Importa cronologia aggiunge ciò che è nuovo da un file di questo tipo: quello che hai già resta com'è, e nessuna delle tue sessioni viene mai rimossa (quelle che non ci stanno restano fuori). Si conservano solo le {max} sessioni più recenti: oltre questo numero, ogni nuova sessione rimuove la più vecchia.",
   "history.export": "Esporta cronologia",
   "history.import": "Importa cronologia",
+
+  "deleteAll.button": "Elimina tutti i dati",
+  "deleteAll.blocked": "Prima termina la sessione o il piano in corso.",
+  "deleteAll.title": "Eliminare tutti i tuoi dati?",
+  "deleteAll.text": "Così elimini tutto ciò che ConcenTraining ha salvato in questo browser: le tue sessioni, i segni di meteo interiore, le capsule del tempo (anche quelle sigillate), le note, i tuoi personaggi e le tue impostazioni. Non si può annullare.",
+  "deleteAll.textNoCustom": "Così elimini tutto ciò che ConcenTraining ha salvato in questo browser: le tue sessioni, i segni di meteo interiore, le capsule del tempo (anche quelle sigillate), le note e le tue impostazioni. Non si può annullare.",
+  "deleteAll.exportNote": "Se vuoi una copia, esporta prima. Il file esportato non contiene i tuoi personaggi né le tue impostazioni.",
+  "deleteAll.exportNoteNoCustom": "Se vuoi una copia, esporta prima. Il file esportato non contiene le tue impostazioni.",
+  "deleteAll.confirm": "Ho capito che non si può annullare.",
+  "deleteAll.exportFirst": "Esporta prima",
+  "deleteAll.submit": "Elimina tutto",
+  "deleteAll.failed": "Impossibile eliminare tutto: il browser non ha permesso la modifica.",
 
   // ---------- time capsule ----------
   "capsule.title": "Capsula del tempo",

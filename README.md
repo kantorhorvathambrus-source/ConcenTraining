@@ -2111,6 +2111,16 @@ every visit starts the same way. The page shows, top to bottom:
   the saved-data note ([Saved data that can't be read](#saved-data-that-cant-be-read)) and the ready
   time capsules. With no sessions the empty state ("No finished sessions yet … Start one →") comes
   next, then the Time capsule and Backup, and nothing else.
+- **Today · Total:** one plain line above the streak cards, e.g. "Today: 1 h 20 min · Total: 34 h
+  5 min" (`renderTotals` in `public/js/history.js`). Session time is the sum of `elapsedMs`, exactly
+  like Time per week: breaks inside a session don't count, each block of a plan is its own session
+  and the planned breaks between blocks aren't sessions. **Today** is the sessions whose day is
+  today by the one day rule (see [Which day a session counts on](#which-day-a-session-counts-on)),
+  so a session from 23:50 to 00:15 counts on the day it started; with none it says "Today: none
+  yet". **Total** is every session in the history. Both are formatted with `formatTotalTime` ("45
+  min", "1 h", "2 h 15 min"), and each part stays on one line, so a narrow screen breaks the line
+  after " ·". It's part of every redraw: after a delete or an import, on changes from other tabs and
+  at midnight. Only shown with at least one session (it's inside `#historyContent`).
 - **Current and longest streak:** days with at least one finished session, by the day each session
   started (see [Which day a session counts on](#which-day-a-session-counts-on)).
   The current streak stays alive until today is over, even if you haven't finished a session yet today.
@@ -2154,7 +2164,8 @@ every visit starts the same way. The page shows, top to bottom:
   switch phones or clear your browser data. Export saves all your sessions, inner weather marks and
   time capsules as a .json file. …", in Safari on iPhone/iPad the 7-day sentence under it, then
   Export and Import buttons (see
-  [Export and import](#export-and-import)). Export is enabled when there are sessions **or** time
+  [Export and import](#export-and-import)), and under them a quieter **Delete all data** button (see
+  [Deleting all data](#deleting-all-data)). Export is enabled when there are sessions **or** time
   capsules (a capsule needs no sessions, so someone with only capsules can still back them up). The text names the history limit, written the way the
   language writes numbers ("5,000" in English, "5000" in Hungarian, "5.000" in German), so
   `history.js` fills it (`renderBackupText`) instead of `data-i18n`; `history.html` has the English
@@ -2236,6 +2247,62 @@ up).
   deleted." is read out. After Cancel it goes back to the Delete button that opened the dialog (or,
   if another tab changed the history meanwhile, to that session's Delete button in the redrawn list).
 
+### Deleting all data
+
+**Delete all data** in Backup removes everything the app saved in this browser, so nobody has to
+look for "clear site data" in the browser settings. It's under Export and Import, as a compact
+button with red text (the same look as a session's **Delete**, `.delete-all` in `css/style.css`).
+`#backup` is outside `#historyContent`, so it also shows with no sessions (someone may only have
+characters, capsules or settings).
+
+- **Not while something runs:** while a session runs or is paused (`ct_session_v1` holds a readable
+  session without `endedAt`) or a plan runs, also in its planned break (`ct_plan_v1` holds a readable
+  plan), the button is disabled and a line under it says "End the running session or plan first."
+  (`sessionOrPlanRunning` in `public/js/history-store.js`). A finished session kept after a failed
+  save (it has `endedAt`) doesn't block, and goes with everything else; unreadable text in those
+  keys doesn't block either (the Timer page moves it aside). Checked on every draw, when another tab
+  writes or removes either key (`storage` event), and when the page is shown again.
+- **Two steps:** the button opens a dialog like the other delete dialogs (`<dialog>`, Cancel has the
+  focus, Esc or Back = Cancel): "Delete all your data?", "This deletes everything ConcenTraining saved
+  in this browser: your sessions, inner weather marks, time capsules (sealed ones too), notes, your own
+  characters and your settings. It can't be undone." and "Export first if you want a copy. The export
+  file doesn't include your own characters or your settings." While custom characters are off
+  (`CUSTOM_CHARACTERS_ON` false), "your own characters" is left out of both (`deleteAll.textNoCustom`,
+  `deleteAll.exportNoteNoCustom`). Then the checkbox "I understand that this can't be undone.":
+  **Delete everything** stays disabled until it's ticked, and it's unticked every time the dialog
+  opens. **Export first** does exactly what Export does (same function, same Backup line, disabled when
+  Export is) and leaves the dialog open.
+- **Delete everything** (`deleteAllData` in `history-store.js`) checks again that nothing runs (a
+  session may have started in another tab meanwhile: then nothing is deleted, the dialog closes, the
+  button is disabled and the focus goes to the line under it). Then it removes every `localStorage`
+  key that starts with `ct_`, found by the prefix (no list to keep up to date): all data keys, every
+  `<key>_unreadable` rescue copy (so the saved data box's copies go too, see
+  [Saved data that can't be read](#saved-data-that-cant-be-read)), `ct_storage_test` and anything
+  added later. `ct_prefs_v1` goes last, so a Timer tab that reloads on its removal (below) never loads
+  a half-deleted state. Ready but unopened time capsules go like everything else. The service worker's
+  caches stay: they hold app files, not personal data. Then `location.replace("./")`: the Timer page
+  starts like a first visit (How it works card, the browser's language, the phone's theme), and Back
+  can't return to a stale Progress page. With nothing saved it still goes to the Timer page.
+- **If the browser refuses** (storage blocked, an exception, or a `ct_` key that stays), the dialog
+  closes, the page stays, the Backup line says "Couldn't delete everything: your browser didn't allow
+  the change." in red, and the page is drawn again from what's left.
+- **Other open tabs** never write the deleted data back:
+  - **Progress page:** everything there is read fresh from storage, so the `storage` events of the
+    removed keys draw it again (the empty state). Deleting a session there afterwards finds nothing.
+    A capsule being written stays in its form; sealing it then saves a new message.
+  - **Timer page:** it keeps its prefs in memory, and `savePrefs` would write the old settings back on
+    the next tap. So when `ct_prefs_v1` is removed in another tab (only Delete all data does that), or
+    all storage is cleared, a Timer tab without a running session or plan reloads and starts like a
+    first visit (`onPrefsRemoved` in `public/js/app.js`). That includes a tab on a summary, and one
+    holding a "Couldn't save" session with **Try again**: that session is part of everything and goes
+    too. A tab whose session runs (only possible in a race, the button is disabled then) keeps going,
+    and its session is saved as a new one when it ends. Everything else the Timer page writes (history,
+    moods, notes, capsules, characters, theme, language) reads storage fresh first; a mood or note
+    picked afterwards on an old summary is refused, because its session isn't in the history.
+  - **Editor (`avatar.html`):** saving an edit reads the saved list fresh and says the character was
+    deleted elsewhere, so an edit can't bring it back. Saving a brand-new character is a new choice.
+- Nothing about the saved formats changes: no key is renamed, and nothing new is stored.
+
 ### Changes from other tabs
 
 The page doesn't keep showing old numbers: it's drawn again from the saved history when
@@ -2247,9 +2314,13 @@ The page doesn't keep showing old numbers: it's drawn again from the saved histo
 - it's shown again (`visibilitychange`), because Android can freeze a background tab so it misses
   the storage event. This also happens when the file picker of **Import** closes;
 - the day changes while it stays open and visible: a timer goes off 1 second after the next local
-  midnight and draws the page again (the new day's current streak and "this week"), then is set for
+  midnight and draws the page again (the new day's current streak, "Today" and "this week"), then is set for
   the following midnight. It's set again after every draw (`scheduleMidnightRedraw()` in
   `public/js/history.js`). With the Delete dialog open it waits like any other redraw.
+
+Another tab starting, pausing or ending a session or plan (`ct_session_v1`, `ct_plan_v1`) draws
+nothing, but switches **Delete all data** on or off (see [Deleting all data](#deleting-all-data)).
+The Delete all data dialog waits for redraws like the Delete dialog.
 
 It's only drawn again if something changed: the saved history (as text) or the date, since the
 streak and "this week" depend on the day (`historySource()` in `public/js/history.js`). So showing the
@@ -2276,7 +2347,11 @@ page again after nothing happened draws nothing, and an Import only draws once (
 | `ct_capsules_v1` | Time capsule messages (see [Time capsule](#time-capsule)): `{ v: 1, capsules: [ { id, createdAt, text, opensAt?, opensAfterMs?, readyAt?, announced?, openedAt? } ] }`. `id` is `cap-` plus 10 random letters/digits. `text`: the message, trimmed, 1 to 500 characters. Exactly one of `opensAt` (a timestamp in ms: the local day and time picked in the day and time sheet; ready when `Date.now() >= opensAt`) or `opensAfterMs` (counted session time in ms). Capsules from earlier test builds have `opensOn` (`"YYYY-MM-DD"`) instead: it's read as `opensAt` = local midnight of that day and saved as `opensAt` with the next change (if both are there, `opensAt` wins). `readyAt`: when it was first seen ready; from then on it stays ready. `announced: true` once the summary line was shown for it. `openedAt`: when **Open** was tapped (the first one is kept). Reading never fails: a broken entry is skipped (not the whole list) but stays saved where it is, unknown fields of a usable capsule are dropped. In the export file from version 9 (`capsules`). Ignored but kept while `CAPSULES_ON` is false |
 | `ct_moods_v1` | Inner weather (see [Inner weather](#inner-weather)): `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the history entry's `startedAt`; the id is `sunny`, `partly`, `cloudy`, `drizzle`, `rain` or `storm`. Reading never fails: unknown ids (such as `fog` from an earlier test build) and broken entries are skipped, but every write keeps them as they are. Every write reads the key fresh first and drops the moods whose session is no longer in the history (never when the history couldn't be read). The history entries themselves have no mood field. In the export file from version 9 (`moods`). Ignored but kept while `MOOD_ON` is false |
 | `ct_notes_v1` | Intentions and notes (see [Intention and note](#intention-and-note)): `{ v: 1, notes: { "<startedAt>": { intention?, note? } } }`, keyed by the history entry's `startedAt`; `intention` at most 80 characters, `note` at most 280, both cleaned (no line breaks or control characters, trimmed). Reading never fails: broken entries are skipped, but every write keeps them as they are. Every write reads the key fresh first and drops the entries whose session is no longer in the history (never when the history couldn't be read). In the export file from version 10 (`notes`). Ignored but kept while `NOTES_ON` is false |
-| `<key>_unreadable` | A rescue copy: the saved text of `ct_history_v1`, `ct_custom_characters_v1`, `ct_moods_v1`, `ct_capsules_v1`, `ct_notes_v1`, `ct_plan_v1` or `ct_session_v1` exactly as it was, copied once when it couldn't be read (doesn't parse, or the wrong shape) and something was about to replace it. Never overwritten; removed only with **Remove it** on the Progress page. See [Saved data that can't be read](#saved-data-that-cant-be-read) |
+| `<key>_unreadable` | A rescue copy: the saved text of `ct_history_v1`, `ct_custom_characters_v1`, `ct_moods_v1`, `ct_capsules_v1`, `ct_notes_v1`, `ct_plan_v1` or `ct_session_v1` exactly as it was, copied once when it couldn't be read (doesn't parse, or the wrong shape) and something was about to replace it. Never overwritten; removed only with **Remove it** or **Delete all data** on the Progress page. See [Saved data that can't be read](#saved-data-that-cant-be-read) |
+
+Every key the app saves starts with `ct_`. **Delete all data** on the Progress page removes every
+such key, found by the prefix, `ct_prefs_v1` last (see [Deleting all data](#deleting-all-data)). A new
+key must keep the prefix, so it's deleted too.
 
 Each history entry: `startedAt`, `endedAt` (timestamps in ms), `utcOffsetMin` (the device's offset
 from UTC in minutes when the session started, a whole number from −720 to 840; entries saved before
@@ -2295,8 +2370,8 @@ that as `null`.
 Sessions saved before personalities came from the character keep the style that was chosen then
 (for example a strict Grandma). A session that was still running when this changed continues, and
 is saved, with the character's own personality.
-History lives only in this browser: clearing site data or using private mode deletes it, and it
-doesn't show up on other devices.
+History lives only in this browser: clearing site data, **Delete all data** or using private mode
+deletes it, and it doesn't show up on other devices.
 The Progress page says so, too (its storage line at the top: "Saved only in this browser. Export a
 backup before you switch phones or clear browser data." with a **Backup ↓** link).
 
@@ -3253,8 +3328,8 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   the start), **Characters** (the 19 built-in
   characters and their personalities, poses only, creating your own), **Time and sound** (single
   block or plan, Ideas for how long, Focus sound and its CC0 credit), **Your progress** (tabs and streak, the summary,
-  recent sessions, Time per week, What distracts you, focus trends, Inner weather, When it goes
-  easiest, Time capsule, notes, Export and Import), **Reliability** (failed saves, unreadable data, one tab
+  recent sessions with today's and total time, Time per week, What distracts you, focus trends, Inner weather, When it goes
+  easiest, Time capsule, notes, Export and Import, Delete all data), **Reliability** (failed saves, unreadable data, one tab
   at a time) and **Languages and devices** (languages, light/dark, offline, Home Screen, no account).
   Then **Your data**. Short sentences, informal "you", no hype or emoji. A new feature goes as one
   item into the group where a user would look for it.

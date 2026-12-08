@@ -463,6 +463,10 @@ I18N_TEXTS["pt-BR"] = {
   "history.sessions": { zero: "{count} sessões", one: "{count} sessão", many: "{count} sessões", other: "{count} sessões" },
   "history.distractions": { zero: "{count} distrações", one: "{count} distração", many: "{count} distrações", other: "{count} distrações" },
 
+  "history.today": "Hoje: {time}",
+  "history.todayNone": "Hoje: nada ainda",
+  "history.total": "Total: {time}",
+
   "history.timeTitle": "Tempo por semana",
   "history.timeNote": "Todas as sessões das últimas 12 semanas, Simples e Detalhado.",
   "history.timeNone": "Nenhuma sessão nas últimas 12 semanas.",
@@ -521,6 +525,18 @@ I18N_TEXTS["pt-BR"] = {
     "Suas sessões são salvas automaticamente neste aparelho. Exporte uma cópia antes de trocar de celular ou limpar os dados do navegador. Exportar histórico salva todas as suas sessões, marcações de clima interior, cápsulas do tempo e notas em um arquivo .json. Importar histórico adiciona o que for novo de um arquivo desses: o que você já tem fica como está, e nenhuma das suas sessões é removida (as que não couberem ficam de fora). Só as {max} sessões mais recentes ficam guardadas: quando passar disso, cada sessão nova remove a mais antiga.",
   "history.export": "Exportar histórico",
   "history.import": "Importar histórico",
+
+  "deleteAll.button": "Excluir todos os dados",
+  "deleteAll.blocked": "Termine primeiro a sessão ou o plano em andamento.",
+  "deleteAll.title": "Excluir todos os seus dados?",
+  "deleteAll.text": "Isso exclui tudo o que o ConcenTraining salvou neste navegador: suas sessões, suas marcações de clima interior, suas cápsulas do tempo (inclusive as lacradas), suas notas, seus próprios personagens e suas configurações. Não dá para desfazer.",
+  "deleteAll.textNoCustom": "Isso exclui tudo o que o ConcenTraining salvou neste navegador: suas sessões, suas marcações de clima interior, suas cápsulas do tempo (inclusive as lacradas), suas notas e suas configurações. Não dá para desfazer.",
+  "deleteAll.exportNote": "Se quiser uma cópia, exporte antes. O arquivo exportado não inclui seus próprios personagens nem suas configurações.",
+  "deleteAll.exportNoteNoCustom": "Se quiser uma cópia, exporte antes. O arquivo exportado não inclui suas configurações.",
+  "deleteAll.confirm": "Entendo que isso não dá para desfazer.",
+  "deleteAll.exportFirst": "Exportar antes",
+  "deleteAll.submit": "Excluir tudo",
+  "deleteAll.failed": "Não foi possível excluir tudo: seu navegador não permitiu a alteração.",
 
   // ---------- time capsule ----------
   "capsule.title": "Cápsula do tempo",

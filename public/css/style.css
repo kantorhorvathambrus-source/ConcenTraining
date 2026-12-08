@@ -3913,6 +3913,16 @@ a {
   margin-top: 10px;
 }
 
+/* "Today: 1 h 20 min · Total: 34 h 5 min" above the streak cards: one plain line. */
+.time-totals {
+  margin: 0 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-totals-part {
+  white-space: nowrap;
+}
+
 .stat-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -4081,6 +4091,27 @@ a {
 
 .session-delete:hover {
   border-color: var(--color-danger);
+}
+
+/* Backup's "Delete all data": the same look as a session's Delete (red text, red edge on hover), on a
+   row of its own under Export / Import, so it's quieter than those two. Disabled (a session or plan
+   is running) it looks like any disabled button (.btn:disabled), with the line under it saying why. */
+.delete-all {
+  display: block;
+  margin-top: 16px;
+  color: var(--color-danger);
+}
+
+.delete-all:hover:not(:disabled) {
+  border-color: var(--color-danger);
+}
+
+.delete-all-blocked {
+  margin: 8px 0 0;
+}
+
+.delete-all-blocked:focus {
+  outline: none;
 }
 
 .session-list {

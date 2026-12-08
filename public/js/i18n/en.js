@@ -479,6 +479,11 @@ I18N_TEXTS.en = {
   "history.sessions": { one: "{count} session", other: "{count} sessions" },
   "history.distractions": { one: "{count} distraction", other: "{count} distractions" },
 
+  // Above the streak cards, joined with " · ": "Today: 1 h 20 min · Total: 34 h 5 min".
+  "history.today": "Today: {time}",
+  "history.todayNone": "Today: none yet",
+  "history.total": "Total: {time}",
+
   "history.timeTitle": "Time per week",
   "history.timeNote": "All sessions over the last 12 weeks, Simple and Advanced.",
   "history.timeNone": "No sessions in the last 12 weeks.",
@@ -535,6 +540,20 @@ I18N_TEXTS.en = {
     "Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks, time capsules and notes as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.",
   "history.export": "Export history",
   "history.import": "Import history",
+
+  // Delete all data (Backup on the history page). The *NoCustom texts are used while custom
+  // characters are off.
+  "deleteAll.button": "Delete all data",
+  "deleteAll.blocked": "End the running session or plan first.",
+  "deleteAll.title": "Delete all your data?",
+  "deleteAll.text": "This deletes everything ConcenTraining saved in this browser: your sessions, inner weather marks, time capsules (sealed ones too), notes, your own characters and your settings. It can't be undone.",
+  "deleteAll.textNoCustom": "This deletes everything ConcenTraining saved in this browser: your sessions, inner weather marks, time capsules (sealed ones too), notes and your settings. It can't be undone.",
+  "deleteAll.exportNote": "Export first if you want a copy. The export file doesn't include your own characters or your settings.",
+  "deleteAll.exportNoteNoCustom": "Export first if you want a copy. The export file doesn't include your settings.",
+  "deleteAll.confirm": "I understand that this can't be undone.",
+  "deleteAll.exportFirst": "Export first",
+  "deleteAll.submit": "Delete everything",
+  "deleteAll.failed": "Couldn't delete everything: your browser didn't allow the change.",
 
   // ---------- time capsule (history page; js/capsules.js) ----------
   "capsule.title": "Time capsule",

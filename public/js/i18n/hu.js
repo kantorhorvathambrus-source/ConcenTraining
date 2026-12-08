@@ -442,6 +442,10 @@ I18N_TEXTS.hu = {
   "history.sessions": { one: "{count} munkamenet", other: "{count} munkamenet" },
   "history.distractions": { one: "{count} elkalandozás", other: "{count} elkalandozás" },
 
+  "history.today": "Ma: {time}",
+  "history.todayNone": "Ma: még nincs",
+  "history.total": "Összesen: {time}",
+
   "history.timeTitle": "Heti idő",
   "history.timeNote": "Minden munkamenet az elmúlt 12 hétből, Egyszerű és Részletes is.",
   "history.timeNone": "Az elmúlt 12 hétben nem volt munkamenet.",
@@ -499,6 +503,18 @@ I18N_TEXTS.hu = {
     "A munkameneteid automatikusan mentődnek ezen az eszközön. Exportálj egy másolatot, mielőtt telefont cserélsz vagy törlöd a böngészőadataidat. Az exportálás az összes munkamenetedet, belső időjárás-jelölésedet, időkapszuládat és jegyzetedet egy .json fájlba menti. Az importálás hozzáadja egy ilyen fájlból azt, ami új: ami már megvan, az változatlan marad, és a munkameneteidből soha nem töröl (ami már nem fér el, az kimarad). Csak a legújabb {max} munkamenet marad meg: ha több lesz, minden új munkamenet a legrégebbit törli.",
   "history.export": "Exportálás",
   "history.import": "Importálás",
+
+  "deleteAll.button": "Minden adat törlése",
+  "deleteAll.blocked": "Előbb fejezd be a futó munkamenetet vagy tervet.",
+  "deleteAll.title": "Törlöd az összes adatodat?",
+  "deleteAll.text": "Ez mindent töröl, amit a ConcenTraining ebben a böngészőben mentett: a munkameneteidet, a belső időjárás-jelöléseidet, az időkapszuláidat (a lezártakat is), a jegyzeteidet, a saját karaktereidet és a beállításaidat. Nem vonható vissza.",
+  "deleteAll.textNoCustom": "Ez mindent töröl, amit a ConcenTraining ebben a böngészőben mentett: a munkameneteidet, a belső időjárás-jelöléseidet, az időkapszuláidat (a lezártakat is), a jegyzeteidet és a beállításaidat. Nem vonható vissza.",
+  "deleteAll.exportNote": "Ha szeretnél másolatot, előbb exportálj. Az exportfájlban a saját karaktereid és a beállításaid nincsenek benne.",
+  "deleteAll.exportNoteNoCustom": "Ha szeretnél másolatot, előbb exportálj. Az exportfájlban a beállításaid nincsenek benne.",
+  "deleteAll.confirm": "Értem, hogy ez nem vonható vissza.",
+  "deleteAll.exportFirst": "Előbb exportálok",
+  "deleteAll.submit": "Mindent törlök",
+  "deleteAll.failed": "Nem sikerült mindent törölni: a böngésző nem engedte a módosítást.",
 
   // ---------- time capsule ----------
   "capsule.title": "Időkapszula",
