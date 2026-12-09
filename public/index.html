@@ -281,8 +281,8 @@
            into the page colour: invisible while it sits in its place. See "Pages and navigation" in the README. -->
       <!-- "What are you working on?" (js/notes.js; "Intention and note" in the README): an optional
            one-line intention for this session. A link-style button that turns into the labelled field
-           (focus moves into it); once opened it stays open on later visits (intentionOpen in
-           ct_prefs_v1). The field is empty for every new session: Start reads it, and it's cleared once
+           (focus moves into it); it is closed again on every page load, so nothing is focused until
+           it is tapped. The field is empty for every new session: Start reads it, and it's cleared once
            the session has started. Hidden while NOTES_ON is false (initIntention in app.js). -->
       <div id="intentionBox" class="intention-box" hidden>
         <button id="intentionOpenButton" type="button" class="text-btn intention-open"><span aria-hidden="true">+ </span><span data-i18n="notes.open">What are you working on?</span></button>
