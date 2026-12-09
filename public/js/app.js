@@ -193,9 +193,9 @@ function countCharacterPick(character) {
 // (see confirmRagebait).
 // moodQuestion: the setup checkbox "Ask how it felt at the end" (see "inner weather"). Prefs saved
 // before it existed get true.
-// intentionOpen: "+ What are you working on?" was tapped once, so the field stays open on later
-// visits (see "intention and note"). breathBeforeStart: the setup checkbox "One breath before the
-// start" (see "one breath before the start"). Prefs saved before them get false for both.
+// breathBeforeStart: the setup checkbox "One breath before the start" (see "one breath before the
+// start"). Prefs saved before it existed get false. (An intentionOpen value saved by an earlier
+// version is no longer read: "+ What are you working on?" is closed on every page load.)
 // focusNoise / focusNoiseVolume / focusMix / focusVolume: the Focus sound setting (see "focus sound"
 // and cleanFocusMix in js/focus-sound.js): the noise that's on ("off" or a noise) and its volume, the
 // Ambient mixer ({ rain: { on, volume } }, a sound is in it once it has been on) and the master volume,
@@ -205,12 +205,12 @@ const PREFS_DEFAULTS = {
   characterId: null, mode: "simple", minutes: 25, endSound: true, keepScreenOn: true, leaveReminder: false,
   homeScreenTipDismissed: false, persistRequested: false, howItWorksDismissed: false, usePlan: false,
   ragebaitAccepted: [], focusNoise: "off", focusNoiseVolume: FOCUS_LAYER_DEFAULT, focusMix: {},
-  focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true, intentionOpen: false, breathBeforeStart: false,
+  focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true, breathBeforeStart: false,
 };
 // The true/false settings: anything else saved under them gets the default.
 const PREFS_FLAGS = [
   "endSound", "keepScreenOn", "leaveReminder", "homeScreenTipDismissed", "persistRequested",
-  "howItWorksDismissed", "usePlan", "moodQuestion", "intentionOpen", "breathBeforeStart",
+  "howItWorksDismissed", "usePlan", "moodQuestion", "breathBeforeStart",
 ];
 
 // The saved prefs, or {} if what's saved isn't an object (a damaged value is never spread in).
@@ -4886,17 +4886,13 @@ function notesOn() {
 }
 
 // The setup screen's "+ What are you working on?": a link-style button that turns into the labelled
-// field, with focus in it. Once opened it stays open on later visits (intentionOpen in ct_prefs_v1).
+// field, with focus in it. It is closed on every page load, so nothing is focused until it is tapped.
 // Enter only closes the keyboard: Start is a separate tap.
 function initIntention() {
   const box = $("#intentionBox");
   box.hidden = !notesOn();
   if (box.hidden) return;
-  showIntentionField(prefs.intentionOpen, false);
-  $("#intentionOpenButton").addEventListener("click", () => {
-    savePrefs({ intentionOpen: true });
-    showIntentionField(true, true);
-  });
+  $("#intentionOpenButton").addEventListener("click", () => showIntentionField(true, true));
   $("#intentionInput").addEventListener("keydown", (event) => {
     if (event.key !== "Enter") return;
     event.preventDefault();
