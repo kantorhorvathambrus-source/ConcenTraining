@@ -4021,7 +4021,10 @@ another palette is picked.
   when the theme changes with the sheet open, and when another tab picks a palette.
 - **Picked tile:** a 2px outline in the text colour with a 2px gap, a check mark in the tile's top
   right corner (in the tile's own text colour) and a bold name, so it isn't shown by colour alone.
-  Keyboard focus adds a ring around the whole tile and name, outside the picked outline.
+  Keyboard focus adds a ring around the whole tile and name, outside the picked outline; it shows
+  only for the keyboard (`:focus-visible`), never after a tap. When the sheet opens, focus goes to
+  its title (not to the picked tile, which the browser would draw with the ring too); Tab reaches
+  Done and then the picked tile, and the arrow keys move from there.
 - **Radio group.** The tiles are native radio buttons (`<input type="radio" name="palette">` in a
   `role="radiogroup"` named by the title), so screen readers say "radio button, checked, 5 of 41"
   and the arrow keys move between them. A tap or an arrow key applies the palette at once, with no

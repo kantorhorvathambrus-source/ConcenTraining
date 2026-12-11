@@ -14,7 +14,7 @@
 // js/theme.js, the only place it's saved) and the sheet stays open, so palettes can be compared;
 // the picked one has an outline in the text colour, a check mark and a bold name (not colour
 // alone). Done, a tap on the page above the sheet, Esc and Android Back close it, and focus goes
-// back to the row.
+// back to the row. Focus starts on the title; the focus ring shows only for the keyboard.
 
 const PALETTE_SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -123,6 +123,7 @@ function paletteSheet() {
   titleRow.className = "palette-sheet-title-row";
   const title = document.createElement("h2");
   title.id = "paletteSheetTitle";
+  title.tabIndex = -1; // focus lands here when the sheet opens (see openPaletteSheet)
   const done = document.createElement("button");
   done.type = "button";
   done.className = "btn primary palette-sheet-done"; // the accent colour: it previews it too
@@ -197,8 +198,10 @@ function openPaletteSheet() {
   const dialog = paletteSheet();
   renderPaletteSheet(dialog);
   dialog.showModal();
-  const checked = dialog.querySelector(".palette-input:checked");
-  if (checked) checked.focus({ preventScroll: true });
+  // Focus goes to the title, not to the picked tile: the browser would show the keyboard focus ring
+  // on a tile focused by the script, next to its picked outline, even after a tap. A keyboard user
+  // presses Tab to reach the tiles (Done first, then the picked one) and the arrow keys from there.
+  dialog.querySelector("#paletteSheetTitle").focus({ preventScroll: true });
   scrollPickedIntoView(dialog);
 }
 
@@ -211,13 +214,16 @@ function redrawOpenPaletteSheet() {
   const picked = dialog.querySelector(".palette-input:checked");
   if (dialog.dataset.theme === Theme.current() && picked && picked.value === Theme.palette()) return;
   const scrolled = dialog.scrollTop;
-  const focused = document.activeElement && document.activeElement.value;
+  // The focused tile is rebuilt: a keyboard user keeps focus on it (and its ring); after a tap, focus
+  // goes to the title, so no ring shows.
+  const active = document.activeElement;
+  const onTile = active && active.classList.contains("palette-input");
+  const focused = onTile ? active.value : null;
+  const byKeyboard = onTile && active.matches(":focus-visible");
   renderPaletteSheet(dialog);
   dialog.scrollTop = scrolled;
-  if (focused) {
-    const input = dialog.querySelector(`.palette-input[value="${CSS.escape(focused)}"]`);
-    if (input) input.focus({ preventScroll: true });
-  }
+  const input = byKeyboard ? dialog.querySelector(`.palette-input[value="${CSS.escape(focused)}"]`) : null;
+  (input || dialog.querySelector("#paletteSheetTitle")).focus({ preventScroll: true });
 }
 
 function initPalettePicker() {

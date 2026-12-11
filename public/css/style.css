@@ -5584,6 +5584,11 @@ dialog.palette-sheet,
   padding: 0;
 }
 
+/* Focus starts on the title when the sheet opens (the script's doing, not something to point at). */
+.palette-sheet-title-row h2:focus {
+  outline: none;
+}
+
 .palette-sheet-done {
   min-height: 44px;
   padding: 8px 18px;
@@ -5669,8 +5674,8 @@ dialog.palette-sheet,
   visibility: visible;
 }
 
-/* Focus (the arrow keys move it together with the pick): a ring around the whole tile and name,
-   outside the picked outline. */
+/* Keyboard focus only (the arrow keys move it together with the pick): a ring around the whole tile
+   and name, outside the picked outline. A tap or opening the sheet shows no ring. */
 .palette-input:focus-visible {
   outline: none;
 }
