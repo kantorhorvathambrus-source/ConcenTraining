@@ -5546,11 +5546,16 @@ dialog.language-sheet,
 
 /* ---------- the palette sheet (js/palette-picker.js) ---------- */
 
-/* The language sheet's look (it also has the class language-sheet). Its top (grab, "Colours" and
-   Done) stays in place while the three groups scroll under it. */
+/* The language sheet's look (it also has the class language-sheet), but only the bottom 45% of the
+   screen, so the app above stays in view and recolours at every tap; the page isn't dimmed (see
+   the backdrop rule after the sheet animations). Its top (grab, "Colours" and Done) stays in place
+   while the tiles scroll under it. On a landscape phone that is a short panel, about one row of
+   tiles: accepted. */
 dialog.palette-sheet,
 .app-timer ~ dialog.palette-sheet {
   padding-top: 0;
+  max-height: 45vh;
+  max-height: 45svh;
 }
 
 .palette-sheet-head {
@@ -5584,35 +5589,21 @@ dialog.palette-sheet,
   padding: 8px 18px;
 }
 
-.palette-group {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: none;
+/* The tiles: 4 per row; 3 when the sheet is under 22.5em wide (360px at the normal text size, and
+   anything at 200% text); 2 under 18.5em, where not even 3 are wide enough for the longest name
+   (see the container queries at the end of the file). A name is never split: it wraps between
+   words only, and its size is capped by the width of its tile (--palette-cols says how many there
+   are per row), which only matters in the few pixels around a switch. */
+.palette-grid {
+  --palette-cols: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--palette-cols), minmax(0, 1fr));
+  gap: 12px 10px;
+  padding: 16px;
 }
 
-/* The group's name, like the Settings labels ("Mode"). */
-.palette-group-title {
-  padding: 16px 20px 8px;
-  color: var(--color-text-muted);
-  font-size: var(--fs-14);
-  font-weight: 600;
-}
-
-.palette-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--color-divider);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.palette-list li + li {
-  border-top: 1px solid var(--color-divider);
-}
-
-/* A row: a native radio button (visually hidden, still focusable and announced), then the dots, the
-   name and, on the picked one, a check mark and the picked tint. */
+/* A tile: a native radio button (visually hidden, still focusable and announced), then the little
+   picture of the app and the name under it. */
 .palette-option {
   position: relative;
   display: block;
@@ -5630,46 +5621,64 @@ dialog.palette-sheet,
 
 .palette-option-body {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 8px 20px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
+/* The picture: no shadow, a hairline border and a small radius. Its colours are fill attributes set
+   by the script. */
+.palette-tile {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-divider);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.palette-name {
+  min-width: 0;
+  color: var(--color-text);
+  /* The tile's width (the sheet minus 2 × 16px and the 10px gaps, shared by the tiles in a row)
+     divided by 6.4: the longest name, German "Sonnenblume", is 6.2 times its font size wide. */
+  font-size: min(var(--fs-13), calc((100cqi - 32px - (var(--palette-cols) - 1) * 10px) / var(--palette-cols) / 6.4));
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+/* Picked: a 2px outline in the text colour with a gap, a check mark in the corner and a bold name
+   (not colour alone). */
+.palette-input:checked + .palette-option-body .palette-tile {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.palette-input:checked + .palette-option-body .palette-name {
+  font-weight: 700;
+}
+
+.palette-tile-check {
+  visibility: hidden;
+}
+
+.palette-input:checked + .palette-option-body .palette-tile-check {
+  visibility: visible;
+}
+
+/* Focus (the arrow keys move it together with the pick): a ring around the whole tile and name,
+   outside the picked outline. */
 .palette-input:focus-visible {
   outline: none;
 }
 
 .palette-input:focus-visible + .palette-option-body {
-  outline: 3px solid var(--color-focus);
-  outline-offset: -3px;
-}
-
-.palette-input:checked + .palette-option-body {
-  background: var(--color-accent-soft);
-  font-weight: 600;
-}
-
-.palette-name {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-
-.palette-check {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  visibility: hidden;
-  fill: none;
-  stroke: var(--color-accent-text);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.palette-input:checked + .palette-option-body .palette-check {
-  visibility: visible;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 6px;
+  border-radius: 6px;
 }
 
 /* ---------- the duration sheet (js/duration-sheet.js) ---------- */
@@ -5967,6 +5976,13 @@ dialog.duration-sheet[open]::backdrop {
   animation: backdrop-in 240ms var(--ease);
 }
 
+/* The palette sheet doesn't dim the page: the app above must show its real colours. The backdrop is
+   still there, so a tap on the page above closes the sheet. */
+dialog.palette-sheet[open]::backdrop {
+  background: transparent;
+  animation: none;
+}
+
 /* ---------- large text ---------- */
 
 /* With the phone's text size at 150% or 200%, a 320–390px phone has room for only 9–15 letters of
@@ -6258,8 +6274,8 @@ dialog {
   }
 }
 
-/* Inside a dialog: the restart dialog's durations 2 per row when 4 don't fit; the language and
-   palette sheets' rows a little less side padding. */
+/* Inside a dialog: the restart dialog's durations 2 per row when 4 don't fit; the language sheet's
+   rows a little less side padding. */
 @container ct-dialog (max-width: 14.5em) {
   .chips {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6275,16 +6291,20 @@ dialog {
   .language-names {
     flex: 1 1 6em;
   }
+}
 
-  /* The palette sheet: the dots on a line of their own, so the name has the whole width. */
-  .palette-option-body {
-    flex-wrap: wrap;
-    padding-left: 12px;
-    padding-right: 12px;
+/* The palette sheet's tiles: 3 per row under 22.5em, 2 under 18.5em (the width at which 3 tiles
+   stop fitting the longest name, in any language, at 125–200% text; at the normal text size a
+   320px phone is 20em, so it keeps 3). */
+@container ct-dialog (max-width: 22.5em) {
+  .palette-grid {
+    --palette-cols: 3;
   }
+}
 
-  .palette-name {
-    flex: 1 1 8em;
+@container ct-dialog (max-width: 18.5em) {
+  .palette-grid {
+    --palette-cols: 2;
   }
 }
 

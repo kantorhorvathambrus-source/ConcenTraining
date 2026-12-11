@@ -3941,8 +3941,8 @@ summary's focus %); see [Large text](#large-text).
 
 ### Colour palettes
 
-The user picks the app's colours under **Settings → Colours** on the Timer page: 41 palettes in
-three groups (**Classic**, **Clean**, **Atmospheric**). Only colours change: buttons, fonts, shapes
+The user picks the app's colours under **Settings → Colours** on the Timer page: 41 palettes in one
+flat list (no groups). Only colours change: buttons, fonts, shapes
 and layout stay the same. Every palette has a light and a dark version, so the light/dark switch
 works with each of them. The default is **Espresso**, today's look, so nothing changes until
 another palette is picked.
@@ -4001,14 +4001,48 @@ another palette is picked.
 - **The Colours row** (last in Settings): "Colours", then the current palette's three dots (page,
   accent and text of the theme that's showing), its name (in the text colour: muted text is only sure
   to reach 4.5:1 on the page, not on the row's control colour) and a chevron. A tap opens the
-  **palette sheet**, the language sheet's bottom sheet: "Colours" and **Done** stay at the top while
-  the three headed groups scroll. Each palette is a row with its three dots and its name (52px tall).
-  The rows are native radio buttons (one group across the three lists), so screen readers say
-  "radio button, checked, 5 of 41" and the arrow keys move between them. A tap (or an arrow key)
-  applies the palette at once, with no save button, and the sheet stays open so palettes can be
-  compared; the picked one has a check mark, bold text and the picked tint (not colour alone). Done,
-  a tap outside, Esc and Android Back close it, and focus goes back to the row. The names are
-  translated (`palette.name.<id>`, natural names, not word for word).
+  **palette sheet**, a bottom sheet in the language sheet's style (the same width, `min(440px,
+  100vw)`), titled "Colours" (hu "Színek"), with **Done** (accent-coloured, so it previews the
+  accent too). Title and Done stay at the top while the tiles scroll.
+- **The sheet doesn't hide the app (live preview).** It covers only the bottom 45% of the screen
+  (`max-height: 45svh`; on a landscape phone that is a short panel, about one row of tiles) and the
+  page behind it isn't dimmed (its backdrop is transparent), so the app above recolours at every
+  tap and the user sees how it looks. The page behind a modal dialog can't be tapped; a tap on it
+  (the transparent backdrop) closes the sheet, like Esc, Android Back and Done; focus goes back to
+  the row. On open, the picked tile is scrolled to the middle of the visible part of the sheet (the
+  sheet's own `scrollTop`: `scrollIntoView` would also scroll the page behind it).
+- **Each palette is a mini preview, not dots.** A tile is a small picture of the app in that palette
+  for the theme that's showing: the palette's `bg` as the background, a short bar in `text` (a
+  title), a rectangle in `surface` (a card) and a bar in `accent` (the Start button), with the name
+  under it (it wraps to 2 lines, never cut). Drawn as an inline `<svg>` with fill attributes (the
+  CSP forbids style attributes). Calm styling: 6px corner radius, a 1px border in the divider
+  colour, no shadows, bars with 2px corners. A card in the page's own colour (only light Poppy:
+  white on white) gets a hairline in the palette's line colour so it still shows. The tiles redraw
+  when the theme changes with the sheet open, and when another tab picks a palette.
+- **Picked tile:** a 2px outline in the text colour with a 2px gap, a check mark in the tile's top
+  right corner (in the tile's own text colour) and a bold name, so it isn't shown by colour alone.
+  Keyboard focus adds a ring around the whole tile and name, outside the picked outline.
+- **Radio group.** The tiles are native radio buttons (`<input type="radio" name="palette">` in a
+  `role="radiogroup"` named by the title), so screen readers say "radio button, checked, 5 of 41"
+  and the arrow keys move between them. A tap or an arrow key applies the palette at once, with no
+  save button, and the sheet stays open so palettes can be compared.
+- **Columns** (a container query on the sheet's width, in em of its own text, so large text counts
+  too): 4 per row; **3** when the sheet is narrower than 22.5em (320–360px at the normal text size,
+  and 370px and wider at 125%); **2** when it is narrower than 18.5em, because not even 3 tiles can
+  then hold the longest name (German "Sonnenblume", Polish "Mandarynka", Hungarian "Pecsétviasz") in
+  one piece (a 320px phone is 20em at 100%, 16em at 125%, 13.3em at 150%, 10em at 200%; the sheet is
+  at most 440px wide: 22em at 125%, 18.3em at 150%, 13.75em at 200%). No name is ever split: the name's font size is also capped by the width of its tile, which only matters in the few
+  pixels around a switch (4 columns on a 361–390px phone: 11.7–12.8px instead of 13px) and with 200%
+  text on a 320px phone (21.7px instead of 26px). Checked for all 9 languages at widths 320–600px
+  and text sizes 100–250%: no name overflows its tile and none takes more than 2 lines.
+- **The names** (display names only; the ids and colours are unchanged, so saved choices keep
+  working) are in `palette.name.<id>`, one short word in each language, no "X & Y" except Black &
+  white. The order of `PALETTES` in `palettes.js` is the order in the sheet: Espresso, then reds
+  and pinks (Tomato, Poppy, Scarlet, Brick, Ruby, Coral, Raspberry, Flamingo, Peony, Sour cherry,
+  Mahogany, Sealing wax), oranges and yellows (Tangerine, Amber, Peach, Sand, Mustard, Sunflower,
+  Lemon), greens (Moss, Sage, Forest, Pine, Jade, Emerald, Mint, Sea green), blues (Slate, Fjord,
+  Cornflower, Graphite, Sapphire, Cobalt, Navy, Ink, Fountain pen), purples (Lavender, Plum),
+  Concrete and Black & white.
 - **Contrast check:** for each of the 41 palettes × 2 themes, these pairs are measured (WCAG
   contrast): text on bg, text on surface, muted text on bg, on-accent on accent (4.5:1 each) and
   accent on bg (3:1). With the values as they are, every pair passes except seven, kept on purpose:
@@ -4206,9 +4240,9 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/sw-register.js` | Registers `sw.js` from `index.html`, `history.html` and `avatar.html`; does nothing without service worker support |
 | `public/css/style.css` | The one stylesheet: fonts, design tokens (primitives, semantic, component) for the light and the dark theme, the type scale (see [Design system](#design-system)), breathing and reaction animations, the wide and landscape layout (see [Layout](#layout-screen-sizes)) |
 | `public/fonts/` | Fraunces 600 and Figtree (woff2, Latin and Latin Extended) with their licence files (`OFL.txt`) |
-| `public/js/palettes.js` | Colour palettes: the switch `PALETTES_ENABLED`, the 41 palettes (five colours per theme) in three groups, and how every other colour token is worked out from them (`Palettes.tokens`). Loaded in `<head>` of every page, before `theme.js` (see [Colour palettes](#colour-palettes)) |
+| `public/js/palettes.js` | Colour palettes: the switch `PALETTES_ENABLED`, the 41 palettes (five colours per theme) in one flat list, and how every other colour token is worked out from them (`Palettes.tokens`). Loaded in `<head>` of every page, before `theme.js` (see [Colour palettes](#colour-palettes)) |
 | `public/js/theme.js` | Light and dark, and the colour palette: sets the theme and the saved palette's colours on `<html>` before the first paint, the light/dark switch, saving a picked palette (`Theme.setPalette`), the browser bar colour (see [Light and dark](#light-and-dark)) |
-| `public/js/palette-picker.js` | The **Colours** row in Settings and its bottom sheet of palettes (setup screen; see [Colour palettes](#colour-palettes)) |
+| `public/js/palette-picker.js` | The **Colours** row in Settings and its bottom sheet of palette tiles, a live preview of the app above (setup screen; see [Colour palettes](#colour-palettes)) |
 | `public/js/data/characters.js` | Character list, groups and the personality each group gives (`personalityOf`), art paths, pose descriptions for screen readers (`POSE_DESCRIPTIONS`) |
 | `public/js/data/messages.js` | Motivation messages (each with a fixed `id`; the phases, Rough patch and Steady), the break ideas, their two switches (`MOTIVATION_STATES_ENABLED`, `BREAK_IDEAS_ENABLED`) and Simple-mode summary messages per result, in English; their translations are in the language files (also loaded by `history.html`) |
 | `public/js/i18n/languages.js` | The languages (code, names, speakers, beta flag, file, Intl settings) and the sheet's order rule (see [Languages](#languages)) |
