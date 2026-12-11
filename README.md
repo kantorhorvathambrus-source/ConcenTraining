@@ -32,8 +32,8 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   1. **Character**, 2. **How long?** (a focus duration, or, while plans are on, see [Plans](#plans),
   a plan of several blocks with planned breaks; its **Ideas** button suggests lengths for common
   study tasks, see [Ideas](#ideas)), 3. **Focus sound (optional)**, then **Start
-  session** and the **Settings** card (the mode, Simple / Advanced, and the checkboxes for the
-  session).
+  session** and the **Settings** card (the mode, Simple / Advanced, the checkboxes for the
+  session and **Colours**, the colour palette, see [Colour palettes](#colour-palettes)).
   The character decides the personality (see below). While custom characters are on
   (`CUSTOM_CHARACTERS_ENABLED`, now on in production, and always on on Netlify's test sites), the
   last card of step 1 is **Create your own**, and characters you made appear under the grid in
@@ -2082,7 +2082,8 @@ Then **Start session**, the **Settings** card and the footer.
 - **Settings** is a native `<details>` card, closed on every load. Its summary: a gear, "Settings",
   the current mode on the right (muted: Simple / Advanced) and a chevron. Inside: **Mode** (Simple /
   Advanced), then **During the session**: the end sound with **Test sound** and its hint, keep the
-  screen on, the leave reminder (and its hint), "Ask how it felt at the end".
+  screen on, the leave reminder (and its hint), "Ask how it felt at the end". Last, the **Colours**
+  row (the current colour palette; it opens the palette sheet, see [Colour palettes](#colour-palettes)).
 - **Open or closed** is never saved: the grid, the Focus sound panel and Settings may be closed again
   after a reload; a return from the session, the summary or the back/forward cache keeps what was open.
 - On wide and landscape screens the open grid uses the full width; everything else stays in the
@@ -2342,7 +2343,7 @@ page again after nothing happened draws nothing, and an Import only draws once (
 | `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save a single session to the history, kept marked finished with `endedAt` until the next Start, see [When a save fails](#when-a-save-fails); a plan's block is removed as usual). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it. `intention`: what the session is for, as typed on the setup screen (cleaned, at most 80 characters), only when there is one; copied to `ct_notes_v1` once the session is in the history, never into the history entry (see [Intention and note](#intention-and-note)) |
 | `ct_history_v1` | Finished sessions, sorted by start time (newest first), max. 5000: a new session over the limit removes the oldest one, an import never removes any |
 | `ct_custom_characters_v1` | Characters made in the editor: `{ v: 1, characters: [ { id, name, personality, createdAt, look: { gender, skin, hairColor, hairStyle, face, outfit, eyewear, earrings, necklace, facialHair, headwear, mask, earsHorns, costumeBeard, costumeOutfit, back, held, pet } } ] }`. The 8 costume fields are optional: characters saved before costumes don't have them, which means None. `id` is `custom-` plus 10 random letters/digits, never reused (a new id also avoids every id in the history). `personality` is the style its sessions run in. `createdAt`: `Date.now()` at the first Save, never changed by an edit; the look and personality can be changed for 10 minutes after it (see [The 10-minute rule](#the-10-minute-rule)), and 0 or a missing value means final. Reading never fails: a broken entry (one that fails `cleanCustomCharacter`, e.g. an unknown personality) is skipped (not the whole list) but stays saved where it is, an unknown look value gets the default. See [Custom characters](#custom-characters) and [Saved data that can't be read](#saved-data-that-cant-be-read) |
-| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 2; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. `breathBeforeStart`: the **One breath before the start** checkbox (see [One breath before the start](#one-breath-before-the-start)); prefs saved before it existed get `false`. An `intentionOpen` value saved by an earlier version is no longer read or written (see [Intention and note](#intention-and-note)). A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
+| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). `palette`: the id of the colour palette picked under **Settings → Colours** (`"sage"`, `"mono"`, …), only once one was picked; missing or unknown means Espresso, the default (see [Colour palettes](#colour-palettes)). Per device, like `theme`: not in the export file. A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 2; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. `breathBeforeStart`: the **One breath before the start** checkbox (see [One breath before the start](#one-breath-before-the-start)); prefs saved before it existed get `false`. An `intentionOpen` value saved by an earlier version is no longer read or written (see [Intention and note](#intention-and-note)). A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
 | `ct_plan_v1` | The running plan (see [Plans](#plans)), removed when its summary shows: `{ v: 1, startedAt, characterId, characterName?, style, mode, intention?, blocks: [{ minutes, breakMinutes }], index, phase, blockStartedAt, breakStartedAt, parts }`. `intention`: the plan's intention, the same for every block (see [Intention and note](#intention-and-note)). `index`: the block that runs (`phase: "block"`, whose session in `ct_session_v1` has `startedAt` = `blockStartedAt`) or the next one (`phase: "break"`, the break after block `index − 1`, started at `breakStartedAt`). `parts`: what each finished block measured, for the plan's summary (`{ block, startedAt, plannedMs, elapsedMs, distractedMs, focusPercent, distractions: [{ level, category }], pauses, status, startedOver? }`, `status` `"saved"`, `"exists"`, `"failed"`, `"short"`, `"unsaved"` (Save unticked, or a Start over first part that couldn't be saved and was left out) or `"discarded"`; a `"failed"` block saved later with Try again becomes `"saved"` or `"exists"`). Never copied into the history. Ignored and cleared while plans are off |
 | `ct_capsules_v1` | Time capsule messages (see [Time capsule](#time-capsule)): `{ v: 1, capsules: [ { id, createdAt, text, opensAt?, opensAfterMs?, readyAt?, announced?, openedAt? } ] }`. `id` is `cap-` plus 10 random letters/digits. `text`: the message, trimmed, 1 to 500 characters. Exactly one of `opensAt` (a timestamp in ms: the local day and time picked in the day and time sheet; ready when `Date.now() >= opensAt`) or `opensAfterMs` (counted session time in ms). Capsules from earlier test builds have `opensOn` (`"YYYY-MM-DD"`) instead: it's read as `opensAt` = local midnight of that day and saved as `opensAt` with the next change (if both are there, `opensAt` wins). `readyAt`: when it was first seen ready; from then on it stays ready. `announced: true` once the summary line was shown for it. `openedAt`: when **Open** was tapped (the first one is kept). Reading never fails: a broken entry is skipped (not the whole list) but stays saved where it is, unknown fields of a usable capsule are dropped. In the export file from version 9 (`capsules`). Ignored but kept while `CAPSULES_ON` is false |
 | `ct_moods_v1` | Inner weather (see [Inner weather](#inner-weather)): `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the history entry's `startedAt`; the id is `sunny`, `partly`, `cloudy`, `drizzle`, `rain` or `storm`. Reading never fails: unknown ids (such as `fog` from an earlier test build) and broken entries are skipped, but every write keeps them as they are. Every write reads the key fresh first and drops the moods whose session is no longer in the history (never when the history couldn't be read). The history entries themselves have no mood field. In the export file from version 9 (`moods`). Ignored but kept while `MOOD_ON` is false |
@@ -3306,8 +3307,9 @@ part of `about.html`; not on `stats.html`,
 the session or summary screens, or in dialogs. "← Back to the timer" at the top and bottom goes to
 `./`, like on `history.html`; the phone's Back button returns to where you came from.
 
-- The page has **one script**, `js/theme.js` in `<head>`: it reads the saved light/dark choice, so the
-  page shows in the same theme as the app (see [Light and dark](#light-and-dark)). The page has no
+- The page has **two scripts**, `js/palettes.js` and `js/theme.js` in `<head>`: they read the saved
+  light/dark choice and colour palette, so the page shows in the same colours as the app (see
+  [Light and dark](#light-and-dark) and [Colour palettes](#colour-palettes)). The page has no
   switch, so opening it saves nothing; it takes no session lock and registers nothing (it doesn't
   load `sw-register.js`).
 - **Keep it true:** whenever data handling changes (a new request to a server, new data stored on
@@ -3331,7 +3333,7 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   block or plan, Ideas for how long, Focus sound and its CC0 credit), **Your progress** (tabs and streak, the summary,
   recent sessions with today's and total time, Time per week, What distracts you, focus trends, Inner weather, When it goes
   easiest, Time capsule, notes, Export and Import, Delete all data), **Reliability** (failed saves, unreadable data, one tab
-  at a time) and **Languages and devices** (languages, light/dark, offline, Home Screen, no account).
+  at a time) and **Languages and devices** (languages, light/dark and colour palettes, offline, Home Screen, no account).
   Then **Your data**. Short sentences, informal "you", no hype or emoji. A new feature goes as one
   item into the group where a user would look for it.
 
@@ -3340,14 +3342,14 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   thing translated is the link to it, **About**, next to **Privacy** under **Start session**
   (`common.about` in every language file: "Az appról", "Über die App", …). The two links share one
   line, small and grey, each a 44px tap target, with a dot between them.
-- **One script**, `js/theme.js` in `<head>` (same theme as the app); nothing is saved from the page,
+- **Two scripts**, `js/palettes.js` and `js/theme.js` in `<head>` (same theme and colours as the app); nothing is saved from the page,
   it takes no session lock and registers nothing. **Not in the precache list** (not needed at
   startup); the service worker keeps a copy after the first online visit, like `privacy.html`.
 - **Indexed:** it has a canonical address (`https://concentraining.com/about`), link preview tags,
   no `noindex`, and it's in `sitemap.xml` (see [Search engines (SEO)](#search-engines-seo)).
   Netlify serves it as `/about` and `/about.html`; the canonical is always `/about`.
 - **Keep it true:** it only lists features that are on in production (the switches in `plans.js`,
-  `ideas.js`, `custom-characters.js`, `capsules.js`, `mood.js`, `notes.js` and `breath.js`, and
+  `ideas.js`, `custom-characters.js`, `capsules.js`, `mood.js`, `notes.js`, `breath.js` and `palettes.js`, and
   `MOTIVATION_STATES_ENABLED` / `BREAK_IDEAS_ENABLED` in `js/data/messages.js`), never anything behind a switch that's off, prices, "free" or future
   plans. Characters never speak, so it never describes them talking. Whenever a user-visible
   feature is added, changed or removed, update the English text of `about.html` (and the meta
@@ -3754,7 +3756,9 @@ once with a decent connection fixes it, because every online start refreshes all
 The app has one look, **Night Lamp**: parchment paper by day, midnight blue with amber lamp light by
 night. Soft cards without outlines (a shadow instead of a border), pill buttons, 22px corners, and
 in the dark theme a warm glow behind the character and around the timer. All of it is in
-`public/css/style.css`; there is no second stylesheet and no design switch.
+`public/css/style.css`; there is no second stylesheet. Only the colours can change: the user can
+pick one of 41 colour palettes in Settings (see [Colour palettes](#colour-palettes)). The table
+below is the default palette, **Espresso**, exactly as the stylesheet has it.
 
 | | Light | Dark |
 |---|---|---|
@@ -3828,7 +3832,9 @@ outline with no fill. The section sits on the page background:
 Neighbouring levels differ by 1.64 / 2.12 / 1.72 / 1.64 (light) and 1.76 / 2.39 / 1.43 / 1.49
 (dark). The dark level 3 is a little dimmer than the lamp amber, so levels 4 and 5 can stand out
 above it. The hour inside a square of part A is `--color-ease-on-low` on levels 1–2 (espresso / cream)
-and `--color-ease-on-high` on 3–5 (white / dark ink), at least 4.5:1 everywhere.
+and `--color-ease-on-high` on 3–5 (white / dark ink), at least 4.5:1 everywhere. The rules read them
+through one token per level (`--color-ease-on-1` … `--color-ease-on-5`), so a colour palette can
+set each level's text on its own.
 
 **Cues that don't rely on colour:** a picked character, mode or editor option gets a ring, a tint and
 a check mark. The five distraction buttons are tinted from yellow to red and also have a band under
@@ -3930,6 +3936,88 @@ summary's focus %); see [Large text](#large-text).
   fixed file, so that one screen can't follow the switch.
 - `privacy.html`, `about.html` and `stats.html` load `js/theme.js` too, so they show in the same
   theme; they have no switch.
+- **Colour palettes:** `theme.js` also applies the colour palette picked in Settings, for whichever
+  theme is showing (see [Colour palettes](#colour-palettes)).
+
+### Colour palettes
+
+The user picks the app's colours under **Settings → Colours** on the Timer page: 41 palettes in
+three groups (**Classic**, **Clean**, **Atmospheric**). Only colours change: buttons, fonts, shapes
+and layout stay the same. Every palette has a light and a dark version, so the light/dark switch
+works with each of them. The default is **Espresso**, today's look, so nothing changes until
+another palette is picked.
+
+- **The switch:** `PALETTES_ENABLED` at the top of `public/js/palettes.js` is **`true`**. `false`:
+  no **Colours** row in Settings, and every page shows Espresso whatever is saved (the saved choice
+  is kept for when it's switched on again).
+- **Five colours per theme.** Each palette in `palettes.js` gives `bg` (the page), `surface`
+  (cards, panels, dialogs, fields), `control` (secondary buttons, chips, inputs, segmented controls,
+  quiet panels), `accent` (Start, picked chips, active tabs, links, focus rings, rings, progress
+  bars, the "When it goes easiest" map) and `text`. Never change these values without running the
+  contrast check below again.
+- **Worked out from those five, the same way for every palette** (`Palettes.tokens`; "A mixed N%
+  toward B" means N% of the way from colour A to colour B):
+
+  | Token | Value |
+  |---|---|
+  | `--color-surface-sunken` | `control` |
+  | `--color-text-muted` (also `--color-field-border`) | `text` mixed 38% toward `bg`; less if that's under 4.5:1 on `bg`, until it reaches 4.5:1 |
+  | `--color-divider` | `text` mixed 80% toward `bg` |
+  | `--color-on-accent` | `#ffffff` or `#1a1a1a`, whichever has more contrast on `accent` |
+  | `--color-accent-text`, `--color-focus` | `accent`, or `text` if `accent` is under 3:1 on `bg` (yellow accents): the active tab and links then use the text colour, and the accent stays only on the underline / indicator |
+  | `--color-accent-hover` | `accent` mixed 15% toward `text` |
+  | `--color-accent-soft` (the tint of what's picked) | `accent` mixed 88% toward `surface` |
+  | `--color-control-hover` | `control` mixed 8% toward `text` |
+  | `--color-track` | `control` |
+  | `--color-paused` | `text` mixed 60% toward `bg` |
+  | `--color-lamp` (the dark theme's glow behind the character and around the timer) | `accent` |
+  | `--color-ease-1` … `-5` | 1: `accent` mixed 70% toward `bg`, 2: 40% toward `bg`, 3: `accent`, 4: 35% toward `text`, 5: 65% toward `text`. Stronger = easier in both themes (darker by day, brighter by night). When `accent` is under 2:1 against `text` (Black & white, Cobalt & lemon by night), 4–5 would look like 3, so the five go from the page to the accent instead (`accent` mixed 85 / 66 / 46 / 24 / 0% toward `bg`) |
+  | `--color-ease-on-1` … `-5` (the hour inside a square) | `text` or `bg`, whichever has more contrast on that level |
+  | The check-mark images (`--img-check-on-accent`, `--img-check-on-text`) | drawn in `--color-on-accent` and `bg` |
+  | Light theme only: `--color-shadow`, `--color-overlay`, `--color-overlay-soft`, `--shadow-dialog` | tinted with `text` (the dark theme keeps its near-black ones) |
+
+- **Espresso is the stylesheet itself:** `Palettes.tokens("espresso")` sets nothing, so the
+  hand-tuned values stay exactly as they are (muted text `#66584A`, amber text `#9A4410`, the
+  ease map's own ambers, dark ink on the dark theme's Start button). They differ a little from
+  what the formulas would give; this keeps the default pixel-identical to the look before palettes.
+- **Not affected by any palette** (they carry meaning, or are artwork): character art, the logo and
+  favicon, the mood-weather sun and bolt (`--color-mood-sun`, always the Espresso amber) and rain
+  (the "Brain fact" blue), the personality colours and badges, the five distraction levels
+  (yellow to red), the danger and success colours. The sound icons have no colour of their own
+  (they're drawn in the text colour). The installed app's splash screen uses the manifest's fixed
+  parchment.
+- **How it's applied:** `js/palettes.js` and `js/theme.js` are ordinary script files in `<head>` of
+  every page, before the stylesheet, so they run before the first paint (no flash of the wrong
+  colours, and no inline script, which the CSP forbids). `theme.js` sets the palette's tokens for the
+  theme that's showing on `<html>` with `element.style.setProperty` (changing styles from a script
+  file, which the CSP allows: it only forbids style attributes written in the HTML and `<style>`
+  blocks), and removes them again for Espresso. It does this again whenever the theme changes (the
+  switch, the phone's setting), when another tab picks a palette (the `storage` event, also during a
+  running session: no reload, the timer keeps going) and on Back. The browser bar gets the palette's
+  page colour. `data-palette` on `<html>` says which one is showing (nothing depends on it).
+- **Saved** as `palette` in `ct_prefs_v1`, read-merge-write like `theme` (see
+  [Browser storage keys](#browser-storage-keys)). Per device, like the theme: it's not in the export
+  file. Missing or unknown ids mean Espresso.
+- **The Colours row** (last in Settings): "Colours", then the current palette's three dots (page,
+  accent and text of the theme that's showing), its name (in the text colour: muted text is only sure
+  to reach 4.5:1 on the page, not on the row's control colour) and a chevron. A tap opens the
+  **palette sheet**, the language sheet's bottom sheet: "Colours" and **Done** stay at the top while
+  the three headed groups scroll. Each palette is a row with its three dots and its name (52px tall).
+  The rows are native radio buttons (one group across the three lists), so screen readers say
+  "radio button, checked, 5 of 41" and the arrow keys move between them. A tap (or an arrow key)
+  applies the palette at once, with no save button, and the sheet stays open so palettes can be
+  compared; the picked one has a check mark, bold text and the picked tint (not colour alone). Done,
+  a tap outside, Esc and Android Back close it, and focus goes back to the row. The names are
+  translated (`palette.name.<id>`, natural names, not word for word).
+- **Contrast check:** for each of the 41 palettes × 2 themes, these pairs are measured (WCAG
+  contrast): text on bg, text on surface, muted text on bg, on-accent on accent (4.5:1 each) and
+  accent on bg (3:1). With the values as they are, every pair passes except seven, kept on purpose:
+  accent on bg in light Riso (2.74), Tomato (2.83), Device grey (2.26), Platform yellow (1.47),
+  Highlighter (1.29) and Boarding pass (2.58) (their links and the active tab use the text colour),
+  and white on Coral & navy's light accent (4.36). Muted text was moved less than 38% toward the page
+  in 28 light palettes (30–37%) to reach 4.5:1; every dark palette uses 38%. A new palette or changed
+  value needs the check again (a few lines of Node that load `palettes.js` and call
+  `Palettes.derived` and `Palettes.contrast`; not kept in the repository).
 
 ## Layout (screen sizes)
 
@@ -4109,8 +4197,8 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/index.html` | All screens (setup, session, summary, "open in another tab" notice) and dialogs |
 | `public/history.html` | Your finished sessions, streaks, time per week and focus trends, Inner weather, and the time capsule |
 | `public/avatar.html` | The character editor (see [Custom characters](#custom-characters)) |
-| `public/privacy.html` | Privacy page: what stays on the device, what is sent to the server, hosting, your rights (its only script is `js/theme.js`) |
-| `public/about.html` | The public About page: what the app does today, English only (its only script is `js/theme.js`; see [About page](#about-page-abouthtml)) |
+| `public/privacy.html` | Privacy page: what stays on the device, what is sent to the server, hosting, your rights (its only scripts are `js/palettes.js` and `js/theme.js`) |
+| `public/about.html` | The public About page: what the app does today, English only (its only scripts are `js/palettes.js` and `js/theme.js`; see [About page](#about-page-abouthtml)) |
 | `public/robots.txt`, `public/sitemap.xml` | For search engines: crawling allowed everywhere, and the list of pages to index (see [Search engines (SEO)](#search-engines-seo)) |
 | `public/stats.html` | Popularity table (not indexed by search engines) |
 | `public/js/stats.js` | Loads `/api/stats` and fills in the tables on `stats.html` (a file of its own because the CSP allows no inline scripts) |
@@ -4118,7 +4206,9 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/sw-register.js` | Registers `sw.js` from `index.html`, `history.html` and `avatar.html`; does nothing without service worker support |
 | `public/css/style.css` | The one stylesheet: fonts, design tokens (primitives, semantic, component) for the light and the dark theme, the type scale (see [Design system](#design-system)), breathing and reaction animations, the wide and landscape layout (see [Layout](#layout-screen-sizes)) |
 | `public/fonts/` | Fraunces 600 and Figtree (woff2, Latin and Latin Extended) with their licence files (`OFL.txt`) |
-| `public/js/theme.js` | Light and dark: sets the theme on `<html>` before the first paint, the light/dark switch, the browser bar colour (see [Light and dark](#light-and-dark)) |
+| `public/js/palettes.js` | Colour palettes: the switch `PALETTES_ENABLED`, the 41 palettes (five colours per theme) in three groups, and how every other colour token is worked out from them (`Palettes.tokens`). Loaded in `<head>` of every page, before `theme.js` (see [Colour palettes](#colour-palettes)) |
+| `public/js/theme.js` | Light and dark, and the colour palette: sets the theme and the saved palette's colours on `<html>` before the first paint, the light/dark switch, saving a picked palette (`Theme.setPalette`), the browser bar colour (see [Light and dark](#light-and-dark)) |
+| `public/js/palette-picker.js` | The **Colours** row in Settings and its bottom sheet of palettes (setup screen; see [Colour palettes](#colour-palettes)) |
 | `public/js/data/characters.js` | Character list, groups and the personality each group gives (`personalityOf`), art paths, pose descriptions for screen readers (`POSE_DESCRIPTIONS`) |
 | `public/js/data/messages.js` | Motivation messages (each with a fixed `id`; the phases, Rough patch and Steady), the break ideas, their two switches (`MOTIVATION_STATES_ENABLED`, `BREAK_IDEAS_ENABLED`) and Simple-mode summary messages per result, in English; their translations are in the language files (also loaded by `history.html`) |
 | `public/js/i18n/languages.js` | The languages (code, names, speakers, beta flag, file, Intl settings) and the sheet's order rule (see [Languages](#languages)) |

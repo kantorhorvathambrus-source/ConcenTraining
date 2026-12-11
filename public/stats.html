@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Light / dark (see "Light and dark" in the README): sets the theme on <html> before anything is
-       drawn, so the page never shows in the wrong theme first. -->
+  <!-- Light / dark and the colour palette (see "Light and dark" and "Colour palettes" in the README):
+       js/palettes.js holds the palettes, js/theme.js sets the theme and the saved palette's colours on
+       <html> before anything is drawn, so the page never shows in the wrong colours first. -->
+  <script src="js/palettes.js"></script>
   <script src="js/theme.js"></script>
   <title>Character Stats · ConcenTraining</title>
   <meta name="robots" content="noindex">
@@ -14,7 +16,7 @@
   <link rel="preload" href="fonts/figtree/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/fraunces/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Home Screen / install support. Colors: the page background (--color-bg) of the light and the dark
-       theme in css/style.css. js/theme.js gives both the colour of the theme that is showing. -->
+       theme in css/style.css. js/theme.js gives both the page colour that is showing (theme and palette). -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#f5ede0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#12172b" media="(prefers-color-scheme: dark)">

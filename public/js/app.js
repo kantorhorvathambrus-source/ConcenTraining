@@ -5277,6 +5277,7 @@ function init() {
   window.addEventListener("pagehide", () => (leaveReminder.unloading = true)); // see "leave reminder"
   document.addEventListener("ct:languagechange", onLanguageChange);
   initLanguagePicker();
+  initPalettePicker(); // the "Colours" row in Settings (js/palette-picker.js)
 
   checkStorage();
   migrateRagebaitAccepted();

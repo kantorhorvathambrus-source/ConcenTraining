@@ -185,6 +185,14 @@
   --color-ease-5: var(--amber-900);
   --color-ease-on-low: var(--espresso-900);
   --color-ease-on-high: var(--white);
+  /* the hour's colour per level: a colour palette (js/palettes.js) sets each one on its own */
+  --color-ease-on-1: var(--color-ease-on-low);
+  --color-ease-on-2: var(--color-ease-on-low);
+  --color-ease-on-3: var(--color-ease-on-high);
+  --color-ease-on-4: var(--color-ease-on-high);
+  --color-ease-on-5: var(--color-ease-on-high);
+  /* the mood-weather sun and bolt: always the Espresso amber, whatever colour palette is picked */
+  --color-mood-sun: var(--amber-600);
   /* The check mark on what is picked, as an image in the on-accent colour, and in the page colour
      for a mark that sits on the text colour (the editor's personality options). */
   --img-check-on-accent: var(--img-check-white);
@@ -277,6 +285,7 @@
   --color-on-accent: var(--amber-950);
   --color-accent-text: var(--amber-300);
   --color-accent-soft: var(--dusk-800);
+  --color-mood-sun: var(--amber-300);
   --color-focus: var(--amber-300);
   --color-info-text: var(--blue-200);
   --color-danger: var(--red-300);
@@ -328,6 +337,7 @@
     --color-on-accent: var(--amber-950);
     --color-accent-text: var(--amber-300);
     --color-accent-soft: var(--dusk-800);
+    --color-mood-sun: var(--amber-300);
     --color-focus: var(--amber-300);
     --color-info-text: var(--blue-200);
     --color-danger: var(--red-300);
@@ -2658,6 +2668,78 @@ a {
   margin-bottom: 0;
 }
 
+/* "Colours" (js/palette-picker.js): a row on the sunken colour, like the mode choices: the label,
+   then the current palette's three dots, name and a chevron on the right. The name is in the text
+   colour: muted text is only sure to reach 4.5:1 on the page and the card, not on this colour. With large text
+   the current palette (with the chevron) moves under the label. */
+.palette-button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 20px;
+  padding: 10px 16px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-sunken);
+  font-weight: 600;
+  text-align: left;
+}
+
+@media (hover: hover) {
+  .palette-button:hover {
+    background: var(--color-control-hover);
+  }
+}
+
+.palette-button-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.palette-button-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+  font-weight: 400;
+  font-size: var(--fs-15);
+  overflow-wrap: break-word;
+}
+
+.palette-button-name {
+  min-width: 0;
+}
+
+.palette-button-chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A palette's three dots (page, accent, text). Their colours are fill attributes set by the script;
+   the outline here keeps a dot visible on a background of its own colour. */
+.palette-dots {
+  flex: none;
+  width: 39px;
+  height: 12px;
+  overflow: visible;
+}
+
+.palette-dots circle {
+  stroke: var(--swatch-border);
+  stroke-width: 1.5;
+}
+
 /* "How it works" in the header: a button (it opens the card, it doesn't go anywhere) that looks
    like a link. */
 .text-btn {
@@ -3577,31 +3659,31 @@ a {
 .ease-cell[data-level="1"],
 .ease-swatch[data-level="1"] {
   --ease-fill: var(--color-ease-1);
-  --ease-on: var(--color-ease-on-low);
+  --ease-on: var(--color-ease-on-1);
 }
 
 .ease-cell[data-level="2"],
 .ease-swatch[data-level="2"] {
   --ease-fill: var(--color-ease-2);
-  --ease-on: var(--color-ease-on-low);
+  --ease-on: var(--color-ease-on-2);
 }
 
 .ease-cell[data-level="3"],
 .ease-swatch[data-level="3"] {
   --ease-fill: var(--color-ease-3);
-  --ease-on: var(--color-ease-on-high);
+  --ease-on: var(--color-ease-on-3);
 }
 
 .ease-cell[data-level="4"],
 .ease-swatch[data-level="4"] {
   --ease-fill: var(--color-ease-4);
-  --ease-on: var(--color-ease-on-high);
+  --ease-on: var(--color-ease-on-4);
 }
 
 .ease-cell[data-level="5"],
 .ease-swatch[data-level="5"] {
   --ease-fill: var(--color-ease-5);
-  --ease-on: var(--color-ease-on-high);
+  --ease-on: var(--color-ease-on-5);
 }
 
 /* The tapped square: a ring in the text colour with a gap of page colour, above its neighbours
@@ -3828,12 +3910,12 @@ a {
 }
 
 .mood-art-sun {
-  fill: var(--color-accent);
+  fill: var(--color-mood-sun);
 }
 
 .mood-art-rays {
   fill: none;
-  stroke: var(--color-accent);
+  stroke: var(--color-mood-sun);
   stroke-width: 3;
   stroke-linecap: round;
 }
@@ -3861,8 +3943,8 @@ a {
 }
 
 .mood-art-bolt {
-  fill: var(--color-accent);
-  stroke: var(--color-accent);
+  fill: var(--color-mood-sun);
+  stroke: var(--color-mood-sun);
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
@@ -5462,6 +5544,134 @@ dialog.language-sheet,
   text-align: center;
 }
 
+/* ---------- the palette sheet (js/palette-picker.js) ---------- */
+
+/* The language sheet's look (it also has the class language-sheet). Its top (grab, "Colours" and
+   Done) stays in place while the three groups scroll under it. */
+dialog.palette-sheet,
+.app-timer ~ dialog.palette-sheet {
+  padding-top: 0;
+}
+
+.palette-sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 20px 8px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.palette-sheet-head .sheet-grab {
+  margin-bottom: 8px;
+}
+
+.palette-sheet-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.palette-sheet-title-row h2 {
+  margin: 0;
+  padding: 0;
+}
+
+.palette-sheet-done {
+  min-height: 44px;
+  padding: 8px 18px;
+}
+
+.palette-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* The group's name, like the Settings labels ("Mode"). */
+.palette-group-title {
+  padding: 16px 20px 8px;
+  color: var(--color-text-muted);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.palette-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.palette-list li + li {
+  border-top: 1px solid var(--color-divider);
+}
+
+/* A row: a native radio button (visually hidden, still focusable and announced), then the dots, the
+   name and, on the picked one, a check mark and the picked tint. */
+.palette-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.palette-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.palette-option-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 20px;
+}
+
+.palette-input:focus-visible {
+  outline: none;
+}
+
+.palette-input:focus-visible + .palette-option-body {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+.palette-input:checked + .palette-option-body {
+  background: var(--color-accent-soft);
+  font-weight: 600;
+}
+
+.palette-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.palette-check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  visibility: hidden;
+  fill: none;
+  stroke: var(--color-accent-text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.palette-input:checked + .palette-option-body .palette-check {
+  visibility: visible;
+}
+
 /* ---------- the duration sheet (js/duration-sheet.js) ---------- */
 
 /* A bottom sheet like the language sheet. --keyboard: the on-screen keyboard's height (set by the
@@ -6048,8 +6258,8 @@ dialog {
   }
 }
 
-/* Inside a dialog: the restart dialog's durations 2 per row when 4 don't fit; the language sheet's
-   rows a little less side padding. */
+/* Inside a dialog: the restart dialog's durations 2 per row when 4 don't fit; the language and
+   palette sheets' rows a little less side padding. */
 @container ct-dialog (max-width: 14.5em) {
   .chips {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6064,6 +6274,17 @@ dialog {
   /* BETA and the check mark go under the name when the name wouldn't fit beside them. */
   .language-names {
     flex: 1 1 6em;
+  }
+
+  /* The palette sheet: the dots on a line of their own, so the name has the whole width. */
+  .palette-option-body {
+    flex-wrap: wrap;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .palette-name {
+    flex: 1 1 8em;
   }
 }
 
