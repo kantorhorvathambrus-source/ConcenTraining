@@ -1,108 +1,133 @@
-/* ConcenTraining: the one stylesheet of every page. The look is "Night Lamp": parchment by day,
-   midnight blue with lamp amber by night, soft cards without outlines, pill buttons.
-   See "Design system" in the README.
+/* ConcenTraining: the one stylesheet of every page. The look is "Roman": warm white Carrara marble
+   by day, black marble by night, thin gold line ornaments, imperial purple as the accent,
+   inscription capitals for titles, and no card boxes. See "Design system" in the README.
 
    How it's organised:
      1. Fonts.
      2. Design tokens, in three layers: primitives (the raw colours), semantic tokens (what a
-        colour, size or shadow is for) and component tokens (one component's own values).
+        colour, size or line is for) and component tokens (one component's own values).
         Raw colours are only written in the primitives. The rules below never use a primitive:
         only semantic and component tokens.
-     3. The rules, screen by screen. */
+     3. The rules, screen by screen.
+     4. At the end: "Ornaments: Roman", every gold ornament, the marble and the page frame in one
+        section, so a later theme can swap them without touching the rules above. */
 
 /* ---------- fonts ---------- */
 
-/* Fraunces 600 (headings) and Figtree (text and digits; one variable file holds every weight),
-   both under the SIL Open Font License: fonts/<family>/OFL.txt. Each family is split in two files.
-   unicode-range tells the browser which characters a file holds, so it only downloads the "Latin
-   Extended" file on a page that really shows such a character (ő, ű, ł, ą, …): English, Spanish
-   or German never load it. font-display: swap shows the text in a system font until the file is
-   there. All four files are in the service worker's precache list (sw.js), so they work offline. */
+/* Cinzel 600 (the app's name and headings: Roman inscription capitals) and EB Garamond 400 and 600
+   (text, buttons, fields, digits), both under the SIL Open Font License: fonts/<family>/OFL.txt.
+   Each weight is split in two files. unicode-range tells the browser which characters a file
+   holds, so it only downloads the "Latin Extended" file on a page that really shows such a
+   character (ő, ű, ł, ą, …): English, Spanish or German never load it. font-display: swap shows
+   the text in a system font until the file is there. All six files are in the service worker's
+   precache list (sw.js), so they work offline. */
 @font-face {
-  font-family: "Fraunces";
+  font-family: "Cinzel";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("../fonts/fraunces/fraunces-latin-ext-600-normal.woff2") format("woff2");
+  src: url("../fonts/cinzel/cinzel-latin-ext-600-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Fraunces";
+  font-family: "Cinzel";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("../fonts/fraunces/fraunces-latin-600-normal.woff2") format("woff2");
+  src: url("../fonts/cinzel/cinzel-latin-600-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Figtree";
+  font-family: "EB Garamond";
   font-style: normal;
-  font-weight: 300 900;
+  font-weight: 400;
   font-display: swap;
-  src: url("../fonts/figtree/figtree-latin-ext-wght-normal.woff2") format("woff2");
+  src: url("../fonts/eb-garamond/eb-garamond-latin-ext-400-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Figtree";
+  font-family: "EB Garamond";
   font-style: normal;
-  font-weight: 300 900;
+  font-weight: 400;
   font-display: swap;
-  src: url("../fonts/figtree/figtree-latin-wght-normal.woff2") format("woff2");
+  src: url("../fonts/eb-garamond/eb-garamond-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/eb-garamond/eb-garamond-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/eb-garamond/eb-garamond-latin-600-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* ---------- design tokens, layer 1: primitives ---------- */
 
-/* The palette. The only place in this file where a raw colour is written (a check enforces it).
-   Nothing below the token blocks uses these names. */
+/* The palette. The only place in this file where a raw colour is written. Nothing below the token
+   blocks uses these names. */
 :root {
-  /* parchment and espresso: the light theme's paper and ink */
-  --parchment-50: #fffaf2;
-  --parchment-100: #f5ede0;
-  --parchment-200: #eadfce;
-  --parchment-250: #e3d6c1;
-  --parchment-300: #dfd1bb;
-  --parchment-400: #d9cab3;
-  --parchment-500: #b3a58f;
-  --parchment-600: #8f7f6c;
-  --espresso-600: #66584a;
-  --espresso-900: #2b2118;
-  --umber-700: #5c3c18; /* the warm tint of the light theme's shadows */
+  /* Carrara: the light theme's marble, stone and ink */
+  --carrara-100: #f3efe8; /* the page */
+  --carrara-250: #e3dacb; /* the empty part of a progress bar */
+  --carrara-300: #ddd3c4; /* hairlines */
+  --stone-600: #6a615a; /* grey text */
+  --vein-light: #6f6a66; /* the marble's veins (only in img/roman/marble-light.svg) */
+  --ink-900: #231d1a; /* text */
 
-  /* amber: burnt (light theme) and lamp (dark theme) */
-  --amber-100: #fdebd6;
+  /* Nero Marquina: the dark theme's black marble and ivory text */
+  --nero-900: #1b191c; /* the page */
+  --nero-800: #2a262c; /* the empty part of a progress bar */
+  --nero-700: #3a3536; /* hairlines */
+  --stone-300: #b1a796; /* grey text */
+  --ivory-100: #eee6d6; /* text */
+
+  /* imperial purple: the accent */
+  --imperial-700: #5b1e3d; /* light theme: fills, links */
+  --imperial-750: #4a1832; /* light theme: a pressed or hovered fill */
+  --imperial-600: #6e2a4d; /* dark theme: fills */
+  --imperial-550: #7d3459; /* dark theme: a pressed or hovered fill */
+  /* the pale gold text on the purple */
+  --straw-100: #f3e2b3;
+  --straw-200: #f1dca4;
+
+  /* gold: the ornaments and lines */
+  --gold-500: #a8843a; /* light theme: ornaments */
+  --gold-600: #9a7834; /* light theme: button and field borders, focus ring (3.4:1 on the page) */
+  --gold-300: #cfa95a; /* dark theme: ornaments, borders, the focus ring, the progress bar */
+  --gold-200: #d9b86a; /* dark theme: links, the active tab */
+
+  /* the ease map ("When it goes easiest"): shades of the purple, from hardest to easiest.
+     Neighbouring shades differ by at least 1.47:1 (light) and 1.53:1 (dark); the hour inside
+     each square has at least 4.5:1 (see "Design system" in the README). */
+  --plum-150: #e8d2dc;
+  --plum-300: #c993ad;
+  --plum-500: #93466d;
+  --plum-700: #5b1e3d;
+  --plum-900: #2a0a1a;
+  --plum-d1: #40223a;
+  --plum-d2: #743058;
+  --plum-d3: #bf6b96;
+  --plum-d4: #e6b0ca;
+  --plum-d5: #fbe9f1;
+
+  /* lamp light: the glow behind the character in the dark theme, and the mood-weather sun */
   --amber-200: #ffc477;
   --amber-300: #ffb454;
   --amber-600: #b4541a;
-  --amber-700: #9a4410;
-  --amber-950: #2b1a05;
-  /* the ease map ("When it goes easiest"), from hardest to easiest. Light: a pale tint, burnt amber
-     (--amber-600) in the middle, a dark shade. Dark: a dim ember up to the brightest lamp light. */
-  --amber-150: #f3d2ae;
-  --amber-400: #e09a5e;
-  --amber-800: #7f370b;
-  --amber-900: #4a2005;
-  --ember-1: #5a3c1e;
-  --ember-2: #93592a;
-  --ember-3: #e8963a;
-  --ember-4: #ffbd52;
-  --ember-5: #fff2cc;
-
-  /* midnight: the dark theme's night sky and its light text */
-  --ink-950: #060812;
-  --midnight-900: #12172b;
-  --midnight-800: #1b2240;
-  --midnight-700: #283158;
-  --midnight-600: #323d6b;
-  --midnight-500: #36406b;
-  --midnight-400: #55608f;
-  --midnight-300: #7780a8;
-  --dusk-800: #2c2a3f; /* midnight with a little lamp light on it */
-  --lavender-300: #b0aec4;
-  --cream-100: #f3e9d8;
 
   --white: #ffffff;
   --black: #000000;
@@ -118,18 +143,12 @@
   --red-700: #b3261e;
   --red-950: #2a0b08;
 
-  /* the distraction ramp, from "barely" to "completely" */
-  --ramp-1: #e6b84a;
-  --ramp-2: #e69d42;
-  --ramp-3: #df7f3c;
-  --ramp-4: #d45d34;
-  --ramp-5: #bd3a2e;
-
   /* The check mark of a picked card or option, as an image: a colour can't be passed into an
-     image, so there is one per colour (white, amber-950, midnight-900). */
-  --img-check-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5 L8.5 14 L15 6.5' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --img-check-amber-950: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5 L8.5 14 L15 6.5' fill='none' stroke='%232b1a05' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --img-check-midnight-900: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5 L8.5 14 L15 6.5' fill='none' stroke='%2312172b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+     image, so there is one per colour (the two on-accent straws and the two page colours). */
+  --img-check-straw-100: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5 L8.5 14 L15 6.5' fill='none' stroke='%23f3e2b3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --img-check-straw-200: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5 L8.5 14 L15 6.5' fill='none' stroke='%23f1dca4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --img-check-carrara-100: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5 L8.5 14 L15 6.5' fill='none' stroke='%23f3efe8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --img-check-nero-900: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5 L8.5 14 L15 6.5' fill='none' stroke='%231b191c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 /* ---------- design tokens, layers 2 and 3: the light theme (and everything shared) ---------- */
@@ -138,93 +157,96 @@
    A see-through colour is made with color-mix(colour N%, transparent): the colour at N% opacity. */
 :root {
   /* --- semantic: colour --- */
-  --color-bg: var(--parchment-100); /* the page */
-  --color-surface: var(--parchment-50); /* cards, dialogs, fields */
-  --color-surface-sunken: var(--parchment-200); /* quiet panels on the page or on a card */
-  --color-text: var(--espresso-900);
-  --color-text-muted: var(--espresso-600);
-  --color-divider: var(--parchment-400); /* hairlines between rows, chart grid lines */
-  --color-field-border: var(--parchment-600); /* the edge of a text field: 3:1 on the surface */
-  --color-accent: var(--amber-600); /* amber as a fill or a mark: buttons, picked chips, rings, bars */
-  --color-accent-hover: var(--amber-700);
-  --color-on-accent: var(--white); /* text and icons on the accent fill */
-  --color-accent-text: var(--amber-700); /* amber as text: links, labels. Darker, for 4.5:1 on the page */
-  --color-accent-soft: var(--amber-100); /* the tint of what's picked */
-  --color-focus: var(--amber-700); /* the keyboard focus ring */
+  --color-bg: var(--carrara-100); /* the page (the marble's base colour) */
+  /* No card boxes: cards, panels and secondary buttons have no fill of their own, the marble shows
+     through. Only what lies on top of other content is opaque: dialogs, sheets, the sticky bar. */
+  --color-surface: transparent; /* cards, panels, fields */
+  --color-surface-sunken: transparent; /* quiet panels */
+  --color-dialog: var(--carrara-100); /* dialogs and bottom sheets: opaque, the page colour */
+  --color-text: var(--ink-900);
+  --color-text-muted: var(--stone-600);
+  --color-divider: var(--carrara-300); /* hairlines between rows, chart grid lines */
+  --color-gold: var(--gold-500); /* ornaments, the frame, gold lines */
+  --color-border: var(--gold-600); /* the 1px edge of buttons, chips, fields, cards: 3:1 on the page */
+  --color-field-border: var(--color-border);
+  --color-accent: var(--imperial-700); /* purple as a fill: Start, what's picked, the switch's knob */
+  --color-accent-hover: var(--imperial-750);
+  --color-on-accent: var(--straw-100); /* text and icons on the accent fill */
+  --color-accent-text: var(--imperial-700); /* links, the active tab, chart lines */
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 8%, transparent); /* the tint of what's picked */
+  --color-focus: var(--gold-600); /* the keyboard focus ring */
   --color-info-text: var(--blue-700); /* the "Brain fact" label */
   --color-danger: var(--red-700);
   --color-on-danger: var(--white);
   --color-success: var(--green-600); /* the edge of a "done" message */
-  --color-control: var(--parchment-200); /* secondary buttons and chips */
-  --color-control-hover: var(--parchment-300);
-  --color-track: var(--parchment-250); /* the empty part of a progress bar */
-  --color-overlay: color-mix(in srgb, var(--espresso-900) 50%, transparent); /* behind a dialog */
-  --color-overlay-soft: color-mix(in srgb, var(--espresso-900) 28%, transparent);
-  --color-shadow: var(--umber-700); /* what shadows are tinted with */
+  --color-control: transparent; /* secondary buttons and chips: a gold edge, no fill */
+  --color-control-hover: color-mix(in srgb, var(--color-gold) 12%, transparent);
+  --color-track: var(--carrara-250); /* the empty part of a progress bar */
+  --color-progress: var(--color-accent); /* the session's progress bar */
+  --color-overlay: color-mix(in srgb, var(--ink-900) 50%, transparent); /* behind a dialog */
+  --color-overlay-soft: color-mix(in srgb, var(--ink-900) 28%, transparent);
   --color-lamp: var(--amber-200); /* warm lamp light: the glow behind the character in the dark theme */
-  --color-paused: var(--parchment-500); /* the progress bar during a break: reads as "stopped" */
+  --color-paused: color-mix(in srgb, var(--color-text-muted) 55%, var(--color-bg)); /* the progress bar during a break */
   /* the personalities (badges, the editor's options) and the text on them */
   --color-relaxed: var(--green-600);
   --color-firm: var(--purple-600);
   --color-strict: var(--blue-600);
   --color-ragebait: var(--red-600);
   --color-on-personality: var(--white);
-  /* the distraction buttons, from "barely" to "completely" */
-  --color-level-1: var(--ramp-1);
-  --color-level-2: var(--ramp-2);
-  --color-level-3: var(--ramp-3);
-  --color-level-4: var(--ramp-4);
-  --color-level-5: var(--ramp-5);
-  /* the ease map's five levels, from hardest (1) to easiest (5): one hue, stronger = easier, never
-     red or green. "No data" has no fill, only a dashed --color-field-border outline. The hour inside
-     a square of part A: --color-ease-on-low on levels 1-2, --color-ease-on-high on 3-5 (4.5:1). */
-  --color-ease-1: var(--amber-150);
-  --color-ease-2: var(--amber-400);
-  --color-ease-3: var(--amber-600);
-  --color-ease-4: var(--amber-800);
-  --color-ease-5: var(--amber-900);
-  --color-ease-on-low: var(--espresso-900);
+  /* the ease map's five levels, from hardest (1) to easiest (5): shades of the purple, stronger =
+     easier, never red or green. "No data" has no fill, only a dashed --color-field-border outline.
+     The hour inside a square of part A: --color-ease-on-low on levels 1-2, --color-ease-on-high on
+     3-5 (4.5:1). */
+  --color-ease-1: var(--plum-150);
+  --color-ease-2: var(--plum-300);
+  --color-ease-3: var(--plum-500);
+  --color-ease-4: var(--plum-700);
+  --color-ease-5: var(--plum-900);
+  --color-ease-on-low: var(--ink-900);
   --color-ease-on-high: var(--white);
-  /* the hour's colour per level: a colour palette (js/palettes.js) sets each one on its own */
   --color-ease-on-1: var(--color-ease-on-low);
   --color-ease-on-2: var(--color-ease-on-low);
   --color-ease-on-3: var(--color-ease-on-high);
   --color-ease-on-4: var(--color-ease-on-high);
   --color-ease-on-5: var(--color-ease-on-high);
-  /* the mood-weather sun and bolt: always the Espresso amber, whatever colour palette is picked */
+  /* the mood-weather sun and bolt: a fixed amber, whatever the theme's accent */
   --color-mood-sun: var(--amber-600);
   /* The check mark on what is picked, as an image in the on-accent colour, and in the page colour
      for a mark that sits on the text colour (the editor's personality options). */
-  --img-check-on-accent: var(--img-check-white);
-  --img-check-on-text: var(--img-check-white);
+  --img-check-on-accent: var(--img-check-straw-100);
+  --img-check-on-text: var(--img-check-carrara-100);
   color-scheme: light;
 
-  /* --- semantic: shadows --- */
-  --shadow-card: 0 6px 20px color-mix(in srgb, var(--color-shadow) 10%, transparent);
-  --shadow-dialog: 0 20px 50px color-mix(in srgb, var(--espresso-900) 30%, transparent);
-  --shadow-selected: 0 0 0 1px var(--color-accent), 0 8px 24px color-mix(in srgb, var(--color-accent) 18%, transparent);
+  /* --- semantic: shadows: none anywhere --- */
+  --shadow-card: none;
+  --shadow-dialog: none;
+  --shadow-selected: none; /* what is picked has a 1px gold edge (its border) instead */
 
   /* --- semantic: shape --- */
-  --radius-card: 22px; /* cards, dialogs */
-  --radius-tile: 18px; /* smaller panels, option tiles, the distraction buttons */
-  --radius-field: 14px; /* text fields */
-  --radius-pill: 999px; /* buttons, chips, badges, bars */
+  --radius-card: 1px; /* cards, dialogs */
+  --radius-tile: 1px; /* smaller panels, option tiles, the distraction buttons */
+  --radius-field: 1px; /* text fields */
+  --radius-control: 1px; /* buttons, chips, segmented controls, bars */
+  --radius-round: 999px; /* what stays round: the light/dark switch and its knob, badges, icon buttons */
 
   /* --- semantic: type --- */
-  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* text, buttons, digits */
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif; /* headings only */
+  --font-body: "EB Garamond", Garamond, Georgia, "Times New Roman", serif; /* text, buttons, fields, digits */
+  --font-display: "Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif; /* the app's name, headings, Start, the timer */
   --weight-display: 600;
-  --weight-number: 700; /* the timer and the other big numbers */
-  --tracking-display: -0.01em;
+  --weight-number: 600; /* the big numbers */
+  --tracking-display: 0.06em; /* inscription capitals are spaced */
+  --tracking-caps: 0.06em; /* small-caps button labels */
+  --tracking-start: 0.2em; /* Start */
   /* The type scale: every font size in this file is one of these steps. The number is the size in
-     px at the browser's default text size; they're written in rem, so they grow with the phone's
-     or browser's text size setting. */
+     px at the browser's default text size (17-5 is 17.5px); they're written in rem, so they grow
+     with the phone's or browser's text size setting. */
   --fs-11: 0.6875rem;
   --fs-12: 0.75rem;
   --fs-13: 0.8125rem;
   --fs-14: 0.875rem;
   --fs-15: 0.9375rem;
   --fs-16: 1rem;
+  --fs-17-5: 1.09375rem;
   --fs-18: 1.125rem;
   --fs-20: 1.25rem;
   --fs-22: 1.375rem;
@@ -241,27 +263,26 @@
   /* the timer: the only fluid sizes (they follow the screen's width between two scale-like ends) */
   --timer-size: clamp(2.8rem, 14vw, 4rem);
   --timer-size-wide: clamp(4rem, 6vw, 5.5rem);
-  --timer-glow: none; /* lamp light around the digits, dark theme only */
+  --timer-glow: none;
   /* During a break (Stop → Take a break) the timer digits fade (and the progress bar fill turns
      --color-paused: still visible on the track, but quieter than the digits). */
   --timer-paused-opacity: 0.5;
-  /* the distraction buttons: how much of the level's colour tints the button */
-  --level-tint: 20%;
-  /* the character on its stage: a calm light behind it, and an outline that follows the artwork's
-     own (transparent) edge, so light and dark art both stand out from the page */
-  --stage-glow: radial-gradient(ellipse 46% 50% at 50% 56%, var(--color-surface) 0%, transparent 100%);
+  /* the character: nothing behind it by day; in the dark theme a warm lamp glow. A thin
+     outline follows the artwork's own (transparent) edge, so light and dark art both stand out. */
+  --stage-glow: none;
   --char-outline: drop-shadow(0 0 1px color-mix(in srgb, var(--color-text) 60%, transparent))
-    drop-shadow(0 0 1px color-mix(in srgb, var(--color-text) 40%, transparent))
-    drop-shadow(0 8px 12px color-mix(in srgb, var(--color-shadow) 18%, transparent));
+    drop-shadow(0 0 1px color-mix(in srgb, var(--color-text) 40%, transparent));
   --swatch-border: color-mix(in srgb, var(--color-text) 30%, transparent); /* the editor's colour swatches */
-  /* the header's two controls (the light/dark switch and the language button) */
-  --header-control-bg: var(--color-surface);
-  --header-control-shadow: var(--shadow-card);
+  /* the header's two controls (the light/dark switch and the language button): no box */
+  --header-control-bg: transparent;
+  --header-control-shadow: none;
   /* the light/dark switch: where the knob is, and each icon's colour (the one on the knob is
      --color-on-accent). Set here, per theme, so the switch is right in the very first paint. */
   --dark-switch-shift: 0px;
   --dark-switch-sun: var(--color-on-accent);
   --dark-switch-moon: var(--color-text-muted);
+  /* the marble background (img/roman/marble-*.svg) */
+  --marble-image: url("../img/roman/marble-light.svg");
 }
 
 /* ---------- design tokens: the dark theme ---------- */
@@ -270,50 +291,42 @@
      1. :root[data-theme="dark"]: js/theme.js sets data-theme on <html> before the first paint
         (the saved choice of the light/dark switch, otherwise the phone's setting).
      2. the prefers-color-scheme block: the fallback when that script can't run.
-   There is no build step to share one block between the two, so keep them identical (a check
-   compares them). See "Light and dark" in the README. */
+   There is no build step to share one block between the two, so keep them identical. See "Light
+   and dark" in the README. */
 :root[data-theme="dark"] {
-  --color-bg: var(--midnight-900);
-  --color-surface: var(--midnight-800);
-  --color-surface-sunken: var(--midnight-700);
-  --color-text: var(--cream-100);
-  --color-text-muted: var(--lavender-300);
-  --color-divider: var(--midnight-500);
-  --color-field-border: var(--midnight-300);
-  --color-accent: var(--amber-300);
-  --color-accent-hover: var(--amber-200);
-  --color-on-accent: var(--amber-950);
-  --color-accent-text: var(--amber-300);
-  --color-accent-soft: var(--dusk-800);
+  --color-bg: var(--nero-900);
+  --color-dialog: var(--nero-900);
+  --color-text: var(--ivory-100);
+  --color-text-muted: var(--stone-300);
+  --color-divider: var(--nero-700);
+  --color-gold: var(--gold-300);
+  --color-border: var(--gold-300);
+  --color-accent: var(--imperial-600);
+  --color-accent-hover: var(--imperial-550);
+  --color-on-accent: var(--straw-200);
+  --color-accent-text: var(--gold-200);
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 22%, transparent);
   --color-mood-sun: var(--amber-300);
-  --color-focus: var(--amber-300);
+  --color-focus: var(--gold-300);
   --color-info-text: var(--blue-200);
   --color-danger: var(--red-300);
   --color-on-danger: var(--red-950);
-  --color-control: var(--midnight-700);
-  --color-control-hover: var(--midnight-600);
-  --color-track: var(--midnight-700);
-  --color-overlay: color-mix(in srgb, var(--ink-950) 70%, transparent);
-  --color-overlay-soft: color-mix(in srgb, var(--ink-950) 45%, transparent);
-  --color-shadow: var(--black);
-  --color-paused: var(--midnight-400);
-  --color-ease-1: var(--ember-1);
-  --color-ease-2: var(--ember-2);
-  --color-ease-3: var(--ember-3);
-  --color-ease-4: var(--ember-4);
-  --color-ease-5: var(--ember-5);
-  --color-ease-on-low: var(--cream-100);
-  --color-ease-on-high: var(--amber-950);
-  --img-check-on-accent: var(--img-check-amber-950);
-  --img-check-on-text: var(--img-check-midnight-900);
+  --color-track: var(--nero-800);
+  --color-progress: var(--gold-300);
+  --color-overlay: color-mix(in srgb, var(--black) 70%, transparent);
+  --color-overlay-soft: color-mix(in srgb, var(--black) 45%, transparent);
+  --color-ease-1: var(--plum-d1);
+  --color-ease-2: var(--plum-d2);
+  --color-ease-3: var(--plum-d3);
+  --color-ease-4: var(--plum-d4);
+  --color-ease-5: var(--plum-d5);
+  --color-ease-on-low: var(--ivory-100);
+  --color-ease-on-high: var(--nero-900);
+  --img-check-on-accent: var(--img-check-straw-200);
+  --img-check-on-text: var(--img-check-nero-900);
   color-scheme: dark;
-  --shadow-card: 0 8px 28px color-mix(in srgb, var(--color-shadow) 40%, transparent);
-  --shadow-dialog: 0 24px 60px color-mix(in srgb, var(--color-shadow) 60%, transparent);
-  --shadow-selected: 0 0 0 1px var(--color-accent), 0 0 28px color-mix(in srgb, var(--color-accent) 28%, transparent);
   /* component tokens */
-  --timer-glow: 0 0 28px color-mix(in srgb, var(--color-accent) 30%, transparent);
-  --level-tint: 16%;
-  --stage-glow: radial-gradient(ellipse 46% 50% at 50% 56%, color-mix(in srgb, var(--color-lamp) 30%, transparent) 0%, transparent 100%);
+  --stage-glow: radial-gradient(ellipse 46% 50% at 50% 56%, color-mix(in srgb, var(--color-lamp) 24%, transparent) 0%, transparent 100%);
   --char-outline: drop-shadow(0 0 1px color-mix(in srgb, var(--color-text) 85%, transparent))
     drop-shadow(0 0 1px color-mix(in srgb, var(--color-text) 55%, transparent))
     drop-shadow(0 0 18px color-mix(in srgb, var(--color-lamp) 25%, transparent));
@@ -321,51 +334,44 @@
   --dark-switch-shift: 40px;
   --dark-switch-sun: var(--color-text-muted);
   --dark-switch-moon: var(--color-on-accent);
+  --marble-image: url("../img/roman/marble-dark.svg");
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --color-bg: var(--midnight-900);
-    --color-surface: var(--midnight-800);
-    --color-surface-sunken: var(--midnight-700);
-    --color-text: var(--cream-100);
-    --color-text-muted: var(--lavender-300);
-    --color-divider: var(--midnight-500);
-    --color-field-border: var(--midnight-300);
-    --color-accent: var(--amber-300);
-    --color-accent-hover: var(--amber-200);
-    --color-on-accent: var(--amber-950);
-    --color-accent-text: var(--amber-300);
-    --color-accent-soft: var(--dusk-800);
+    --color-bg: var(--nero-900);
+    --color-dialog: var(--nero-900);
+    --color-text: var(--ivory-100);
+    --color-text-muted: var(--stone-300);
+    --color-divider: var(--nero-700);
+    --color-gold: var(--gold-300);
+    --color-border: var(--gold-300);
+    --color-accent: var(--imperial-600);
+    --color-accent-hover: var(--imperial-550);
+    --color-on-accent: var(--straw-200);
+    --color-accent-text: var(--gold-200);
+    --color-accent-soft: color-mix(in srgb, var(--color-accent) 22%, transparent);
     --color-mood-sun: var(--amber-300);
-    --color-focus: var(--amber-300);
+    --color-focus: var(--gold-300);
     --color-info-text: var(--blue-200);
     --color-danger: var(--red-300);
     --color-on-danger: var(--red-950);
-    --color-control: var(--midnight-700);
-    --color-control-hover: var(--midnight-600);
-    --color-track: var(--midnight-700);
-    --color-overlay: color-mix(in srgb, var(--ink-950) 70%, transparent);
-    --color-overlay-soft: color-mix(in srgb, var(--ink-950) 45%, transparent);
-    --color-shadow: var(--black);
-    --color-paused: var(--midnight-400);
-    --color-ease-1: var(--ember-1);
-    --color-ease-2: var(--ember-2);
-    --color-ease-3: var(--ember-3);
-    --color-ease-4: var(--ember-4);
-    --color-ease-5: var(--ember-5);
-    --color-ease-on-low: var(--cream-100);
-    --color-ease-on-high: var(--amber-950);
-    --img-check-on-accent: var(--img-check-amber-950);
-    --img-check-on-text: var(--img-check-midnight-900);
+    --color-track: var(--nero-800);
+    --color-progress: var(--gold-300);
+    --color-overlay: color-mix(in srgb, var(--black) 70%, transparent);
+    --color-overlay-soft: color-mix(in srgb, var(--black) 45%, transparent);
+    --color-ease-1: var(--plum-d1);
+    --color-ease-2: var(--plum-d2);
+    --color-ease-3: var(--plum-d3);
+    --color-ease-4: var(--plum-d4);
+    --color-ease-5: var(--plum-d5);
+    --color-ease-on-low: var(--ivory-100);
+    --color-ease-on-high: var(--nero-900);
+    --img-check-on-accent: var(--img-check-straw-200);
+    --img-check-on-text: var(--img-check-nero-900);
     color-scheme: dark;
-    --shadow-card: 0 8px 28px color-mix(in srgb, var(--color-shadow) 40%, transparent);
-    --shadow-dialog: 0 24px 60px color-mix(in srgb, var(--color-shadow) 60%, transparent);
-    --shadow-selected: 0 0 0 1px var(--color-accent), 0 0 28px color-mix(in srgb, var(--color-accent) 28%, transparent);
     /* component tokens */
-    --timer-glow: 0 0 28px color-mix(in srgb, var(--color-accent) 30%, transparent);
-    --level-tint: 16%;
-    --stage-glow: radial-gradient(ellipse 46% 50% at 50% 56%, color-mix(in srgb, var(--color-lamp) 30%, transparent) 0%, transparent 100%);
+    --stage-glow: radial-gradient(ellipse 46% 50% at 50% 56%, color-mix(in srgb, var(--color-lamp) 24%, transparent) 0%, transparent 100%);
     --char-outline: drop-shadow(0 0 1px color-mix(in srgb, var(--color-text) 85%, transparent))
       drop-shadow(0 0 1px color-mix(in srgb, var(--color-text) 55%, transparent))
       drop-shadow(0 0 18px color-mix(in srgb, var(--color-lamp) 25%, transparent));
@@ -373,6 +379,7 @@
     --dark-switch-shift: 40px;
     --dark-switch-sun: var(--color-text-muted);
     --dark-switch-moon: var(--color-on-accent);
+    --marble-image: url("../img/roman/marble-dark.svg");
   }
 }
 
@@ -380,11 +387,17 @@
   box-sizing: border-box;
 }
 
+/* The page colour is on <html>, so it fills the whole window; the marble lies over it on a fixed
+   layer (see "Ornaments: Roman" at the end). */
+html {
+  background: var(--color-bg);
+}
+
 body {
   margin: 0;
-  background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
+  font-size: var(--fs-17-5);
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
@@ -399,16 +412,20 @@ h2 {
   margin: 0 0 12px;
 }
 
-/* Fraunces is for headings only (and the few lines that act as one); everything else is Figtree. */
+/* Cinzel (inscription capitals) is for the app's name and headings only; everything else is EB
+   Garamond. A few names that act as a title are Garamond in its bolder weight. */
 h1,
 h2,
 h3,
-.paused-title,
+.paused-title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+}
+
 .char-name,
 .picked-row-title,
 .language-native {
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
+  font-weight: 600;
 }
 
 h1,
@@ -419,7 +436,7 @@ h3,
 }
 
 h1 {
-  font-size: var(--fs-30);
+  font-size: var(--fs-26);
 }
 
 h2 {
@@ -442,10 +459,11 @@ h2 {
   margin: 0 0 24px;
 }
 
+/* The side padding keeps the content 16px inside the page frame's inner line (--frame-clear). */
 .app {
   max-width: 600px;
   margin: 0 auto;
-  padding: 24px 16px 40px;
+  padding: var(--frame-clear) var(--frame-clear) 40px;
 }
 
 .app-header {
@@ -501,14 +519,16 @@ button {
   cursor: pointer;
 }
 
-/* A pill without an outline. The 1.5px see-through border keeps every button's measured size,
-   and a few buttons give it a colour (the distraction levels, Undo, Stop in the session bar). */
+/* A secondary button: no fill, a 1px gold edge, almost square corners, and its label in small
+   capitals. Primary and danger buttons have a fill instead (their edge is the fill's colour). */
 .btn {
-  border: 1.5px solid transparent;
+  border: 1px solid var(--color-border);
   background: var(--color-control);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   padding: 12px 18px;
   font-weight: 600;
+  font-variant-caps: small-caps;
+  letter-spacing: var(--tracking-caps);
   transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
@@ -525,11 +545,15 @@ button {
 }
 
 .btn.primary {
+  border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
+  font-variant-caps: normal;
+  letter-spacing: normal;
 }
 
 .btn.primary:hover {
+  border-color: var(--color-accent-hover);
   background: var(--color-accent-hover);
 }
 
@@ -545,8 +569,27 @@ button {
   width: 100%;
 }
 
+/* Start session: the one button in Cinzel, widely spaced (text-indent balances the space the
+   tracking adds after the last letter), with a thin gold line 6px inside its edge. The line is a
+   pseudo-element, not an outline, so the keyboard focus ring still shows around the button. */
+#startButton {
+  position: relative;
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-start);
+  text-indent: var(--tracking-start);
+}
+
+#startButton::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--color-gold);
+  pointer-events: none;
+}
+
 /* Destructive (Delete in the history page's delete dialog). */
 .btn.danger {
+  border-color: var(--color-danger);
   background: var(--color-danger);
   color: var(--color-on-danger);
 }
@@ -562,12 +605,14 @@ button {
   padding: 8px 14px;
 }
 
-/* One visible keyboard focus ring everywhere (the light/dark switch has its own, thinner one). */
+/* One visible keyboard focus ring everywhere: 2px gold. */
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
 a:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -633,7 +678,7 @@ a:focus-visible {
   padding: 14px 10px;
   position: relative; /* for the check mark of the picked card */
   background: var(--color-surface);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   text-align: center;
   box-shadow: var(--shadow-card);
@@ -651,11 +696,11 @@ a:focus-visible {
   overflow-wrap: break-word;
 }
 
-/* Picked (a character, a mode): an amber ring, a tint and a check mark in the corner, so it
+/* Picked (a character, a mode): a gold edge, a purple tint and a check mark in the corner, so it
    isn't marked by colour alone. */
 .char-card[aria-pressed="true"],
 .choice[aria-pressed="true"] {
-  border-color: var(--color-accent);
+  border-color: var(--color-border);
   background: var(--color-accent-soft);
   box-shadow: var(--shadow-selected);
 }
@@ -677,7 +722,7 @@ a:focus-visible {
 }
 
 .char-name {
-  font-size: var(--fs-16);
+  font-size: var(--fs-17-5);
 }
 
 .char-tagline {
@@ -689,7 +734,7 @@ a:focus-visible {
   font-size: var(--fs-12);
   font-weight: 700;
   padding: 2px 10px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-round);
   color: var(--color-on-personality);
 }
 
@@ -735,7 +780,7 @@ a:focus-visible {
 }
 
 .custom-section h3 {
-  font-size: var(--fs-16);
+  font-size: var(--fs-17-5);
   margin: 0 0 12px;
 }
 
@@ -743,14 +788,14 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   min-width: 0;
 }
 
 .custom-item.selected {
-  border-color: var(--color-accent);
+  border-color: var(--color-border);
   background: var(--color-accent-soft);
   box-shadow: var(--shadow-selected);
 }
@@ -817,7 +862,7 @@ a:focus-visible {
   position: relative; /* for the check mark of the picked one (see .char-card) */
   text-align: left;
   background: var(--color-surface);
-  border: 1.5px solid transparent;
+  border: 1px solid var(--color-border); /* an option to tap: the gold edge of a button */
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
@@ -840,16 +885,18 @@ a:focus-visible {
 
 .chip {
   min-height: 44px;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   background: var(--color-control);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   padding: 6px 4px;
   font-weight: 600;
   white-space: nowrap;
   transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 
+/* Picked: the purple fill and a 1px gold edge (the edge also marks it where the fill is dark). */
 .chip[aria-pressed="true"] {
+  border-color: var(--color-border);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
@@ -873,7 +920,7 @@ a:focus-visible {
   width: 80px;
   min-height: 44px;
   padding: 8px 10px;
-  border: 1.5px solid var(--color-field-border); /* a field keeps a visible edge */
+  border: 1px solid var(--color-field-border); /* a field keeps a visible edge */
   border-radius: var(--radius-field);
   background: var(--color-surface);
   color: var(--color-text);
@@ -928,7 +975,7 @@ a:focus-visible {
   height: 44px;
   margin: -12px -6px -4px;
   padding: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-round);
 }
 
 .sound-toggle .sound-icon-off,
@@ -948,7 +995,7 @@ a:focus-visible {
   text-wrap: balance;
 }
 
-/* A calm, pattern-free light behind the character (a warm lamp glow in the dark theme). */
+/* Nothing behind the character by day; a warm lamp glow in the dark theme. */
 .stage {
   display: flex;
   justify-content: center;
@@ -1125,26 +1172,31 @@ a:focus-visible {
   margin: 12px 0 20px;
 }
 
+/* Cinzel digits. Its digits aren't all equally wide, so the timer is centred as a whole and the
+   gold lines on its sides ("Ornaments: Roman") keep their distance from it. */
 .timer {
+  font-family: var(--font-display);
   font-size: var(--timer-size);
   font-weight: var(--weight-number);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
+  line-height: 1.15;
   text-shadow: var(--timer-glow);
 }
 
+/* Square ends: the track and the fill are plain bars. */
 .progress {
-  height: 10px;
+  height: 8px;
   background: var(--color-track);
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   overflow: hidden;
 }
 
 .progress-bar {
   height: 100%;
   width: 0;
-  background: var(--color-accent);
-  border-radius: var(--radius-pill);
+  background: var(--color-progress);
+  border-radius: 0;
   transition: width 0.5s linear;
 }
 
@@ -1351,16 +1403,11 @@ a:focus-visible {
   grid-template-columns: repeat(auto-fit, minmax(max(76px, 4.75em), 1fr));
 }
 
-/* Softly tinted in the level's colour, with a band under the word that grows from Barely to
-   Completely (--lv-n, in px): yellow can't be told from white by colour alone, so the ramp is
-   never shown by colour only. Rounded corners instead of a pill, so the band reads as a line. */
+/* The five levels look alike: a plain gold outline, small-caps label (the buttons' order and
+   words say how much). Almost square corners, like every button. */
 .btn.level {
-  border-width: 2px;
-  border-color: color-mix(in srgb, var(--lv-c) 60%, transparent);
   border-radius: var(--radius-tile);
   padding: 12px 8px;
-  background: color-mix(in srgb, var(--lv-c) var(--level-tint), var(--color-surface));
-  box-shadow: inset 0 calc(var(--lv-n) * -1px) 0 var(--lv-c);
 }
 
 /* Simple: always two full rows, 3 + 2. On a 6-column grid the first three buttons span 2 columns,
@@ -1386,20 +1433,13 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-.btn.level-1 { --lv-c: var(--color-level-1); --lv-n: 2; }
-.btn.level-2 { --lv-c: var(--color-level-2); --lv-n: 3; }
-.btn.level-3 { --lv-c: var(--color-level-3); --lv-n: 4; }
-.btn.level-4 { --lv-c: var(--color-level-4); --lv-n: 6; }
-.btn.level-5 { --lv-c: var(--color-level-5); --lv-n: 8; }
-
 /* Advanced: a length longer than the free time so far (updateLengthButtons in app.js).
    Greyed out but still readable, and the same size, so nothing moves. */
 .btn.level:disabled {
   opacity: 1;
   color: var(--color-text-muted);
   border-color: var(--color-divider);
-  background: var(--color-surface-sunken);
-  box-shadow: none;
+  background: transparent;
   cursor: not-allowed;
   transform: none;
 }
@@ -1410,8 +1450,8 @@ a:focus-visible {
 .category-picker {
   grid-column: 1 / -1;
   padding: 4px 12px 12px;
-  background: var(--color-surface);
-  border: 1.5px solid transparent;
+  background: var(--color-dialog);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-tile);
   box-shadow: var(--shadow-card);
   overflow: hidden;
@@ -1440,7 +1480,7 @@ a:focus-visible {
   min-height: 44px;
   padding: 8px 12px;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: none;
   color: var(--color-text-muted);
   font-weight: 600;
@@ -1485,8 +1525,8 @@ a:focus-visible {
   position: relative;
   margin-top: 20px;
   padding: 16px 44px 16px 16px;
-  background: var(--color-surface);
-  border: 1.5px solid transparent;
+  background: var(--color-dialog);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -1532,11 +1572,6 @@ a:focus-visible {
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--color-bg) 92%, transparent);
   backdrop-filter: blur(6px);
-}
-
-/* The secondary button next to the amber one (Stop, Undo) keeps an edge on the page background. */
-.session-bar .btn:not(.primary) {
-  border-color: var(--color-divider);
 }
 
 .session-bar .btn.undo-btn {
@@ -1593,23 +1628,20 @@ a:focus-visible {
 
 /* ---------- plans (js/plans.js; "Plans" in the README) ---------- */
 
-/* Step 3's "Single block | Plan": a pill on the control colour, the picked half raised on the
-   card colour. aria-pressed says which one is picked. */
+/* Step 2's "Single block | Plan": two plain options, the picked one filled with the purple and
+   edged in gold. aria-pressed says which one is picked. */
 .segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
-  padding: 4px;
   margin-bottom: 14px;
-  background: var(--color-control);
-  border-radius: var(--radius-pill);
 }
 
 .segmented-option {
   min-height: 44px;
   padding: 6px 10px;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-text-muted);
   font-weight: 600;
@@ -1617,9 +1649,9 @@ a:focus-visible {
 }
 
 .segmented-option[aria-pressed="true"] {
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-card);
+  border-color: var(--color-border);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .segmented-option:active {
@@ -1677,8 +1709,8 @@ a:focus-visible {
   max-width: 100%;
   min-height: 44px;
   padding: 8px 11px 8px 14px;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
   background: var(--color-control);
   color: var(--color-text);
   font: inherit;
@@ -1722,8 +1754,8 @@ a:focus-visible {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1.5px solid transparent;
-  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
   background: var(--color-control);
   font-size: var(--fs-20);
   font-weight: 600;
@@ -1793,7 +1825,7 @@ a:focus-visible {
   width: 100%;
   min-height: 48px;
   margin-top: 10px;
-  border: 1.5px dashed var(--color-field-border);
+  border: 1px dashed var(--color-field-border);
   border-radius: var(--radius-tile);
   background: transparent;
   color: var(--color-accent-text);
@@ -1812,7 +1844,7 @@ a:focus-visible {
   display: flex;
   gap: 3px;
   height: 10px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 
@@ -1836,7 +1868,7 @@ a:focus-visible {
 .plan-seg-fill {
   position: absolute;
   inset: 0;
-  background: var(--color-accent);
+  background: var(--color-progress);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.5s linear;
@@ -1905,7 +1937,7 @@ a:focus-visible {
 .plan-chip {
   margin-top: 6px;
   padding: 4px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--color-control);
   font-size: var(--fs-14);
   font-weight: 600;
@@ -2048,14 +2080,18 @@ a:focus-visible {
 
 /* ---------- dialogs ---------- */
 
+/* Dialogs and bottom sheets lie on top of the page, so they're opaque (the page colour), with the
+   frame's two gold lines: a 1px edge and a fainter line 3px inside it (an outline drawn inwards). */
 dialog {
   width: min(440px, calc(100vw - 32px));
-  border: none;
+  border: 1px solid var(--color-gold);
   border-radius: var(--radius-card);
   padding: 24px;
-  background: var(--color-surface);
+  background: var(--color-dialog);
   color: var(--color-text);
   box-shadow: var(--shadow-dialog);
+  outline: 1px solid color-mix(in srgb, var(--color-gold) 60%, transparent);
+  outline-offset: -5px;
 }
 
 dialog::backdrop {
@@ -2366,7 +2402,7 @@ a {
   margin-bottom: 28px;
   padding: 16px;
   background: var(--color-surface);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -2382,8 +2418,8 @@ a {
 /* ---------- the "Timer | Progress" tabs (index.html setup screen, history.html) ---------- */
 
 /* Right under the light/dark and language row, above the title: two links, each half the width, at
-   least 48px tall, a hairline under the row. The current page (aria-current="page") is amber with a
-   3px amber line under it, the other one muted. With large text a label and its pill wrap inside
+   least 48px tall, a hairline under the row. The current page (aria-current="page") is in the
+   active colour with a 3px gold line under it, the other one muted. With large text a label and its pill wrap inside
    their half (flex-wrap), so the row never gets wider than the screen. "Pages and navigation" in
    the README. */
 .page-tabs {
@@ -2419,7 +2455,7 @@ a {
 
 .page-tab[aria-current="page"] {
   color: var(--color-accent-text);
-  border-bottom-color: var(--color-accent);
+  border-bottom-color: var(--color-gold);
 }
 
 @media (hover: hover) {
@@ -2439,10 +2475,10 @@ a {
   stroke-linejoin: round;
 }
 
-/* The current streak on the Progress tab ("3 days"): a small pill on the control colour. */
+/* The current streak on the Progress tab ("3 days"): small text, no box. */
 .streak-pill {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
+  padding: 2px 4px;
+  border-radius: var(--radius-control);
   background: var(--color-control);
   color: var(--color-text);
   font-size: var(--fs-12);
@@ -2473,7 +2509,7 @@ a {
   gap: 12px;
   padding: 12px;
   background: var(--color-surface);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -2501,7 +2537,7 @@ a {
 }
 
 .picked-row-title {
-  font-size: var(--fs-16);
+  font-size: var(--fs-17-5);
 }
 
 .picked-row-sub {
@@ -2512,14 +2548,12 @@ a {
   flex: none;
 }
 
-/* Step 3's speaker in the art's place: a round tint, the same width as the character art. */
+/* Step 3's speaker in the art's place, the same width as the character art: just the icon. */
 .sound-row-icon {
   display: flex;
   align-items: center;
   justify-content: center;
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
   color: var(--color-accent-text);
 }
 
@@ -2553,12 +2587,13 @@ a {
    in its place and never covers the steps. Sticky only moves it up from its place, so it can never
    cover Settings or the footer, which come after it. z-index: above the steps it passes over. */
 @media (min-height: 31.25em) {
+  /* bottom: the page frame's inner line, so Start keeps 16px from it (its padding). */
   .start-bar {
     position: sticky;
-    bottom: 0;
+    bottom: var(--frame-inner);
     z-index: 2;
     margin-top: -12px;
-    padding: 24px 0 calc(12px + env(safe-area-inset-bottom));
+    padding: 24px 0 calc(16px + env(safe-area-inset-bottom));
     background: linear-gradient(to bottom, transparent, var(--color-bg) 24px);
   }
 
@@ -2577,7 +2612,7 @@ a {
 .settings-card {
   margin-top: 8px;
   background: var(--color-surface);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -2600,7 +2635,7 @@ a {
 }
 
 .settings-summary:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -2657,87 +2692,9 @@ a {
   margin-top: 20px;
 }
 
-/* Inside the card the mode choices sit on the sunken colour, so they stand out from it. */
-.settings-body .choice:not([aria-pressed="true"]) {
-  background: var(--color-surface-sunken);
-  box-shadow: none;
-}
-
 .settings-body .session-settings > .check-row:last-child,
 .settings-body .session-settings > .setting-hint:last-child {
   margin-bottom: 0;
-}
-
-/* "Colours" (js/palette-picker.js): a row on the sunken colour, like the mode choices: the label,
-   then the current palette's three dots, name and a chevron on the right. The name is in the text
-   colour: muted text is only sure to reach 4.5:1 on the page and the card, not on this colour. With large text
-   the current palette (with the chevron) moves under the label. */
-.palette-button {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  width: 100%;
-  min-height: 52px;
-  margin-top: 20px;
-  padding: 10px 16px;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-tile);
-  background: var(--color-surface-sunken);
-  font-weight: 600;
-  text-align: left;
-}
-
-@media (hover: hover) {
-  .palette-button:hover {
-    background: var(--color-control-hover);
-  }
-}
-
-.palette-button-label {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.palette-button-current {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  max-width: 100%;
-  margin-left: auto;
-  font-weight: 400;
-  font-size: var(--fs-15);
-  overflow-wrap: break-word;
-}
-
-.palette-button-name {
-  min-width: 0;
-}
-
-.palette-button-chevron {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: var(--color-text-muted);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* A palette's three dots (page, accent, text). Their colours are fill attributes set by the script;
-   the outline here keeps a dot visible on a background of its own colour. */
-.palette-dots {
-  flex: none;
-  width: 39px;
-  height: 12px;
-  overflow: visible;
-}
-
-.palette-dots circle {
-  stroke: var(--swatch-border);
-  stroke-width: 1.5;
 }
 
 /* "How it works" in the header: a button (it opens the card, it doesn't go anywhere) that looks
@@ -2875,7 +2832,7 @@ a {
   margin: 12px 0 0;
   padding: 10px 14px;
   border-radius: var(--radius-tile);
-  border: 1.5px solid var(--color-success);
+  border: 1px solid var(--color-success);
   background: var(--color-surface);
 }
 
@@ -2895,7 +2852,7 @@ a {
   margin: -20px 0 32px;
   padding: 10px 14px;
   border-radius: var(--radius-tile);
-  border: 1.5px solid var(--color-success);
+  border: 1px solid var(--color-success);
   background: var(--color-surface);
 }
 
@@ -2974,9 +2931,9 @@ a {
   box-shadow: var(--shadow-card);
 }
 
-/* Ready to open: the accent ring of something picked, so it stands out at the top. */
+/* Ready to open: the gold edge of something picked, so it stands out at the top. */
 .capsule-card-ready {
-  box-shadow: var(--shadow-selected);
+  outline: 1px solid var(--color-border);
 }
 
 /* A card or message only gets the focus from the script (after Seal or Open): a ring for keyboard
@@ -2990,7 +2947,7 @@ a {
 .capsule-message:focus-visible,
 .capsule-textarea:focus-visible,
 #capsuleTitle:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -3098,7 +3055,7 @@ a {
 
 .capsule-opened h3 {
   margin: 20px 0 10px;
-  font-size: var(--fs-16);
+  font-size: var(--fs-17-5);
 }
 
 /* Like "Session deleted.", but inside the section. */
@@ -3176,7 +3133,7 @@ a {
   height: 1.5em;
   margin-left: 0.4em;
   padding: 0 0.4em;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-round);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-size: var(--fs-13);
@@ -3243,11 +3200,11 @@ a {
   min-height: 44px;
   min-width: 0;
   padding: 0;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-text);
-  font-size: var(--fs-16);
+  font-size: var(--fs-17-5);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3270,6 +3227,7 @@ a {
 }
 
 .date-day[aria-pressed="true"] {
+  border-color: var(--color-border);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 700;
@@ -3283,7 +3241,7 @@ a {
 }
 
 .date-day:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: -1px;
 }
 
@@ -3338,7 +3296,7 @@ a {
 }
 
 .capsule-art-flap {
-  fill: var(--color-surface);
+  fill: var(--color-bg);
   stroke: var(--color-accent-text);
   stroke-width: 2;
   stroke-linejoin: round;
@@ -3414,7 +3372,7 @@ a {
   min-height: 44px;
   aspect-ratio: 1;
   padding: 0;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-field);
   background: var(--color-control);
   transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
@@ -3431,7 +3389,7 @@ a {
 }
 
 .mood-option[aria-pressed="true"] {
-  border-color: var(--color-accent);
+  border-color: var(--color-border);
   background: var(--color-accent-soft);
   box-shadow: var(--shadow-selected);
 }
@@ -3554,7 +3512,7 @@ a {
   min-width: 0;
   min-height: 44px;
   padding: 6px 0 4px;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-field);
   background: transparent;
 }
@@ -3564,7 +3522,7 @@ a {
 }
 
 .mood-day-button[aria-pressed="true"] {
-  border-color: var(--color-accent);
+  border-color: var(--color-border);
   background: var(--color-accent-soft);
 }
 
@@ -3645,15 +3603,15 @@ a {
   width: 100%;
   min-width: 0;
   padding: 0;
-  border: 1.5px solid transparent;
-  border-radius: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-tile);
   background: var(--ease-fill, transparent);
   color: var(--ease-on, var(--color-text-muted));
 }
 
 .ease-cell[data-level="0"],
 .ease-swatch[data-level="0"] {
-  border: 1.5px dashed var(--color-field-border);
+  border: 1px dashed var(--color-field-border);
 }
 
 .ease-cell[data-level="1"],
@@ -3690,14 +3648,15 @@ a {
    (amber would vanish on amber squares). */
 .ease-cell[aria-pressed="true"] {
   z-index: 1;
-  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-text);
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 
 .ease-hours .ease-cell {
   aspect-ratio: 1;
   min-height: 2.75rem;
   max-height: 3.5rem;
-  border-radius: 10px;
+  border-radius: var(--radius-tile);
   font-size: var(--fs-14);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -3736,7 +3695,7 @@ a {
   aspect-ratio: 1;
   min-height: 1.5rem;
   max-height: 2rem;
-  border-radius: 4px;
+  border-radius: var(--radius-tile);
 }
 
 .ease-label {
@@ -3838,7 +3797,7 @@ a {
 }
 
 .ease-more-summary:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -3897,8 +3856,8 @@ a {
   display: inline-block;
   width: 1rem;
   height: 1rem;
-  border: 1.5px solid transparent;
-  border-radius: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-tile);
   background: var(--ease-fill, transparent);
 }
 
@@ -3921,18 +3880,18 @@ a {
 }
 
 .mood-art-cloud {
-  fill: var(--color-surface);
+  fill: var(--color-bg);
   stroke: var(--color-text-muted);
   stroke-width: 2.5;
   stroke-linejoin: round;
 }
 
 .mood-art-cloud-back {
-  fill: var(--color-surface-sunken);
+  fill: color-mix(in srgb, var(--color-text-muted) 18%, var(--color-bg));
 }
 
 .mood-art-cloud-dark {
-  fill: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-surface));
+  fill: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-bg));
 }
 
 .mood-art-rain {
@@ -4018,7 +3977,7 @@ a {
   gap: 4px;
   padding: 16px;
   background: var(--color-surface);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -4037,7 +3996,7 @@ a {
 .chart {
   padding: 12px 8px 4px;
   background: var(--color-surface);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   margin-bottom: 10px;
@@ -4078,7 +4037,7 @@ a {
 }
 
 .chart-point {
-  fill: var(--color-surface);
+  fill: var(--color-bg);
   stroke: var(--color-accent-text);
   stroke-width: 2.5;
 }
@@ -4104,13 +4063,13 @@ a {
   padding: 12px 14px;
   margin-bottom: 8px;
   background: var(--color-surface);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-tile);
   box-shadow: var(--shadow-card);
 }
 
 .day-part.best {
-  border-color: var(--color-accent);
+  border-color: var(--color-border);
 }
 
 .day-part-head {
@@ -4129,18 +4088,18 @@ a {
   height: 8px;
   margin: 8px 0 4px;
   background: var(--color-track);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 
 .day-part-fill {
   height: 100%;
   background: var(--color-text-muted);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
 }
 
 .day-part.best .day-part-fill {
-  background: var(--color-accent);
+  background: var(--color-progress);
 }
 
 .session-item {
@@ -4149,7 +4108,7 @@ a {
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-bottom: 1px solid var(--color-divider);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 33%, transparent); /* gold at a third */
 }
 
 .session-item:last-child {
@@ -4198,7 +4157,7 @@ a {
 
 .session-list {
   background: var(--color-surface);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -4210,7 +4169,7 @@ a {
   font-weight: 700;
   padding: 1px 8px;
   border: 1px solid var(--color-divider);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   color: var(--color-text-muted);
   white-space: nowrap;
   vertical-align: 1px;
@@ -4322,7 +4281,7 @@ a {
 
 .editor-section legend h3 {
   margin: 0 0 10px;
-  font-size: var(--fs-16);
+  font-size: var(--fs-17-5);
   line-height: 1.2;
 }
 
@@ -4373,7 +4332,7 @@ a {
 }
 
 .editor-group > summary:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -4416,7 +4375,7 @@ a {
 
 @media (hover: hover) {
   .preset:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-border);
   }
 }
 
@@ -4479,8 +4438,8 @@ a {
   font-weight: 600;
   color: var(--color-text);
   background: var(--color-control);
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
   cursor: pointer;
   overflow-wrap: break-word;
 }
@@ -4488,10 +4447,11 @@ a {
 .theme-input:checked + .theme-chip-text {
   color: var(--color-on-accent);
   background: var(--color-accent);
+  border-color: var(--color-border);
 }
 
 .theme-input:focus-visible + .theme-chip-text {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -4515,7 +4475,7 @@ a {
   font: inherit;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 1.5px solid var(--color-field-border);
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius-field);
 }
 
@@ -4576,8 +4536,7 @@ a {
 }
 
 .option-input:checked + .option-visual {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px var(--color-accent);
+  border-color: var(--color-border);
   background: var(--color-accent-soft);
 }
 
@@ -4594,7 +4553,7 @@ a {
 }
 
 .option-input:focus-visible + .option-visual {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -4603,7 +4562,7 @@ a {
 .option-group-title {
   grid-column: 1 / -1;
   margin: 10px 0 0;
-  font-size: var(--fs-16);
+  font-size: var(--fs-17-5);
 }
 
 .option-img {
@@ -4632,7 +4591,7 @@ a {
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 8px;
+  border-radius: var(--radius-tile);
   border: 1px solid var(--swatch-border);
 }
 
@@ -4649,7 +4608,7 @@ a {
   font-size: var(--fs-15);
   color: var(--color-on-personality);
   border: 2px solid transparent;
-  border-radius: var(--radius-pill); /* a badge, not a tile */
+  border-radius: var(--radius-round); /* a badge, not a tile */
 }
 
 .personality-option .option-visual.badge-relaxed,
@@ -4673,8 +4632,9 @@ a {
 }
 
 .personality-option .option-input:checked + .option-visual {
-  border-color: var(--color-surface);
-  box-shadow: 0 0 0 3px var(--color-text);
+  border-color: transparent;
+  outline: 3px solid var(--color-text);
+  outline-offset: 1px;
 }
 
 .personality-option .option-input:checked + .option-visual::after {
@@ -5097,9 +5057,10 @@ dialog .breath-count {
    in Chrome with the address bar showing has about 265px). The category picker and the motivation
    card take the distraction buttons' place instead of pushing anything down (see below). */
 @media (orientation: landscape) and (max-height: 500px) {
+  /* --frame-clear: 21px here, so nothing comes closer than 16px to the page frame's line. */
   .app-timer {
-    padding-top: 8px;
-    padding-bottom: 8px;
+    padding-top: var(--frame-clear);
+    padding-bottom: var(--frame-clear);
   }
 
   #sessionScreen {
@@ -5107,9 +5068,10 @@ dialog .breath-count {
     column-gap: 20px;
   }
 
+  /* The screen's height minus the page's top and bottom padding. */
   .session-side {
-    height: calc(100vh - 16px);
-    height: calc(100svh - 16px);
+    height: calc(100vh - 2 * var(--frame-clear));
+    height: calc(100svh - 2 * var(--frame-clear));
     min-height: 0;
   }
 
@@ -5127,17 +5089,17 @@ dialog .breath-count {
   }
 
   .timer-block {
-    margin: 0 0 6px;
+    margin: 0 0 4px;
   }
 
   .timer {
     font-size: var(--fs-40);
-    line-height: 1.1;
+    line-height: 1;
   }
 
   .distraction h2 {
-    font-size: var(--fs-16);
-    margin-bottom: 6px;
+    font-size: var(--fs-17-5);
+    margin-bottom: 4px;
   }
 
   .distraction-buttons {
@@ -5149,10 +5111,12 @@ dialog .breath-count {
     grid-template-columns: repeat(auto-fit, minmax(max(70px, 4.375em), 1fr));
   }
 
-  /* Still at least 44px tall. */
-  .btn.level {
-    padding-top: 9px;
-    padding-bottom: 9px;
+  /* Still at least 44px tall. The :is() makes this as strong as the simple and advanced rows' own
+     padding rules, so it wins over them. */
+  .distraction-buttons:is(.simple, .advanced) .btn.level {
+    min-height: 44px;
+    padding-top: 6px;
+    padding-bottom: 6px;
   }
 
   /* The right column is a grid of three rows: the timer, the "block" (the distraction buttons with
@@ -5185,9 +5149,10 @@ dialog .breath-count {
   }
 
   .session-bar > .btn {
-    margin-top: 8px;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    min-height: 44px;
+    margin-top: 6px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 
   /* Motivate me, Undo, Resume and a plan's Start now share one cell: only one of them is ever shown. */
@@ -5278,7 +5243,7 @@ dialog .breath-count {
   /* Same size and spacing as the question it replaces ("Got distracted? How much?"). */
   .category-prompt {
     grid-column: 1 / -1;
-    font-size: var(--fs-16);
+    font-size: var(--fs-17-5);
     line-height: 1.2;
     text-align: center;
   }
@@ -5353,7 +5318,7 @@ dialog .breath-count {
   height: 44px;
   padding: 4px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-round);
   background: var(--header-control-bg);
   box-shadow: var(--header-control-shadow);
   cursor: pointer;
@@ -5407,8 +5372,8 @@ dialog .breath-count {
   gap: 6px;
   min-height: 44px;
   padding: 0 12px 0 10px;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   background: var(--header-control-bg);
   box-shadow: var(--header-control-shadow);
   color: var(--color-text);
@@ -5521,7 +5486,7 @@ dialog.language-sheet,
   flex: none;
   padding: 2px 8px;
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-round);
   color: var(--color-text-muted);
   font-size: var(--fs-11);
   font-weight: 700;
@@ -5542,148 +5507,6 @@ dialog.language-sheet,
 .language-sheet .language-report {
   margin: 4px 0 0;
   text-align: center;
-}
-
-/* ---------- the palette sheet (js/palette-picker.js) ---------- */
-
-/* The language sheet's look (it also has the class language-sheet), but only the bottom 45% of the
-   screen, so the app above stays in view and recolours at every tap; the page isn't dimmed (see
-   the backdrop rule after the sheet animations). Its top (grab, "Colours" and Done) stays in place
-   while the tiles scroll under it. On a landscape phone that is a short panel, about one row of
-   tiles: accepted. */
-dialog.palette-sheet,
-.app-timer ~ dialog.palette-sheet {
-  padding-top: 0;
-  max-height: 45vh;
-  max-height: 45svh;
-}
-
-.palette-sheet-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 8px 20px 8px;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.palette-sheet-head .sheet-grab {
-  margin-bottom: 8px;
-}
-
-.palette-sheet-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-}
-
-.palette-sheet-title-row h2 {
-  margin: 0;
-  padding: 0;
-}
-
-/* Focus starts on the title when the sheet opens (the script's doing, not something to point at). */
-.palette-sheet-title-row h2:focus {
-  outline: none;
-}
-
-.palette-sheet-done {
-  min-height: 44px;
-  padding: 8px 18px;
-}
-
-/* The tiles: 4 per row; 3 when the sheet is under 22.5em wide (360px at the normal text size, and
-   anything at 200% text); 2 under 18.5em, where not even 3 are wide enough for the longest name
-   (see the container queries at the end of the file). A name is never split: it wraps between
-   words only, and its size is capped by the width of its tile (--palette-cols says how many there
-   are per row), which only matters in the few pixels around a switch. */
-.palette-grid {
-  --palette-cols: 4;
-  display: grid;
-  grid-template-columns: repeat(var(--palette-cols), minmax(0, 1fr));
-  gap: 12px 10px;
-  padding: 16px;
-}
-
-/* A tile: a native radio button (visually hidden, still focusable and announced), then the little
-   picture of the app and the name under it. */
-.palette-option {
-  position: relative;
-  display: block;
-  cursor: pointer;
-}
-
-.palette-input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  pointer-events: none;
-}
-
-.palette-option-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-/* The picture: no shadow, a hairline border and a small radius. Its colours are fill attributes set
-   by the script. */
-.palette-tile {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--color-divider);
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.palette-name {
-  min-width: 0;
-  color: var(--color-text);
-  /* The tile's width (the sheet minus 2 × 16px and the 10px gaps, shared by the tiles in a row)
-     divided by 6.4: the longest name, German "Sonnenblume", is 6.2 times its font size wide. */
-  font-size: min(var(--fs-13), calc((100cqi - 32px - (var(--palette-cols) - 1) * 10px) / var(--palette-cols) / 6.4));
-  line-height: 1.25;
-  text-align: center;
-  overflow-wrap: normal;
-  word-break: normal;
-  hyphens: manual;
-}
-
-/* Picked: a 2px outline in the text colour with a gap, a check mark in the corner and a bold name
-   (not colour alone). */
-.palette-input:checked + .palette-option-body .palette-tile {
-  outline: 2px solid var(--color-text);
-  outline-offset: 2px;
-}
-
-.palette-input:checked + .palette-option-body .palette-name {
-  font-weight: 700;
-}
-
-.palette-tile-check {
-  visibility: hidden;
-}
-
-.palette-input:checked + .palette-option-body .palette-tile-check {
-  visibility: visible;
-}
-
-/* Keyboard focus only (the arrow keys move it together with the pick): a ring around the whole tile
-   and name, outside the picked outline. A tap or opening the sheet shows no ring. */
-.palette-input:focus-visible {
-  outline: none;
-}
-
-.palette-input:focus-visible + .palette-option-body {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 6px;
-  border-radius: 6px;
 }
 
 /* ---------- the duration sheet (js/duration-sheet.js) ---------- */
@@ -5744,10 +5567,11 @@ dialog.duration-sheet,
   padding: 6px 4px;
   white-space: normal;
   overflow-wrap: break-word;
-  font-size: var(--fs-16);
+  font-size: var(--fs-17-5);
 }
 
 .duration-preset[aria-checked="true"] {
+  border-color: var(--color-border);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
@@ -5791,7 +5615,7 @@ dialog.duration-sheet,
   min-width: 0;
   min-height: 44px;
   padding: 8px 10px;
-  border: 1.5px solid var(--color-field-border); /* a field keeps a visible edge */
+  border: 1px solid var(--color-field-border); /* a field keeps a visible edge */
   border-radius: var(--radius-field);
   background: var(--color-surface);
   color: var(--color-text);
@@ -5981,23 +5805,18 @@ dialog.duration-sheet[open]::backdrop {
   animation: backdrop-in 240ms var(--ease);
 }
 
-/* The palette sheet doesn't dim the page: the app above must show its real colours. The backdrop is
-   still there, so a tap on the page above closes the sheet. */
-dialog.palette-sheet[open]::backdrop {
-  background: transparent;
-  animation: none;
-}
-
 /* ---------- large text ---------- */
 
 /* With the phone's text size at 150% or 200%, a 320–390px phone has room for only 9–15 letters of
    body text per line. These rules keep every page free of sideways scrolling and keep words whole
-   (see "Large text" in the README). At the normal text size nothing here changes the layout.
+   (see "Large text" in the README). At the normal text size this changes the layout only on
+   phones narrower than about 354px.
 
-   Container queries: a rule inside "@container ct-page (max-width: 17.5em)" applies when the page
-   column (or a session's right column) is narrower than 17.5 letters (em) of its own text. That
-   width follows the text size, not the screen: a 320px phone is 18em wide at 100% (never
-   "narrow"), 12em at 150% and 9em at 200%. It also works when a browser shows a large font size as
+   Container queries: a rule inside "@container ct-page (max-width: 17em)" applies when the page
+   column (or a session's right column) is narrower than 17 letters (em) of its own text. That
+   width follows the text size, not the screen: a 360px phone is 17.4em wide at 100% (not
+   "narrow"), 11.6em at 150% and 8.7em at 200%; a 320px phone is 15.1em already at 100% (the
+   page's 28px padding and the 17.5px body text), so it gets the narrow layout. It also works when a browser shows a large font size as
    page zoom (the column then has fewer CSS pixels). Browsers without container queries ignore all
    of it and keep today's layout; the units that follow a container's width (cqi) are only used
    inside "@supports (container-type: inline-size)" for the same reason.
@@ -6083,7 +5902,7 @@ dialog {
 }
 
 /* The page column is narrow for its text. */
-@container ct-page (max-width: 17.5em) {
+@container ct-page (max-width: 17em) {
   /* A break's idea and "Another idea" stay one under the other in every fit step: side by side, the
      idea would get only a few letters per line. */
   .paused-card.has-idea .break-idea-row {
@@ -6298,27 +6117,18 @@ dialog {
   }
 }
 
-/* The palette sheet's tiles: 3 per row under 22.5em, 2 under 18.5em (the width at which 3 tiles
-   stop fitting the longest name, in any language, at 125–200% text; at the normal text size a
-   320px phone is 20em, so it keeps 3). */
-@container ct-dialog (max-width: 22.5em) {
-  .palette-grid {
-    --palette-cols: 3;
-  }
-}
-
-@container ct-dialog (max-width: 18.5em) {
-  .palette-grid {
-    --palette-cols: 2;
-  }
-}
-
 /* Single words that can't wrap (the app's name, one-word titles, the focus %, the date sheet's
    weekdays) grow with the text size only as far as the column allows. At 100% the caps are far
    above the normal size, so nothing changes. cqi = 1% of the column's (or dialog's) width. */
 @supports (container-type: inline-size) {
   h1 {
-    font-size: min(var(--fs-30), 13cqi);
+    font-size: min(var(--fs-26), 13cqi);
+  }
+
+  /* The app's name between the temple's columns: it fits the room between them (about 23px on a
+     390px phone). */
+  .temple h1 {
+    font-size: min(var(--fs-26), 7cqi);
   }
 
   .avatar-page h1 {
@@ -6397,6 +6207,495 @@ dialog {
   }
   /* One breath: no growing circle, only the texts and the countdown. */
   .breath-stage {
+    display: none;
+  }
+}
+
+/* ========== Ornaments: Roman ==========
+   Everything that makes the design "Roman" beyond its tokens: the marble, the page frame and every
+   gold ornament. A later theme can replace this section (and img/roman/) without touching the rules
+   above. The ornaments are SVG files in img/roman/ (made by tools/make-roman-svgs.mjs) used as
+   stencils: mask-image cuts the element to the SVG's shape, and the element's background colour (a
+   token: --color-gold or --color-accent) fills it, so one file works in both themes. -webkit-mask-*
+   is written next to every mask-* for Safari on iPhone and iPad. Every ornament is aria-hidden in
+   the HTML and never takes a tap (pointer-events: none). See "Design system" in the README. */
+
+:root {
+  /* The page frame: a 1px gold line 7px inside the window, a fainter one 3px inside that. Content
+     keeps 16px from the inner line (--frame-clear). */
+  --frame-inset: 7px;
+  --frame-inner: 12px; /* the inner line's inside edge: 7 + 1 + 3 + 1 */
+  --frame-clear: 28px; /* where content may start: the inner line + 16px */
+  --frame-diamond: 9px;
+  /* Room the session keeps free at the bottom for its corner scrolls: the corners (34px, 2px inside
+     the inner line) plus 12px. Back to the frame's own clearance where the corners are hidden. */
+  --corner-size: 34px;
+  --corner-clear: calc(var(--frame-inner) + 2px + var(--corner-size) + 12px);
+  /* How much of the marble shows where: black = all of it, transparent = none. */
+  --marble-mask: radial-gradient(ellipse 62% 48% at 50% 48%, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.55) 55%, #000 100%);
+}
+
+/* ---------- the marble ---------- */
+
+/* A fixed layer behind everything: the veins never move while the page scrolls. The picture always
+   covers the window (wider screens see it larger; its lines stay thin). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--marble-image) 50% 0 / cover no-repeat;
+  -webkit-mask-image: var(--marble-mask);
+  mask-image: var(--marble-mask);
+}
+
+/* The running session (and its break): no veins in a large area around the character, the timer
+   and the buttons; only a faint trace near the edges. */
+:root[data-screen="session"] {
+  --marble-mask: radial-gradient(ellipse 80% 72% at 50% 50%, transparent 70%, rgb(0 0 0 / 0.4) 100%);
+}
+
+/* Progress: only near the left and right edges (the outer 26%), never behind the numbers. */
+.page-progress {
+  --marble-mask: linear-gradient(to right, #000 0%, transparent 26%, transparent 74%, #000 100%);
+}
+
+/* ---------- the page frame ---------- */
+
+/* Fixed over the page (above the sticky Start bar, under every dialog). The strip outside the
+   inner line is painted with the same marble, so content that scrolls under it disappears there
+   instead of crossing the lines. */
+.page-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.page-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--frame-inner);
+  background: var(--marble-image) 50% 0 / cover no-repeat, var(--color-bg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* The two lines: a 1px edge, and an outline drawn 4px inside it at 60%. */
+.page-frame::after {
+  content: "";
+  position: absolute;
+  inset: var(--frame-inset);
+  border: 1px solid var(--color-gold);
+  outline: 1px solid color-mix(in srgb, var(--color-gold) 60%, transparent);
+  outline-offset: -5px;
+}
+
+/* A small gold-outlined diamond, filled with the page colour, on each corner of the outer line. */
+.frame-corner {
+  position: absolute;
+  z-index: 1;
+  width: var(--frame-diamond);
+  height: var(--frame-diamond);
+  border: 1px solid var(--color-gold);
+  background: var(--color-bg);
+  transform: rotate(45deg);
+}
+
+.frame-corner:nth-child(1) { top: calc(var(--frame-inset) + 0.5px - var(--frame-diamond) / 2); left: calc(var(--frame-inset) + 0.5px - var(--frame-diamond) / 2); }
+.frame-corner:nth-child(2) { top: calc(var(--frame-inset) + 0.5px - var(--frame-diamond) / 2); right: calc(var(--frame-inset) + 0.5px - var(--frame-diamond) / 2); }
+.frame-corner:nth-child(3) { bottom: calc(var(--frame-inset) + 0.5px - var(--frame-diamond) / 2); left: calc(var(--frame-inset) + 0.5px - var(--frame-diamond) / 2); }
+.frame-corner:nth-child(4) { bottom: calc(var(--frame-inset) + 0.5px - var(--frame-diamond) / 2); right: calc(var(--frame-inset) + 0.5px - var(--frame-diamond) / 2); }
+
+/* Dialogs and sheets that cover the whole window (the breath screen) sit over the frame anyway. */
+
+/* ---------- shared: an ornament element ---------- */
+
+.orn {
+  display: block;
+  pointer-events: none;
+  background-color: var(--color-gold);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+/* A laurel pair: two sprigs in gold and a small purple dot between them. A two-colour ornament is
+   two stencils: the element is cut to both shapes together (a mask also cuts the element's own
+   children), and its ::after paints the purple part over the gold. Same for the wreath and the
+   festoon. */
+.orn-laurel {
+  position: relative;
+  width: 132px;
+  height: 19px;
+  margin: 2px auto 0;
+  -webkit-mask-image: url("../img/roman/laurel-gold.svg"), url("../img/roman/laurel-accent.svg");
+  mask-image: url("../img/roman/laurel-gold.svg"), url("../img/roman/laurel-accent.svg");
+}
+
+.orn-laurel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-accent);
+  -webkit-mask: url("../img/roman/laurel-accent.svg") center / contain no-repeat;
+  mask: url("../img/roman/laurel-accent.svg") center / contain no-repeat;
+}
+
+/* ---------- Timer page: frieze and temple ---------- */
+
+/* Egg-and-dart along the very top, inside the frame: 16px from the window's top and sides. */
+.orn-frieze {
+  height: 24px;
+  margin: calc(16px - var(--frame-clear)) -12px 8px;
+  -webkit-mask-image: url("../img/roman/frieze.svg");
+  mask-image: url("../img/roman/frieze.svg");
+  -webkit-mask-size: 18px 24px;
+  mask-size: 18px 24px;
+  -webkit-mask-repeat: round no-repeat;
+  mask-repeat: round no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+}
+
+/* The temple front around the title, tagline, "How it works" and the laurel pair: a pediment with
+   its rosette and the entablature (::before, stretched to the width; its lines keep their width),
+   and a fluted column on each side (::after: capital, shaft and base, both columns in one layer).
+   12px wider than the column on each side, so the columns stand in the page's side padding. */
+.temple {
+  position: relative;
+  margin: 4px -12px 0;
+  padding: 96px 42px 6px;
+}
+
+.temple::before,
+.temple::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background-color: var(--color-gold);
+}
+
+.temple::before {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 86px;
+  -webkit-mask: url("../img/roman/rosette.svg") 50% 22px / 18px 18px no-repeat, url("../img/roman/pediment.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("../img/roman/rosette.svg") 50% 22px / 18px 18px no-repeat, url("../img/roman/pediment.svg") 0 0 / 100% 100% no-repeat;
+}
+
+.temple::after {
+  top: 84px;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  -webkit-mask-image: url("../img/roman/column-capital.svg"), url("../img/roman/column-capital.svg"), url("../img/roman/column-base.svg"), url("../img/roman/column-base.svg"), url("../img/roman/column-shaft.svg"), url("../img/roman/column-shaft.svg");
+  mask-image: url("../img/roman/column-capital.svg"), url("../img/roman/column-capital.svg"), url("../img/roman/column-base.svg"), url("../img/roman/column-base.svg"), url("../img/roman/column-shaft.svg"), url("../img/roman/column-shaft.svg");
+  -webkit-mask-position: left top, right top, left bottom, right bottom, left 0 top 20px, right 0 top 20px;
+  mask-position: left top, right top, left bottom, right bottom, left 0 top 20px, right 0 top 20px;
+  -webkit-mask-size: 34px 20px, 34px 20px, 34px 14px, 34px 14px, 34px calc(100% - 34px), 34px calc(100% - 34px);
+  mask-size: 34px 20px, 34px 20px, 34px 14px, 34px 14px, 34px calc(100% - 34px), 34px calc(100% - 34px);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.temple h1 {
+  margin-bottom: 6px;
+  letter-spacing: var(--tracking-display);
+}
+
+/* A narrow column for its text (a 320px phone with large text): no columns, the text takes the
+   whole width under the pediment. */
+@container ct-page (max-width: 17em) {
+  .temple {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .temple::after {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .temple {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .temple::after {
+    display: none;
+  }
+}
+
+/* ---------- Progress page: wreath, meander, tablet, medallions ---------- */
+
+/* A laurel wreath above "Your progress", open at the top, tied with a purple ribbon. */
+.orn-wreath {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 4px;
+  -webkit-mask-image: url("../img/roman/wreath-gold.svg"), url("../img/roman/wreath-accent.svg");
+  mask-image: url("../img/roman/wreath-gold.svg"), url("../img/roman/wreath-accent.svg");
+}
+
+.orn-wreath::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-accent);
+  -webkit-mask: url("../img/roman/wreath-accent.svg") center / contain no-repeat;
+  mask: url("../img/roman/wreath-accent.svg") center / contain no-repeat;
+}
+
+/* A Greek key band above every section of the Progress page. */
+.page-progress .history-section::before,
+.page-progress .storage-note + .history-section::before {
+  content: "";
+  display: block;
+  height: 14px;
+  margin: 0 0 22px;
+  background-color: var(--color-gold);
+  -webkit-mask: url("../img/roman/meander.svg") 0 0 / 24px 14px round no-repeat;
+  mask: url("../img/roman/meander.svg") 0 0 / 24px 14px round no-repeat;
+}
+
+/* "Today · Total" in a tabula ansata (a Roman inscription tablet): a gold edge with a second line
+   3px outside it, and a gold dovetail handle on each side. */
+.page-progress .time-totals {
+  position: relative;
+  margin: 4px 30px 22px;
+  padding: 12px 14px;
+  font-size: var(--fs-15);
+  border: 1px solid var(--color-gold);
+  outline: 1px solid var(--color-gold);
+  outline-offset: 3px;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.page-progress .time-totals::before,
+.page-progress .time-totals::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 30px;
+  margin-top: -15px;
+  background: var(--color-gold);
+}
+
+.page-progress .time-totals::before {
+  left: -24px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: scaleX(-1);
+}
+
+.page-progress .time-totals::after {
+  right: -24px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* Current and longest streak: two round gold medallions (a 1px edge and a line 4px outside it),
+   the value on top, the label under it, and a small laurel pair at the bottom. */
+.page-progress .stat-cards {
+  grid-template-columns: repeat(2, minmax(0, 146px));
+  justify-content: space-evenly;
+  gap: 16px;
+  margin: 10px 0 14px;
+}
+
+.page-progress .stat-card {
+  position: relative;
+  width: 100%;
+  max-width: 146px;
+  aspect-ratio: 1;
+  justify-self: center;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px 12px 30px;
+  border: 1px solid var(--color-gold);
+  border-radius: 50%;
+  outline: 1px solid var(--color-gold);
+  outline-offset: 4px;
+  text-align: center;
+}
+
+.page-progress .stat-value {
+  order: -1;
+  font-family: var(--font-display);
+  font-size: var(--fs-30);
+  line-height: 1.1;
+}
+
+.page-progress .stat-label {
+  font-size: var(--fs-13);
+  line-height: 1.2;
+}
+
+.page-progress .stat-card::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  width: 64px;
+  height: 14px;
+  margin-left: -32px;
+  background-color: var(--color-gold);
+  -webkit-mask: url("../img/roman/laurel-small.svg") center / contain no-repeat;
+  mask: url("../img/roman/laurel-small.svg") center / contain no-repeat;
+}
+
+/* Large text: the round shape can't hold the words; plain gold-edged tiles instead. */
+@container ct-page (max-width: 17em) {
+  .page-progress .stat-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-progress .stat-card {
+    max-width: none;
+    aspect-ratio: auto;
+    border-radius: var(--radius-card);
+    padding: 12px 12px 30px;
+  }
+
+  .page-progress .time-totals {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .page-progress .time-totals::before,
+  .page-progress .time-totals::after {
+    display: none;
+  }
+}
+
+/* ---------- Session: festoon, timer lines, corners ---------- */
+
+/* Two laurel swags between three rosettes, purple ribbons from the outer two; at the very top,
+   inside the frame. The info line comes under it. */
+.orn-festoon {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 360 / 64;
+  margin: calc(16px - var(--frame-clear)) auto 6px;
+  -webkit-mask-image: url("../img/roman/festoon-gold.svg"), url("../img/roman/festoon-accent.svg");
+  mask-image: url("../img/roman/festoon-gold.svg"), url("../img/roman/festoon-accent.svg");
+}
+
+.orn-festoon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-accent);
+  -webkit-mask: url("../img/roman/festoon-accent.svg") center / contain no-repeat;
+  mask: url("../img/roman/festoon-accent.svg") center / contain no-repeat;
+}
+
+/* A short double gold line on each side of the timer's digits. */
+.timer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.timer::before,
+.timer::after {
+  content: "";
+  flex: none;
+  width: min(0.75em, 48px);
+  height: 5px;
+  border-top: 1px solid var(--color-gold);
+  border-bottom: 1px solid var(--color-gold);
+}
+
+/* Small gold scrolls in the two bottom corners, inside the frame. The session keeps
+   --corner-clear free at the bottom, so they never come within 12px of a button. */
+.orn-corners {
+  position: fixed;
+  left: calc(var(--frame-inner) + 2px);
+  right: calc(var(--frame-inner) + 2px);
+  bottom: calc(var(--frame-inner) + 2px);
+  height: var(--corner-size);
+  -webkit-mask: url("../img/roman/corner-left.svg") left bottom / var(--corner-size) var(--corner-size) no-repeat, url("../img/roman/corner-right.svg") right bottom / var(--corner-size) var(--corner-size) no-repeat;
+  mask: url("../img/roman/corner-left.svg") left bottom / var(--corner-size) var(--corner-size) no-repeat, url("../img/roman/corner-right.svg") right bottom / var(--corner-size) var(--corner-size) no-repeat;
+}
+
+/* The bottom bar stops above the corners; the screen keeps the same room at its end. */
+#sessionScreen {
+  --session-bottom: var(--corner-clear);
+  padding-bottom: max(0px, var(--session-bottom) - 40px);
+}
+
+#sessionScreen .session-bar {
+  bottom: calc(var(--session-bottom) - 12px - env(safe-area-inset-bottom));
+}
+
+/* No room for the corners: short screens, large text, and the two-column layouts (landscape phones
+   and laptops keep the festoon only where it fits). The bar comes back down to the frame. */
+@media (max-height: 640px), (orientation: landscape) {
+  .orn-corners {
+    display: none;
+  }
+
+  #sessionScreen {
+    --session-bottom: calc(var(--frame-inner) + 12px);
+  }
+}
+
+@container ct-page (max-width: 17em) {
+  .orn-corners {
+    display: none;
+  }
+
+  #sessionScreen {
+    --session-bottom: calc(var(--frame-inner) + 12px);
+  }
+
+  .orn-festoon {
+    width: min(100%, 220px);
+  }
+}
+
+/* ---------- Summary: the laurel pair under the title ---------- */
+
+#summaryScreen .orn-laurel {
+  margin: -4px auto 8px;
+}
+
+/* ---------- Landscape phones: a simpler frame, no festoon ---------- */
+
+/* Height is the tight dimension: one gold line close to the edge, no inner line or diamonds, and
+   the content 16px inside it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --frame-inset: 4px;
+    --frame-inner: 5px;
+    --frame-clear: 21px;
+  }
+
+  .page-frame::after {
+    outline: none;
+  }
+
+  .frame-corner {
+    display: none;
+  }
+
+  .orn-festoon {
     display: none;
   }
 }

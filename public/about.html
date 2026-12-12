@@ -3,10 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Light / dark and the colour palette (see "Light and dark" and "Colour palettes" in the README):
-       js/palettes.js holds the palettes, js/theme.js sets the theme and the saved palette's colours on
-       <html> before anything is drawn, so the page never shows in the wrong colours first. -->
-  <script src="js/palettes.js"></script>
+  <!-- Light / dark (see "Light and dark" in the README): js/theme.js sets the theme on <html>
+       before anything is drawn, so the page never shows in the wrong colours first. -->
   <script src="js/theme.js"></script>
   <title>About · ConcenTraining</title>
   <meta name="description" content="A focus timer with characters that react with poses when you get distracted. Plans with breaks, focus sounds, progress charts, 9 languages, offline.">
@@ -26,23 +24,26 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- The two font files every page needs, fetched right away (not only once the stylesheet has
        been read), so the text shows in a system font for a shorter moment. -->
-  <link rel="preload" href="fonts/figtree/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/fraunces/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/eb-garamond/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cinzel/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Same as privacy.html. Colors: the page background (--color-bg) of the light and the dark
-       theme in css/style.css. js/theme.js gives both the page colour that is showing (theme and palette). -->
+       theme in css/style.css. js/theme.js gives both the page colour of the theme that is showing. -->
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#f5ede0" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#12172b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3efe8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b191c" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="ConcenTraining">
 </head>
 <body>
+  <!-- The page frame (two gold lines and four diamonds, "Ornaments: Roman" in css/style.css):
+       decoration only, fixed over the page, never taps or reads out. -->
+  <div class="page-frame" aria-hidden="true"><span class="frame-corner"></span><span class="frame-corner"></span><span class="frame-corner"></span><span class="frame-corner"></span></div>
   <!-- The public About page (see "About page" in the README): what the app does today, for visitors,
        search engines and AI assistants. English only, never translated, like privacy.html: all the
-       text is here in the HTML, so crawlers that don't run JavaScript can read it. Only js/palettes.js
-       and js/theme.js in <head> (same theme and colours as the app); nothing is saved from here, it takes no session
+       text is here in the HTML, so crawlers that don't run JavaScript can read it. Only js/theme.js
+       in <head> (same theme as the app); nothing is saved from here, it takes no session
        lock and registers nothing. Not in the sw.js precache list (not needed at startup).
        The features are grouped by topic, each group an <h2> with a list, in the order a visitor meets
        them (session, characters, time and sound, progress, reliability, languages and devices).
@@ -188,9 +189,6 @@
           Italian, Indonesian and Polish.</li>
         <li>Light or dark: it follows your phone's setting until you pick one with the switch at the
           top.</li>
-        <li>Pick your colours: 41 colour palettes in Settings, each with a light and a dark version.
-          Tap one and the app changes straight away, so you can see how it looks before you close the
-          list. Only the colours change, and your choice stays on this device.</li>
         <li>It works in the browser on your phone or computer, and offline once you've opened it. No
           account needed.</li>
         <li>Add it to your Home Screen on iPhone or iPad, or install it on Android, and it opens full

@@ -29,11 +29,12 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   what a first visit needs, while the tip only appears once there's history and refers to Export,
   which this card introduces. Same look as the tip (`.tip-card`).
 - **Setup screen:** see [Pages and navigation](#pages-and-navigation) for the order and the tabs.
-  1. **Character**, 2. **How long?** (a focus duration, or, while plans are on, see [Plans](#plans),
+  I. **Character**, II. **How long?** (a focus duration, or, while plans are on, see [Plans](#plans),
   a plan of several blocks with planned breaks; its **Ideas** button suggests lengths for common
-  study tasks, see [Ideas](#ideas)), 3. **Focus sound (optional)**, then **Start
-  session** and the **Settings** card (the mode, Simple / Advanced, the checkboxes for the
-  session and **Colours**, the colour palette, see [Colour palettes](#colour-palettes)).
+  study tasks, see [Ideas](#ideas)), III. **Focus sound (optional)**, then **Start
+  session** and the **Settings** card (the mode, Simple / Advanced, and the checkboxes for the
+  session). The step titles are numbered in Roman numerals in every language (see
+  [Ornaments](#ornaments)).
   The character decides the personality (see below). While custom characters are on
   (`CUSTOM_CHARACTERS_ENABLED`, now on in production, and always on on Netlify's test sites), the
   last card of step 1 is **Create your own**, and characters you made appear under the grid in
@@ -133,8 +134,8 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
     **Continue here**, or the setup screen switching by itself), focus moves to that heading
     (`showElsewhere()` in `public/js/app.js`), so it's read out once. Focus moves
     without scrolling, and these get no focus outline, so nothing changes on screen.
-  - **Change / Done:** each is named by its text plus its step's title ("Change, 1. Character",
-    "Change, 3. Focus sound (optional)"), so the two can't be confused and "tap Change" still works in
+  - **Change / Done:** each is named by its text plus its step's title ("Change, I. Character",
+    "Change, III. Focus sound (optional)"), so the two can't be confused and "tap Change" still works in
     voice control. They say whether their part is open (`aria-expanded`, `aria-controls`), and the
     row's text is their description ("Leader", "Brown + Rain"). A tap on a character card moves focus
     to step 1's **Change**, so focus is never left on a card that was hidden.
@@ -224,7 +225,7 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   [When the browser won't save](#when-the-browser-wont-save)).
 - **Stop** (the right button of the bottom bar, where End session used to be: same place, style and
   size) asks "Stop for now?". Because the dialog covers the timer, a line right under the title shows
-  that the clock keeps running: a small static amber dot (`--color-accent-text`), muted "Timer still running · "
+  that the clock keeps running: a small static dot in the link colour (`--color-accent-text`), muted "Timer still running · "
   and the remaining time in bold ("Timer still running · 16:41"), the same value and format as the
   timer, updated every second with the same tick (tabular numbers, so it doesn't wobble). Screen
   readers read it once as the dialog's description when it opens; it isn't a live region, so the
@@ -1066,8 +1067,8 @@ way.
 
 ### Building a plan (setup, step 2)
 
-- At the top of step 2, a pill-shaped toggle: **Single block** | **Plan** (the picked half is raised
-  on the card colour; `aria-pressed` says which). It's saved as `usePlan` in `ct_prefs_v1`.
+- At the top of step 2, a two-part toggle: **Single block** | **Plan** (the picked half is filled
+  with the accent and edged in gold; `aria-pressed` says which). It's saved as `usePlan` in `ct_prefs_v1`.
   **Single block** shows today's duration picker, unchanged.
 - **Plan** shows one card per **row**; a row is a group of identical blocks:
   - first line: a round number badge, the block length (a pill button showing "30 min" that opens
@@ -1092,7 +1093,7 @@ way.
   At 6 rows it hides. Focus moves to the new row's length; after × it moves to the length of the row
   that took its place (or the one before).
 - **The timeline** under it: one thin bar split into segments as wide as their minutes, small gaps,
-  pill ends; focus blocks amber, breaks striped. Under it: "2 h 30 min focus · 3 h 10 min with breaks
+  pill ends; focus blocks in the progress colour (purple by day, gold by night), breaks striped. Under it: "2 h 30 min focus · 3 h 10 min with breaks
   · ends around 17:13" (just "… focus · ends around …" without breaks; the end time is now + the
   total, in the language's time format, updated on every change and every minute while the setup
   screen shows). "ends around 17:13" is joined with no-break spaces, so the time
@@ -1118,7 +1119,7 @@ a native `<select>`, whose system list ignores the app's design on Android and o
 - **Presets** on top, as large chips that wrap into as many columns as fit (3 on a 320px phone, 2 at
   200% text): block length 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, 120 min
   (`PLAN_BLOCK_MINUTES`); break No break, 5, 10, 15, 20, 25, 30, 40, 45, 60 min
-  (`PLAN_BREAK_MINUTES`). The current one is filled amber. One tap picks a preset and closes the
+  (`PLAN_BREAK_MINUTES`). The current one is filled with the accent. One tap picks a preset and closes the
   sheet.
 - **Custom** under them: a visible "Custom" label, **−**, a number field (`inputmode="numeric"`, so
   phones show the number pad), "min", **+** and **Set**. −/+ change the value by 1 minute and
@@ -1364,9 +1365,9 @@ else changes. It doesn't depend on `PLANS_ON` (with plans off, only the plan ide
 
 ### The button
 
-On the right of step 2's title row ("2. How long?"), with the look of the **Change** buttons
+On the right of step 2's title row ("II. How long?"), with the look of the **Change** buttons
 (`btn compact`, 44px tall). It shows for **Single block** and **Plan** alike. A screen reader hears
-"Ideas 2. How long?" (`aria-labelledby` the button and the title, like "Change 1. Character"). When
+"Ideas II. How long?" (`aria-labelledby` the button and the title, like "Change I. Character"). When
 the title and the button don't fit on one line (large text), the button wraps under the title.
 
 ### The sheet
@@ -2036,8 +2037,8 @@ The app has two pages, **Timer** (`index.html`) and **Progress** (`history.html`
 - **The tabs:** a `<nav aria-label="Pages">` with two links (`./` and `history.html`, relative, so
   the GitHub Pages copy works) right under the light/dark and language row, above the title. Each
   half is the same width and at least 48px tall, with a small icon (stopwatch, bar chart; decorative)
-  and a hairline under the row. The current page has `aria-current="page"`: amber text and a 3px
-  amber line under it; the other tab is muted. On `index.html` they're inside the setup screen, so
+  and a hairline under the row. The current page has `aria-current="page"`: text in the link colour and a 3px
+  gold line under it; the other tab is muted. On `index.html` they're inside the setup screen, so
   they never show on the session, summary or "open in another tab" screens.
 - **The streak pill:** the Progress tab shows the current streak ("3 days", `history.days`) only while
   it's 1 day or more. It's the same calculation as the page's "Current streak" card: `calcStreaks`
@@ -2082,8 +2083,7 @@ Then **Start session**, the **Settings** card and the footer.
 - **Settings** is a native `<details>` card, closed on every load. Its summary: a gear, "Settings",
   the current mode on the right (muted: Simple / Advanced) and a chevron. Inside: **Mode** (Simple /
   Advanced), then **During the session**: the end sound with **Test sound** and its hint, keep the
-  screen on, the leave reminder (and its hint), "Ask how it felt at the end". Last, the **Colours**
-  row (the current colour palette; it opens the palette sheet, see [Colour palettes](#colour-palettes)).
+  screen on, the leave reminder (and its hint), "Ask how it felt at the end".
 - **Open or closed** is never saved: the grid, the Focus sound panel and Settings may be closed again
   after a reload; a return from the session, the summary or the back/forward cache keeps what was open.
 - On wide and landscape screens the open grid uses the full width; everything else stays in the
@@ -2343,7 +2343,7 @@ page again after nothing happened draws nothing, and an Import only draws once (
 | `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save a single session to the history, kept marked finished with `endedAt` until the next Start, see [When a save fails](#when-a-save-fails); a plan's block is removed as usual). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it. `intention`: what the session is for, as typed on the setup screen (cleaned, at most 80 characters), only when there is one; copied to `ct_notes_v1` once the session is in the history, never into the history entry (see [Intention and note](#intention-and-note)) |
 | `ct_history_v1` | Finished sessions, sorted by start time (newest first), max. 5000: a new session over the limit removes the oldest one, an import never removes any |
 | `ct_custom_characters_v1` | Characters made in the editor: `{ v: 1, characters: [ { id, name, personality, createdAt, look: { gender, skin, hairColor, hairStyle, face, outfit, eyewear, earrings, necklace, facialHair, headwear, mask, earsHorns, costumeBeard, costumeOutfit, back, held, pet } } ] }`. The 8 costume fields are optional: characters saved before costumes don't have them, which means None. `id` is `custom-` plus 10 random letters/digits, never reused (a new id also avoids every id in the history). `personality` is the style its sessions run in. `createdAt`: `Date.now()` at the first Save, never changed by an edit; the look and personality can be changed for 10 minutes after it (see [The 10-minute rule](#the-10-minute-rule)), and 0 or a missing value means final. Reading never fails: a broken entry (one that fails `cleanCustomCharacter`, e.g. an unknown personality) is skipped (not the whole list) but stays saved where it is, an unknown look value gets the default. See [Custom characters](#custom-characters) and [Saved data that can't be read](#saved-data-that-cant-be-read) |
-| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). `palette`: the id of the colour palette picked under **Settings → Colours** (`"sage"`, `"mono"`, …), only once one was picked; missing or unknown means Espresso, the default (see [Colour palettes](#colour-palettes)). Per device, like `theme`: not in the export file. A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 2; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. `breathBeforeStart`: the **One breath before the start** checkbox (see [One breath before the start](#one-breath-before-the-start)); prefs saved before it existed get `false`. An `intentionOpen` value saved by an earlier version is no longer read or written (see [Intention and note](#intention-and-note)). A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
+| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `palette` value (the colour palette picked under Settings → Colours in earlier versions) is no longer read or written; one saved by an older version is ignored and kept like any unknown field (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 2; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. `breathBeforeStart`: the **One breath before the start** checkbox (see [One breath before the start](#one-breath-before-the-start)); prefs saved before it existed get `false`. An `intentionOpen` value saved by an earlier version is no longer read or written (see [Intention and note](#intention-and-note)). A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
 | `ct_plan_v1` | The running plan (see [Plans](#plans)), removed when its summary shows: `{ v: 1, startedAt, characterId, characterName?, style, mode, intention?, blocks: [{ minutes, breakMinutes }], index, phase, blockStartedAt, breakStartedAt, parts }`. `intention`: the plan's intention, the same for every block (see [Intention and note](#intention-and-note)). `index`: the block that runs (`phase: "block"`, whose session in `ct_session_v1` has `startedAt` = `blockStartedAt`) or the next one (`phase: "break"`, the break after block `index − 1`, started at `breakStartedAt`). `parts`: what each finished block measured, for the plan's summary (`{ block, startedAt, plannedMs, elapsedMs, distractedMs, focusPercent, distractions: [{ level, category }], pauses, status, startedOver? }`, `status` `"saved"`, `"exists"`, `"failed"`, `"short"`, `"unsaved"` (Save unticked, or a Start over first part that couldn't be saved and was left out) or `"discarded"`; a `"failed"` block saved later with Try again becomes `"saved"` or `"exists"`). Never copied into the history. Ignored and cleared while plans are off |
 | `ct_capsules_v1` | Time capsule messages (see [Time capsule](#time-capsule)): `{ v: 1, capsules: [ { id, createdAt, text, opensAt?, opensAfterMs?, readyAt?, announced?, openedAt? } ] }`. `id` is `cap-` plus 10 random letters/digits. `text`: the message, trimmed, 1 to 500 characters. Exactly one of `opensAt` (a timestamp in ms: the local day and time picked in the day and time sheet; ready when `Date.now() >= opensAt`) or `opensAfterMs` (counted session time in ms). Capsules from earlier test builds have `opensOn` (`"YYYY-MM-DD"`) instead: it's read as `opensAt` = local midnight of that day and saved as `opensAt` with the next change (if both are there, `opensAt` wins). `readyAt`: when it was first seen ready; from then on it stays ready. `announced: true` once the summary line was shown for it. `openedAt`: when **Open** was tapped (the first one is kept). Reading never fails: a broken entry is skipped (not the whole list) but stays saved where it is, unknown fields of a usable capsule are dropped. In the export file from version 9 (`capsules`). Ignored but kept while `CAPSULES_ON` is false |
 | `ct_moods_v1` | Inner weather (see [Inner weather](#inner-weather)): `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the history entry's `startedAt`; the id is `sunny`, `partly`, `cloudy`, `drizzle`, `rain` or `storm`. Reading never fails: unknown ids (such as `fog` from an earlier test build) and broken entries are skipped, but every write keeps them as they are. Every write reads the key fresh first and drops the moods whose session is no longer in the history (never when the history couldn't be read). The history entries themselves have no mood field. In the export file from version 9 (`moods`). Ignored but kept while `MOOD_ON` is false |
@@ -2859,7 +2859,7 @@ local date-key helper (`capsuleDateKey`), because `history.js`'s `dayKey` isn't 
 
 ### The ready badge
 
-A small amber circle with the number of time capsules that are **ready and not opened yet**, next to
+A small accent-coloured circle with the number of time capsules that are **ready and not opened yet**, next to
 the **Progress** tab on the setup screen and on the summary's **See your progress** button (only while
 `CAPSULES_ON`). It uses the design tokens (`--color-accent` fill, `--color-on-accent` number), so
 it follows light and dark.
@@ -3010,7 +3010,7 @@ had `fog`: a saved `fog` is skipped as unknown.
   There's no label under each icon: each button's name is the full "Rainy: it was hard going", and
   the line under the row shows the picked one the same way. That line keeps its height when nothing
   is picked, so picking or removing never moves anything. The group is named by the question. A
-  picked button has an amber ring, a tint and a check mark (not colour alone).
+  picked button has a gold edge, a tint and a check mark (not colour alone).
 - **Size:** the buttons are square, 2.75rem to 3.75rem (44 to 60 px at the normal text size), and fit
   in one row at 320 px without sideways scrolling. Sized in rem, they grow with the text size; once
   six no longer fit in the question's width (a CSS container query), the row wraps to 3 + 3, keeping
@@ -3065,7 +3065,7 @@ had `fog`: a saved `fog` is skipped as unknown.
   ("Mon"), or its narrow one ("M") when the section is narrow in rem (small screen, large text);
   today's is bold. Each day is a toggle button, at least 44 px tall, named with its full date and mood
   ("Monday 24 November, Rainy: it was hard going", or "…, Not marked"). Tapping a day shows its
-  "name: meaning" (or "Not marked") in a line under the strip and marks the day with an amber ring;
+  "name: meaning" (or "Not marked") in a line under the strip and marks the day with a gold ring;
   tapping it again clears the line. The line keeps its height while empty, and the picked day stays
   picked through redraws while it's still one of the 7. The note under it: "How your sessions felt,
   as you marked them after each one."
@@ -3102,7 +3102,7 @@ drawing from `renderEase` in `public/js/history.js`. Nothing new is saved: no ne
 - **Ease of a slot:** the sum of its scores ÷ its number of sessions (0 to 5), rounded to one decimal.
   A slot needs at least 3 sessions (`MIN_SESSIONS_FOR_EASE` in `history.js`); with fewer it shows
   as "no data".
-- **Colour levels** (one hue, the app's amber; stronger = easier, never red or green), worked out
+- **Colour levels** (one hue, the app's purple; stronger = easier, never red or green), worked out
   from the rounded number so the colour always matches the number shown: level 1 under 1.5
   (hardest), 2 from 1.5, 3 from 2.5, 4 from 3.5, 5 from 4.5 (easiest). The tokens are
   `--color-ease-1` … `--color-ease-5` (see [Design system](#design-system)). **No data** has no fill
@@ -3307,9 +3307,8 @@ part of `about.html`; not on `stats.html`,
 the session or summary screens, or in dialogs. "← Back to the timer" at the top and bottom goes to
 `./`, like on `history.html`; the phone's Back button returns to where you came from.
 
-- The page has **two scripts**, `js/palettes.js` and `js/theme.js` in `<head>`: they read the saved
-  light/dark choice and colour palette, so the page shows in the same colours as the app (see
-  [Light and dark](#light-and-dark) and [Colour palettes](#colour-palettes)). The page has no
+- The page has **one script**, `js/theme.js` in `<head>`: it reads the saved light/dark choice, so
+  the page shows in the same theme as the app (see [Light and dark](#light-and-dark)). The page has no
   switch, so opening it saves nothing; it takes no session lock and registers nothing (it doesn't
   load `sw-register.js`).
 - **Keep it true:** whenever data handling changes (a new request to a server, new data stored on
@@ -3333,7 +3332,7 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   block or plan, Ideas for how long, Focus sound and its CC0 credit), **Your progress** (tabs and streak, the summary,
   recent sessions with today's and total time, Time per week, What distracts you, focus trends, Inner weather, When it goes
   easiest, Time capsule, notes, Export and Import, Delete all data), **Reliability** (failed saves, unreadable data, one tab
-  at a time) and **Languages and devices** (languages, light/dark and colour palettes, offline, Home Screen, no account).
+  at a time) and **Languages and devices** (languages, light/dark, offline, Home Screen, no account).
   Then **Your data**. Short sentences, informal "you", no hype or emoji. A new feature goes as one
   item into the group where a user would look for it.
 
@@ -3342,14 +3341,14 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   thing translated is the link to it, **About**, next to **Privacy** under **Start session**
   (`common.about` in every language file: "Az appról", "Über die App", …). The two links share one
   line, small and grey, each a 44px tap target, with a dot between them.
-- **Two scripts**, `js/palettes.js` and `js/theme.js` in `<head>` (same theme and colours as the app); nothing is saved from the page,
+- **One script**, `js/theme.js` in `<head>` (same theme as the app); nothing is saved from the page,
   it takes no session lock and registers nothing. **Not in the precache list** (not needed at
   startup); the service worker keeps a copy after the first online visit, like `privacy.html`.
 - **Indexed:** it has a canonical address (`https://concentraining.com/about`), link preview tags,
   no `noindex`, and it's in `sitemap.xml` (see [Search engines (SEO)](#search-engines-seo)).
   Netlify serves it as `/about` and `/about.html`; the canonical is always `/about`.
 - **Keep it true:** it only lists features that are on in production (the switches in `plans.js`,
-  `ideas.js`, `custom-characters.js`, `capsules.js`, `mood.js`, `notes.js`, `breath.js` and `palettes.js`, and
+  `ideas.js`, `custom-characters.js`, `capsules.js`, `mood.js`, `notes.js` and `breath.js`, and
   `MOTIVATION_STATES_ENABLED` / `BREAK_IDEAS_ENABLED` in `js/data/messages.js`), never anything behind a switch that's off, prices, "free" or future
   plans. Characters never speak, so it never describes them talking. Whenever a user-visible
   feature is added, changed or removed, update the English text of `about.html` (and the meta
@@ -3443,7 +3442,7 @@ and the **export file is exactly the same in every language**. Import problems a
 - Tapping it opens a bottom sheet (a `<dialog>`, so focus, Esc / Android Back and screen readers work
   like the other dialogs; a tap on the dimmed page closes it too): a grab bar, "Language", one row
   per language (at least 52px), each with its native name in bold (with a matching `lang`), the
-  English name under it in muted text (not for English), a check and a light amber background on
+  English name under it in muted text (not for English), a check and a light accent tint on
   the current one, and a "BETA" pill (never translated) on unreviewed ones. At the bottom, "Report a
   translation issue" opens an email to concentrainer@gmail.com with the subject "Translation issue
   (hu)" (always English, so reports can be filtered). It slides up when it opens (240 ms, like the
@@ -3658,7 +3657,7 @@ without service workers, or if registering fails (e.g. `index.html` opened as a 
 works online exactly as before.
 
 - **First online visit (install):** the service worker downloads every file needed to start a
-  session (the `PRECACHE` list in `sw.js`: the pages, CSS, the four font files, all JS including every
+  session (the `PRECACHE` list in `sw.js`: the pages, CSS, the six font files, the Roman ornaments (`img/roman/*.svg`), all JS including every
   language's texts, manifest, icons, favicon) into a
   cache named `concentraining-v<CACHE_VERSION>`. If any file fails, nothing is saved and it tries
   again on a later visit. `stats.html` (and `js/stats.js`) is left out: it needs `api/stats` anyway.
@@ -3753,24 +3752,42 @@ once with a decent connection fixes it, because every online start refreshes all
 
 ## Design system
 
-The app has one look, **Night Lamp**: parchment paper by day, midnight blue with amber lamp light by
-night. Soft cards without outlines (a shadow instead of a border), pill buttons, 22px corners, and
-in the dark theme a warm glow behind the character and around the timer. All of it is in
-`public/css/style.css`; there is no second stylesheet. Only the colours can change: the user can
-pick one of 41 colour palettes in Settings (see [Colour palettes](#colour-palettes)). The table
-below is the default palette, **Espresso**, exactly as the stylesheet has it.
+The app has one look, **Roman**: warm white Carrara marble by day, black marble by night, thin gold
+line ornaments (a frame around every page, a frieze, a temple, laurels), imperial purple as the
+accent, inscription capitals (Cinzel) for the app's name and headings and a book face (EB Garamond)
+for everything else. There are no card boxes and no shadows: things are separated by space, gold
+hairlines and ornaments. Buttons, chips, fields and tiles have almost square corners (1px); only the
+light/dark switch, its knob and the round badges stay round. All of it is in
+`public/css/style.css`; there is no second stylesheet, and no colour choice for the user (the
+colour palettes of earlier versions are gone, see [Light and dark](#light-and-dark)).
 
 | | Light | Dark |
 |---|---|---|
-| Page | parchment `#F5EDE0` | midnight `#12172B` |
-| Cards, dialogs, fields | `#FFFAF2` | `#1B2240` |
-| Text | espresso `#2B2118` | `#F3E9D8` |
-| Grey text | `#66584A` | `#B0AEC4` |
-| Amber as a fill (primary buttons, picked chips, the switch's knob, progress bar, rings) | burnt amber `#B4541A`, white text on it | lamp amber `#FFB454`, dark ink `#2B1A05` on it |
-| Amber as text (links, labels, chart lines) | `#9A4410` | `#FFB454` |
+| Page (the marble's base colour) | `#F3EFE8` | `#1B191C` |
+| Text | `#231D1A` | `#EEE6D6` |
+| Grey text | `#6A615A` | `#B1A796` |
+| Accent as a fill (Start, what's picked, the switch's knob) | imperial purple `#5B1E3D`, straw `#F3E2B3` on it | `#6E2A4D`, `#F1DCA4` on it |
+| Links, the active tab | `#5B1E3D` | gold `#D9B86A` |
+| Gold: ornaments, the frame, gold lines | `#A8843A` | `#CFA95A` |
+| Gold: the 1px edge of buttons, chips, fields, picked items; the focus ring | `#9A7834` | `#CFA95A` |
+| Hairlines | `#DDD3C4` | `#3A3536` |
+| Marble veins | `#6F6A66` | `#FFFFFF` |
+| Empty part of a progress bar | `#E3DACB` | `#2A262C` |
+| The session's progress bar | the accent | gold `#CFA95A` |
 
-Burnt amber `#B4541A` is only 4.28:1 as text on the parchment page, so amber *text* uses the darker
-`#9A4410` (5.63:1). In the dark theme one amber does both jobs.
+**Why two golds by day:** the ornament gold `#A8843A` is 3.04:1 on the light page, just over the
+3:1 a control's edge needs, so the edges of buttons, chips, fields and the focus ring use the darker
+`#9A7834` (3.59:1). By night one gold does both (7.88:1).
+
+**Why gold edges on what's picked:** the dark accent `#6E2A4D` is only 1.75:1 on the black page, so a
+picked chip, segment, preset or tile also gets a 1px gold edge (4.51:1 against the accent), in both
+themes. For the same reason the dark theme's session progress bar is gold, not purple (purple on the
+dark track would be 1.49:1).
+
+**Contrast** (WCAG, checked for every pair): text on the page 14.52 (light) / 14.08 (dark), grey text
+5.28 / 7.35, links 10.79 / 9.16, straw on the accent 9.62 / 7.38 (11.13 / 6.19 on its hover colour),
+the "Brain fact" blue 5.78 / 9.78, white on danger red 6.54 (dark: 8.51), the session's progress bar
+on its track 8.93 / 6.71. Every text pair reaches 4.5:1, every mark that carries meaning 3:1.
 
 ### Tokens (three layers)
 
@@ -3778,22 +3795,26 @@ A **token** is a named value (a CSS custom property, e.g. `--color-accent`) that
 instead of writing the value itself, so a colour or size is changed in one place. They are at the
 top of `style.css`, in three layers:
 
-1. **Primitives**: the palette, named by what they are (`--parchment-100`, `--amber-600`,
-   `--midnight-900`, `--ramp-1` …). This is the only place where a raw colour (`#b4541a`) is
-   written. No rule uses a primitive.
-2. **Semantic tokens**: named by what they are for (`--color-bg`, `--color-surface`, `--color-text`,
+1. **Primitives**: the raw colours, named by what they are (`--carrara-100`, `--nero-900`,
+   `--imperial-700`, `--gold-500`, `--plum-150` …). This is the only place where a raw colour
+   (`#5b1e3d`) is written. No rule uses a primitive.
+2. **Semantic tokens**: named by what they are for (`--color-bg`, `--color-text`,
    `--color-text-muted`, `--color-accent`, `--color-on-accent`, `--color-accent-text`,
-   `--color-focus`, `--color-danger`, `--color-divider`, `--shadow-card`, `--radius-card`,
-   `--font-body`, the type scale `--fs-…`, `--dur`). Each points at a primitive. The dark theme only
-   changes this layer (and a few component tokens).
-3. **Component tokens**: one component's own values, built from semantic tokens only (`--timer-size`,
-   `--timer-glow`, `--level-tint`, `--stage-glow`, `--char-outline`, `--swatch-border`,
-   `--header-control-bg`, `--dark-switch-shift` …).
+   `--color-gold`, `--color-border`, `--color-focus`, `--color-track`, `--color-progress`,
+   `--color-danger`, `--color-divider`, `--color-dialog`, `--radius-control`, `--font-body`,
+   `--font-display`, the type scale `--fs-…`, `--dur`). Each points at a primitive. The dark theme
+   only changes this layer (and a few component tokens). The surface tokens of the old card look
+   (`--color-surface`, `--color-control` …) still exist but are `transparent`, and the `--shadow-…`
+   tokens are `none`.
+3. **Component tokens**: one component's own values, built from semantic tokens only
+   (`--timer-size`, `--stage-glow`, `--char-outline`, `--header-control-bg`, `--marble-image`,
+   `--marble-mask`, `--frame-inset`, `--frame-inner`, `--frame-clear`, `--corner-size`,
+   `--corner-clear` …).
 
 Rules for changing the stylesheet:
 
 - A rule uses semantic or component tokens, never a primitive and never a raw colour. A see-through
-  colour is written as `color-mix(in srgb, var(--color-text) 30%, transparent)` (the colour at 30%
+  colour is written as `color-mix(in srgb, var(--color-gold) 33%, transparent)` (the colour at 33%
   opacity).
 - A new colour: add the primitive, then a semantic token that points at it, for **both** themes.
 - The dark theme's block is in the file **twice with the same content**: once for
@@ -3801,69 +3822,126 @@ Rules for changing the stylesheet:
   [Light and dark](#light-and-dark)). There is no build step that could share one block, so a
   change to one must be made to the other.
 - Every text and its background must reach 4.5:1 (3:1 for large text: 24px, or 18.66px bold), in
-  both themes. Marks that carry meaning (rings, bars, the switch's knob, field edges) reach 3:1.
+  both themes. Marks that carry meaning (edges, rings, bars, the switch's knob) reach 3:1.
+- No shadows (`box-shadow`, `text-shadow`); a line is a border or an outline. The only glow is the
+  dark theme's lamp light behind the character (`--stage-glow`).
+- No new motion: the ornaments don't move.
 
-What isn't a border any more still has one in the CSS: buttons, chips and cards keep a see-through
-`1.5px` border, so their measured sizes didn't change and a picked card can show its amber ring
-without moving anything. Real edges are kept where they carry meaning: text fields, the distraction
-buttons, Undo, Stop next to the amber button, a disabled button, and hairlines between rows.
+**Buttons.** A secondary button has no fill, a 1px gold edge (`--color-border`) and its label in
+small capitals with `0.06em` tracking (letter spacing). Primary buttons (Motivate me, End session,
+Again …) are filled with the accent, label in normal case. **Start session** alone is in Cinzel with
+`0.2em` tracking and has a second 1px gold line 6px inside its edge. **Selected** chips, segments,
+presets and tiles: the accent fill, straw text and a 1px gold edge. The five **distraction buttons**
+are plain secondary buttons (no tint, no band): their level colours are gone with the old look. The
+**active tab** has a gold underline. The **focus ring** is 2px gold everywhere. The sound icon in step
+III has no circle.
 
-**Plans** (see [Plans](#plans)): the "Single block | Plan" toggle is a pill on `--color-control`
-with the picked half on `--color-surface` and `--shadow-card`; the plan rows are cards; a row's
-length and break are pill buttons on `--color-control`, with the app's chevron as an inline SVG in
-the text colour (no image, so it follows the theme), that open the duration sheet (the language
-sheet's look, the setup screen's chips); the timeline's blocks are `--color-accent`, its breaks stripes
-of `--color-track` and `--color-paused`, and its fills grow with `transform: scaleX()` (no width
-animation).
+**Plans** (see [Plans](#plans)): the "Single block | Plan" toggle is two halves without a box, the
+picked one filled with the accent and edged in gold; the plan rows have no card; a row's length and
+break are secondary buttons with the app's chevron as an inline SVG in the text colour (no image, so
+it follows the theme), that open the duration sheet; the timeline's blocks fill with
+`--color-progress`, its breaks are stripes of `--color-track` and `--color-paused`, and its fills grow
+with `transform: scaleX()` (no width animation).
 
 **The ease map** ("When it goes easiest", see [When it goes easiest](#when-it-goes-easiest)) has five
-levels of one amber hue, stronger = easier, as `--color-ease-1` … `--color-ease-5` (primitives
-`--amber-150/400/600/800/900` by day, `--ember-1` … `--ember-5` by night). "No data" is a dashed
-outline with no fill. The section sits on the page background:
+shades of the purple, stronger = easier, as `--color-ease-1` … `--color-ease-5` (primitives
+`--plum-150/300/500/700/900` by day, `--plum-d1` … `--plum-d5` by night). "No data" is a dashed gold
+outline with no fill. The section sits on the page:
 
-| Level | Light | vs page | Dark | vs page |
-|---|---|---|---|---|
-| 1 (hardest) | `#F3D2AE` | 1.23 | `#5A3C1E` | 1.77 |
-| 2 | `#E09A5E` | 2.02 | `#93592A` | 3.13 |
-| 3 | `#B4541A` (the accent) | 4.28 | `#E8963A` | 7.48 |
-| 4 | `#7F370B` | 7.37 | `#FFBD52` | 10.69 |
-| 5 (easiest) | `#4A2005` | 12.05 | `#FFF2CC` | 15.91 |
+| Level | Light | Dark |
+|---|---|---|
+| 1 (hardest) | `#E8D2DC` | `#40223A` |
+| 2 | `#C993AD` | `#743058` |
+| 3 | `#93466D` | `#BF6B96` |
+| 4 | `#5B1E3D` (the accent) | `#E6B0CA` |
+| 5 (easiest) | `#2A0A1A` | `#FBE9F1` |
 
-Neighbouring levels differ by 1.64 / 2.12 / 1.72 / 1.64 (light) and 1.76 / 2.39 / 1.43 / 1.49
-(dark). The dark level 3 is a little dimmer than the lamp amber, so levels 4 and 5 can stand out
-above it. The hour inside a square of part A is `--color-ease-on-low` on levels 1–2 (espresso / cream)
-and `--color-ease-on-high` on 3–5 (white / dark ink), at least 4.5:1 everywhere. The rules read them
-through one token per level (`--color-ease-on-1` … `--color-ease-on-5`), so a colour palette can
-set each level's text on its own.
+Level 1 is 1.25:1 against the page in both themes. Neighbouring levels differ by 1.78 / 2.48 / 1.97 /
+1.47 (light) and 1.53 / 2.50 / 1.98 / 1.58 (dark). The hour inside a square of part A is
+`--color-ease-on-low` on levels 1–2 (dark ink by day, ivory by night) and `--color-ease-on-high` on
+3–5 (white by day, the black page colour by night), at least 4.5:1 everywhere (lowest: 4.79, dark
+level 3). The rules read them through one token per level (`--color-ease-on-1` …
+`--color-ease-on-5`).
 
-**Cues that don't rely on colour:** a picked character, mode or editor option gets a ring, a tint and
-a check mark. The five distraction buttons are tinted from yellow to red and also have a band under
-the word that grows from Barely to Completely (yellow can't be told from white by colour alone).
+**Cues that don't rely on colour:** a picked character, mode or editor option gets an edge, a fill
+and a check mark.
 
-**The character** stands on a calm, pattern-free light (`--stage-glow`: the card colour by day, a
-warm lamp glow by night) and has an outline (`--char-outline`) made with `drop-shadow`, which
-follows the artwork's own transparent edge instead of drawing a box. So light and dark artwork both
-stand out from the page in both themes, and new art needs no background of its own.
+**The character** stands on nothing by day and on a warm lamp glow by night (`--stage-glow`), and in
+the light theme has a thin outline (`--char-outline`) made with `drop-shadow`, which follows the
+artwork's own transparent edge instead of drawing a box. So light and dark artwork both stand out
+from the page in both themes, and new art needs no background of its own.
+
+### Ornaments
+
+All ornaments are SVG files in `public/img/roman/`, made by `tools/make-roman-svgs.mjs` (run
+`node tools/make-roman-svgs.mjs` after changing it; the files it writes are committed, so the site
+needs no build step). They are drawn in black and used as **masks**: CSS `mask-image` (with
+`-webkit-mask-image` next to it, for Safari and iPhone) cuts the element's shape out of the file,
+and the element's `background-color` (a token such as `--color-gold`) fills it. So one file serves
+both themes and follows the tokens. An ornament in two colours (the laurels, the wreath, the festoon:
+gold leaves with a purple ribbon or berries) has two files: the element is masked by both together,
+and its `::after` paints the purple part on top. Every ornament is decoration only: an empty `<div>`
+or `<span>` with `aria-hidden="true"`, never an image a screen reader announces.
+
+- **Marble** (`marble-light.svg`, `marble-dark.svg`, the only files with their colours baked in): a
+  fixed layer behind every page (`body::before`, `--marble-image`), drawn from a fixed seed, so the
+  veins are always the same. Its strength is set per screen with a gradient mask (`--marble-mask`):
+  lighter in the middle on the Timer page, no veins around the session's content, and only in the
+  outer 26% on each side on the Progress page.
+- **The page frame** (`.page-frame` in every page, with four diamond `span`s): a fixed double gold
+  line 7px (`--frame-inset`) and 12px (`--frame-inner`) from the screen's edges, with a small
+  diamond at each corner. The strip outside the inner line is painted in the page colour, so
+  scrolled content disappears under it. Content keeps at least 16px from the inner line
+  (`--frame-clear`: 28px, the page's side and top padding). On landscape phones (under 500px tall)
+  there is one line 4px from the edge, no diamonds, and content starts 21px in.
+- **Timer page:** the egg-and-dart frieze (`frieze.svg`) at the top; the temple around the app's
+  name: a pediment with a rosette (`pediment.svg`, `rosette.svg`), the entablature lines and a
+  Corinthian column on each side (`column-capital.svg`, `column-shaft.svg`, `column-base.svg`),
+  hidden on narrow columns (under 17em or 359px) where they would crowd the title; a laurel pair
+  under "How it works" (`laurel-gold.svg`, `laurel-accent.svg`). The step titles are numbered in
+  Roman numerals ("I. Character", "II. How long?", "III. Focus sound"): that's the text itself, in
+  every language.
+- **Session:** a festoon at the top (`festoon-gold.svg`, `festoon-accent.svg`), the info line under
+  it; nothing around the character; the timer in Cinzel between double gold lines; a square progress
+  bar; small gold scrolls in the two bottom corners (`corner-left.svg`, `corner-right.svg`, 34px,
+  `--corner-size`). The bottom bar stops `--corner-clear` above the screen's bottom so the corners
+  never come within 12px of a button. The corners are hidden on short screens (640px or less), in
+  landscape (phones and laptops, where the session has two columns) and on narrow columns; the
+  festoon is hidden on landscape phones.
+- **Progress page:** a laurel wreath with a purple ribbon above the title (`wreath-gold.svg`,
+  `wreath-accent.svg`); a meander band (`meander.svg`) above every section; "Today · Total" in a
+  tabula ansata (a plaque with dovetail handles, drawn with borders and `clip-path`); the two stat
+  cards as round medallions (146px) with a small laurel pair (`laurel-small.svg`); the session list's
+  separators in gold at 33%. With large text the medallions become plain tiles.
+- **Summary:** the laurel pair under the title.
+- **Dialogs and sheets:** the page colour, a 1px gold edge and a second, fainter gold line 5px inside.
 
 ### Fonts
 
 | Family | Used for | Files (`public/fonts/…`) | Size |
 |---|---|---|---|
-| **Fraunces 600** | Headings only (`h1`–`h3`, the character names, the name in step 1's and step 3's rows, "Paused", the language names) | `fraunces/fraunces-latin-600-normal.woff2`, `fraunces/fraunces-latin-ext-600-normal.woff2` | 17.7 KB + 16.9 KB |
-| **Figtree** (variable: one file holds every weight) | Everything else: text, buttons, the timer and all other digits | `figtree/figtree-latin-wght-normal.woff2`, `figtree/figtree-latin-ext-wght-normal.woff2` | 19.7 KB + 10.0 KB |
+| **Cinzel 600** | The app's name, `h1`–`h3`, "Paused", the session timer, the Start button, the Progress page's medallion numbers and plaque | `cinzel/cinzel-latin-600-normal.woff2`, `cinzel/cinzel-latin-ext-600-normal.woff2` | 14.8 KB + 8.2 KB |
+| **EB Garamond 400** | Everything else: text, buttons, all other digits | `eb-garamond/eb-garamond-latin-400-normal.woff2`, `eb-garamond/eb-garamond-latin-ext-400-normal.woff2` | 23.3 KB + 55.6 KB |
+| **EB Garamond 600** | Button labels, the character names, the name in step I's and step III's rows, the language names | `eb-garamond/eb-garamond-latin-600-normal.woff2`, `eb-garamond/eb-garamond-latin-ext-600-normal.woff2` | 24.8 KB + 62.6 KB |
 
+- **Cinzel has capitals only:** lowercase letters are drawn as smaller capitals, so headings are
+  written in normal case in the texts ("How long?") and look like an inscription ("HOW LONG?").
+  Titles use `0.05`–`0.07em` tracking (`--tracking-display`).
+- **Sizes:** the app's name about 25px (`--fs-26`, capped by the column's width), headings 18px
+  (`--fs-18`), body text 17.5px (`--fs-17-5`).
 - **Self-hosted:** the files are part of the site (`public/fonts/`), not loaded from a font service,
   so no other company sees a visit, the CSP stays `default-src 'self'`, and they work offline. Both
-  are under the SIL Open Font License; each folder has its `OFL.txt`, which must stay next to the
-  files.
-- **Two files per family.** `unicode-range` in `style.css` tells the browser which characters each
-  file holds. The Latin file is always loaded (37 KB for both families); the Latin Extended file
-  only on a page that really shows such a character (ő, ű, ł, ą …), so in practice for Hungarian and
-  Polish.
+  families are under the SIL Open Font License; each folder has its `OFL.txt`, which must stay next
+  to the files. They come from the `@fontsource/cinzel` and `@fontsource/eb-garamond` packages
+  (version 5).
+- **Two files per weight.** `unicode-range` in `style.css` tells the browser which characters each
+  file holds. The Latin files are always loaded; the Latin Extended file only on a page that really
+  shows such a character (ő, ű, ł, ą …), so in practice for Hungarian and Polish.
 - **`font-display: swap`:** text shows at once in a system font and changes when the file arrives.
-  Every page preloads the two Latin files (`<link rel="preload">` in `<head>`: the browser fetches
-  them right away instead of after reading the stylesheet), which keeps that moment short.
-- **Offline:** all four files are in the service worker's `PRECACHE` list.
+  Every page preloads the Latin EB Garamond 400 and Cinzel files (`<link rel="preload">` in
+  `<head>`: the browser fetches them right away instead of after reading the stylesheet), which
+  keeps that moment short.
+- **Offline:** all six files are in the service worker's `PRECACHE` list.
 - **Not in the fonts:** the arrows (→ ← in "Go to Export →", "← Back") come from the
   system font. Neither font has the French narrow no-break space (U+202F); the app doesn't use it.
 - Digits that change (timer, counters, percentages) use `font-variant-numeric: tabular-nums`, so
@@ -3871,23 +3949,24 @@ stand out from the page in both themes, and new art needs no background of its o
 
 ### Type scale
 
-Every font size in `style.css` is one of 13 steps (`--fs-11` … `--fs-48`; the number is the size in
-px at the browser's default text size). They are written in `rem`, so they grow with the phone's or
-browser's text size setting.
+Every font size in `style.css` is one of 14 steps (`--fs-11` … `--fs-48`; the number is the size in
+px at the browser's default text size, `--fs-17-5` is 17.5px). They are written in `rem`, so they
+grow with the phone's or browser's text size setting.
 
 | Token | Size | Used for (examples) |
 |---|---|---|
 | `--fs-11` | 11px | "BETA" in the language list |
 | `--fs-12` | 12px | Badges, "restarted", the label on the motivation card |
-| `--fs-13` | 13px | Costume names, the smallest step of the motivation card on landscape phones |
+| `--fs-13` | 13px | Costume names, the medallions' labels, the smallest step of the motivation card on landscape phones |
 | `--fs-14` | 14px | Small text: taglines, hints, notes, Test sound |
-| `--fs-15` | 15px | The language button, "(optional)" and the mode in the Settings summary, compact buttons on landscape phones |
-| `--fs-16` | 16px | Body text and buttons (the default), character names |
+| `--fs-15` | 15px | The language button, "(optional)" and the mode in the Settings summary, the Progress page's plaque |
+| `--fs-16` | 16px | The app's name with large text on a narrow screen (capped) |
+| `--fs-17-5` | 17.5px | Body text and buttons (the default), character names |
 | `--fs-18` | 18px | `h2`, the big Start button, "Paused" |
 | `--fs-20` | 20px | The editor's group titles, the focus % in the session list |
 | `--fs-22` | 22px | The "open in another tab" title, the × of the motivation card |
-| `--fs-26` | 26px | The editor's title, the numbers on the history cards |
-| `--fs-30` | 30px | `h1` |
+| `--fs-26` | 26px | `h1` and the app's name, the editor's title, the numbers on the history cards |
+| `--fs-30` | 30px | The numbers in the Progress page's medallions |
 | `--fs-40` | 40px | The timer on landscape phones |
 | `--fs-48` | 48px | The focus % on the summary |
 
@@ -3900,14 +3979,14 @@ summary's focus %); see [Large text](#large-text).
 
 ### Light and dark
 
-- **The switch** is a pill (84×44px) with a sun on the left and a moon on the right, and an amber
+- **The switch** is a pill (84×44px) with a sun on the left and a moon on the right, and a purple
   knob (36px) behind the icon of the theme that's showing; a tap anywhere on it flips the theme, and
   the knob slides 40px (200 ms, no movement with "reduce motion"). It's on the setup screen and the
   Progress page, in a row of its own above the title, right-aligned: the switch, 8px, the language
   button. Not on the session, summary, editor or privacy screens (they follow the theme too).
-  The pair is about 183px wide and the widest title ("La tua cronologia", 251px) is centred in a
-  column of at most 600px, so the pair can never sit beside the title without touching it: it has
-  its own row at every width, on desktop too.
+  The pair is about 183px wide and the widest title is centred in a column of at most 600px, so the
+  pair can never sit beside the title without touching it: it has its own row at every width, on
+  desktop too.
 - **For screen readers and keyboards** it's a `<button role="switch">` called "Dark mode" (in the
   page's language, `darkMode.label`), on (`aria-checked="true"`) in the dark theme. Tab reaches it,
   Enter or Space flips it, and it has a visible focus ring.
@@ -3920,7 +3999,7 @@ summary's focus %); see [Large text](#large-text).
   dark values under `:root[data-theme="dark"]`. If that script can't run, the same dark values
   apply through `@media (prefers-color-scheme: dark)`, so the page still follows the phone.
 - **No flash of the wrong theme (no inline scripts):** `js/theme.js` is loaded in `<head>` of all
-  five pages as an ordinary script file, before the stylesheet. The browser runs such a script
+  six pages as an ordinary script file, before the stylesheet. The browser runs such a script
   before it draws anything, so the theme is already set for the first paint. (The CSP forbids inline
   scripts, so it's a file; the same technique as `js/i18n.js`.) The switch's knob and icon colours
   come from the theme's tokens in CSS, not from the script, so the switch can't show the wrong side
@@ -3930,131 +4009,16 @@ summary's focus %); see [Large text](#large-text).
 - **Other tabs and Back:** a tab follows a tap made in another tab (the `storage` event), and a page
   the browser brings back as it was (Back) reads the choice again.
 - **The browser bar** (Android Chrome's address bar): each page has two `theme-color` metas with the
-  light and the dark page background. `js/theme.js` gives both the colour of the theme that's
-  showing, so the bar also follows a choice that differs from the phone's setting.
-- **The installed app's splash screen** uses the manifest's colours (parchment). The manifest is a
-  fixed file, so that one screen can't follow the switch.
+  light and the dark page colour (`#F3EFE8`, `#1B191C`). `js/theme.js` gives both the colour of the
+  theme that's showing, so the bar also follows a choice that differs from the phone's setting.
+- **The installed app's splash screen** uses the manifest's colours (the light marble, `#F3EFE8`).
+  The manifest is a fixed file, so that one screen can't follow the switch.
 - `privacy.html`, `about.html` and `stats.html` load `js/theme.js` too, so they show in the same
   theme; they have no switch.
-- **Colour palettes:** `theme.js` also applies the colour palette picked in Settings, for whichever
-  theme is showing (see [Colour palettes](#colour-palettes)).
-
-### Colour palettes
-
-The user picks the app's colours under **Settings → Colours** on the Timer page: 41 palettes in one
-flat list (no groups). Only colours change: buttons, fonts, shapes
-and layout stay the same. Every palette has a light and a dark version, so the light/dark switch
-works with each of them. The default is **Espresso**, today's look, so nothing changes until
-another palette is picked.
-
-- **The switch:** `PALETTES_ENABLED` at the top of `public/js/palettes.js` is **`true`**. `false`:
-  no **Colours** row in Settings, and every page shows Espresso whatever is saved (the saved choice
-  is kept for when it's switched on again).
-- **Five colours per theme.** Each palette in `palettes.js` gives `bg` (the page), `surface`
-  (cards, panels, dialogs, fields), `control` (secondary buttons, chips, inputs, segmented controls,
-  quiet panels), `accent` (Start, picked chips, active tabs, links, focus rings, rings, progress
-  bars, the "When it goes easiest" map) and `text`. Never change these values without running the
-  contrast check below again.
-- **Worked out from those five, the same way for every palette** (`Palettes.tokens`; "A mixed N%
-  toward B" means N% of the way from colour A to colour B):
-
-  | Token | Value |
-  |---|---|
-  | `--color-surface-sunken` | `control` |
-  | `--color-text-muted` (also `--color-field-border`) | `text` mixed 38% toward `bg`; less if that's under 4.5:1 on `bg`, until it reaches 4.5:1 |
-  | `--color-divider` | `text` mixed 80% toward `bg` |
-  | `--color-on-accent` | `#ffffff` or `#1a1a1a`, whichever has more contrast on `accent` |
-  | `--color-accent-text`, `--color-focus` | `accent`, or `text` if `accent` is under 3:1 on `bg` (yellow accents): the active tab and links then use the text colour, and the accent stays only on the underline / indicator |
-  | `--color-accent-hover` | `accent` mixed 15% toward `text` |
-  | `--color-accent-soft` (the tint of what's picked) | `accent` mixed 88% toward `surface` |
-  | `--color-control-hover` | `control` mixed 8% toward `text` |
-  | `--color-track` | `control` |
-  | `--color-paused` | `text` mixed 60% toward `bg` |
-  | `--color-lamp` (the dark theme's glow behind the character and around the timer) | `accent` |
-  | `--color-ease-1` … `-5` | 1: `accent` mixed 70% toward `bg`, 2: 40% toward `bg`, 3: `accent`, 4: 35% toward `text`, 5: 65% toward `text`. Stronger = easier in both themes (darker by day, brighter by night). When `accent` is under 2:1 against `text` (Black & white, Cobalt & lemon by night), 4–5 would look like 3, so the five go from the page to the accent instead (`accent` mixed 85 / 66 / 46 / 24 / 0% toward `bg`) |
-  | `--color-ease-on-1` … `-5` (the hour inside a square) | `text` or `bg`, whichever has more contrast on that level |
-  | The check-mark images (`--img-check-on-accent`, `--img-check-on-text`) | drawn in `--color-on-accent` and `bg` |
-  | Light theme only: `--color-shadow`, `--color-overlay`, `--color-overlay-soft`, `--shadow-dialog` | tinted with `text` (the dark theme keeps its near-black ones) |
-
-- **Espresso is the stylesheet itself:** `Palettes.tokens("espresso")` sets nothing, so the
-  hand-tuned values stay exactly as they are (muted text `#66584A`, amber text `#9A4410`, the
-  ease map's own ambers, dark ink on the dark theme's Start button). They differ a little from
-  what the formulas would give; this keeps the default pixel-identical to the look before palettes.
-- **Not affected by any palette** (they carry meaning, or are artwork): character art, the logo and
-  favicon, the mood-weather sun and bolt (`--color-mood-sun`, always the Espresso amber) and rain
-  (the "Brain fact" blue), the personality colours and badges, the five distraction levels
-  (yellow to red), the danger and success colours. The sound icons have no colour of their own
-  (they're drawn in the text colour). The installed app's splash screen uses the manifest's fixed
-  parchment.
-- **How it's applied:** `js/palettes.js` and `js/theme.js` are ordinary script files in `<head>` of
-  every page, before the stylesheet, so they run before the first paint (no flash of the wrong
-  colours, and no inline script, which the CSP forbids). `theme.js` sets the palette's tokens for the
-  theme that's showing on `<html>` with `element.style.setProperty` (changing styles from a script
-  file, which the CSP allows: it only forbids style attributes written in the HTML and `<style>`
-  blocks), and removes them again for Espresso. It does this again whenever the theme changes (the
-  switch, the phone's setting), when another tab picks a palette (the `storage` event, also during a
-  running session: no reload, the timer keeps going) and on Back. The browser bar gets the palette's
-  page colour. `data-palette` on `<html>` says which one is showing (nothing depends on it).
-- **Saved** as `palette` in `ct_prefs_v1`, read-merge-write like `theme` (see
-  [Browser storage keys](#browser-storage-keys)). Per device, like the theme: it's not in the export
-  file. Missing or unknown ids mean Espresso.
-- **The Colours row** (last in Settings): "Colours", then the current palette's three dots (page,
-  accent and text of the theme that's showing), its name (in the text colour: muted text is only sure
-  to reach 4.5:1 on the page, not on the row's control colour) and a chevron. A tap opens the
-  **palette sheet**, a bottom sheet in the language sheet's style (the same width, `min(440px,
-  100vw)`), titled "Colours" (hu "Színek"), with **Done** (accent-coloured, so it previews the
-  accent too). Title and Done stay at the top while the tiles scroll.
-- **The sheet doesn't hide the app (live preview).** It covers only the bottom 45% of the screen
-  (`max-height: 45svh`; on a landscape phone that is a short panel, about one row of tiles) and the
-  page behind it isn't dimmed (its backdrop is transparent), so the app above recolours at every
-  tap and the user sees how it looks. The page behind a modal dialog can't be tapped; a tap on it
-  (the transparent backdrop) closes the sheet, like Esc, Android Back and Done; focus goes back to
-  the row. On open, the picked tile is scrolled to the middle of the visible part of the sheet (the
-  sheet's own `scrollTop`: `scrollIntoView` would also scroll the page behind it).
-- **Each palette is a mini preview, not dots.** A tile is a small picture of the app in that palette
-  for the theme that's showing: the palette's `bg` as the background, a short bar in `text` (a
-  title), a rectangle in `surface` (a card) and a bar in `accent` (the Start button), with the name
-  under it (it wraps to 2 lines, never cut). Drawn as an inline `<svg>` with fill attributes (the
-  CSP forbids style attributes). Calm styling: 6px corner radius, a 1px border in the divider
-  colour, no shadows, bars with 2px corners. A card in the page's own colour (only light Poppy:
-  white on white) gets a hairline in the palette's line colour so it still shows. The tiles redraw
-  when the theme changes with the sheet open, and when another tab picks a palette.
-- **Picked tile:** a 2px outline in the text colour with a 2px gap, a check mark in the tile's top
-  right corner (in the tile's own text colour) and a bold name, so it isn't shown by colour alone.
-  Keyboard focus adds a ring around the whole tile and name, outside the picked outline; it shows
-  only for the keyboard (`:focus-visible`), never after a tap. When the sheet opens, focus goes to
-  its title (not to the picked tile, which the browser would draw with the ring too); Tab reaches
-  Done and then the picked tile, and the arrow keys move from there.
-- **Radio group.** The tiles are native radio buttons (`<input type="radio" name="palette">` in a
-  `role="radiogroup"` named by the title), so screen readers say "radio button, checked, 5 of 41"
-  and the arrow keys move between them. A tap or an arrow key applies the palette at once, with no
-  save button, and the sheet stays open so palettes can be compared.
-- **Columns** (a container query on the sheet's width, in em of its own text, so large text counts
-  too): 4 per row; **3** when the sheet is narrower than 22.5em (320–360px at the normal text size,
-  and 370px and wider at 125%); **2** when it is narrower than 18.5em, because not even 3 tiles can
-  then hold the longest name (German "Sonnenblume", Polish "Mandarynka", Hungarian "Pecsétviasz") in
-  one piece (a 320px phone is 20em at 100%, 16em at 125%, 13.3em at 150%, 10em at 200%; the sheet is
-  at most 440px wide: 22em at 125%, 18.3em at 150%, 13.75em at 200%). No name is ever split: the name's font size is also capped by the width of its tile, which only matters in the few
-  pixels around a switch (4 columns on a 361–390px phone: 11.7–12.8px instead of 13px) and with 200%
-  text on a 320px phone (21.7px instead of 26px). Checked for all 9 languages at widths 320–600px
-  and text sizes 100–250%: no name overflows its tile and none takes more than 2 lines.
-- **The names** (display names only; the ids and colours are unchanged, so saved choices keep
-  working) are in `palette.name.<id>`, one short word in each language, no "X & Y" except Black &
-  white. The order of `PALETTES` in `palettes.js` is the order in the sheet: Espresso, then reds
-  and pinks (Tomato, Poppy, Scarlet, Brick, Ruby, Coral, Raspberry, Flamingo, Peony, Sour cherry,
-  Mahogany, Sealing wax), oranges and yellows (Tangerine, Amber, Peach, Sand, Mustard, Sunflower,
-  Lemon), greens (Moss, Sage, Forest, Pine, Jade, Emerald, Mint, Sea green), blues (Slate, Fjord,
-  Cornflower, Graphite, Sapphire, Cobalt, Navy, Ink, Fountain pen), purples (Lavender, Plum),
-  Concrete and Black & white.
-- **Contrast check:** for each of the 41 palettes × 2 themes, these pairs are measured (WCAG
-  contrast): text on bg, text on surface, muted text on bg, on-accent on accent (4.5:1 each) and
-  accent on bg (3:1). With the values as they are, every pair passes except seven, kept on purpose:
-  accent on bg in light Riso (2.74), Tomato (2.83), Device grey (2.26), Platform yellow (1.47),
-  Highlighter (1.29) and Boarding pass (2.58) (their links and the active tab use the text colour),
-  and white on Coral & navy's light accent (4.36). Muted text was moved less than 38% toward the page
-  in 28 light palettes (30–37%) to reach 4.5:1; every dark palette uses 38%. A new palette or changed
-  value needs the check again (a few lines of Node that load `palettes.js` and call
-  `Palettes.derived` and `Palettes.contrast`; not kept in the repository).
+- **No colour palettes any more.** Earlier versions let the user pick one of 41 colour palettes
+  under Settings → Colours and saved it as `palette` in `ct_prefs_v1`. That choice is gone with the
+  Roman look: the field is no longer read or written, and a value saved by an older version is
+  simply ignored (it stays in the saved prefs, harmless, like any unknown field).
 
 ## Layout (screen sizes)
 
@@ -4153,17 +4117,20 @@ and the timer keeps counting from the start time as always.
 With the phone's or browser's text size at 150% or 200%, a 320–390px phone has room for only 9–15
 letters per line. Every page then still has **no sideways scrolling**, and **no word is split in
 the middle**, in all 9 languages, light and dark. All of it is CSS (the "large text" part at the end
-of `style.css`); at the normal text size the layout is unchanged.
+of `style.css`); at the normal text size it only changes the layout of phones narrower than
+about 354px (a 320px phone gets the narrow layout below).
 
 **How it switches.** The page column (`.app`), a session's right column in the two-column layout
 (`.session-main`) and every dialog are *containers*: CSS can ask how wide they are, measured in
-letters (em) of their own text, with a **container query** (`@container ct-page (max-width: 17.5em)`).
-That width follows the text size, not the screen: a 320px phone is 18em wide at 100% (never
-"narrow"), 12em at 150% and 9em at 200%. It works the same whether the browser makes the text
+letters (em) of their own text, with a **container query** (`@container ct-page (max-width: 17em)`).
+That width follows the text size, not the screen (the column is the screen minus the page's 28px
+padding on each side, and the body text is 17.5px): a 360px phone is 17.4em wide at 100% (not
+"narrow"), 11.6em at 150% and 8.7em at 200%; a 320px phone is 15.1em at 100%, so it already gets the
+narrow layout at the normal text size. It works the same whether the browser makes the text
 bigger or zooms the whole page (Android may do either). Browsers without container queries ignore
 these rules and keep the normal layout; nothing else depends on them.
 
-**When the column is narrower than 17.5em:**
+**When the column is narrower than 17em:**
 
 - One column: the character cards (also "Your characters"), Simple / Advanced, the two streak
   cards, Export / Import, the time capsule's "Opens" choice.
@@ -4224,7 +4191,7 @@ these rules and keep the normal layout; nothing else depends on them.
 **When you add something:** a row of buttons gets `flex-wrap: wrap` (or a grid with an em-based
 minimum), a flex or grid child with text gets `min-width: 0`, no fixed px widths for anything with
 text, no `white-space: nowrap` on a label that can be long in another language, and anything that
-needs a different layout with large text goes into the `@container ct-page (max-width: 17.5em)`
+needs a different layout with large text goes into the `@container ct-page (max-width: 17em)`
 block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (the longest words).
 
 ## Files
@@ -4234,18 +4201,17 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/index.html` | All screens (setup, session, summary, "open in another tab" notice) and dialogs |
 | `public/history.html` | Your finished sessions, streaks, time per week and focus trends, Inner weather, and the time capsule |
 | `public/avatar.html` | The character editor (see [Custom characters](#custom-characters)) |
-| `public/privacy.html` | Privacy page: what stays on the device, what is sent to the server, hosting, your rights (its only scripts are `js/palettes.js` and `js/theme.js`) |
-| `public/about.html` | The public About page: what the app does today, English only (its only scripts are `js/palettes.js` and `js/theme.js`; see [About page](#about-page-abouthtml)) |
+| `public/privacy.html` | Privacy page: what stays on the device, what is sent to the server, hosting, your rights (its only script is `js/theme.js`) |
+| `public/about.html` | The public About page: what the app does today, English only (its only script is `js/theme.js`; see [About page](#about-page-abouthtml)) |
 | `public/robots.txt`, `public/sitemap.xml` | For search engines: crawling allowed everywhere, and the list of pages to index (see [Search engines (SEO)](#search-engines-seo)) |
 | `public/stats.html` | Popularity table (not indexed by search engines) |
 | `public/js/stats.js` | Loads `/api/stats` and fills in the tables on `stats.html` (a file of its own because the CSP allows no inline scripts) |
 | `public/sw.js` | Service worker: offline start, network first with a 3-second fallback to the cache, precache list and cache version (see [Offline use](#offline-use)), and taps on the leave reminder notification |
 | `public/js/sw-register.js` | Registers `sw.js` from `index.html`, `history.html` and `avatar.html`; does nothing without service worker support |
 | `public/css/style.css` | The one stylesheet: fonts, design tokens (primitives, semantic, component) for the light and the dark theme, the type scale (see [Design system](#design-system)), breathing and reaction animations, the wide and landscape layout (see [Layout](#layout-screen-sizes)) |
-| `public/fonts/` | Fraunces 600 and Figtree (woff2, Latin and Latin Extended) with their licence files (`OFL.txt`) |
-| `public/js/palettes.js` | Colour palettes: the switch `PALETTES_ENABLED`, the 41 palettes (five colours per theme) in one flat list, and how every other colour token is worked out from them (`Palettes.tokens`). Loaded in `<head>` of every page, before `theme.js` (see [Colour palettes](#colour-palettes)) |
-| `public/js/theme.js` | Light and dark, and the colour palette: sets the theme and the saved palette's colours on `<html>` before the first paint, the light/dark switch, saving a picked palette (`Theme.setPalette`), the browser bar colour (see [Light and dark](#light-and-dark)) |
-| `public/js/palette-picker.js` | The **Colours** row in Settings and its bottom sheet of palette tiles, a live preview of the app above (setup screen; see [Colour palettes](#colour-palettes)) |
+| `public/fonts/` | Cinzel 600 and EB Garamond 400 and 600 (woff2, Latin and Latin Extended) with their licence files (`OFL.txt`) |
+| `public/img/roman/` | The Roman ornaments as SVG files (marble, frieze, temple, laurels, wreath, meander, festoon, corner scrolls), made by `tools/make-roman-svgs.mjs` (see [Ornaments](#ornaments)) |
+| `public/js/theme.js` | Light and dark: sets the theme on `<html>` before the first paint, the light/dark switch, the browser bar colour (see [Light and dark](#light-and-dark)) |
 | `public/js/data/characters.js` | Character list, groups and the personality each group gives (`personalityOf`), art paths, pose descriptions for screen readers (`POSE_DESCRIPTIONS`) |
 | `public/js/data/messages.js` | Motivation messages (each with a fixed `id`; the phases, Rough patch and Steady), the break ideas, their two switches (`MOTIVATION_STATES_ENABLED`, `BREAK_IDEAS_ENABLED`) and Simple-mode summary messages per result, in English; their translations are in the language files (also loaded by `history.html`) |
 | `public/js/i18n/languages.js` | The languages (code, names, speakers, beta flag, file, Intl settings) and the sheet's order rule (see [Languages](#languages)) |
@@ -4280,6 +4246,7 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `netlify/lib/picks-store.mjs` | Which Blobs store the counts are in (live or test) and the UTC day helper |
 | `test-data/` | Small export files for testing Import (not deployed, see `test-data/README.md`) |
 | `tools/export-texts.mjs` | Writes every text of every language into `docs/texts/` for review (Node, no dependencies; not deployed, see [Exporting the texts for review](#exporting-the-texts-for-review)) |
+| `tools/make-roman-svgs.mjs` | Writes the Roman ornaments into `public/img/roman/` (Node, no dependencies; run it after changing it and commit the files it writes, see [Ornaments](#ornaments)) |
 | `docs/texts/` | The generated review tables: `en.md` (with the privacy and About pages' text) and one file per other language. Never edited by hand |
 | `public/manifest.webmanifest` | Web app manifest: name, colors and icons for Add to Home Screen / Install |
 | `public/icons/` | App icons (the logo): `icon.svg` and `icon-small.svg` (sources) and the PNGs rendered from them (Home Screen, Android, maskable) |

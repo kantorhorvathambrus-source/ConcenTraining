@@ -327,6 +327,9 @@ function showScreen(id) {
   document.querySelectorAll(".screen").forEach((screen) => {
     screen.hidden = screen.id !== id;
   });
+  // Which screen shows, for the stylesheet: the marble behind the session is calmer ("Ornaments:
+  // Roman" in css/style.css). "setup", "session", "summary" or "elsewhere".
+  document.documentElement.dataset.screen = id.replace(/Screen$/, "");
   window.scrollTo(0, 0);
   updateWakeLock();
   updateFocusSound();
@@ -5277,7 +5280,6 @@ function init() {
   window.addEventListener("pagehide", () => (leaveReminder.unloading = true)); // see "leave reminder"
   document.addEventListener("ct:languagechange", onLanguageChange);
   initLanguagePicker();
-  initPalettePicker(); // the "Colours" row in Settings (js/palette-picker.js)
 
   checkStorage();
   migrateRagebaitAccepted();
