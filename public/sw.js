@@ -17,7 +17,7 @@
 
 // Bump CACHE_VERSION whenever PRECACHE changes (a startup file added, removed or renamed).
 // On activate every older "concentraining-" cache is deleted (not the audio cache, below).
-const CACHE_VERSION = 23;
+const CACHE_VERSION = 24;
 const CACHE_PREFIX = "concentraining-";
 const CACHE_NAME = `${CACHE_PREFIX}v${CACHE_VERSION}`;
 
@@ -51,20 +51,41 @@ const AUDIO_FILES = [
 // English: each app update starts a new cache, so a language that was only saved while it was used
 // would be gone right after an update and the app would open in English offline. A new language
 // file goes in this list (and CACHE_VERSION goes up). See "Languages" in the README.
-// The fonts are all here too, both the Latin and the Latin Extended file of each family: a page
-// only downloads the extended one when its language needs it (Hungarian, Polish), so without this
-// those languages would fall back to a system font offline. See "Design system" in the README.
+// The fonts are all here too (EB Garamond 400 and 600, Cinzel 600), both the Latin and the Latin
+// Extended file of each: a page only downloads the extended one when its language needs it
+// (Hungarian, Polish), so without this those languages would fall back to a system font offline.
+// So are the Roman ornaments (img/roman/*.svg: the marble, the frame's friezes, the temple, the
+// laurels), which style.css draws on every page. See "Design system" in the README.
 // stats.html stays online-only (it needs api/stats anyway). index.html is saved as the scope (cacheKey).
 const PRECACHE = [
   "index.html",
   "history.html",
   "avatar.html",
   "css/style.css",
-  "fonts/figtree/figtree-latin-wght-normal.woff2",
-  "fonts/figtree/figtree-latin-ext-wght-normal.woff2",
-  "fonts/fraunces/fraunces-latin-600-normal.woff2",
-  "fonts/fraunces/fraunces-latin-ext-600-normal.woff2",
-  "js/palettes.js",
+  "fonts/eb-garamond/eb-garamond-latin-400-normal.woff2",
+  "fonts/eb-garamond/eb-garamond-latin-ext-400-normal.woff2",
+  "fonts/eb-garamond/eb-garamond-latin-600-normal.woff2",
+  "fonts/eb-garamond/eb-garamond-latin-ext-600-normal.woff2",
+  "fonts/cinzel/cinzel-latin-600-normal.woff2",
+  "fonts/cinzel/cinzel-latin-ext-600-normal.woff2",
+  "img/roman/marble-light.svg",
+  "img/roman/marble-dark.svg",
+  "img/roman/frieze.svg",
+  "img/roman/pediment.svg",
+  "img/roman/rosette.svg",
+  "img/roman/column-capital.svg",
+  "img/roman/column-shaft.svg",
+  "img/roman/column-base.svg",
+  "img/roman/laurel-gold.svg",
+  "img/roman/laurel-accent.svg",
+  "img/roman/laurel-small.svg",
+  "img/roman/wreath-gold.svg",
+  "img/roman/wreath-accent.svg",
+  "img/roman/meander.svg",
+  "img/roman/festoon-gold.svg",
+  "img/roman/festoon-accent.svg",
+  "img/roman/corner-left.svg",
+  "img/roman/corner-right.svg",
   "js/theme.js",
   "js/i18n/languages.js",
   "js/i18n/en.js",
@@ -78,7 +99,6 @@ const PRECACHE = [
   "js/i18n/pl.js",
   "js/i18n.js",
   "js/language-picker.js",
-  "js/palette-picker.js",
   "js/focus-sound.js",
   "js/focus-sound-worklet.js",
   "js/data/characters.js",

@@ -3,10 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Light / dark and the colour palette (see "Light and dark" and "Colour palettes" in the README):
-       js/palettes.js holds the palettes, js/theme.js sets the theme and the saved palette's colours on
-       <html> before anything is drawn, so the page never shows in the wrong colours first. -->
-  <script src="js/palettes.js"></script>
+  <!-- Light / dark (see "Light and dark" in the README): js/theme.js sets the theme on <html>
+       before anything is drawn, so the page never shows in the wrong colours first. -->
   <script src="js/theme.js"></script>
   <!-- Languages (see "Languages" in the README): the list of languages, the English texts, then the
        system that picks the language and translates the page while it's built, so the English below
@@ -62,25 +60,30 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- The two font files every page needs, fetched right away (not only once the stylesheet has
        been read), so the text shows in a system font for a shorter moment. -->
-  <link rel="preload" href="fonts/figtree/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/fraunces/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/eb-garamond/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cinzel/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Home Screen / install support. Colors: the page background (--color-bg) of the light and the dark
-       theme in css/style.css. js/theme.js gives both the page colour that is showing (theme and palette). -->
+       theme in css/style.css. js/theme.js gives both the page colour of the theme that is showing. -->
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#f5ede0" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#12172b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3efe8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b191c" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="ConcenTraining">
 </head>
 <body>
+  <!-- The page frame (two gold lines and four diamonds, "Ornaments: Roman" in css/style.css):
+       decoration only, fixed over the page, never taps or reads out. -->
+  <div class="page-frame" aria-hidden="true"><span class="frame-corner"></span><span class="frame-corner"></span><span class="frame-corner"></span><span class="frame-corner"></span></div>
   <!-- app-timer: on wide and landscape screens this page grows to 1200px ("Layout" in the README). -->
   <main class="app app-timer">
 
     <!-- ========== SETUP ========== -->
     <section id="setupScreen" class="screen" hidden>
       <header class="app-header">
+        <!-- Egg-and-dart frieze along the top (decoration, "Ornaments: Roman" in css/style.css). -->
+        <div class="orn orn-frieze" aria-hidden="true"></div>
         <!-- A row of its own above the title, right-aligned: the light/dark switch (js/theme.js), then
              the language button (js/language-picker.js). The switch is on (aria-checked="true") in the
              dark theme; js/theme.js sets that. Labels and the language code are in the current language
@@ -134,11 +137,16 @@
             <span class="visually-hidden capsule-badge-text"></span>
           </a>
         </nav>
-        <h1>ConcenTraining</h1>
-        <p class="muted" data-i18n="setup.tagline">Pick a buddy, set a timer, and get focused.</p>
-        <p class="header-link">
-          <button id="howItWorksLink" type="button" class="text-btn" aria-controls="howItWorks" data-i18n="setup.howItWorks">How it works</button>
-        </p>
+        <!-- The temple front (pediment and two columns, drawn by .temple in css/style.css) around the
+             title, the tagline, "How it works" and a laurel pair. -->
+        <div class="temple">
+          <h1>ConcenTraining</h1>
+          <p class="muted" data-i18n="setup.tagline">Pick a buddy, set a timer, and get focused.</p>
+          <p class="header-link">
+            <button id="howItWorksLink" type="button" class="text-btn" aria-controls="howItWorks" data-i18n="setup.howItWorks">How it works</button>
+          </p>
+          <span class="orn orn-laurel" aria-hidden="true"></span>
+        </div>
       </header>
 
       <!-- Shown only while the browser doesn't let the site save anything (updateSetupStorageNote in
@@ -362,20 +370,6 @@
               <span data-i18n="mood.setupQuestion">Ask how it felt at the end</span>
             </label>
           </div>
-
-          <!-- Colours (js/palette-picker.js): the current colour palette, as three dots (page, accent,
-               text) and its name; a tap opens the palette sheet. Hidden while PALETTES_ENABLED is
-               false (js/palettes.js). -->
-          <button id="paletteButton" type="button" class="palette-button" aria-haspopup="dialog" hidden>
-            <span class="palette-button-label" data-i18n="palette.label">Colours</span>
-            <span class="palette-button-current">
-              <svg id="paletteButtonDots" class="palette-dots" viewBox="0 0 52 16" aria-hidden="true" focusable="false"></svg>
-              <span id="paletteButtonName" class="palette-button-name"></span>
-              <svg class="palette-button-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M9 6l6 6-6 6"/>
-              </svg>
-            </span>
-          </button>
         </div>
       </details>
 
@@ -392,6 +386,10 @@
            and the controls. In portrait they are display: contents (no box of their own), so the
            screen lays out exactly as without them ("Layout" in the README). -->
       <div class="session-side">
+        <!-- The festoon at the top and the corner scrolls at the bottom (decoration, "Ornaments: Roman"
+             in css/style.css). -->
+        <div class="orn orn-festoon" aria-hidden="true"></div>
+        <div class="orn orn-corners" aria-hidden="true"></div>
         <!-- Gets focus when a session starts, so a screen reader reads it (focusScreenStart in app.js). -->
         <!-- The info line, with the focus sound's mute button at its end (only while a noise is
              picked, updateFocusSoundButton in app.js). An empty cell on the left keeps the text
@@ -528,6 +526,7 @@
         <img id="summaryImg" class="char-img" alt="">
       </div>
       <h1 id="summaryTitle" class="summary-title" tabindex="-1"></h1>
+      <span class="orn orn-laurel" aria-hidden="true"></span>
       <!-- "You planned: …": the session's intention (renderSummaryNote in app.js). -->
       <p id="summaryIntention" class="summary-intention" hidden></p>
       <p id="summaryPercent" class="summary-percent" hidden></p>
@@ -781,7 +780,6 @@
   <script src="js/notes.js"></script>
   <script src="js/breath.js"></script>
   <script src="js/language-picker.js"></script>
-  <script src="js/palette-picker.js"></script>
   <script src="js/focus-sound.js"></script>
   <script src="js/app.js"></script>
   <script src="js/sw-register.js"></script>
