@@ -4,7 +4,7 @@
 // working on?"), and after it write a short note about how it went (see "Intention and note" in the
 // README). Both are the user's own words: nothing is judged, counted or sent anywhere, and neither
 // changes a result, a number, a message or a pose.
-// Loaded by index.html (the setup field, the line under the timer and the summary, drawn by app.js)
+// Loaded by index.html (the last note and the field on the setup screen, the line under the timer and the summary, drawn by app.js)
 // and history.html (the two lines in the session list, drawn by history.js), after js/history-store.js.
 // It only relies on js/saved-data.js (readSaved, mayWriteOver, isPlainObject) and js/history-store.js
 // (historyStartTimes), never on history.js or app.js, and it touches no DOM when it loads.
@@ -24,8 +24,8 @@
 const NOTES_KEY = "ct_notes_v1";
 
 // The switch for the whole feature. It is true: on in production (https://concentraining.com) and on
-// the GitHub Pages backup. Set to false: no "What are you working on?" on the setup screen, no line
-// under the timer, nothing on the summary or the history page, and nothing goes into the export.
+// the GitHub Pages backup. Set to false: no last note and no "What are you working on?" on the setup
+// screen, no line under the timer, nothing on the summary or the history page, and nothing goes into the export.
 // Saved notes are ignored but kept (nothing reads or writes them). The test sites below keep it on.
 const NOTES_ENABLED = true;
 
@@ -131,6 +131,19 @@ function loadNotes() {
     if (fields) notes.set(Number(key), fields);
   }
   return notes;
+}
+
+// The note of the newest session that has one, for the setup screen: { entry, note } (entry: its
+// history entry), or null. history: the usable sessions (loadHistory). An intention alone doesn't
+// count, and a note whose session isn't in the history (deleted, damaged) is never shown.
+function latestNote(history) {
+  const notes = loadNotes();
+  let latest = null;
+  for (const entry of history) {
+    const { note } = notes.get(entry.startedAt) || {};
+    if (note && (!latest || entry.startedAt > latest.entry.startedAt)) latest = { entry, note };
+  }
+  return latest;
 }
 
 // ---------- writing ----------

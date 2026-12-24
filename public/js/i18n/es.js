@@ -21,6 +21,7 @@ I18N_TEXTS.es = {
   "common.delete": "Eliminar",
   "common.edit": "Editar",
   "common.done": "Hecho",
+  "common.showMore": "Mostrar más",
   "common.back": "Atrás",
   "common.save": "Guardar",
   "common.yes": "Sí",
@@ -566,6 +567,7 @@ I18N_TEXTS.es = {
   "history.backupTitle": "Copia de seguridad",
   "history.backupText":
     "Tus sesiones se guardan automáticamente en este dispositivo. Exporta una copia antes de cambiar de teléfono o borrar los datos del navegador. Exportar guarda todas tus sesiones, marcas de clima interior, cápsulas del tiempo y notas en un archivo .json. Importar añade lo nuevo de un archivo así: lo que ya tienes se queda como está, y nunca elimina ninguna de tus sesiones (las que no caben se quedan fuera). Solo se conservan las {max} sesiones más recientes: cuando hay más, cada sesión nueva elimina la más antigua.",
+  "history.backupCustom": "Tus propios personajes no están en el archivo exportado.",
   "history.export": "Exportar historial",
   "history.import": "Importar historial",
 
@@ -669,11 +671,13 @@ I18N_TEXTS.es = {
   "notes.open": "¿En qué estás trabajando?",
   "notes.label": "¿En qué estás trabajando? (opcional)",
   "notes.placeholder": "p. ej., 20 palabras de alemán de la lección 3",
+  "notes.lastNote": "Tu última nota ({date})",
+  "notes.showLess": "Mostrar menos",
   "notes.workingOn": "Trabajando en: {intention}",
   "notes.planned": "Planeaste: {intention}",
   "notes.addNote": "Añadir una nota",
   "notes.noteLabel": "Nota (opcional)",
-  "notes.notePlaceholder": "¿Cómo te fue?",
+  "notes.notePlaceholder": "¿Cómo te fue? ¿Dónde lo dejaste?",
   "notes.saveError": "No se pudo guardar la nota. Tu texto sigue aquí.",
 
   // ---------- when it goes easiest (history page) ----------

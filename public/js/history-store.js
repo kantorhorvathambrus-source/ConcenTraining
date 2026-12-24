@@ -253,6 +253,19 @@ function sessionDay(entry) {
     : new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
+// A session's start date and time, as it counts (sessionClock): with a stored
+// offset, the clock the device showed then, whatever timezone it's in now. timeZone is left out
+// when it's undefined (the device's current timezone, for sessions without a stored offset).
+function formatSessionClock(entry, options) {
+  const { date, timeZone } = sessionClock(entry);
+  return I18N.formatDate(date, timeZone ? { ...options, timeZone } : options);
+}
+
+// The weekday's length is the language's (weekday in js/i18n/languages.js): "Mon" / "hétfő".
+function formatDay(entry) {
+  return formatSessionClock(entry, { weekday: I18N.language().weekday || "short", day: "numeric", month: "short" });
+}
+
 // The hour (0-23) on the device's clock when the session started: its time-of-day slot.
 function sessionHour(entry) {
   const { date, timeZone } = sessionClock(entry);

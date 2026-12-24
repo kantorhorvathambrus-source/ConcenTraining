@@ -23,8 +23,7 @@ async function loadStats() {
     const body = document.querySelector("#statsTable tbody");
     for (const character of stats.characters) {
       const row = document.createElement("tr");
-      const paid = stats.paidCharacterIds.includes(character.id) ? " (paid)" : "";
-      for (const text of [character.name + paid, character.recentPicks, character.totalPicks]) {
+      for (const text of [character.name, character.recentPicks, character.totalPicks]) {
         const cell = document.createElement("td");
         cell.textContent = text;
         row.append(cell);
@@ -32,9 +31,6 @@ async function loadStats() {
       body.append(row);
     }
 
-    document.getElementById("paidNote").textContent = stats.paidCharacterIds.length
-      ? `Paid right now: the top ${stats.paidCharacterIds.length} by the last ${stats.recentDays} days.`
-      : `No paid characters yet: that starts once there are at least 10 built-in characters.`;
     document.getElementById("statsTable").hidden = false;
 
     // Older backends (before custom characters) don't send it. Not shown while custom

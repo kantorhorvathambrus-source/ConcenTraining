@@ -18,6 +18,7 @@ I18N_TEXTS.pl = {
   "common.delete": "Usuń",
   "common.edit": "Edytuj",
   "common.done": "Gotowe",
+  "common.showMore": "Pokaż więcej",
   "common.back": "Wstecz",
   "common.save": "Zapisz",
   "common.yes": "Tak",
@@ -592,6 +593,7 @@ I18N_TEXTS.pl = {
   "history.backupTitle": "Kopia zapasowa",
   "history.backupText":
     "Twoje sesje zapisują się automatycznie na tym urządzeniu. Wyeksportuj kopię, zanim zmienisz telefon albo wyczyścisz dane przeglądarki. Eksport zapisuje wszystkie sesje, oznaczenia wewnętrznej pogody, kapsuły czasu i notatki w pliku .json. Import dodaje z takiego pliku to, co nowe: to, co już masz, zostaje bez zmian, a żadna z twoich sesji nigdy nie zostanie usunięta (sesje, które się nie zmieszczą, nie zostaną dodane). Przechowywanych jest tylko {max} najnowszych sesji: gdy jest ich więcej, każda nowa sesja usuwa najstarszą.",
+  "history.backupCustom": "Twoich własnych postaci nie ma w pliku eksportu.",
   "history.export": "Eksportuj historię",
   "history.import": "Importuj historię",
 
@@ -695,11 +697,13 @@ I18N_TEXTS.pl = {
   "notes.open": "Nad czym pracujesz?",
   "notes.label": "Nad czym pracujesz? (opcjonalnie)",
   "notes.placeholder": "np. 20 słówek z niemieckiego z lekcji 3",
+  "notes.lastNote": "Twoja ostatnia notatka ({date})",
+  "notes.showLess": "Pokaż mniej",
   "notes.workingOn": "Pracujesz nad: {intention}",
   "notes.planned": "Twój plan: {intention}",
   "notes.addNote": "Dodaj notatkę",
   "notes.noteLabel": "Notatka (opcjonalnie)",
-  "notes.notePlaceholder": "Jak poszło?",
+  "notes.notePlaceholder": "Jak poszło? Na czym stanęło?",
   "notes.saveError": "Nie udało się zapisać notatki. Twój tekst nadal tu jest.",
 
   // ---------- when it goes easiest (history page) ----------

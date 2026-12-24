@@ -2927,7 +2927,7 @@ a {
   flex: none;
 }
 
-/* "Show all {count}" / "Show fewer" under the session list: full width, 12 px under the list.
+/* "Show all {count}" / "Show more" / "Show fewer" under the session list: full width, 12 px under the list.
    "Session deleted." (#deleteStatus, outside the section) then sits 12 px under this button, as it
    sits 12 px under the list when there's no button (see .delete-status). */
 .list-toggle {
@@ -4806,6 +4806,37 @@ a {
 }
 
 /* ---------- intention and note (js/notes.js; "Intention and note" in the README) ---------- */
+
+/* Setup: the last note, above "+ What are you working on?". Small and muted; the text is cut after two
+   lines until "Show more" (.open), and a very long word breaks instead of scrolling sideways. */
+.last-note {
+  margin: 0 0 8px;
+  font-size: var(--fs-14);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.last-note-label {
+  margin: 0;
+  font-weight: 600;
+}
+
+.last-note-text {
+  margin: 0;
+}
+
+.last-note-text:not(.open) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.last-note-toggle {
+  min-height: 44px;
+  font-size: inherit;
+  text-align: left;
+}
 
 /* Setup: right above Start. "+ What are you working on?" is a link-style button with a 44px tap
    target; once tapped, the labelled one-line field takes its place. */

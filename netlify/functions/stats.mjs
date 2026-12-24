@@ -1,14 +1,11 @@
 // GET /api/stats
-// Popularity of every built-in character, plus which ones would be paid. Custom characters (all
-// counted under "custom") come separately in customPicks: they're always paid, so they're left out
-// of the ranking and of the character count.
+// Popularity of every built-in character, most picked first. Custom characters (all counted under
+// "custom") come separately in customPicks, outside that ranking.
 
 import { CHARACTERS } from "../lib/characters.mjs";
 import { picksStore, storeKind, utcDay } from "../lib/picks-store.mjs";
 
-const RECENT_DAYS = 30; // popularity = picks in the last 30 days, so the paid set rotates
-const MIN_CHARACTERS_FOR_PAID = 10; // monetization starts at 10 characters
-const PAID_SHARE = 0.1; // the most popular ~10% become paid
+const RECENT_DAYS = 30; // popularity = picks in the last 30 days
 
 export default async (req, context) => {
   const store = picksStore(context);
@@ -37,16 +34,12 @@ export default async (req, context) => {
       (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
   );
 
-  const paidCount =
-    rows.length >= MIN_CHARACTERS_FOR_PAID ? Math.max(1, Math.round(rows.length * PAID_SHARE)) : 0;
-
   return Response.json(
     {
       recentDays: RECENT_DAYS,
       // "live" on the production deploy, "test" everywhere else (see netlify/lib/picks-store.mjs).
       store: storeKind(context),
       characters: rows,
-      paidCharacterIds: rows.slice(0, paidCount).map((row) => row.id),
       customPicks: { recentPicks: custom.recentPicks, totalPicks: custom.totalPicks },
     },
     // Let browsers/CDN reuse the answer for a minute instead of reading the store every time.

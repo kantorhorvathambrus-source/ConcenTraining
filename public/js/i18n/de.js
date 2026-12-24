@@ -21,6 +21,7 @@ I18N_TEXTS.de = {
   "common.delete": "Löschen",
   "common.edit": "Bearbeiten",
   "common.done": "Fertig",
+  "common.showMore": "Mehr anzeigen",
   "common.back": "Zurück",
   "common.save": "Speichern",
   "common.yes": "Ja",
@@ -551,6 +552,7 @@ I18N_TEXTS.de = {
   "history.backupTitle": "Sicherung",
   "history.backupText":
     "Deine Runden werden automatisch auf diesem Gerät gespeichert. Exportiere eine Kopie, bevor du das Handy wechselst oder deine Browserdaten löschst. Beim Exportieren werden alle deine Runden, Markierungen für das innere Wetter, Zeitkapseln und Notizen als .json-Datei gespeichert. Beim Importieren wird aus so einer Datei hinzugefügt, was neu ist: Was du schon hast, bleibt, wie es ist, und von deinen Runden wird nie eine entfernt (was keinen Platz mehr hat, bleibt draußen). Nur die neuesten {max} Runden bleiben erhalten: Sind es mehr, entfernt jede neue Runde die älteste.",
+  "history.backupCustom": "Deine eigenen Figuren sind nicht in der Exportdatei.",
   "history.export": "Verlauf exportieren",
   "history.import": "Verlauf importieren",
 
@@ -654,11 +656,13 @@ I18N_TEXTS.de = {
   "notes.open": "Woran arbeitest du?",
   "notes.label": "Woran arbeitest du? (optional)",
   "notes.placeholder": "z.\u00a0B. 20 englische Vokabeln aus Lektion 3",
+  "notes.lastNote": "Deine letzte Notiz ({date})",
+  "notes.showLess": "Weniger anzeigen",
   "notes.workingOn": "Du arbeitest an: {intention}",
   "notes.planned": "Du hattest vor: {intention}",
   "notes.addNote": "Notiz hinzufügen",
   "notes.noteLabel": "Notiz (optional)",
-  "notes.notePlaceholder": "Wie lief es?",
+  "notes.notePlaceholder": "Wie lief es? Wo hast du aufgehört?",
   "notes.saveError": "Die Notiz ließ sich nicht speichern. Dein Text ist noch da.",
 
   // ---------- when it goes easiest (history page) ----------
