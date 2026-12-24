@@ -102,7 +102,7 @@ I18N_TEXTS.id = {
     "Saat kamu sadar pikiranmu melayang, ketuk seberapa banyak (Sederhana) atau berapa lama (Rinci). Karaktermu bereaksi lewat pose, tidak pernah lewat kata-kata. Menyadari lalu kembali: itulah kemampuan yang sedang kamu latih.",
   "how.item3":
     "Perlu menjauh sebentar? Ketuk Berhenti, lalu Istirahat sebentar. Timer akan menunggumu, dan waktu istirahat tidak mengurangi fokusmu.",
-  "how.item4": "Kalau kamu keluar dari aplikasi selama sesi, saat kamu kembali aplikasi akan bertanya apakah tadi kamu terdistraksi.",
+  "how.item4": "Kalau kamu keluar dari aplikasi selama sesi, saat kamu kembali aplikasi akan bertanya apakah tadi kamu terdistraksi, kecuali kamu mematikannya di Pengaturan.",
   "how.item5": "Riwayatmu tersimpan otomatis di perangkat ini. Untuk memindahkannya ke HP lain, gunakan",
   "how.item5Link": "Ekspor di halaman Kemajuan →",
 
@@ -128,6 +128,8 @@ I18N_TEXTS.id = {
   "setup.leaveReminder": "Ingatkan aku kalau aku keluar dari aplikasi",
   "setup.breath": "Satu tarikan napas sebelum mulai",
   "setup.leaveReminderBlocked": "Notifikasi diblokir untuk situs ini. Kamu bisa mengizinkannya di pengaturan situs browser-mu.",
+  "setup.awayQuestion": "Tanyakan apakah aku terdistraksi saat aku kembali",
+  "setup.awayQuestionHint": "Waktu saat kamu pergi lalu dihitung sebagai fokus, kecuali kamu mencatatnya sendiri.",
   "setup.stepSound": "3. Suara latar",
   "setup.optional": "(opsional)",
   "setup.focusSoundSub": "Bising dan suara alam, bisa dicampur",

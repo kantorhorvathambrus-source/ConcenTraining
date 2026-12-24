@@ -104,7 +104,7 @@ I18N_TEXTS["pt-BR"] = {
     "Quando perceber que sua mente se dispersou, toque em quanto (Simples) ou por quanto tempo (Detalhado). Seu personagem reage com uma pose, nunca com palavras. Perceber e voltar: é essa a habilidade que você está treinando.",
   "how.item3":
     "Precisa sair um pouquinho? Toque em Parar e depois em Fazer uma pausa. O timer espera por você, e a pausa não conta contra o seu foco.",
-  "how.item4": "Se você sair do app durante uma sessão, quando voltar ele pergunta se você se distraiu.",
+  "how.item4": "Se você sair do app durante uma sessão, quando voltar ele pergunta se você se distraiu, a menos que você desative isso em Configurações.",
   "how.item5": "Seu histórico é salvo automaticamente neste aparelho. Para levá-lo para outro celular, use a opção",
   "how.item5Link": "Exportar histórico, na página Progresso →",
 
@@ -130,6 +130,8 @@ I18N_TEXTS["pt-BR"] = {
   "setup.leaveReminder": "Me avisar se eu sair do app",
   "setup.breath": "Uma respiração antes de começar",
   "setup.leaveReminderBlocked": "As notificações estão bloqueadas para este site. Você pode permiti-las nas configurações do site, no navegador.",
+  "setup.awayQuestion": "Perguntar se eu me distraí quando eu voltar",
+  "setup.awayQuestionHint": "O tempo fora conta então como foco, a menos que você registre por conta própria.",
   "setup.stepSound": "3. Ruído de fundo",
   "setup.optional": "(opcional)",
   "setup.focusSoundSub": "Ruídos e sons da natureza, combináveis",
