@@ -105,7 +105,7 @@ I18N_TEXTS.de = {
     "Wenn du merkst, dass deine Gedanken abgeschweift sind, tippe an, wie sehr (Einfach) oder wie lange (Detailliert). Deine Figur reagiert mit einer Pose, nie mit Worten. Bemerken und zurückkommen: Genau das trainierst du.",
   "how.item3":
     "Musst du kurz weg? Tippe auf „Stopp“ und dann auf „Pause machen“. Der Timer wartet auf dich, und die Pause zählt nicht gegen deinen Fokus.",
-  "how.item4": "Wenn du die App während einer Runde verlässt, fragt sie dich nach deiner Rückkehr, ob du abgelenkt warst.",
+  "how.item4": "Wenn du die App während einer Runde verlässt, fragt sie dich nach deiner Rückkehr, ob du abgelenkt warst, außer du schaltest das in den Einstellungen aus.",
   "how.item5": "Dein Verlauf wird automatisch auf diesem Gerät gespeichert. So nimmst du ihn auf ein anderes Handy mit:",
   "how.item5Link": "Auf der Fortschrittsseite exportieren →",
 
@@ -131,6 +131,8 @@ I18N_TEXTS.de = {
   "setup.leaveReminder": "Erinnere mich, wenn ich die App verlasse",
   "setup.breath": "Ein Atemzug vor dem Start",
   "setup.leaveReminderBlocked": "Benachrichtigungen sind für diese Website blockiert. Du kannst sie in den Website-Einstellungen deines Browsers erlauben.",
+  "setup.awayQuestion": "Nach meiner Rückkehr fragen, ob ich abgelenkt war",
+  "setup.awayQuestionHint": "Die Zeit, in der du weg warst, zählt dann als fokussiert, außer du trägst sie selbst ein.",
   "setup.stepSound": "3. Hintergrund\u00adrauschen",
   "setup.optional": "(optional)",
   "setup.focusSoundSub": "Rauschen und Naturklänge, kombinierbar",

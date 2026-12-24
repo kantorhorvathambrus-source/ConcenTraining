@@ -193,6 +193,8 @@ function countCharacterPick(character) {
 // (see confirmRagebait).
 // moodQuestion: the setup checkbox "Ask how it felt at the end" (see "inner weather"). Prefs saved
 // before it existed get true.
+// awayQuestion: the setup checkbox "Ask if I was distracted when I come back" (see "time away").
+// Prefs saved before it existed, or with a damaged value, get true.
 // breathBeforeStart: the setup checkbox "One breath before the start" (see "one breath before the
 // start"). Prefs saved before it existed get false. (An intentionOpen value saved by an earlier
 // version is no longer read: "+ What are you working on?" is closed on every page load.)
@@ -205,12 +207,13 @@ const PREFS_DEFAULTS = {
   characterId: null, mode: "simple", minutes: 25, endSound: true, keepScreenOn: true, leaveReminder: false,
   homeScreenTipDismissed: false, persistRequested: false, howItWorksDismissed: false, usePlan: false,
   ragebaitAccepted: [], focusNoise: "off", focusNoiseVolume: FOCUS_LAYER_DEFAULT, focusMix: {},
-  focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true, breathBeforeStart: false,
+  focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true, awayQuestion: true,
+  breathBeforeStart: false,
 };
 // The true/false settings: anything else saved under them gets the default.
 const PREFS_FLAGS = [
   "endSound", "keepScreenOn", "leaveReminder", "homeScreenTipDismissed", "persistRequested",
-  "howItWorksDismissed", "usePlan", "moodQuestion", "breathBeforeStart",
+  "howItWorksDismissed", "usePlan", "moodQuestion", "awayQuestion", "breathBeforeStart",
 ];
 
 // The saved prefs, or {} if what's saved isn't an object (a damaged value is never spread in).
@@ -1457,6 +1460,7 @@ function onPageShow(event) {
   leaveReminder.unloading = false;
   if (!event.persisted) return;
   checkStorage(); // site data may have been allowed or blocked meanwhile
+  syncAwayQuestion(); // may have been changed in another tab meanwhile
   if (!$("#setupScreen").hidden) {
     renderCustomList(); // characters made, edited or deleted on another page meanwhile
     updatePickedCharacter();
@@ -1768,8 +1772,10 @@ function bindSettingChecks() {
     check.checked = Boolean(prefs[key]);
     check.addEventListener("change", () => {
       savePrefs({ [key]: check.checked });
+      if (key === "awayQuestion") syncAwayQuestion();
     });
   });
+  syncAwayQuestion(); // its hint
   $("#testSoundButton").addEventListener("click", playChime);
 }
 
@@ -3583,6 +3589,30 @@ function onStorage(event) {
 
 // ---------- time away ----------
 
+// The setup checkbox "Ask if I was distracted when I come back" (prefs.awayQuestion, on by default).
+// Off: no card, neither on return nor at a session's end, and nothing is logged. leftAt is saved and
+// cleared all the same (endOlderThenStart uses it). Read from the saved prefs at the moment the card
+// would open, so a change made in another tab during the session counts. Anything but false is on.
+function awayQuestionOn() {
+  const saved = savedPrefs();
+  return (Object.hasOwn(saved, "awayQuestion") ? saved.awayQuestion : prefs.awayQuestion) !== false;
+}
+
+// The checkbox as saved, and its hint, only while it's off. The text is set after showing it, so
+// screen readers announce it.
+function syncAwayQuestion() {
+  prefs.awayQuestion = awayQuestionOn();
+  $("#awayQuestionCheck").checked = prefs.awayQuestion;
+  const hint = $("#awayQuestionHint");
+  hint.hidden = prefs.awayQuestion;
+  hint.textContent = prefs.awayQuestion ? "" : t("setup.awayQuestionHint");
+}
+
+// Changed in another tab: this tab's checkbox follows.
+function onAwayQuestionStorage(event) {
+  if (event.key === PREFS_KEY && event.newValue !== null) syncAwayQuestion();
+}
+
 // The page was hidden or shown again. The browser can't tell another app or tab from a locked
 // screen, so the card only says "away". Nothing is ever logged without a tap. During a break
 // leaving is fine: no leave time is saved and there's no reminder or card.
@@ -3623,13 +3653,20 @@ function noteReturn() {
   closeUndo(false); // its 5 s are long over, but timers in a hidden page can run late
   if (away.open) showAwayQuestion(); // left again while the card was open: the new total
   else askPendingAway();
+  // No card (the question is off): a continue/restart question that waited for the Undo window closed
+  // above comes now. With a dialog open, closing that one asks it.
+  if (!document.querySelector("dialog[open]")) askPendingRestart();
 }
 
 // An open question (Stop, continue/restart) comes first: closing it calls this again. During a
-// break it waits for Resume.
+// break it waits for Resume. With the question off, the time away is dropped instead.
 function askPendingAway() {
   if (!away.ms || away.open || !session || session.endedAt || session.pausedAt) return;
   if (document.querySelector("dialog[open]")) return;
+  if (!awayQuestionOn()) {
+    Object.assign(away, { from: 0, ms: 0 });
+    return;
+  }
   away.open = true;
   away.yes = false;
   // The level1 pose, held still: no blinking and no "doing well" pose while the card is open.
@@ -4009,13 +4046,14 @@ function awayAtEndMs(s, endedAt) {
 // from awayLevel, ms only in Advanced mode, "phone", source "away"), but straight into the session:
 // no reaction, no Undo and no continue/restart question (also at level 5: the session is over).
 // "No" or Esc saves it as it was. Then finishSession saves it and shows the summary (in a plan:
-// the block's break, the answer belongs to this block only). No card: saved at once, as before.
+// the block's break, the answer belongs to this block only). No card (also while the question is
+// off, see awayQuestionOn): saved at once.
 // afterLate: Save in "Welcome back", which already stopped the session and shows the setup screen:
 // the card comes right over it. Otherwise the card is shown over the session screen at its end
 // (0:00, full bar, the character's level1 pose held still, as for the card during a session),
 // also when the app was opened again after the end.
 async function askAwayAtEnd(endedAt, afterLate) {
-  const ms = awayAtEndMs(session, endedAt);
+  const ms = awayQuestionOn() ? awayAtEndMs(session, endedAt) : 0;
   if (!ms) {
     finishSession(endedAt);
     return;
@@ -5232,6 +5270,7 @@ function onLanguageChange() {
   if (!characterError.hidden) characterError.textContent = t("setup.pickFirst");
   const hint = $("#leaveReminderHint");
   if (!hint.hidden) hint.textContent = t("setup.leaveReminderBlocked");
+  syncAwayQuestion(); // its hint
   if (focusSound.supported) syncFocusSoundSetting(); // tiles, rows, "Preview" / "Stop", "40 %"; the sound plays on
   updateFocusSoundButton();
   safeRenderHistoryBadges(); // the links' names for screen readers
@@ -5306,6 +5345,7 @@ function init() {
   window.addEventListener("storage", onCapsuleStorage);
   window.addEventListener("storage", onMoodStorage);
   window.addEventListener("storage", onPrefsRemoved);
+  window.addEventListener("storage", onAwayQuestionStorage);
   $("#summaryMoodOptions").addEventListener("click", onMoodClick);
   initLastNote();
   initIntention();

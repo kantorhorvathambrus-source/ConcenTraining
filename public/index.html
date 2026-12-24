@@ -153,7 +153,7 @@
           <li data-i18n="how.item1">Pick a character and set the timer, then start focusing.</li>
           <li data-i18n="how.item2">When you notice your mind has wandered, tap how much (Simple) or how long (Advanced). Your character reacts with a pose, never with words. Noticing and coming back is the skill you're training.</li>
           <li data-i18n="how.item3">Need to step away for a moment? Tap Stop, then Take a break. The timer waits for you, and the break doesn't count against your focus.</li>
-          <li data-i18n="how.item4">If you leave the app during a session, it asks when you're back whether you were distracted.</li>
+          <li data-i18n="how.item4">If you leave the app during a session, it asks when you're back whether you were distracted, unless you turn that off in Settings.</li>
           <li><span data-i18n="how.item5">Your history is saved automatically on this device. To move it to another phone, use</span> <a href="history.html#backup" data-i18n="how.item5Link">Export on the Progress page →</a></li>
         </ul>
         <button id="howItWorksButton" type="button" class="btn" data-i18n="common.gotIt">Got it</button>
@@ -364,6 +364,13 @@
             </label>
             <!-- Only after a tick was refused. Text is set when shown, so screen readers announce it. -->
             <p id="leaveReminderHint" class="setting-hint muted" role="status" hidden></p>
+            <!-- The time away card (see "time away" in app.js): on by default. The hint only shows while
+                 it's off; its text is set when shown (syncAwayQuestion). -->
+            <label class="check-row">
+              <input id="awayQuestionCheck" type="checkbox" data-pref="awayQuestion">
+              <span data-i18n="setup.awayQuestion">Ask if I was distracted when I come back</span>
+            </label>
+            <p id="awayQuestionHint" class="setting-hint muted" role="status" hidden></p>
             <!-- Inner weather (js/mood.js): the question on the summary. Hidden while MOOD_ON is false
                  (init in app.js). -->
             <label id="moodQuestionRow" class="check-row" hidden>
@@ -708,7 +715,8 @@
 
   <!-- Opens when the page was hidden for 15 s or more during a session (time away in app.js),
        also before a session that ran out meanwhile is saved (askAwayAtEnd, with its own title).
-       "Yes" logs the measured time away at once. -->
+       "Yes" logs the measured time away at once. Never opens while the setup checkbox
+       awayQuestionCheck is off. -->
   <dialog id="awayDialog" class="away-dialog" aria-labelledby="awayTitle" aria-describedby="awayQuestion">
     <h2 id="awayTitle"></h2>
     <p id="awayQuestion" data-i18n="away.question">Were you distracted?</p>

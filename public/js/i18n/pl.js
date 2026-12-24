@@ -104,7 +104,7 @@ I18N_TEXTS.pl = {
     "Gdy zauważysz, że myśli odpłynęły, stuknij, jak bardzo (Prosty) albo jak długo (Szczegółowy). Twoja postać reaguje pozą, nigdy słowami. Zauważyć i wrócić: właśnie tę umiejętność ćwiczysz.",
   "how.item3":
     "Potrzebujesz chwili oddechu? Stuknij Stop, a potem Zrób przerwę. Minutnik na ciebie poczeka, a przerwa nie obniża twojego skupienia.",
-  "how.item4": "Jeśli w trakcie sesji wyjdziesz z aplikacji, po powrocie zapyta, czy coś cię rozproszyło.",
+  "how.item4": "Jeśli w trakcie sesji wyjdziesz z aplikacji, po powrocie zapyta, czy coś cię rozproszyło, chyba że wyłączysz to w Ustawieniach.",
   "how.item5": "Twoja historia zapisuje się automatycznie na tym urządzeniu. Aby przenieść ją na inny telefon, użyj opcji:",
   "how.item5Link": "Eksport na stronie Postępy →",
 
@@ -130,6 +130,8 @@ I18N_TEXTS.pl = {
   "setup.leaveReminder": "Przypomnij mi, gdy wyjdę z aplikacji",
   "setup.breath": "Jeden oddech przed startem",
   "setup.leaveReminderBlocked": "Powiadomienia są zablokowane dla tej witryny. Możesz je włączyć w ustawieniach witryny w przeglądarce.",
+  "setup.awayQuestion": "Pytaj po powrocie, czy coś mnie rozproszyło",
+  "setup.awayQuestionHint": "Czas poza aplikacją liczy się wtedy jako skupienie, chyba że zapiszesz go samodzielnie.",
   "setup.stepSound": "3. Szum w tle",
   "setup.optional": "(opcjonalnie)",
   "setup.focusSoundSub": "Szumy i odgłosy natury, do łączenia",

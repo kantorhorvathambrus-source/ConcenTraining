@@ -99,7 +99,7 @@ I18N_TEXTS.it = {
   "how.item1": "Scegli un personaggio e la durata del timer, poi inizia a concentrarti.",
   "how.item2": "Quando ti accorgi che la mente è andata altrove, tocca quanto (Semplice) o per quanto tempo (Dettagliata). Il tuo personaggio reagisce con una posa, mai con le parole. Accorgersi e tornare: è proprio questa l'abilità che stai allenando.",
   "how.item3": "Devi allontanarti un attimo? Tocca Stop, poi Fai una pausa. Il timer ti aspetta e la pausa non pesa sulla tua concentrazione.",
-  "how.item4": "Se esci dall'app durante una sessione, al tuo ritorno ti chiede se hai perso il filo.",
+  "how.item4": "Se esci dall'app durante una sessione, al tuo ritorno ti chiede se hai perso il filo, a meno che non lo disattivi nelle Impostazioni.",
   "how.item5": "La cronologia si salva automaticamente su questo dispositivo. Per spostarla su un altro telefono, usa",
   "how.item5Link": "Esporta nella pagina Progressi →",
 
@@ -124,6 +124,8 @@ I18N_TEXTS.it = {
   "setup.leaveReminder": "Avvisami se esco dall'app",
   "setup.breath": "Un respiro prima di iniziare",
   "setup.leaveReminderBlocked": "Le notifiche sono bloccate per questo sito. Puoi consentirle nelle impostazioni del sito del browser.",
+  "setup.awayQuestion": "Chiedimi al ritorno se ho perso il filo",
+  "setup.awayQuestionHint": "Il tempo in cui sei via conta allora come concentrazione, a meno che non lo registri tu.",
   "setup.stepSound": "3. Rumore di fondo",
   "setup.optional": "(facoltativo)",
   "setup.focusSoundSub": "Rumori e suoni della natura, combinabili",

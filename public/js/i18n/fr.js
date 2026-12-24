@@ -106,7 +106,7 @@ I18N_TEXTS.fr = {
     "Quand tu remarques que ton esprit s'est égaré, touche pour indiquer à quel point (Simple) ou combien de temps (Détaillé). Ton personnage réagit par une pose, jamais par des mots. Remarquer et revenir\u202f: c'est exactement ce que tu entraînes.",
   "how.item3":
     "Besoin de t'éloigner un instant\u202f? Touche Stop, puis Faire une pause. Le minuteur t'attend, et la pause ne fait pas baisser ta concentration.",
-  "how.item4": "Si tu quittes l'appli pendant une séance, elle te demande à ton retour si tu as décroché.",
+  "how.item4": "Si tu quittes l'appli pendant une séance, elle te demande à ton retour si tu as décroché, sauf si tu désactives cette question dans les Réglages.",
   "how.item5": "Ton historique est enregistré automatiquement sur cet appareil. Pour le transférer sur un autre téléphone, passe par",
   "how.item5Link": "l'export de la page Progression →",
 
@@ -132,6 +132,8 @@ I18N_TEXTS.fr = {
   "setup.leaveReminder": "Me prévenir si je quitte l'appli",
   "setup.breath": "Une respiration avant de commencer",
   "setup.leaveReminderBlocked": "Les notifications sont bloquées pour ce site. Tu peux les autoriser dans les paramètres du site de ton navigateur.",
+  "setup.awayQuestion": "Me demander à mon retour si j'ai décroché",
+  "setup.awayQuestionHint": "Le temps passé ailleurs compte alors comme du temps concentré, sauf si tu le notes toi-même.",
   "setup.stepSound": "3. Bruit de fond",
   "setup.optional": "(facultatif)",
   "setup.focusSoundSub": "Bruits et sons de la nature, à mélanger",

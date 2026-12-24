@@ -105,7 +105,7 @@ I18N_TEXTS.es = {
     "Cuando notes que tu mente se fue a otra parte, toca cuánto (Simple) o cuánto tiempo (Detallado). Tu personaje reacciona con una pose, nunca con palabras. Darte cuenta y volver: esa es la habilidad que entrenas.",
   "how.item3":
     "¿Necesitas apartarte un momento? Toca Parar y luego Tomar un descanso. El temporizador te espera, y el descanso no cuenta en contra de tu concentración.",
-  "how.item4": "Si sales de la app durante una sesión, al volver te pregunta si te distrajiste.",
+  "how.item4": "Si sales de la app durante una sesión, al volver te pregunta si te distrajiste, salvo que lo desactives en Ajustes.",
   "how.item5": "Tu historial se guarda automáticamente en este dispositivo. Para pasarlo a otro teléfono, usa",
   "how.item5Link": "Exportar en la página Progreso →",
 
@@ -131,6 +131,8 @@ I18N_TEXTS.es = {
   "setup.leaveReminder": "Avisarme si salgo de la app",
   "setup.breath": "Una respiración antes de empezar",
   "setup.leaveReminderBlocked": "Las notificaciones están bloqueadas para este sitio. Puedes permitirlas en la configuración del sitio de tu navegador.",
+  "setup.awayQuestion": "Preguntarme al volver si me distraje",
+  "setup.awayQuestionHint": "El tiempo fuera cuenta entonces como concentración, salvo que lo registres tú.",
   "setup.stepSound": "3. Ruido de fondo",
   "setup.optional": "(opcional)",
   "setup.focusSoundSub": "Ruidos y sonidos de la naturaleza, combinables",

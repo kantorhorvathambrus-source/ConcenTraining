@@ -99,7 +99,7 @@ I18N_TEXTS.hu = {
     "Amikor észreveszed, hogy elkalandoztál, koppints rá, mennyire (Egyszerű) vagy mennyi ideig (Részletes). A karaktered egy pózzal reagál, sosem szavakkal. Észrevenni és visszatérni: ez az a képesség, amit edzel.",
   "how.item3":
     "Szükséged van egy kis szünetre? Koppints a Stop, majd a Szünet gombra. Az időzítő megvár, és a szünet nem számít bele a fókuszodba.",
-  "how.item4": "Ha fókuszálás közben kilépsz az alkalmazásból, visszatéréskor megkérdezi, hogy elkalandoztál-e.",
+  "how.item4": "Ha fókuszálás közben kilépsz az alkalmazásból, visszatéréskor megkérdezi, hogy elkalandoztál-e, hacsak ki nem kapcsolod a Beállításokban.",
   "how.item5": "Az előzményeid automatikusan mentődnek ezen az eszközön. Ha át szeretnéd vinni őket egy másik telefonra, használd ezt:",
   "how.item5Link": "Exportálás a Haladás oldalon →",
 
@@ -125,6 +125,8 @@ I18N_TEXTS.hu = {
   "setup.leaveReminder": "Emlékeztess, ha kilépek az alkalmazásból",
   "setup.breath": "Egy lélegzetvétel a kezdés előtt",
   "setup.leaveReminderBlocked": "Az értesítések le vannak tiltva ennél az oldalnál. A böngésző webhelybeállításaiban engedélyezheted őket.",
+  "setup.awayQuestion": "Visszatéréskor kérdezze meg, hogy elkalandoztam-e",
+  "setup.awayQuestionHint": "Ilyenkor a távol töltött idő fókuszáltnak számít, hacsak te be nem jelölöd.",
   "setup.stepSound": "3. Háttérzaj",
   "setup.optional": "(nem kötelező)",
   "setup.focusSoundSub": "Zajok és természethangok, keverhetők",

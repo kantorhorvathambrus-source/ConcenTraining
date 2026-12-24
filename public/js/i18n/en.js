@@ -111,7 +111,7 @@ I18N_TEXTS.en = {
     "When you notice your mind has wandered, tap how much (Simple) or how long (Advanced). Your character reacts with a pose, never with words. Noticing and coming back is the skill you're training.",
   "how.item3":
     "Need to step away for a moment? Tap Stop, then Take a break. The timer waits for you, and the break doesn't count against your focus.",
-  "how.item4": "If you leave the app during a session, it asks when you're back whether you were distracted.",
+  "how.item4": "If you leave the app during a session, it asks when you're back whether you were distracted, unless you turn that off in Settings.",
   "how.item5": "Your history is saved automatically on this device. To move it to another phone, use",
   "how.item5Link": "Export on the Progress page →",
 
@@ -137,6 +137,8 @@ I18N_TEXTS.en = {
   "setup.leaveReminder": "Remind me if I leave the app",
   "setup.breath": "One breath before the start",
   "setup.leaveReminderBlocked": "Notifications are blocked for this site. You can allow them in your browser's site settings.",
+  "setup.awayQuestion": "Ask if I was distracted when I come back",
+  "setup.awayQuestionHint": "Time away then counts as focused, unless you log it yourself.",
   "setup.stepSound": "3. Focus sound",
   "setup.optional": "(optional)",
   "setup.focusSoundSub": "Noise and nature sounds, mixable",

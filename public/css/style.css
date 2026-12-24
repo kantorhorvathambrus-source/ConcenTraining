@@ -2533,6 +2533,20 @@ a {
   stroke-linejoin: round;
 }
 
+/* Narrow phones: the text column never gets narrower than its longest word ("természethangok"), so
+   no word breaks. When that word doesn't fit beside the button, the button wraps under the text; with
+   large text the text also goes under the icon. From 360px up nothing changes. */
+@media (max-width: 359.98px) {
+  .sound-row {
+    flex-wrap: wrap;
+  }
+
+  .sound-row .picked-row-text {
+    min-width: min-content;
+    max-width: 100%;
+  }
+}
+
 /* The open grid and the open Focus sound panel sit under their row. */
 .picked-row + .character-grid,
 .picked-row + .focus-sound-setting {
