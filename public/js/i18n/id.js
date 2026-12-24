@@ -18,6 +18,7 @@ I18N_TEXTS.id = {
   "common.delete": "Hapus",
   "common.edit": "Ubah",
   "common.done": "Selesai",
+  "common.showMore": "Tampilkan lebih banyak",
   "common.back": "Kembali",
   "common.save": "Simpan",
   "common.yes": "Ya",
@@ -543,6 +544,7 @@ I18N_TEXTS.id = {
   "history.backupTitle": "Cadangan",
   "history.backupText":
     "Sesimu tersimpan otomatis di perangkat ini. Ekspor salinannya sebelum kamu ganti HP atau menghapus data browser. Ekspor menyimpan semua sesi, tanda cuaca batin, kapsul waktu, dan catatanmu sebagai file .json. Impor menambahkan yang baru dari file seperti itu: yang sudah kamu punya tetap seperti semula, dan sesimu tidak akan pernah dihapus (sesi yang tidak muat tidak dimasukkan). Hanya {max} sesi terbaru yang disimpan: kalau lebih dari itu, setiap sesi baru akan menghapus sesi tertua.",
+  "history.backupCustom": "Karakter buatanmu sendiri tidak ada di file ekspor.",
   "history.export": "Ekspor riwayat",
   "history.import": "Impor riwayat",
 
@@ -646,11 +648,13 @@ I18N_TEXTS.id = {
   "notes.open": "Kamu sedang mengerjakan apa?",
   "notes.label": "Kamu sedang mengerjakan apa? (opsional)",
   "notes.placeholder": "mis. 20 kosakata bahasa Jerman dari pelajaran 3",
+  "notes.lastNote": "Catatan terakhirmu ({date})",
+  "notes.showLess": "Tampilkan lebih sedikit",
   "notes.workingOn": "Sedang dikerjakan: {intention}",
   "notes.planned": "Rencanamu: {intention}",
   "notes.addNote": "Tambahkan catatan",
   "notes.noteLabel": "Catatan (opsional)",
-  "notes.notePlaceholder": "Bagaimana hasilnya?",
+  "notes.notePlaceholder": "Bagaimana hasilnya? Kamu berhenti di mana?",
   "notes.saveError": "Catatanmu tidak bisa disimpan. Teksnya masih ada di sini.",
 
   // ---------- when it goes easiest (history page) ----------

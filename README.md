@@ -1547,7 +1547,7 @@ While they're off:
   "Pick a character first." The saved choice isn't changed, so switching the feature on again
   brings it back.
 - **The editor** (`avatar.html`, also `avatar.html?id=custom-…`) goes straight back to the app.
-- **`/stats.html`** leaves out the "Custom characters (always paid)" table. The backend is
+- **`/stats.html`** leaves out the "Custom characters" table. The backend is
   unchanged: `POST /api/picks` still accepts `"custom"`, and `/api/stats` still returns
   `customPicks`.
 - **Saved data stays:** `ct_custom_characters_v1` is neither read for the picker nor deleted. The
@@ -1912,8 +1912,7 @@ becomes `true`, and then:
 - **characters made during the free launch stay usable**: they keep working (select, rename,
   delete, sessions) without paying;
 - [the 10-minute rule](#the-10-minute-rule) already applies to every custom character, so a paid
-  character is one look, not endless ones;
-- `/stats.html` already lists custom characters as "always paid", outside the top ~10% ranking.
+  character is one look, not endless ones.
 
 No payment code exists yet.
 
@@ -2127,14 +2126,21 @@ every visit starts the same way. The page shows, top to bottom:
   The current streak stays alive until today is over, even if you haven't finished a session yet today.
 - **Inner weather:** how the last 7 days felt, as marked after each session (see
   [Inner weather](#inner-weather)). Only once at least one session has a mood.
-- **Recent sessions** (up to 30) with date, character, mode, length, distractions and focus %. Only
-  the **5 newest** show at first (`LIST_COLLAPSED` in `public/js/history.js`); a full-width button
-  under them, **Show all {count}** (the number listed, e.g. "Show all 12", at most "Show all 30"),
-  shows the rest and becomes **Show fewer**. It isn't saved: every load starts with 5. With 5 sessions
-  or fewer there's no button. The button keeps the focus after a tap (it's never rebuilt), says
-  whether the list is open (`aria-expanded`), and after **Show fewer** it's scrolled back into view.
-  **Edit** shows all first. Sessions saved by **Start over** have a small "restarted" label. The title
-  says "Last 30 sessions (of N)" once there are more than 30, otherwise "N sessions". A session with
+- **Sessions**, newest first, with date, character, mode, length, distractions and focus %. Only
+  the **5 newest** show at first (`LIST_COLLAPSED` in `public/js/history.js`). It isn't saved: every
+  load starts with 5. The full-width buttons under the list:
+  - **5 sessions or fewer:** none.
+  - **Up to 30** (`LIST_SIZE`): **Show all {count}** ("Show all 12") shows the rest and becomes **Show
+    fewer**.
+  - **More than 30:** **Show more** opens 30, then 30 more with every tap, until every saved session
+    shows (then the button goes away). **Show fewer**, under it, goes back to 5. The sessions are
+    never all drawn in one step, and **Show more** only draws the new rows.
+  - The buttons keep the focus after a tap (they're never rebuilt); when the focused one goes away,
+    the other one gets it. After **Show fewer** the button is scrolled back into view.
+
+  **Edit** opens the list first (at least 30). The title says "N sessions", or how many of them show
+  while there are more than 30: "Last 60 sessions (of 243)". Sessions saved by **Start over** have a
+  small "restarted" label. A session with
   a mood has a small weather icon at the end of its first line. See [Deleting a session](#deleting-a-session).
 - **Time capsule:** a message to your future self, sealed until a day or more session time (see
   [Time capsule](#time-capsule)). It shows with no sessions too, and ready messages show at the very
@@ -2170,7 +2176,8 @@ every visit starts the same way. The page shows, top to bottom:
   capsules (a capsule needs no sessions, so someone with only capsules can still back them up). The text names the history limit, written the way the
   language writes numbers ("5,000" in English, "5000" in Hungarian, "5.000" in German), so
   `history.js` fills it (`renderBackupText`) instead of `data-i18n`; `history.html` has the English
-  text for a page without script.
+  text for a page without script. A line under it, "Your own characters aren't in the export file."
+  (`history.backupCustom`), only shows while custom characters are on (`CUSTOM_CHARACTERS_ON`).
 
 The history keeps the **newest 5000 sessions** (`HISTORY_LIMIT` in `public/js/history-store.js`,
 about 1.5 MB with typical sessions). It's always sorted by start time, newest first:
@@ -2217,8 +2224,9 @@ on which it started, by the device's clock at that moment, and that day never ch
 
 For a session that shouldn't count (timer left running, a test, an accidental save):
 
-1. Tap **Edit** next to the list title. The list first shows all its sessions (as after **Show all**),
-   each gets a **Delete** button on a line of its own under it, and **Edit** becomes **Done**.
+1. Tap **Edit** next to the list title. The list opens first (up to 30 sessions, or more if more were
+   open; **Show more** reaches the older ones), each session gets a **Delete** button on a line of its
+   own under it, and **Edit** becomes **Done**.
 2. Tap **Delete** under the session. A dialog asks "Delete this session?", shows the session's
    summary line (character, mode, date and time, length) and says "It will be removed from your
    history and from every number on this page."
@@ -2226,13 +2234,13 @@ For a session that shouldn't count (timer left running, a test, an accidental sa
 
 After a delete every number on the page is drawn again from the saved history, the next older
 session moves up into the list, and a line under the list says "Session deleted." (12 px under the
-**Show all** / **Show fewer** button, or under the list when there's no button). The list stays open
+buttons, or under the list when there's no button). The same number of rows stays open
 or closed as it was (**Show fewer** can be tapped in edit mode too); **Done** leaves it as it is. Edit mode stays
 on, so you can delete several in a row; **Done** turns it off. Deleting the last session shows the
 empty state, as on a first visit (Export is disabled then, unless there are time capsules to back
 up).
 
-- **Only the newest 30 sessions** can be deleted, because only these are listed.
+- **Every saved session** can be deleted: **Show more** works in edit mode too.
 - **An export brings it back:** Import adds every session whose start time isn't in the history, so
   importing an export made before the delete adds the deleted session again. Delete it again, or
   export a new file after deleting.
@@ -3161,9 +3169,27 @@ in `public/js/app.js` (the "intention and note" section); the Progress page's li
 `NOTES_ENABLED` at the top of `public/js/notes.js` is **`true`**. Like the other features it's also
 **always on** on Netlify's test sites (`deploy-preview-…`, `main--…`) and on `localhost` /
 `127.0.0.1` (`NOTES_TEST_SITE`); the code checks `NOTES_ON`, never the switch alone. Set to `false`:
-no "What are you working on?" on the setup screen, no line under the timer, nothing on the summary or
-the Progress page, and nothing in the export. `ct_notes_v1` is then ignored but kept (nothing reads or
+no last note and no "What are you working on?" on the setup screen, no line under the timer, nothing on
+the summary or the Progress page, and nothing in the export. `ct_notes_v1` is then ignored but kept (nothing reads or
 writes it), so switching it on again brings every note back.
+
+### The last note (setup)
+
+Above **+ What are you working on?**, small and muted: "Your last note (Mon 20 Oct)" and the note, so
+the next session starts where the last one stopped.
+
+- **Which note:** that of the **newest session in the history that has one** (`latestNote` in
+  `public/js/notes.js`), with that session's day, because newer sessions may have none. An intention
+  alone doesn't count. A note whose session isn't in the history (deleted, damaged) and a damaged note
+  are never shown: the next newest one is.
+- **Hidden** when there's no note, notes are off, or the history can't be read.
+- **Long notes** are cut after 2 lines, with **Show more** / **Show less** under them only when the text
+  doesn't fit (`fitLastNote` in `app.js`, measured again when the text's size changes: rotation, larger
+  text). It's closed on every visit to the setup screen; nothing about it is saved.
+- **Always up to date:** it's read again whenever the setup screen shows, when the page is shown again
+  (also with Back from the Progress page), when another tab changes the history or the notes, and on a
+  language switch. After **Delete all data** in another tab this page reloads, and it's gone.
+- Plain text only (`textContent`), and a very long word breaks instead of scrolling sideways.
 
 ### Before the session (setup)
 
@@ -3204,7 +3230,8 @@ writes it), so switching it on again brings every note back.
   session** unticked.
 - **With an intention:** "You planned: {intention}" under the title, and the note field already open.
   **Without one:** a small **+ Add a note** button opens the field (and puts the cursor in it).
-- **The field:** a textarea labelled **Note (optional)**, placeholder "How did it go?", at most 280
+- **The field:** a textarea labelled **Note (optional)**, placeholder "How did it go? Where did you
+  stop?" (it fits the field in every language at 320 px and at 200% text), at most 280
   characters (`NOTE_MAX`). A line break (typed or pasted) turns into a space at once, so what's in the
   field is what's saved.
 - **Saving:** automatic, 600 ms after the last keystroke (`NOTE_SAVE_DELAY_MS`), and right away when the
@@ -3232,7 +3259,8 @@ writes it), so switching it on again brings every note back.
   [Saved data that can't be read](#saved-data-that-cant-be-read)); every write (`writeNotes`) reads
   the key fresh first, so another tab's note is never lost, and drops the entries whose session is no
   longer in the history, never when the history couldn't be read.
-- **Deleting a session** on the Progress page also removes its intention and note.
+- **Deleting a session** on the Progress page also removes its intention and note (and the setup screen
+  then shows the next newest note, or none).
 - **Several tabs:** as with the moods, the Progress page draws itself again when `ct_notes_v1` changes
   in another tab.
 
@@ -4275,7 +4303,7 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/history-store.js` | Saving/loading history, the day helpers and the streak calculation (`calcStreaks`, shared by the Progress page and the Timer page's Progress tab, which `renderStreakPill` draws), focus % and summary result (with their thresholds; `resultOf` also judges a plan's totals), break totals and the "Paused …" line, distraction categories, export/import checks, `historyStartTimes` (the start times in the history, used by the moods and the notes to drop entries of deleted sessions), iPhone/iPad and iPhone Safari checks, the "can this browser save?" test (`storageWorks`) (used by both pages) |
 | `public/js/history.js` | The streak cards, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), Inner weather's 7-day strip and list icons (`renderMoods`), the intention and note lines in the session list, and the "When it goes easiest" map (`renderEase`) |
 | `netlify/functions/picks.mjs` | `POST /api/picks`: counts one session started with a character |
-| `netlify/functions/stats.mjs` | `GET /api/stats`: popularity + which characters are paid |
+| `netlify/functions/stats.mjs` | `GET /api/stats`: popularity of every character |
 | `netlify/lib/characters.mjs` | The characters whose picks are counted (id + name); a new character must be added here |
 | `netlify/lib/picks-store.mjs` | Which Blobs store the counts are in (live or test) and the UTC day helper |
 | `test-data/` | Small export files for testing Import (not deployed, see `test-data/README.md`) |
@@ -4314,16 +4342,14 @@ warning, **Start over** (same character, not a new choice) and a reload that res
 session don't count.
 Counts are stored per character per day (UTC) in **Netlify Blobs** (a simple key–value storage
 on Netlify: the functions save and read named pieces of data, with no database server running), so
-popularity can be measured over the **last 30 days** and the paid selection rotates as tastes change.
+popularity can be measured over the **last 30 days**.
 
-- `GET /api/stats` returns every built-in character's recent and all-time picks, plus
-  `paidCharacterIds`: empty until there are at least 10 built-in characters, then the top ~10% by
-  recent picks.
+- `GET /api/stats` returns every built-in character's recent and all-time picks, most recent picks first.
 - **Custom characters** all count under one id, `"custom"` (in `netlify/lib/characters.mjs` with
-  `custom: true`): the app never sends the user's own ids or names. They're always paid, so
-  `"custom"` is left out of the ranking and of the character count, and comes separately as
+  `custom: true`): the app never sends the user's own ids or names. `"custom"` is
+  left out of the ranking and comes separately as
   `customPicks: { recentPicks, totalPicks }`. `/stats.html` shows it in its own table, "Custom
-  characters (always paid)", but only while custom characters are on (`CUSTOM_CHARACTERS_ON`; it
+  characters", but only while custom characters are on (`CUSTOM_CHARACTERS_ON`; it
   loads `js/custom-characters.js` for that), so on Deploy Previews and the main branch deploy too.
   It also returns `store`: `"live"` or `"test"` (see below). The numbers are at `/stats.html`,
   which says which store it's reading.
@@ -4350,11 +4376,7 @@ popularity can be measured over the **last 30 days** and the paid selection rota
 - **Adding a character:** besides `public/js/data/characters.js`, add it with the same id to
   `CHARACTERS` in `netlify/lib/characters.mjs`, e.g. `{ id: "robot", name: "Robot" }`. Without that
   its picks are refused and it doesn't appear on `/stats.html`.
-- With 19 built-in characters the paid selection is active: the top 2 by recent picks (**Start
-  session** presses) are marked "(paid)" on `/stats.html` (19 × 10% = 1.9, rounded to 2; it becomes
-  3 at 25 built-in characters). New characters start with 0 picks. `"custom"` doesn't count here
-  (see above).
-- Settings (30 days, 10 characters, 10%) are constants at the top of `netlify/functions/stats.mjs`.
+- The 30 days are a constant (`RECENT_DAYS`) at the top of `netlify/functions/stats.mjs`.
 - **Cost:** every pick and every stats load is one function call (web request + a short compute
   time, billed in Netlify credits). Blobs has no server that wakes up and no separate copy per
   Deploy Preview. Netlify's credit table doesn't list Blobs as its own meter; check the **Usage**

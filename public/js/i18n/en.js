@@ -21,6 +21,7 @@ I18N_TEXTS.en = {
   "common.delete": "Delete",
   "common.edit": "Edit",
   "common.done": "Done",
+  "common.showMore": "Show more",
   "common.back": "Back",
   "common.save": "Save",
   "common.yes": "Yes",
@@ -583,6 +584,7 @@ I18N_TEXTS.en = {
   "history.backupTitle": "Backup",
   "history.backupText":
     "Your sessions are saved automatically on this device. Export a copy before you switch phones or clear your browser data. Export saves all your sessions, inner weather marks, time capsules and notes as a .json file. Import adds what's new from such a file: what you already have is kept as it is, and it never removes any of your sessions (sessions that don't fit are left out). Only the newest {max} sessions are kept: once there are more, each new session removes the oldest one.",
+  "history.backupCustom": "Your own characters aren't in the export file.",
   "history.export": "Export history",
   "history.import": "Import history",
 
@@ -698,11 +700,13 @@ I18N_TEXTS.en = {
   "notes.open": "What are you working on?",
   "notes.label": "What are you working on? (optional)",
   "notes.placeholder": "e.g. 20 German words from lesson 3",
+  "notes.lastNote": "Your last note ({date})",
+  "notes.showLess": "Show less",
   "notes.workingOn": "Working on: {intention}",
   "notes.planned": "You planned: {intention}",
   "notes.addNote": "Add a note",
   "notes.noteLabel": "Note (optional)",
-  "notes.notePlaceholder": "How did it go?",
+  "notes.notePlaceholder": "How did it go? Where did you stop?",
   "notes.saveError": "Couldn't save your note. Your text is still here.",
 
   // ---------- when it goes easiest (history page; moodTimes in js/mood.js, renderEase in history.js) ----------

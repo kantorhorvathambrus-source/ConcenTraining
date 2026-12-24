@@ -281,6 +281,15 @@
            without scrolling; at the end of the page it sits in its own place. Sticky can only move it up
            from its place, so it never covers Settings or the footer after it. The top padding is a fade
            into the page colour: invisible while it sits in its place. See "Pages and navigation" in the README. -->
+      <!-- The note of the newest session that has one (renderLastNote in app.js; "Intention and note" in
+           the README). Two lines at most; the button only shows when the note is longer. Hidden without a
+           note or while NOTES_ON is false. -->
+      <div id="lastNote" class="last-note muted" hidden>
+        <p id="lastNoteLabel" class="last-note-label"></p>
+        <p id="lastNoteText" class="last-note-text"></p>
+        <button id="lastNoteToggle" type="button" class="text-btn last-note-toggle" aria-expanded="false" aria-controls="lastNoteText" hidden></button>
+      </div>
+
       <!-- "What are you working on?" (js/notes.js; "Intention and note" in the README): an optional
            one-line intention for this session. A link-style button that turns into the labelled field
            (focus moves into it); it is closed again on every page load, so nothing is focused until
@@ -564,7 +573,7 @@
         <div id="summaryNoteField" class="summary-note-field" hidden>
           <label for="summaryNoteInput" class="summary-note-label" data-i18n="notes.noteLabel">Note (optional)</label>
           <textarea id="summaryNoteInput" class="text-input summary-note-input" rows="3" maxlength="280"
-                    placeholder="How did it go?" data-i18n-attr="placeholder:notes.notePlaceholder"></textarea>
+                    placeholder="How did it go? Where did you stop?" data-i18n-attr="placeholder:notes.notePlaceholder"></textarea>
         </div>
         <p id="summaryNoteError" class="summary-text error" role="status" hidden></p>
       </div>

@@ -327,6 +327,10 @@ function showScreen(id) {
   document.querySelectorAll(".screen").forEach((screen) => {
     screen.hidden = screen.id !== id;
   });
+  if (id === "setupScreen") {
+    lastNoteOpen = false; // closed on every visit
+    renderLastNote(); // once the screen shows: it measures the text
+  }
   window.scrollTo(0, 0);
   updateWakeLock();
   updateFocusSound();
@@ -1457,6 +1461,7 @@ function onPageShow(event) {
     renderCustomList(); // characters made, edited or deleted on another page meanwhile
     updatePickedCharacter();
     refreshProgressTab();
+    renderLastNote(); // e.g. its session was deleted on the Progress page
   }
   checkSessionElsewhere();
   updateWakeLock(); // the browser dropped the screen lock while the page was away
@@ -1476,10 +1481,13 @@ function onPrefsRemoved(event) {
 }
 
 // The history changed in another tab (a session saved or deleted there): the streak on the
-// Progress tab follows. null: all storage was cleared.
+// Progress tab and the last note follow, the note also when only the notes changed. null: all
+// storage was cleared.
 function onHistoryStorage(event) {
-  if (event.key !== HISTORY_KEY && event.key !== null) return;
-  if (!$("#setupScreen").hidden) refreshProgressTab();
+  if ($("#setupScreen").hidden) return;
+  const history = event.key === HISTORY_KEY || event.key === null;
+  if (history) refreshProgressTab();
+  if (history || (notesOn() && event.key === NOTES_KEY)) renderLastNote();
 }
 
 function renderCharacterList() {
@@ -4885,6 +4893,54 @@ function notesOn() {
   return typeof NOTES_ON === "boolean" && NOTES_ON && typeof cleanNoteText === "function";
 }
 
+// The setup screen's last note: the note of the newest session that has one (latestNote in
+// js/notes.js), with that session's day. Read fresh every time the setup screen shows, when the page
+// is shown again, and when the history or the notes change in another tab. Two lines at most until
+// "Show more" (lastNoteOpen, never saved). Plain text (textContent). A problem only leaves it out.
+let lastNoteOpen = false;
+
+function renderLastNote() {
+  const box = $("#lastNote");
+  let latest = null;
+  try {
+    if (notesOn() && typeof latestNote === "function") latest = latestNote(loadHistory());
+    if (latest) $("#lastNoteLabel").textContent = t("notes.lastNote", { date: formatDay(latest.entry) });
+  } catch (error) {
+    console.error(error);
+    latest = null;
+  }
+  const text = latest ? latest.note : "";
+  if ($("#lastNoteText").textContent !== text) {
+    $("#lastNoteText").textContent = text;
+    lastNoteOpen = false; // another note
+  }
+  box.hidden = !text;
+  fitLastNote();
+}
+
+// Whether the note is longer than two lines decides if the button shows. Measured closed, on every
+// draw and whenever the text's size changes (rotation, larger text, the font arriving).
+function fitLastNote() {
+  const text = $("#lastNoteText");
+  if (text.offsetParent === null) return; // not on screen: measured when it shows
+  text.classList.remove("open");
+  const long = text.scrollHeight > text.clientHeight + 1;
+  text.classList.toggle("open", long && lastNoteOpen);
+  const toggle = $("#lastNoteToggle");
+  toggle.hidden = !long;
+  toggle.textContent = t(lastNoteOpen ? "notes.showLess" : "common.showMore");
+  toggle.setAttribute("aria-expanded", String(lastNoteOpen));
+}
+
+function initLastNote() {
+  $("#lastNoteToggle").addEventListener("click", () => {
+    lastNoteOpen = !lastNoteOpen;
+    fitLastNote();
+  });
+  if (typeof ResizeObserver === "function") new ResizeObserver(fitLastNote).observe($("#lastNoteText"));
+  if (document.fonts) document.fonts.ready.then(fitLastNote);
+}
+
 // The setup screen's "+ What are you working on?": a link-style button that turns into the labelled
 // field, with focus in it. It is closed on every page load, so nothing is focused until it is tapped.
 // Enter only closes the keyboard: Start is a separate tap.
@@ -5168,6 +5224,7 @@ function onLanguageChange() {
   setFocusSoundOpen(focusSoundOpen());
   updateSettingsMode();
   refreshProgressTab(); // "3 days" in the new language
+  if (!$("#setupScreen").hidden) renderLastNote(); // the label with its date, and the button
   // Notes that are showing get their text again (they're only set when they appear).
   const storageNote = $("#setupStorageNote");
   if (!storageNote.hidden) storageNote.textContent = t("storage.setupNote");
@@ -5250,6 +5307,7 @@ function init() {
   window.addEventListener("storage", onMoodStorage);
   window.addEventListener("storage", onPrefsRemoved);
   $("#summaryMoodOptions").addEventListener("click", onMoodClick);
+  initLastNote();
   initIntention();
   initSummaryNote();
   $("#breathRow").hidden = !(typeof BREATH_ON === "boolean" && BREATH_ON); // the setup checkbox
@@ -5266,7 +5324,9 @@ function init() {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
     safeRenderHistoryBadges();
-    if (!$("#setupScreen").hidden) refreshProgressTab();
+    if ($("#setupScreen").hidden) return;
+    refreshProgressTab();
+    renderLastNote();
   });
   window.addEventListener("pageshow", safeRenderHistoryBadges);
   document.addEventListener("visibilitychange", () => {

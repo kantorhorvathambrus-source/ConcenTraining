@@ -9,8 +9,9 @@
 // "Today" and "this week" are the device's current local date.
 
 const TREND_WEEKS = 12;
+// The session list opens this many rows at a time ("Show more").
 const LIST_SIZE = 30;
-// The session list shows this many rows until "Show all {count}" is tapped.
+// The session list shows this many rows until it's opened ("Show all {count}" or "Show more").
 const LIST_COLLAPSED = 5;
 // A time-of-day slot can only be "best" once it has this many sessions with a focus %.
 const MIN_SESSIONS_FOR_BEST_TIME = 3;
@@ -25,9 +26,10 @@ const HISTORY_PREFS_KEY = "ct_prefs_v1";
 // history becomes empty.
 let editing = false;
 
-// Whether the session list shows all its rows (up to LIST_SIZE) or only the first LIST_COLLAPSED.
-// Never saved: every load starts collapsed. Edit turns it on; deleting leaves it as it is.
-let listExpanded = false;
+// How many rows the session list may show: LIST_COLLAPSED (collapsed), then LIST_SIZE, and LIST_SIZE
+// more with every "Show more". Never saved: every load starts collapsed. Edit opens at least
+// LIST_SIZE; deleting leaves it as it is.
+let listLimit = LIST_COLLAPSED;
 
 // Whether this browser lets the site save anything (storageWorks in history-store.js). Checked
 // when the page loads and whenever it's shown again (e.g. back from the browser's site settings);
@@ -131,22 +133,10 @@ function counted(key, count) {
 
 // Every date and time comes from Intl in the current language (I18N.formatDate), never put
 // together by hand in English order. English: "20 Oct", "Mon 20 Oct", "14:05"; Hungarian:
-// "okt. 20.", "okt. 20., hétfő", "14:05".
+// "okt. 20.", "okt. 20., hétfő", "14:05". A session's own date: formatSessionClock and formatDay in
+// history-store.js.
 function formatShortDate(date) {
   return I18N.formatDate(date, { day: "numeric", month: "short" });
-}
-
-// A session's start date and time, as it counts (sessionClock in history-store.js): with a stored
-// offset, the clock the device showed then, whatever timezone it's in now. timeZone is left out
-// when it's undefined (the device's current timezone, for sessions without a stored offset).
-function formatSessionClock(entry, options) {
-  const { date, timeZone } = sessionClock(entry);
-  return I18N.formatDate(date, timeZone ? { ...options, timeZone } : options);
-}
-
-// The weekday's length is the language's (weekday in js/i18n/languages.js): "Mon" / "hétfő".
-function formatDay(entry) {
-  return formatSessionClock(entry, { weekday: I18N.language().weekday || "short", day: "numeric", month: "short" });
 }
 
 function formatClockTime(entry) {
@@ -474,30 +464,45 @@ function renderCategories(history) {
 }
 
 // moods: startedAt → mood id (shownMoods), for the small icon in a row that has one.
-// Only the first LIST_COLLAPSED rows are drawn until the list is expanded (listExpanded); the button
-// under it says "Show all {count}" (the rows listed, at most LIST_SIZE) or "Show fewer", and is hidden
-// while there are LIST_COLLAPSED sessions or fewer. Rows that don't show aren't drawn at all.
+// Only the first listLimit rows are drawn; rows that don't show aren't drawn at all.
 // notes: startedAt → { intention?, note? } (shownNotes): the intention and the note as two muted
 // lines under the row's text, as plain text (textContent), both wrapping. Not editable here.
 function renderSessionList(history, moods, notes = new Map()) {
-  const listed = Math.min(history.length, LIST_SIZE);
-  const toggle = document.getElementById("listToggle");
-  toggle.hidden = listed <= LIST_COLLAPSED;
-  toggle.textContent = listExpanded ? t("history.showFewer") : t("history.showAll", { count: listed });
-  toggle.setAttribute("aria-expanded", String(listExpanded));
-  const recent = history.slice(0, listExpanded ? LIST_SIZE : LIST_COLLAPSED);
-  // No-break spaces in history.listLast: next to the Edit button at 320px the title wraps before
-  // "sessions (of 40)", not inside the brackets.
-  document.getElementById("listTitle").textContent =
-    history.length > LIST_SIZE
-      ? t("history.listLast", { size: LIST_SIZE, total: history.length })
-      : counted("history.sessions", history.length);
-
+  renderListControls(history.length);
   document.getElementById("editButton").textContent = t(editing ? "common.done" : "common.edit");
   const list = document.getElementById("sessionList");
   list.classList.toggle("editing", editing);
   list.innerHTML = "";
-  for (const entry of recent) {
+  list.append(sessionRows(history.slice(0, listLimit), moods, notes));
+}
+
+const listExpanded = () => listLimit > LIST_COLLAPSED;
+
+// The list's title and the two buttons under it. total: the sessions in the history.
+// Up to LIST_SIZE sessions: one button, "Show all {count}" / "Show fewer" (none with LIST_COLLAPSED
+// or fewer), and the title "12 sessions". With more: "Show more" while there are older ones, "Show
+// fewer" once the list is open, and the title says how many show, "Last 60 sessions (of 243)", until
+// all of them do.
+function renderListControls(total) {
+  const shown = Math.min(total, listLimit);
+  const long = total > LIST_SIZE;
+  const toggle = document.getElementById("listToggle");
+  toggle.hidden = long ? !listExpanded() : total <= LIST_COLLAPSED;
+  toggle.textContent = listExpanded() ? t("history.showFewer") : t("history.showAll", { count: total });
+  toggle.setAttribute("aria-expanded", String(listExpanded()));
+  document.getElementById("listMore").hidden = !long || shown === total;
+  // No-break spaces in history.listLast: next to the Edit button at 320px the title wraps before
+  // "sessions (of 40)", not inside the brackets.
+  document.getElementById("listTitle").textContent =
+    long && shown < total
+      ? t("history.listLast", { size: shown, total })
+      : counted("history.sessions", total);
+}
+
+// The rows of these history entries, as a fragment for the list.
+function sessionRows(entries, moods, notes) {
+  const rows = document.createDocumentFragment();
+  for (const entry of entries) {
     const item = document.createElement("li");
     item.className = "session-item";
     item.innerHTML = `
@@ -579,8 +584,9 @@ function renderSessionList(history, moods, notes = new Map()) {
       button.dataset.summary = formatSessionSummary(entry);
       item.append(button);
     }
-    list.append(item);
+    rows.append(item);
   }
+  return rows;
 }
 
 // Draws (or redraws, after an import or a delete) everything that depends on the history.
@@ -618,6 +624,7 @@ function render() {
   renderStreakPill(empty ? 0 : calcStreaks(history, Date.now()).current);
   if (empty) {
     editing = false;
+    listLimit = LIST_COLLAPSED;
     return;
   }
 
@@ -1226,8 +1233,8 @@ function redrawKeepingFocus(focused) {
     document.getElementById("capsuleTitle").focus(); // another tab sealed the third message
   } else if (deleteButton) {
     focusInList(Number(deleteButton.dataset.startedAt), position);
-  } else if (element && element.id === "listToggle" && element.hidden && empty.hidden) {
-    document.getElementById("editButton").focus(); // 5 or fewer sessions left: no "Show all" button
+  } else if (element && (element.id === "listToggle" || element.id === "listMore") && element.hidden && empty.hidden) {
+    focusListButton(); // e.g. fewer sessions left: that button went away
   } else if (element && !empty.hidden && (element.closest("[hidden]") || element.disabled)) {
     empty.focus();
   }
@@ -1283,20 +1290,56 @@ function clearDeleteStatus() {
   document.getElementById("deleteStatus").textContent = "";
 }
 
-// Edit shows every listed session first, so each can be deleted; Done leaves the list as it is.
+// Edit opens the list first (at least LIST_SIZE rows; "Show more" reaches the older ones); Done leaves
+// the list as it is.
 function toggleEditing() {
   editing = !editing;
-  if (editing) listExpanded = true;
+  if (editing) listLimit = Math.max(listLimit, LIST_SIZE);
   if (!editing) clearDeleteStatus();
   render();
 }
 
-// "Show all {count}" / "Show fewer". The button itself is never rebuilt, so it keeps the focus. After
-// "Show fewer" the list gets shorter under the reader: the button is brought back into view.
+// "Show all {count}" / "Show fewer". The buttons are never rebuilt, so the focus stays; with more than
+// LIST_SIZE sessions "Show fewer" goes away and "Show more" gets it. After "Show fewer" the list gets
+// shorter under the reader: the button is brought back into view.
 function toggleListExpanded() {
-  listExpanded = !listExpanded;
+  listLimit = listExpanded() ? LIST_COLLAPSED : LIST_SIZE;
   render();
-  if (!listExpanded) document.getElementById("listToggle").scrollIntoView({ block: "nearest" });
+  const button = focusListButton(document.getElementById("listToggle"));
+  if (!listExpanded()) button.scrollIntoView({ block: "nearest" });
+}
+
+// "Show more": LIST_SIZE rows more (from collapsed: up to LIST_SIZE). Only the new rows are drawn,
+// the rest of the page stays; if the saved data changed since the last draw, everything is drawn.
+// On the last step the button goes away and "Show fewer" gets the focus.
+function showMoreSessions() {
+  const from = listLimit;
+  listLimit = listExpanded() ? listLimit + LIST_SIZE : LIST_SIZE;
+  if (historySource() !== drawnFrom) {
+    render();
+  } else {
+    const history = loadHistory();
+    let moods = new Map();
+    let notes = new Map();
+    try {
+      moods = shownMoods();
+      notes = shownNotes();
+    } catch (error) {
+      console.error(error);
+    }
+    document.getElementById("sessionList").append(sessionRows(history.slice(from, listLimit), moods, notes));
+    renderListControls(history.length);
+  }
+  if (document.getElementById("historyContent").hidden) emptyPlace().focus(); // all deleted meanwhile
+  else focusListButton(document.getElementById("listMore"));
+}
+
+// Focuses preferred if it shows, else the list's button that does, else Edit. Returns the button.
+function focusListButton(preferred) {
+  const buttons = [preferred, document.getElementById("listMore"), document.getElementById("listToggle")];
+  const button = buttons.find((one) => one && !one.hidden) || document.getElementById("editButton");
+  button.focus({ preventScroll: true });
+  return button;
 }
 
 // Asks first; only "Delete" in the dialog deletes. The page's own copy of the history is never
@@ -2014,8 +2057,10 @@ function invalidSummary(reasons) {
 
 // The Backup section's text names the history limit, so it's filled here (on load and when the
 // language changes), not by data-i18n. history.html has the English text for a page without script.
+// The line under it (custom characters aren't in the file) only shows while they're on.
 function renderBackupText() {
   document.getElementById("backupText").textContent = t("history.backupText", { max: historyLimitText() });
+  document.getElementById("backupCustomText").hidden = !(typeof CUSTOM_CHARACTERS_ON === "boolean" && CUSTOM_CHARACTERS_ON);
 }
 
 // ---------- deleting all data (deleteAllData in history-store.js; "Deleting all data" in the README) ----------
@@ -2112,6 +2157,7 @@ function init() {
   });
   document.getElementById("editButton").addEventListener("click", toggleEditing);
   document.getElementById("listToggle").addEventListener("click", toggleListExpanded);
+  document.getElementById("listMore").addEventListener("click", showMoreSessions);
   document.getElementById("savedDataDownload").addEventListener("click", downloadUnreadableData);
   document.getElementById("savedDataRemove").addEventListener("click", confirmRemoveUnreadable);
   document.getElementById("deleteAllButton").addEventListener("click", confirmDeleteAll);

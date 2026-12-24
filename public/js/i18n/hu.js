@@ -15,6 +15,7 @@ I18N_TEXTS.hu = {
   "common.delete": "Törlés",
   "common.edit": "Szerkesztés",
   "common.done": "Kész",
+  "common.showMore": "Több mutatása",
   "common.back": "Vissza",
   "common.save": "Mentés",
   "common.yes": "Igen",
@@ -544,6 +545,7 @@ I18N_TEXTS.hu = {
   "history.backupTitle": "Biztonsági mentés",
   "history.backupText":
     "A munkameneteid automatikusan mentődnek ezen az eszközön. Exportálj egy másolatot, mielőtt telefont cserélsz vagy törlöd a böngészőadataidat. Az exportálás az összes munkamenetedet, belső időjárás-jelölésedet, időkapszuládat és jegyzetedet egy .json fájlba menti. Az importálás hozzáadja egy ilyen fájlból azt, ami új: ami már megvan, az változatlan marad, és a munkameneteidből soha nem töröl (ami már nem fér el, az kimarad). Csak a legújabb {max} munkamenet marad meg: ha több lesz, minden új munkamenet a legrégebbit törli.",
+  "history.backupCustom": "A saját karaktereid nincsenek benne az exportfájlban.",
   "history.export": "Exportálás",
   "history.import": "Importálás",
 
@@ -647,11 +649,13 @@ I18N_TEXTS.hu = {
   "notes.open": "Min dolgozol?",
   "notes.label": "Min dolgozol? (nem kötelező)",
   "notes.placeholder": "pl. 20 német szó a 3. leckéből",
+  "notes.lastNote": "A legutóbbi jegyzeted ({date})",
+  "notes.showLess": "Kevesebb mutatása",
   "notes.workingOn": "Ezen dolgozol: {intention}",
   "notes.planned": "Ezt tervezted: {intention}",
   "notes.addNote": "Jegyzet hozzáadása",
   "notes.noteLabel": "Jegyzet (nem kötelező)",
-  "notes.notePlaceholder": "Hogy ment?",
+  "notes.notePlaceholder": "Hogy ment? Hol hagytad abba?",
   "notes.saveError": "A jegyzetet nem sikerült menteni. A szöveged itt maradt.",
 
   // ---------- when it goes easiest (history page) ----------

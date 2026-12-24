@@ -17,6 +17,7 @@ I18N_TEXTS.it = {
   "common.delete": "Elimina",
   "common.edit": "Modifica",
   "common.done": "Fatto",
+  "common.showMore": "Mostra di più",
   "common.back": "Indietro",
   "common.save": "Salva",
   "common.yes": "Sì",
@@ -542,6 +543,7 @@ I18N_TEXTS.it = {
   "history.backupTitle": "Copia di sicurezza",
   "history.backupText":
     "Le sessioni si salvano automaticamente su questo dispositivo. Esportane una copia prima di cambiare telefono o cancellare i dati del browser. Esporta cronologia salva tutte le sessioni, i segni di meteo interiore, le capsule del tempo e le note in un file .json. Importa cronologia aggiunge ciò che è nuovo da un file di questo tipo: quello che hai già resta com'è, e nessuna delle tue sessioni viene mai rimossa (quelle che non ci stanno restano fuori). Si conservano solo le {max} sessioni più recenti: oltre questo numero, ogni nuova sessione rimuove la più vecchia.",
+  "history.backupCustom": "I tuoi personaggi non sono nel file esportato.",
   "history.export": "Esporta cronologia",
   "history.import": "Importa cronologia",
 
@@ -645,11 +647,13 @@ I18N_TEXTS.it = {
   "notes.open": "Su cosa stai lavorando?",
   "notes.label": "Su cosa stai lavorando? (facoltativo)",
   "notes.placeholder": "es. 20 parole di tedesco della lezione 3",
+  "notes.lastNote": "La tua ultima nota ({date})",
+  "notes.showLess": "Mostra meno",
   "notes.workingOn": "Stai lavorando su: {intention}",
   "notes.planned": "Avevi in programma: {intention}",
   "notes.addNote": "Aggiungi una nota",
   "notes.noteLabel": "Nota (facoltativa)",
-  "notes.notePlaceholder": "Com'è andata?",
+  "notes.notePlaceholder": "Com'è andata? Dove hai interrotto?",
   "notes.saveError": "Impossibile salvare la nota. Il tuo testo è ancora qui.",
 
   // ---------- when it goes easiest (history page) ----------

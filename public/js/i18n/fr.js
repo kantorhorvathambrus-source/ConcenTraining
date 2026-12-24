@@ -22,6 +22,7 @@ I18N_TEXTS.fr = {
   "common.delete": "Supprimer",
   "common.edit": "Modifier",
   "common.done": "Terminé",
+  "common.showMore": "Afficher plus",
   "common.back": "Retour",
   "common.save": "Enregistrer",
   "common.yes": "Oui",
@@ -567,6 +568,7 @@ I18N_TEXTS.fr = {
   "history.backupTitle": "Sauvegarde",
   "history.backupText":
     "Tes séances sont enregistrées automatiquement sur cet appareil. Exporte une copie avant de changer de téléphone ou d'effacer les données de ton navigateur. L'export enregistre toutes tes séances, tes notes de météo intérieure, tes capsules temporelles et tes notes de séance dans un fichier .json. L'import ajoute ce qui est nouveau dans un tel fichier : ce que tu as déjà reste tel quel, et il ne supprime jamais aucune de tes séances (celles qui ne rentrent pas sont laissées de côté). Seules les {max} séances les plus récentes sont conservées : au-delà, chaque nouvelle séance supprime la plus ancienne.",
+  "history.backupCustom": "Tes propres personnages ne sont pas dans le fichier exporté.",
   "history.export": "Exporter l'historique",
   "history.import": "Importer l'historique",
 
@@ -670,11 +672,13 @@ I18N_TEXTS.fr = {
   "notes.open": "Sur quoi tu travailles\u202f?",
   "notes.label": "Sur quoi tu travailles\u202f? (facultatif)",
   "notes.placeholder": "p.\u00a0ex. 20 mots d'allemand de la leçon 3",
+  "notes.lastNote": "Ta dernière note ({date})",
+  "notes.showLess": "Afficher moins",
   "notes.workingOn": "Tu travailles sur\u202f: {intention}",
   "notes.planned": "Tu avais prévu\u202f: {intention}",
   "notes.addNote": "Ajouter une note",
   "notes.noteLabel": "Note (facultatif)",
-  "notes.notePlaceholder": "Comment ça s'est passé\u202f?",
+  "notes.notePlaceholder": "Comment ça s'est passé\u202f? Où en es-tu\u202f?",
   "notes.saveError": "Impossible d'enregistrer ta note. Ton texte est toujours là.",
 
   // ---------- when it goes easiest (history page) ----------
