@@ -616,8 +616,9 @@ function allowFocusSound() {
 }
 
 // Starts or stops the mix to match the state. Called on every screen change and wherever focus
-// starts, pauses or ends without one (Take a break, Resume, a block's end, Start now), so nothing
-// is missed. Calling it again changes nothing: a fade that's under way goes on.
+// starts, pauses or ends without one (Take a break, Resume, a block's end, Start now, a question about
+// a session that has just stopped: stopAtEnd, rescueFirstPart), so nothing is missed.
+// Calling it again changes nothing: a fade that's under way goes on.
 function updateFocusSound() {
   updateFocusSoundButton();
   if (!focusSound.player) return;
@@ -885,9 +886,12 @@ function resumeFocusSoundIfNeeded() {
 // shown again meanwhile), so the lock is checked once more when that request is done.
 const wakeLock = { sentinel: null, pending: false, recheck: false };
 
-// Also during a planned break that's still running, so its end sound can play. Not once it's over.
+// Also during a planned break that's still running, so its end sound can play (also while a question
+// about the block before it waits, see breakWatch). Not once it's over.
 function wakeLockWanted() {
-  if (!prefs.keepScreenOn || $("#sessionScreen").hidden || document.visibilityState !== "visible") return false;
+  if (!prefs.keepScreenOn || document.visibilityState !== "visible") return false;
+  if (breakWatch.end) return true;
+  if ($("#sessionScreen").hidden) return false;
   return Boolean((session && !session.endedAt && !session.pausedAt) || planBreakRunning());
 }
 
@@ -953,11 +957,13 @@ async function requestWakeLock() {
 function updateScreenNote() {
   const note = $("#screenNote");
   // A planned break counts as running until it's over (its end sound needs the screen on).
-  const running = !$("#sessionScreen").hidden && Boolean((session && !session.endedAt) || planBreakShown());
+  // So does a session that has stopped for a question (stopAtEnd), so nothing moves behind the card.
+  const running = !$("#sessionScreen").hidden && Boolean(session || planBreakShown());
   // During a break it doesn't apply (the screen may turn off then): invisible, but it keeps its
   // space, so the screen doesn't move when the break starts or ends. Resume brings it back as it was.
-  // The same once a planned break is over: the next block waits for a tap.
-  const paused = running && Boolean(session ? session.pausedAt : !planBreakRunning());
+  // The same once a planned break is over (the next block waits for a tap), and once a session has
+  // ended, unless its planned break is being watched (breakWatch).
+  const paused = running && Boolean(session ? session.pausedAt || (session.endedAt && !breakWatch.end) : !planBreakRunning());
   note.style.visibility = paused ? "hidden" : "";
   if (!running || !prefs.endSound) {
     note.hidden = true;
@@ -997,9 +1003,11 @@ function releaseWakeLock() {
   if (sentinel) sentinel.release().catch(() => {});
 }
 
-// Every tap or key press while a session (or a planned break) is running.
+// Every tap or key press while a session (or a planned break) is running, or while a planned break is
+// watched behind a question (after a reload, the tap that answers it allows the break's end sound).
 function onSessionInput() {
-  if ($("#sessionScreen").hidden || !((session && !session.endedAt) || planBreakShown())) return;
+  const running = !$("#sessionScreen").hidden && ((session && !session.endedAt) || planBreakShown());
+  if (!running && !breakWatch.end) return;
   // The focus sound too, once a tap allowed it: after a phone call or another app took the audio
   // over, any tap brings it back. Before that, other taps never start it (see "focus sound").
   if (prefs.endSound || (focusSoundOn() && focusSound.allowed)) unlockAudio();
@@ -2909,6 +2917,10 @@ function enterBreak(fresh) {
   resetMotivation();
   planView.segments = buildTimeline($("#planTimeline"), plan.blocks);
   planView.watched = planBreakRunning();
+  // Still running: breakTick plays its end sound from here on. Over: the watch's last look, for an
+  // answer that came before its timer. Never both, so the sound can't play twice.
+  if (!planView.watched) checkBreakWatch();
+  stopBreakWatch();
   updatePausedView();
   updatePlanView();
   // Straight from the block, the screen stays where it is (nothing jumps, no scroll to the top).
@@ -3041,7 +3053,8 @@ function breakTick() {
     updatePlanTimeline(1 - (end - now) / planBreakMs(plan));
     return;
   }
-  if (!$("#sessionScreen").classList.contains("plan-ready")) {
+  // watched too: the break can end between enterBreak's check and its first tick.
+  if (planView.watched || !$("#sessionScreen").classList.contains("plan-ready")) {
     const watched = planView.watched;
     planView.watched = false;
     updatePlanView();
@@ -3052,6 +3065,38 @@ function breakTick() {
   $("#timer").textContent = formatClock(plan.blocks[plan.index].minutes * MIN); // dimmed (CSS)
   document.title = `${$("#timerLabel").textContent} · ${BASE_TITLE}`;
   updatePlanTimeline(1);
+}
+
+// A block ran out and a question about it waits (the time away card, "Welcome back"): its planned
+// break already counts from the block's end, but its screen only comes after the answer (enterBreak).
+// Until then this watches the break's end, for its sound only: nothing is shown or saved. In memory:
+// after a reload the question comes back, and stopAtEnd starts it again if the break isn't over.
+// end: when the break ends, or 0 when nothing is watched.
+const breakWatch = { end: 0, timer: 0 };
+
+// No break to watch: not in a plan, the last block, "No break", a plan that ends for a new start
+// (endOlderThenStart), or a break that's over already (seen late: no sound, as in enterBreak).
+function startBreakWatch(endedAt) {
+  stopBreakWatch();
+  if (!plan || pendingStart || plan.index >= plan.blocks.length - 1) return;
+  const breakMs = plan.blocks[plan.index].breakMinutes * MIN;
+  if (!breakMs || Date.now() >= endedAt + breakMs) return;
+  breakWatch.end = endedAt + breakMs;
+  breakWatch.timer = setInterval(checkBreakWatch, 500);
+}
+
+// The break is over: its sound once, under the same rule as in breakTick, and the screen may turn off.
+function checkBreakWatch() {
+  if (!breakWatch.end || Date.now() < breakWatch.end) return;
+  const late = Date.now() - breakWatch.end;
+  stopBreakWatch();
+  if (late <= (document.hidden ? END_SOUND_HIDDEN_MS : END_SOUND_VISIBLE_MS)) announceEnd();
+  updateWakeLock();
+}
+
+function stopBreakWatch() {
+  clearInterval(breakWatch.timer);
+  breakWatch.end = 0;
 }
 
 // Start now (during the break) or "Start: 60 min" (after it): the next block starts now.
@@ -3089,6 +3134,7 @@ async function endPlanFromBreak() {
 function finishPlan() {
   const done = plan;
   clearInterval(tickTimer);
+  stopBreakWatch();
   cancelLeaveReminder();
   stopStage();
   closePicker(false);
@@ -3377,6 +3423,7 @@ function loseControl() {
   control.takeovers++;
   pendingStart = null; // a start that waited for an older session to end: the other tab has it now
   clearInterval(tickTimer);
+  stopBreakWatch(); // the other tab watches it
   cancelLeaveReminder();
   stopStage();
   closePicker(false);
@@ -3978,7 +4025,9 @@ function onTimerRanOut(running) {
 // The session stops before a question about its end ("Welcome back", the time away card at the end).
 // Only in memory: session.endedAt stops it, and a dialog closed below (continue/restart, End
 // session, a time away card that was open) sees it as ended. ct_session_v1 stays as it was until
-// the answer, so closing or reloading the page now asks again next time.
+// the answer, so closing or reloading the page now asks again next time. The focus sound fades out now
+// (the chime, if any, has just started and plays over it), not when the question is answered. In a plan
+// the block's break is watched for its end sound (startBreakWatch); without one the screen may turn off.
 function stopAtEnd(endedAt) {
   clearInterval(tickTimer);
   cancelLeaveReminder();
@@ -3986,6 +4035,9 @@ function stopAtEnd(endedAt) {
   closePicker(false);
   closeUndo(false);
   session.endedAt = endedAt;
+  updateFocusSound();
+  startBreakWatch(endedAt);
+  updateWakeLock();
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   document.title = PAGE_TITLE;
 }
@@ -4659,6 +4711,7 @@ function rescueFirstPart(part) {
   closePicker(false);
   closeUndo(false);
   owner.endedAt = part.endedAt; // in memory only: tick and the time away handling leave it alone
+  updateFocusSound(); // fades out; the new session starts it again
 
   const dialog = $("#firstPartDialog");
   const textEl = $("#firstPartText");
@@ -5415,6 +5468,7 @@ function init() {
 function onResumeError(error) {
   console.error(error);
   clearInterval(tickTimer);
+  stopBreakWatch();
   session = null;
   plan = null;
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
