@@ -685,6 +685,7 @@ I18N_TEXTS.id = {
   // ---------- export / import ----------
   "import.exported": { other: "{count} sesi diekspor." },
   "import.exportInvalid": { other: " {count} sesi di file ini tidak akan bisa diimpor ({why})." },
+  "import.importing": "Mengimpor…",
   "import.tooBig": "File ini terlalu besar untuk menjadi file ekspor ConcenTraining.",
   "import.saveFailed": "Sesi yang diimpor tidak bisa disimpan: penyimpanan browser ini penuh atau diblokir.",
   "import.imported": { other: "{count} sesi diimpor." },
@@ -701,6 +702,7 @@ I18N_TEXTS.id = {
   "import.exportBadCapsules": { other: " {count} kapsul waktu di file ini tidak akan bisa diimpor." },
   "import.exportBadNotes": { other: " {count} catatan di file ini tidak akan bisa diimpor." },
   "import.exportDamaged": { other: " {count} sesi yang rusak tidak disertakan (masih tersimpan di perangkat ini)." },
+  "import.exportTooBig": " File ini terlalu besar untuk diimpor kembali.",
   "import.fullNoSessions": "Tidak ada sesi yang diimpor: riwayatmu sudah penuh ({max} sesi).",
   "import.noNewSessions": "Tidak ada sesi baru.",
   "import.nothingNewEmpty": "Tidak ada yang baru untuk diimpor.",

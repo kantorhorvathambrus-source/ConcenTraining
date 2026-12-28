@@ -1291,7 +1291,7 @@ change to `ct_plan_v1` or to the export format.
   and the summary is the normal saved one. A block can never be saved twice: one with the same start
   time already in the history is `"exists"`. Try again writes only the history (and a running plan),
   never `ct_session_v1`, so a session another tab started meanwhile is left alone.
-- **Download** writes one normal export file (as **Export**, version 9) with every held block, built
+- **Download** writes one normal export file (as **Export**, version 10) with every held block, built
   from memory, so it works while site data is blocked: `concentraining-plan-YYYY-MM-DD-HHMM.json` (the
   plan's start). **Import** adds them ("Imported 2 sessions").
 - **Start while blocks are held** (after the summary): the same "isn't saved yet" dialog as for a
@@ -2626,6 +2626,9 @@ doesn't do this.
     text is left out.
   - Custom characters and settings are **not** in the file. Custom characters will come later,
     server-side with accounts, so a hand-edited file can never create one.
+  - The file is written without line breaks and indentation (the example above has them only to be
+    readable), which would make a big file up to twice as large. Older, indented files import the same.
+    All the app's downloads are written this way (`downloadJson` in `public/js/history-store.js`).
   - Only the code switches (`MOOD_ON`, `CAPSULES_ON`, `NOTES_ON`) leave a list empty. The setup checkbox "Ask
     how it felt at the end" doesn't: marks are always exported and imported.
   - Export is enabled when there are sessions or time capsules. The status line also says what
@@ -2643,7 +2646,9 @@ doesn't do this.
   entry must pass the import's check, `cleanFileMood`, and belong to a session in the file) and the
   `capsules` list (each must pass `cleanCapsule`): "… 1 time capsule in the file wouldn't import."
   The `notes` list the same way (`cleanFileNote`, and a session in the file): "… 1 note in the file
-  wouldn't import."
+  wouldn't import." And the file's real size in bytes is compared with the import's limit
+  (`IMPORT_MAX_BYTES`, 20 MB): "… The file is too big to import." This is only a safety net: a browser
+  stores roughly 5 million characters for a site, which is at most about 16 MB as a file.
 - **Import** reads such a file and **adds** its sessions to the history. It **never removes a
   session you have.** A session whose start time is already in the history, or appears twice in the
   file, is skipped ("Skipped 2 duplicates or sessions you already had"). The new sessions are
@@ -2654,7 +2659,7 @@ doesn't do this.
   the saved history again in the same step as the write, so a session saved meanwhile in another
   tab is never lost, and if the browser refuses the write nothing changes ("Couldn't save the
   imported sessions: …").
-- **Moods and capsules (version 9)** are merged after the sessions:
+- **Moods and capsules (from version 9)** are merged after the sessions:
   - **Moods** (`importMoods` in `public/js/mood.js`): a mood is added only when its session is in
     the history now (so sessions that didn't fit get none) and this device has no mood for it yet:
     **a mood you have is never overwritten.** Broken entries and unknown mood ids are skipped
@@ -2667,7 +2672,7 @@ doesn't do this.
     opened). New ones are added as they are (`readyAt`, `announced`, `openedAt` included), even if
     that makes more than 3 sealed: the limit only blocks writing new ones. A sealed capsule whose
     opening time has already passed shows as ready on the next draw.
-  - **Notes (version 10)** (`importNotes` in `public/js/notes.js`): the same rules as the moods, per
+  - **Notes (from version 10)** (`importNotes` in `public/js/notes.js`): the same rules as the moods, per
     field: an intention or note is added only when its session is in the history now and this device
     has no text of that kind for it yet (**never overwritten**; the other field can still be added).
     Every text is cleaned first (`cleanFileNote`: only text counts, line breaks and tabs become a
@@ -2687,7 +2692,11 @@ doesn't do this.
     missing list (or one that isn't a list) is simply empty, not an error. Version 1–9 files have no
     `notes` list (one in such a file is ignored).
 - The file itself must have the right `app`, `type` and `version`, otherwise nothing is imported
-  and the page says what's wrong. Max. file size: 5 MB.
+  and the page says what's wrong. Max. file size: 20 MB (`IMPORT_MAX_BYTES`).
+- While an import runs, the status line says "Importing…" (a big file can keep a slow phone busy for a
+  second or more) and a second import can't start. However it ends, a result replaces that line and
+  Import works again, also with the same file. After an unexpected error the red line says what did get
+  in: "Imported 120 sessions." or "Nothing was imported."
 - Each session is checked on its own. An invalid session is skipped and the rest still import;
   one line says how many were skipped and why, for example
   "Skipped 3 invalid sessions (2 shorter than 1 minute, 1 bad planned length)".
@@ -2891,7 +2900,7 @@ local date-key helper (`capsuleDateKey`), because `history.js`'s `dayKey` isn't 
   change is never lost. A capsule sealed, opened or deleted in another tab shows up on the next
   redraw (see [Changes from other tabs](#changes-from-other-tabs)).
 - **Clearing site data** deletes the messages, like the history. They are in the history export
-  (version 9), so Export before and Import after brings them back, sealed or opened, exactly as they
+  (from version 9), so Export before and Import after brings them back, sealed or opened, exactly as they
   were. See **Import** in [Export and import](#export-and-import) for how they're merged.
 
 ### The ready badge
@@ -3068,7 +3077,7 @@ had `fog`: a saved `fog` is skipped as unknown.
 
 - **`ct_moods_v1`** = `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the session's
   `startedAt`, the same id the history uses. The history entries themselves have no mood field; the
-  export file has a separate `moods` list (version 9).
+  export file has a separate `moods` list (from version 9).
 - **Reading never fails:** unknown ids, keys that aren't a start time, and a broken file are skipped.
   Every write keeps the skipped entries exactly as they were, and copies a broken file to
   `ct_moods_v1_unreadable` before replacing it (see [Saved data that can't be read](#saved-data-that-cant-be-read)).
@@ -3079,7 +3088,7 @@ had `fog`: a saved `fog` is skipped as unknown.
   the moods; no history saved at all drops them all.
 - **Deleting a session** on the Progress page also removes its mood (also when another tab already
   deleted the session). If that write fails nothing is shown: the next write drops it anyway.
-- **Export and import** (version 9 files): the moods of the exported sessions are in the file's
+- **Export and import** (files from version 9): the moods of the exported sessions are in the file's
   `moods` list. Import adds a mood only to a session that is in the history after the import, and
   never overwrites a mood this device already has (see `importMoods` and
   [Export and import](#export-and-import)). Export and Import ignore the setup checkbox "Ask how it

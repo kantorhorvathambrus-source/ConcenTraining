@@ -716,6 +716,7 @@ I18N_TEXTS.es = {
     many: " {count} sesiones del archivo no se podrían importar ({why}).",
     other: " {count} sesiones del archivo no se podrían importar ({why}).",
   },
+  "import.importing": "Importando…",
   "import.tooBig": "Este archivo es demasiado grande para ser una exportación de ConcenTraining.",
   "import.saveFailed": "No se pudieron guardar las sesiones importadas: el almacenamiento de este navegador está lleno o bloqueado.",
   "import.imported": {
@@ -744,6 +745,7 @@ I18N_TEXTS.es = {
   "import.exportBadCapsules": { one: " {count} cápsula del tiempo del archivo no se podría importar.", many: " {count} cápsulas del tiempo del archivo no se podrían importar.", other: " {count} cápsulas del tiempo del archivo no se podrían importar." },
   "import.exportBadNotes": { one: " {count} nota del archivo no se podría importar.", many: " {count} notas del archivo no se podrían importar.", other: " {count} notas del archivo no se podrían importar." },
   "import.exportDamaged": { one: " Se dejó fuera {count} sesión dañada (sigue guardada en este dispositivo).", many: " Se dejaron fuera {count} sesiones dañadas (siguen guardadas en este dispositivo).", other: " Se dejaron fuera {count} sesiones dañadas (siguen guardadas en este dispositivo)." },
+  "import.exportTooBig": " El archivo es demasiado grande para volver a importarlo.",
   "import.fullNoSessions": "No se importaron sesiones: tu historial está lleno ({max} sesiones).",
   "import.noNewSessions": "No hay sesiones nuevas.",
   "import.nothingNewEmpty": "Nada nuevo que importar.",

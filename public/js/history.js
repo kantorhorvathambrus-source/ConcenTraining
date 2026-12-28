@@ -1945,9 +1945,10 @@ function extrasProblems(data) {
 
 function exportHistory() {
   const data = buildHistoryExport(exportedMoods(), exportedCapsules(), loadHistory(), exportedNotes());
-  downloadJson(data, `concentraining-history-${dayKey(new Date())}.json`);
+  const bytes = downloadJson(data, `concentraining-history-${dayKey(new Date())}.json`);
   // Self-test: the sessions a restore from this file would skip are still in it, but the user hears
-  // about them now, not at restore time.
+  // about them now, not at restore time. The same for a file Import would refuse as too big.
+  const tooBig = bytes > IMPORT_MAX_BYTES;
   const problems = exportProblems(data, Date.now());
   const { badMoods, badCapsules, badNotes } = extrasProblems(data);
   let message = t("import.exported", { count: data.sessions.length });
@@ -1962,14 +1963,56 @@ function exportHistory() {
   if (badMoods > 0) message += t("import.exportBadMoods", { count: badMoods });
   if (badCapsules > 0) message += t("import.exportBadCapsules", { count: badCapsules });
   if (badNotes > 0) message += t("import.exportBadNotes", { count: badNotes });
-  showBackupStatus(message, problems.length > 0 || badMoods > 0 || badCapsules > 0 || badNotes > 0 || damaged > 0);
+  if (tooBig) message += t("import.exportTooBig");
+  showBackupStatus(message, tooBig || problems.length > 0 || badMoods > 0 || badCapsules > 0 || badNotes > 0 || damaged > 0);
 }
 
+// True while an import runs: a second one can't start until it's done.
+let importing = false;
+
+// Resolves once the browser has had the chance to draw what was just changed. The timer is for a page
+// that isn't drawn right now (e.g. the file picker is still closing): requestAnimationFrame waits then.
+function nextPaint() {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve, 0));
+    setTimeout(resolve, 300);
+  });
+}
+
+// Import, with "Importing…" on the page while it works (a big file can keep a slow phone busy for a
+// second or more). However it ends, a result replaces that line and the next import can start: an
+// error nobody expected says in red what did get in.
 async function importHistory(file) {
+  if (importing) return;
   if (file.size > IMPORT_MAX_BYTES) {
     showBackupStatus(t("import.tooBig"), true);
     return;
   }
+  importing = true;
+  const progress = { added: 0, reported: false };
+  try {
+    showBackupStatus(t("import.importing"), false);
+    await nextPaint();
+    await runImport(file, progress);
+  } catch (error) {
+    console.error(error);
+    if (!progress.reported) {
+      const { added } = progress;
+      showBackupStatus(added > 0 ? t("import.imported", { count: added }) : t("import.nothing"), true);
+      if (added > 0) render();
+    }
+  } finally {
+    importing = false;
+  }
+}
+
+// The import itself. progress: added is set once the sessions are saved, reported once the result line
+// is on the page (for importHistory, if something throws after that).
+async function runImport(file, progress) {
+  const report = (message, isError) => {
+    showBackupStatus(message, isError);
+    progress.reported = true;
+  };
 
   let sessions, invalidReasons, fileMoods, fileCapsules, fileNotes;
   try {
@@ -1977,15 +2020,16 @@ async function importHistory(file) {
   } catch (error) {
     // A problem with the file (a code from parseHistoryExport), or the browser couldn't read it.
     const key = `import.file.${error.message}`;
-    showBackupStatus(I18N.has(key) ? t(key) : error.message, true);
+    report(I18N.has(key) ? t(key) : error.message || t("import.nothing"), true);
     return;
   }
 
   const { added, skipped, didNotFit, full, saved } = mergeIntoHistory(sessions);
   if (!saved) {
-    showBackupStatus(t("import.saveFailed"), true);
+    report(t("import.saveFailed"), true);
     return;
   }
+  progress.added = added;
 
   // Version 9: the moods and capsules, after the sessions, so a mood can only go to a session that is
   // in the history now (sessions that didn't fit get none). Both lists are empty for older files.
@@ -2030,7 +2074,7 @@ async function importHistory(file) {
   if (noteResult.added > 0) message += t("import.notesAdded", { count: noteResult.added });
   if (extrasFailed) message += t("import.extrasSaveFailed");
   const problem = invalidReasons.length > 0 || full || capsuleResult.broken > 0;
-  showBackupStatus(message, extrasFailed || (added === 0 && extrasAdded === 0 && problem));
+  report(message, extrasFailed || (added === 0 && extrasAdded === 0 && problem));
   render();
 }
 
@@ -2149,7 +2193,9 @@ function init() {
   renderBackupText();
   const fileInput = document.getElementById("importFile");
   document.getElementById("exportButton").addEventListener("click", exportHistory);
-  document.getElementById("importButton").addEventListener("click", () => fileInput.click());
+  document.getElementById("importButton").addEventListener("click", () => {
+    if (!importing) fileInput.click();
+  });
   fileInput.addEventListener("change", () => {
     const file = fileInput.files[0];
     fileInput.value = ""; // so picking the same file again still triggers "change"
