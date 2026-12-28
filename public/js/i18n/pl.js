@@ -744,6 +744,7 @@ I18N_TEXTS.pl = {
     many: " Nie dałoby się zaimportować {count} sesji z pliku ({why}).",
     other: " Nie dałoby się zaimportować {count} sesji z pliku ({why}).",
   },
+  "import.importing": "Importowanie…",
   "import.tooBig": "Ten plik jest za duży, by mógł być eksportem ConcenTraining.",
   "import.saveFailed": "Nie udało się zapisać zaimportowanych sesji: pamięć tej przeglądarki jest pełna lub zablokowana.",
   "import.imported": {
@@ -775,6 +776,7 @@ I18N_TEXTS.pl = {
   "import.exportBadCapsules": { one: " Nie dałoby się zaimportować {count} kapsuły czasu z pliku.", few: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku.", many: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku.", other: " Nie dałoby się zaimportować {count} kapsuł czasu z pliku." },
   "import.exportBadNotes": { one: " Nie dałoby się zaimportować {count} notatki z pliku.", few: " Nie dałoby się zaimportować {count} notatek z pliku.", many: " Nie dałoby się zaimportować {count} notatek z pliku.", other: " Nie dałoby się zaimportować {count} notatek z pliku." },
   "import.exportDamaged": { one: " Pominięto {count} uszkodzoną sesję (nadal jest zapisana na tym urządzeniu).", few: " Pominięto {count} uszkodzone sesje (nadal są zapisane na tym urządzeniu).", many: " Pominięto {count} uszkodzonych sesji (nadal są zapisane na tym urządzeniu).", other: " Pominięto {count} uszkodzonych sesji (nadal są zapisane na tym urządzeniu)." },
+  "import.exportTooBig": " Plik jest za duży, żeby dało się go z powrotem zaimportować.",
   "import.fullNoSessions": "Nie zaimportowano żadnych sesji: twoja historia jest pełna ({max} sesji).",
   "import.noNewSessions": "Brak nowych sesji.",
   "import.nothingNewEmpty": "Nic nowego do zaimportowania.",
