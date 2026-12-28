@@ -597,6 +597,8 @@ are in `public/js/data/messages.js`.
     - Watching the timer end, or leaving less than 15 s before it, changes nothing: no card, and the
       end chime is never delayed (when the timer runs out in a background tab, the chime still plays
       at the end and the card waits for you).
+    - The sounds don't wait for the answer: the focus sound fades out when the session ends, and in a
+      plan the "break is over" sound plays on time behind the card (see [Plans](#plans)).
   - Both cases work the same in Simple and Advanced mode. A continue/restart question that was
     still waiting is dropped, as before, and so is a time away card from earlier in the session (the
     card at the end covers that time too, from the first leave).
@@ -637,8 +639,9 @@ are in `public/js/data/messages.js`.
   the page, so without this the chime would rarely play on a phone. The lock is released when the
   session ends, during a break (Resume takes it back), and on the setup and summary screens. During a
   plan's planned break it's kept (so the break's end sound can play) and released once the break is
-  over: the next block waits for a tap. The browser drops it whenever the
-  page is hidden (another tab or app), so it's asked for again when the page is visible, and when it
+  over: the next block waits for a tap. The same while the time away card (or "Welcome back") waits
+  during that break; with no break to wait for, it's released when the card opens. The browser drops
+  it whenever the page is hidden (another tab or app), so it's asked for again when the page is visible, and when it
   comes back from the back/forward cache. If the page is hidden and shown again while a request is
   still out, the lock is checked again when that request is done, and a lock that comes back already
   released is asked for once more, so a quick switch away and back ends with the lock held. After a reload
@@ -792,7 +795,9 @@ screen, and when the mix plays).
 - Only while a focus block is running on the session screen: a single session and every block of a
   plan. It fades out on **Take a break**, a planned break, the end of a session or block (the chime
   plays over the fade), giving up, the summary, the "Welcome back" question, and when another tab
-  takes the session over (**Continue here** there: the mix moves to that tab).
+  takes the session over (**Continue here** there: the mix moves to that tab). It fades at the end
+  itself, not when a question about it is answered: also behind the time away card at the end and the
+  "Couldn't save the first part" dialog.
 - **Taps first:** browsers only allow sound after a tap, and nothing ever plays on page load. These
   taps allow it: **Start session** (and **Bring it on** in the ragebait
   warning), **Resume**, **Start now** / "Start: 30 min" in a plan, **Continue here**, **Preview** and
@@ -1339,6 +1344,15 @@ change to `ct_plan_v1` or to the export format.
   If the page was left 15 s or more before the block's end, the time away card at the end comes first
   (after Save in "Welcome back"), as for a single session: its answer belongs to that block only (its
   history entry and its line in the plan's summary), and the break still started when the block ended.
+  - **The break ends while the card (or "Welcome back") still waits:** its chime and vibration play then,
+    once, under the same rule as on the break's screen (`breakWatch` in `app.js`). Nothing else happens
+    behind the card: the block is saved and the break (or break over) shows only after the answer.
+    Answered before the break ends, the break's screen plays the sound instead. No sound for the last
+    block or "No break". It's only in memory: after a reload the card comes back and the break is
+    watched again if it isn't over, but the browser may block the sound until the page is tapped.
+  - **What the browser can still delay or block:** with the focus sound faded out the page is silent, and
+    browsers slow down silent hidden pages: the sound can come up to about a minute late, or not at all
+    if a phone pauses the page while its screen is off or another app is in front.
 - **A plan left for a long time:** if a plan is in its break and that break ended more than 12 hours
   ago (`PLAN_STALE_MS`) when the app is opened again (start-up, reopening, a reload or Continue here),
   the plan is closed instead of showing "Break over": its summary shows (blocks that didn't run simply
