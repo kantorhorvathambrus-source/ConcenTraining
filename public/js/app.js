@@ -1997,6 +1997,8 @@ function fillOlderDialog(saved, savedPlan) {
 // normal way, then the chosen start follows (startPending).
 // - A running session ends when its tab went away (leftAt), or now if that isn't known; a paused one
 //   where its break started. It's saved if it counts (1 minute or more), as with End session.
+//   leftAt can be older than a break (a card waited when the break started): breaks after the end
+//   are dropped first (pausesUntil), or they'd be taken off the work done before them.
 // - One that ran out meanwhile gets the questions it gets today first ("Welcome back" after 30
 //   minutes, the time away card), then it's saved (or discarded) once, as always.
 // - A plan ends like End plan: its running block as above, then the plan is over (afterPlanBlock).
@@ -2017,7 +2019,15 @@ function endOlderThenStart(choice) {
   const now = Date.now();
   const left = session.leftAt;
   const endedAt = session.pausedAt || (Number.isFinite(left) && left >= session.startedAt && left < now ? left : now);
+  session.pauses = pausesUntil(session.pauses, endedAt);
   finishSession(endedAt, true, true);
+}
+
+// The breaks of a session that ends at moment: those that began later are dropped, and one that was
+// running then is cut there.
+function pausesUntil(pauses, moment) {
+  if (!Array.isArray(pauses)) return [];
+  return pauses.filter((p) => p.at < moment).map((p) => ({ ...p, ms: Math.min(p.ms, moment - p.at) }));
 }
 
 // The older one is over (saved, discarded, or its save failed), and this tab still holds the lock:
@@ -2243,7 +2253,7 @@ function addDistraction(distraction, askRestart) {
   if (session.distractions.length >= distractionLimit(activeElapsed(session))) return false;
   const setRestart = askRestart && !session.restartPending;
   session.distractions.push(distraction);
-  loggedAt.set(distraction, Date.now()); // for Motivate me's state (distractionMoment)
+  loggedAt.set(distraction, Date.now()); // for Motivate me's state (distractionActiveAt)
   if (askRestart) session.restartPending = true;
   save(SESSION_KEY, session);
 
@@ -3673,12 +3683,23 @@ function onVisibilityChange() {
 // Saved at once: on Android a background tab is often discarded and reloaded on return.
 // If a card is already open or waiting, leftAt keeps its start: the time away then runs from
 // the first leave to the last return, so after such a reload the card still covers all of it.
+// A break can come in between (Stop → Take a break while the card waits): timeAwayMs leaves it out.
 function noteLeave() {
   away.hiddenAt = Date.now();
   showLeaveReminder();
   if (session.leftAt) return;
   session.leftAt = away.ms ? away.from : away.hiddenAt;
   save(SESSION_KEY, session);
+}
+
+// The time away between leaving (from) and to, in whole seconds, without the breaks in between: a
+// break is never time away. The one calculation for the card on return (noteReturn) and the one at
+// the end (awayAtEndMs). Never longer than the session time until to, so a saved length always fits
+// its session, as imports check. 0 if from makes no sense: missing, not a number, before the session
+// started, or not before to (activeAt alone would count a from before the start as the whole session).
+function timeAwayMs(s, from, to) {
+  if (!Number.isFinite(from) || from < s.startedAt || from >= to) return 0;
+  return Math.floor((activeAt(s, to) - activeAt(s, from)) / 1000) * 1000;
 }
 
 // Also runs right after a reload, with the leftAt saved before it.
@@ -3690,13 +3711,14 @@ function noteReturn() {
   if (!session || session.endedAt) return;
   const now = Date.now();
   const from = session.leftAt;
+  const total = timeAwayMs(session, from, now); // without the breaks since then
   // With a card open or waiting, only this latest absence decides whether anything changes.
-  const absence = away.ms ? now - away.hiddenAt : now - from;
+  const absence = away.ms ? now - away.hiddenAt : total;
   delete session.leftAt;
   save(SESSION_KEY, session);
-  if (absence < AWAY_ASK_AFTER_MS) return; // short: nothing happens
+  if (absence < AWAY_ASK_AFTER_MS || !total) return; // short (or leftAt makes no sense): nothing happens
   away.from = from;
-  away.ms = Math.floor((now - from) / 1000) * 1000; // whole seconds, as shown and saved
+  away.ms = total; // whole seconds, as shown and saved
   closeUndo(false); // its 5 s are long over, but timers in a hidden page can run late
   if (away.open) showAwayQuestion(); // left again while the card was open: the new total
   else askPendingAway();
@@ -4078,17 +4100,10 @@ async function askSaveLateSession(endedAt) {
 
 // The session ran out while the page was hidden: leftAt is still set (the return is handled after
 // the timer check, see noteReturn), or the page was closed and opened again. The session time
-// between leaving and the end, in whole seconds, or 0 if it's under AWAY_MIN_MS (or leftAt makes no
-// sense). A break that started after leftAt isn't counted: leftAt keeps the first leave while a
-// card waits, and a break can come before the card is answered. So the length always fits the
-// session (never longer than its time, and at is never inside a break), as imports check.
+// between leaving and the end (timeAwayMs: without the breaks after leaving), or 0 if it's under
+// AWAY_MIN_MS or leftAt makes no sense.
 function awayAtEndMs(s, endedAt) {
-  const from = s.leftAt;
-  if (!Number.isFinite(from) || from < s.startedAt || from >= endedAt) return 0;
-  const pauses = Array.isArray(s.pauses) ? s.pauses : [];
-  const breaks = pauses.filter((p) => p.at >= from).reduce((sum, p) => sum + p.ms, 0);
-  const sessionMs = endedAt - s.startedAt - pausedTotal(pauses);
-  const ms = Math.floor(Math.min(endedAt - from - breaks, sessionMs) / 1000) * 1000;
+  const ms = timeAwayMs(s, s.leftAt, endedAt);
   return ms >= AWAY_MIN_MS ? ms : 0;
 }
 
@@ -4172,11 +4187,14 @@ function motivationPhase(elapsed, duration) {
 // distraction). For time away that's the return, not the moment the page was left.
 const loggedAt = new WeakMap();
 
-// When a distraction counts: the moment it was logged. After a reload (or from another tab) that
-// isn't known: a tap's own moment (at), and time away's return where its length is saved (Advanced:
-// at + ms). Simple mode doesn't save the length, so there it counts from the moment the page was left.
-function distractionMoment(d) {
-  return loggedAt.get(d) || (d.source === "away" ? d.at + (d.ms || 0) : d.at);
+// When a distraction counts, in session time: when it was logged. After a reload (or from another
+// tab) that isn't known: a tap's own moment (at), and time away's return where its length is saved
+// (Advanced: the session time at at, plus ms. ms has no breaks in it, so at + ms as a clock time would
+// be too early if a break came in between). Simple mode doesn't save the length, so there it counts
+// from the moment the page was left.
+function distractionActiveAt(s, d) {
+  if (loggedAt.has(d)) return activeAt(s, loggedAt.get(d));
+  return activeAt(s, d.at) + (d.source === "away" ? d.ms || 0 : 0);
 }
 
 // Session time at a moment, without the breaks before it (a moment inside a break: where it started).
@@ -4193,7 +4211,7 @@ function isBigDistraction(s, d) {
 
 // "rough", "steady" or null, at elapsed (session time so far, without breaks).
 function motivationState(s, elapsed) {
-  const ago = s.distractions.map((d) => ({ d, ms: elapsed - activeAt(s, distractionMoment(d)) }));
+  const ago = s.distractions.map((d) => ({ d, ms: elapsed - distractionActiveAt(s, d) }));
   const within = (item, ms) => item.ms <= ms;
   if (ago.filter((item) => within(item, 10 * MIN)).length >= 3) return "rough";
   if (ago.some((item) => within(item, 5 * MIN) && isBigDistraction(s, item.d))) return "rough";

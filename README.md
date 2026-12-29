@@ -341,6 +341,11 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   - Leaving again while the card is open: if the new absence is 15 s or more, the time away now runs
     from the first leave to this return (including the few seconds the card was on screen in
     between), and the card shows the new total. A shorter absence changes nothing.
+  - A break is never time away: if you took one between the first leave and this return (Stop's
+    question was open when you left, then **Take a break**), it's left out of the length. The card on
+    return and the one at the session's end use the same calculation (`timeAwayMs` in
+    `public/js/app.js`), and the length is never longer than the session time so far. A saved
+    `leftAt` that makes no sense (e.g. before the session's start) counts as no time away: no card.
   - The time you left is saved with the running session (`leftAt` in `ct_session_v1`) and cleared on
     return, so the card still comes after a reload, e.g. when Android discarded the tab in the
     background. If the card was open or waiting when you left, `leftAt` keeps the first leave, so the
@@ -393,9 +398,10 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
     - **Session time** leaves out breaks (Stop → Take a break), so a distraction just before a
       20-minute break still counts as recent after it. Time away counts, as for the timer. A
       distraction counts from the moment it was logged; for time away that's the return, not the
-      moment the page was left (Advanced: the saved start plus its length; Simple saves no length,
-      so the app keeps the moment in memory only, and after a reload counts from when the page was
-      left). Nothing new is saved.
+      moment the page was left (Advanced: after a reload, the session time when you left plus the
+      saved length, so a break in between doesn't matter; Simple saves no length, so the app keeps
+      the moment in memory only, and after a reload counts from when the page was left). Nothing new
+      is saved.
     - **Rotation:** every group (each phase, Rough patch and Steady) keeps its own place and starts
       at a random message the first time it's used in a session (every plan block starts afresh).
       Each later tap shows the group's next message. If the phase changes while the card shows a
@@ -1017,8 +1023,9 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
     continues it exactly like a reload would (time away card and all); the new choice isn't started.
     **End it and start the new one** ends it the normal way and saves it if it counts (1 minute or
     more): it ends when its tab went away (`leftAt`), or now if that isn't known; a paused one where
-    its break started. Then exactly the chosen session (or plan) starts, without the older one's
-    summary.
+    its break started. If `leftAt` is older than a break (a time away card was waiting when the break
+    started), the breaks after it are dropped, so they take nothing off the work done before. Then
+    exactly the chosen session (or plan) starts, without the older one's summary.
   - **Ran out meanwhile** (under or over 30 minutes ago): "Your last session ended while you were
     away", with "Grandma, 25 min, ended 40 min ago." **Show it** is what happened before this
     question existed: its time away card or "Welcome back", then its summary. **Start the new one**
