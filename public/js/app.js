@@ -126,7 +126,9 @@ function remove(key) {
 // endedAt): a whole-number startedAt, a finite durationMs, a known mode, a distractions list of
 // well-formed items, breaks missing or a list, pausedAt / leftAt / endedAt missing, null or numbers,
 // and a character the app knows (built-in, or any custom id: a deleted one runs as its ghost). Every
-// session an earlier version saved passes. Never throws.
+// session an earlier version saved passes. A finished copy must also be possible: it doesn't end before
+// it starts, and its breaks aren't longer than the whole session. (A missing or unknown personality is
+// repaired when it's read, see savedFinishedCopy.) Never throws.
 function isSavedSessionShape(s) {
   if (!isPlainObject(s) || !isTime(s.startedAt) || !Number.isFinite(s.durationMs)) return false;
   if (s.mode !== "simple" && s.mode !== "advanced") return false;
@@ -134,6 +136,7 @@ function isSavedSessionShape(s) {
   if (!isUsablePauses(s.pauses)) return false;
   const stamp = (value) => value === undefined || value === null || isLength(value);
   if (!stamp(s.pausedAt) || !stamp(s.leftAt) || !stamp(s.endedAt)) return false;
+  if (s.endedAt && (!isTime(s.endedAt) || pausedTotal(s.pauses) > s.endedAt - s.startedAt)) return false;
   return typeof s.characterId === "string" && Boolean(sessionCharacter(s));
 }
 
@@ -1467,6 +1470,10 @@ function bringIntoView(element) {
 function onPageShow(event) {
   leaveReminder.unloading = false;
   if (!event.persisted) return;
+  if (heldCopyRemoved()) {
+    location.reload(); // like onPrefsRemoved: this page still has it in memory
+    return;
+  }
   checkStorage(); // site data may have been allowed or blocked meanwhile
   syncAwayQuestion(); // may have been changed in another tab meanwhile
   if (!$("#setupScreen").hidden) {
@@ -1822,8 +1829,9 @@ async function onStartClick() {
   stopPreview();
   focusSound.muted = false; // a new start is unmuted, whatever the last session did
   allowFocusSound(); // and the focus sound, which fades in once the session is on screen
-  // A finished session whose save failed is still held here: never dropped without a choice.
-  if (stillUnsaved() && !(await confirmDropUnsaved())) return;
+  // A finished session whose save failed is still held here, or its copy is still in ct_session_v1:
+  // never dropped without a choice.
+  if (!(await confirmDropAllUnsaved())) return;
   // The intention is read now, at the tap, and travels with the choice (also through the question
   // about an older session and pendingStart). The field is cleared once the session has started.
   const choice = {
@@ -1851,6 +1859,13 @@ async function onStartClick() {
     return;
   }
   if (session || plan) return; // a quick second tap: already started
+  // Another tab's session ended while a question was open here, and its save failed: asked about too.
+  // From here on the lock keeps other tabs from ending one.
+  if (stillUnsaved()) {
+    releaseControl();
+    onStartClick();
+    return;
+  }
   startChosen(choice);
 }
 
@@ -2032,26 +2047,32 @@ function pausesUntil(pauses, moment) {
 
 // The older one is over (saved, discarded, or its save failed), and this tab still holds the lock:
 // the new start takes it over, so no other tab can start in between. failed: it (or a block of the
-// plan) couldn't be saved: "Your last session isn't saved yet" comes first (confirmDropUnsaved), with
-// the lock freed, as on any setup screen; "Back to it" shows its summary with Try again and Download
-// instead of starting the new one.
+// plan) couldn't be saved: "Your last session isn't saved yet" comes first (confirmDropAllUnsaved),
+// with the lock freed, as on any setup screen; "Back to it" shows its summary with Try again and
+// Download instead of starting the new one. Also when the older one ended in another tab meanwhile and
+// its save failed there (stillUnsaved finds its copy).
 async function startPending(failed) {
   const choice = pendingStart;
   pendingStart = null;
   session = null; // a failed one is held in unsaved (or unsavedBlocks)
   plan = null;
-  if (failed || !choice) {
+  if (failed || !choice || stillUnsaved()) {
     releaseControl();
     if (!choice) return;
     renderCharacterList();
     showScreen("setupScreen");
-    if (!(await confirmDropUnsaved())) return;
+    if (!(await confirmDropAllUnsaved())) return;
   }
   if (!(await takeControl(false))) {
     showElsewhere();
     return;
   }
   if (session || plan) return;
+  if (stillUnsaved()) { // as in onStartClick
+    pendingStart = choice;
+    startPending(true);
+    return;
+  }
   startChosen(choice);
 }
 
@@ -3370,6 +3391,21 @@ function savedRunningSession() {
   return saved.state === "ok" && !saved.data.endedAt ? saved.data : null;
 }
 
+// The finished copy in ct_session_v1 of a session whose save failed (keepFinishedCopy), or null. As in
+// loadSavedSession, a length outside the limits is corrected, and a missing or unknown personality
+// becomes the character's own; a known one stays, because it's the one the session ran with. Only the
+// returned object is corrected: nothing is written.
+function savedFinishedCopy() {
+  const saved = readSaved(SESSION_KEY, isSavedSessionShape);
+  if (saved.state !== "ok" || !saved.data.endedAt) return null;
+  const copy = saved.data;
+  copy.durationMs = savedDurationMs(copy);
+  if (typeof copy.style !== "string" || !Object.hasOwn(PERSONALITY_GROUPS, copy.style)) {
+    copy.style = personalityOf(sessionCharacter(copy));
+  }
+  return copy;
+}
+
 // The plan saved in ct_plan_v1, if it's running: its block is the saved session (same startedAt),
 // or it's in a break and no session is saved. Anything else (plans off, a block that isn't the
 // saved session) is no plan: the saved session then runs as a single block. A session left saved
@@ -4309,13 +4345,15 @@ function showMotivation(group) {
 // is dropped without a choice: a single session's summary offers Try again and Download this session
 // (onSummaryRetry, onSummaryDownload), Start over's first part gets the same choice in a dialog before
 // the new session starts (rescueFirstPart). No new stored state and no new key: the held session is in
-// memory, and ct_session_v1 keeps a copy marked finished (keepFinishedCopy). A plan's blocks that
+// memory, and ct_session_v1 keeps a copy marked finished (keepFinishedCopy). The next start-up tries to
+// save that copy once and shows its summary (restoreFinishedCopy), and Start in any tab asks before it
+// replaces it (stillUnsaved). A plan's blocks that
 // couldn't be saved are held the same way (unsavedBlocks, "a plan's blocks whose save failed" below).
 
 // The finished single session the browser refused to store, while this tab shows its summary, or the
-// setup screen after it: { session, endedBy }. In memory only: a reload or leaving the page drops it
-// (its finished copy stays in ct_session_v1 until the next Start overwrites it). Cleared once it's
-// saved (Try again) or dropped on purpose ("Start anyway").
+// setup screen after it: { session, endedBy }. In memory only: after a reload it comes back from its
+// finished copy in ct_session_v1. Cleared once it's saved (Try again, or at start-up) or dropped on
+// purpose ("Start anyway").
 let unsaved = null;
 
 // A finished session's copy without the fields that only mean something while it runs.
@@ -4326,7 +4364,8 @@ function compactFinished(s, endedAt) {
 
 // Keeps the session's copy in ct_session_v1, marked finished with endedAt (the field that already
 // exists): savedRunningSession ignores a finished copy, so the start-up restore, another tab's Start,
-// onStorage and canShowElsewhere all see no running session, and a reload never starts it again.
+// onStorage and canShowElsewhere all see no running session, and a reload never starts it again
+// (savedFinishedCopy is what reads it).
 // First the copy from memory. If that doesn't fit (storage full: endedAt makes it a few characters
 // longer), the copy already stored, marked finished: without pausedAt it's always shorter than what's
 // there, so it fits even at the limit (distractions logged after storage filled up are then only in
@@ -4377,6 +4416,62 @@ function setSaveLine(el, text) {
   else setStatus(el, text);
 }
 
+// The held session is in the history now ("saved" or "exists"): it's no longer held, and its copy goes.
+function settleUnsaved(saved) {
+  const done = unsaved.session;
+  unsaved = null;
+  removeSessionCopy(done);
+  requestPersistentStorage();
+  rememberIntention(done.startedAt, done.intention, saved);
+}
+
+// Start-up with a finished copy in ct_session_v1 and nothing running: it's held again (unsaved), and
+// one save is tried. "saved": its summary, as after a Try again that worked. "failed": its summary with
+// Try again and Download, as before the reload (nothing was written, so the copy stays as it was).
+// "exists" (e.g. its file was imported, or another tab saved it) or "short": the copy goes, and the
+// setup screen shows. The lock is held during the save, so two tabs opened at once never save together,
+// and freed before anything shows. Another tab holds it: the setup screen (or the notice, if a session
+// runs there); Start still asks about the copy.
+async function restoreFinishedCopy() {
+  if (!(await takeControl(false))) {
+    showScreen("setupScreen");
+    pickNewCharacter();
+    followSessionLockSoon();
+    return;
+  }
+  if (session || plan) return;
+  const copy = savedFinishedCopy(); // read again, now with the lock
+  if (!copy && resumeSavedSession()) return; // another tab started one meanwhile, and was closed
+  let saved = "";
+  if (copy) {
+    unsaved = { session: copy, endedBy: undefined };
+    saved = saveFinishedSession(copy);
+    if (saved === "short") {
+      unsaved = null;
+      removeSessionCopy(copy);
+    } else if (saved !== "failed") {
+      settleUnsaved(saved);
+    }
+  }
+  releaseControl();
+  if (saved !== "saved" && saved !== "failed") {
+    showScreen("setupScreen");
+    pickNewCharacter();
+    return;
+  }
+  pickNewCharacter(); // first: it moves focus
+  session = copy;
+  // A problem drawing the summary never leaves a blank page (as in finishSession).
+  try {
+    renderSummary(saved);
+  } catch (error) {
+    console.error(error);
+  }
+  showScreen("summaryScreen");
+  if (saved === "saved") setStatus($("#summaryRescueStatus"), t("summary.retrySaved"));
+  $("#summaryTitle").focus({ preventScroll: true });
+}
+
 // Try again on the summary: "saved" or "exists" (it's in the history now, e.g. imported meanwhile:
 // never twice) turns the summary into the normal saved one. "failed": it stays as it is, the line is
 // read out again.
@@ -4391,10 +4486,7 @@ function onSummaryRetry() {
     setSaveLine($("#summarySaveError"), t("summary.saveError"));
     return;
   }
-  unsaved = null;
-  removeSessionCopy(session);
-  requestPersistentStorage();
-  rememberIntention(session.startedAt, session.intention, saved);
+  settleUnsaved(saved);
   showSummarySaveState(saved); // the note typed meanwhile is written now (renderSummaryNote)
   setStatus($("#summaryRescueStatus"), t("summary.retrySaved"));
   // The tapped button is gone: focus goes to the next thing to do, without scrolling.
@@ -4415,22 +4507,59 @@ function onSummaryDownload() {
 }
 
 // Whether a session, or blocks of a plan, are still held unsaved. What got into the history meanwhile
-// (its downloaded file imported in another tab) no longer is.
+// (its downloaded file imported in another tab) no longer is. With nothing held here, a finished copy in
+// ct_session_v1 (its save failed in another tab, or before this page was loaded) is held from now on.
 function stillUnsaved() {
-  if (unsaved && loadHistory().some((entry) => entry.startedAt === unsaved.session.startedAt)) {
-    removeSessionCopy(unsaved.session);
-    rememberIntention(unsaved.session.startedAt, unsaved.session.intention, "exists");
-    writeHeldNote(unsaved.session.startedAt);
-    unsaved = null;
-  }
+  dropUnsavedInHistory();
   refreshUnsavedBlocks();
+  if (!unsaved && !unsavedBlocks) {
+    const copy = savedFinishedCopy();
+    if (copy && sessionFocus(copy).elapsedMs < HISTORY_MIN_MS) removeSessionCopy(copy); // "short": never saved
+    else if (copy) unsaved = { session: copy, endedBy: undefined };
+    dropUnsavedInHistory();
+  }
   return Boolean(unsaved || unsavedBlocks);
+}
+
+function dropUnsavedInHistory() {
+  if (!unsaved || !loadHistory().some((entry) => entry.startedAt === unsaved.session.startedAt)) return;
+  removeSessionCopy(unsaved.session);
+  rememberIntention(unsaved.session.startedAt, unsaved.session.intention, "exists");
+  writeHeldNote(unsaved.session.startedAt);
+  unsaved = null;
+}
+
+// The back/forward cache brings a page back with its memory, and it got no storage events meanwhile. If
+// it left with a held session whose copy was in ct_session_v1, and that copy is gone without being in the
+// history, it was deleted on purpose ("Delete all data", or "Start anyway" in another tab): it must not
+// come back from memory. Storage blocked: unknown, so the session stays held.
+let heldCopyOnLeave = null; // the held session's startedAt when the page was left, if its copy was there
+
+function noteHeldCopy() {
+  const copy = unsaved && savedFinishedCopy();
+  heldCopyOnLeave = copy && copy.startedAt === unsaved.session.startedAt ? copy.startedAt : null;
+}
+
+function heldCopyRemoved() {
+  if (!unsaved || unsaved.session.startedAt !== heldCopyOnLeave) return false;
+  const saved = readSaved(SESSION_KEY, isSavedSessionShape);
+  if (saved.state === "blocked" || (saved.data && saved.data.startedAt === heldCopyOnLeave)) return false;
+  return !loadHistory().some((entry) => entry.startedAt === heldCopyOnLeave);
+}
+
+// Before a new start: asks about everything that isn't saved yet, one question each (this tab can hold
+// one session while ct_session_v1 has the copy of another). Resolves true once nothing is left.
+async function confirmDropAllUnsaved() {
+  while (stillUnsaved()) {
+    if (!(await confirmDropUnsaved())) return false;
+  }
+  return true;
 }
 
 // Start (or a plan's Start) while a session is held unsaved: "Your last session isn't
 // saved yet" (or, for blocks of a plan, "Your last plan isn't fully saved yet"). "Start anyway" drops
-// it (the new session overwrites its copy in ct_session_v1) and resolves true. "Back to it" (or Esc):
-// its summary again (the plan's summary for blocks), with Try again and Download.
+// what the question was about, a session with its copy in ct_session_v1, and resolves true. "Back to
+// it" (or Esc): its summary again (the plan's summary for blocks), with Try again and Download.
 async function confirmDropUnsaved() {
   const dialog = $("#unsavedDialog");
   if (dialog.open) return false;
@@ -4438,8 +4567,12 @@ async function confirmDropUnsaved() {
   $("#unsavedTitle").textContent = t(blocks ? "unsaved.planTitle" : "unsaved.title");
   $("#unsavedText").textContent = t(blocks ? "unsaved.planText" : "unsaved.text");
   if ((await ask(dialog)) === "start") {
-    unsaved = null;
-    unsavedBlocks = null;
+    if (blocks) {
+      unsavedBlocks = null;
+    } else if (unsaved) {
+      removeSessionCopy(unsaved.session);
+      unsaved = null;
+    }
     summaryNote.startedAt = null; // its note goes with it: a choice, not a silent loss
     return true;
   }
@@ -5384,7 +5517,7 @@ function init() {
   $("#resumeButton").addEventListener("click", resumeFromBreak);
   $("#startNextButton").addEventListener("click", startNextBlock);
   $("#skipCategoryButton").addEventListener("click", () => closePicker(true));
-  // A finished session whose save failed stays held (unsaved): the next Start asks about it.
+  // A finished session whose save failed stays held (unsaved): Start asks about it.
   $("#newSessionButton").addEventListener("click", () => {
     if (!leaveSummaryNote()) return; // the note couldn't be saved: said once more before leaving
     session = null;
@@ -5446,6 +5579,7 @@ function init() {
   bindRagebaitDialog();
   window.addEventListener("pageshow", onPageShow);
   window.addEventListener("pagehide", () => (leaveReminder.unloading = true)); // see "leave reminder"
+  window.addEventListener("pagehide", noteHeldCopy);
   document.addEventListener("ct:languagechange", onLanguageChange);
   initLanguagePicker();
   initPalettePicker(); // the "Colours" row in Settings (js/palette-picker.js)
@@ -5475,6 +5609,11 @@ function init() {
     return;
   }
   remove(PLAN_KEY);
+  // A finished session whose save failed before this page was loaded: saved now, or offered again.
+  if (savedFinishedCopy()) {
+    restoreFinishedCopy().catch(onResumeError);
+    return;
+  }
   showScreen("setupScreen");
   pickNewCharacter();
 }

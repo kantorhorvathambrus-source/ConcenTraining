@@ -477,7 +477,8 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
 When `saveFinishedSession` returns `"failed"` (storage full, or site data blocked during the session),
 the session is never dropped without a choice (`app.js`, "a finished session whose save failed").
 No new stored data and no new storage key: the session is held in the tab's memory, and the copy in
-`ct_session_v1` is kept, marked finished.
+`ct_session_v1` is kept, marked finished. After a reload or a closed tab it's offered again from that
+copy.
 
 - **On the summary** (a single session): the "Couldn't save" line, then two buttons:
   - **Try again** calls `saveFinishedSession` again for the same session (you may have freed space or
@@ -508,22 +509,53 @@ No new stored data and no new storage key: the session is held in the tab's memo
   first: "Your last session isn't saved yet. Starting a new session drops it. Go back to try again or
   download it." (for a plan's blocks: "Your last plan isn't fully saved yet. Starting a new session
   drops the blocks that aren't saved. Go back to try again or download them.") **Back to it** (also
-  Esc) shows its summary again with both buttons; **Start anyway** drops it, and the new session
-  overwrites its copy in `ct_session_v1`. `stillUnsaved` checks the history first: what got in
+  Esc) shows its summary again with both buttons; **Start anyway** drops it, and its copy in
+  `ct_session_v1` is removed at once (so cancelling the ragebait warning afterwards doesn't bring the
+  question back). `stillUnsaved` checks the history first: what got in
   meanwhile (its file imported in another tab) is no longer held, and nothing is asked for it.
+  - **Also in a tab that doesn't hold it:** `stillUnsaved` reads the finished copy from
+    `ct_session_v1`, so a tab that was already open asks the same question. It's checked again once the
+    tab has the lock, in case another tab's save failed while a question was open here.
+  - **One question for each** (`confirmDropAllUnsaved`): if the tab holds one session (or a plan's
+    blocks) and storage has the copy of another, Start asks about each; one answer never drops both.
 - **The copy in `ct_session_v1`:** written with `endedAt` set and without `pausedAt`, `leftAt` and
   `restartPending`. If even that doesn't fit (storage full to the last byte: `endedAt` makes the
   copy a few characters longer), the copy that was already stored is marked finished the same way,
   which makes it shorter than before, so it fits (distractions logged after storage filled up are
   then only in the tab's memory and in the download). `savedRunningSession` ignores a copy with
-  `endedAt`, so the start-up restore, another tab's Start and "open in another tab" notice
+  `endedAt`, so the restore of a running session, another tab's Start and "open in another tab" notice
   (`onStorage`, `canShowElsewhere`) all see no running session: a reload never brings it back as a
   running session, and another tab never starts it again. While site data is blocked nothing can be
   written; if the browser kept the running copy from before the block, it can come back as a
   running session after site data is allowed again and the page is reloaded without Try again.
-- **Leaving or reloading without choosing:** the session held in memory and its buttons are gone.
-  The finished copy stays in `ct_session_v1` until the next Start overwrites it; nothing reads it
-  until then (an automatic retry at start-up may come later, audit C7 part 3).
+- **After a reload, or when the app is opened again** (`restoreFinishedCopy`): if `ct_session_v1` holds a
+  finished copy and no session or plan is running, the session is held again and saved once more:
+  - `"saved"`: its summary, as after a **Try again** that worked ("Saved to your history."); the copy goes.
+  - `"failed"`: its summary with the line, **Try again** and **Download this session**, as before. Nothing
+    is written, so the copy stays as it was, however many times the page is reloaded.
+  - `"exists"` (its file was imported, or another tab saved it) or `"short"`: the copy goes, and the
+    setup screen shows.
+  - The tab holds the session lock during the save (see [One tab at a time](#several-tabs-one-tab-at-a-time)), so two
+    tabs opened at once never save together. If another tab has the lock, the setup screen (or the
+    "open in another tab" notice) shows, and Start still asks about the copy.
+  - **What's repaired** (`savedFinishedCopy`): a missing or unknown personality becomes the character's
+    own, and a length outside the limits is corrected, as for a running session. **What's moved aside** to
+    `ct_session_v1_unreadable`: a copy with the wrong shape, or one that can't be true (it ends before it
+    starts, or its breaks are longer than the whole session).
+  - **After Delete all data** it doesn't come back: the copy is deleted, a tab showing its summary
+    reloads, and so does a page the browser brings back from memory with Back (`heldCopyRemoved`).
+- **Limits:**
+  - While saving keeps failing, the summary shows every time the Timer page loads, also when you come
+    back from the Progress page, until it's saved or you choose **Start anyway**.
+  - A note typed on the summary but not saved is not restored (the intention is: it's in the copy).
+  - Storage full to the last byte: distractions logged after that aren't in the copy, so after a reload
+    the session is saved without them, and its focus % can be too high.
+  - Site data blocked when the session ends: the copy can't be marked finished, so it can come back as a
+    running session (see above).
+  - If you import the downloaded file and then delete that session on the Progress page before the Timer
+    page loads again, the copy brings it back.
+  - A plan's blocks are not restored: the plan keeps no time or length for each distraction, so a correct
+    entry can't be built. They're gone after a reload, as before.
 - **A plan's blocks:** see [A block that couldn't be saved](#a-block-that-couldnt-be-saved) under
   Plans: the same Try again and Download, on the break screen and the plan's summary.
 - **Older unreadable data in the way:** when `ct_history_v1` can't be read and an earlier, different
@@ -1041,7 +1073,7 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
     nothing starts. A reload while the question is open ends nothing and starts nothing either (the
     lock is freed, and the reload picks the older session up as always).
   - **Order of the questions:** a finished session (or plan blocks) whose save failed and that's still
-    held in this tab comes first ("isn't saved yet", see
+    held in this tab, or still has its copy in `ct_session_v1`, comes first ("isn't saved yet", see
     [When a save fails](#when-a-save-fails)); then this question;
     then, only after End it and start the new one, the ragebait warning for the new character
     (Continue it never shows it, and Pick someone else ends nothing).
@@ -2384,7 +2416,7 @@ page again after nothing happened draws nothing, and an Import only draws once (
 
 | Key | What's in it |
 |---|---|
-| `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save a single session to the history, kept marked finished with `endedAt` until the next Start, see [When a save fails](#when-a-save-fails); a plan's block is removed as usual). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it. `intention`: what the session is for, as typed on the setup screen (cleaned, at most 80 characters), only when there is one; copied to `ct_notes_v1` once the session is in the history, never into the history entry (see [Intention and note](#intention-and-note)) |
+| `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save a single session to the history, kept marked finished with `endedAt` until it's saved (tried again at start-up) or dropped with **Start anyway**, see [When a save fails](#when-a-save-fails); a plan's block is removed as usual). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it. `intention`: what the session is for, as typed on the setup screen (cleaned, at most 80 characters), only when there is one; copied to `ct_notes_v1` once the session is in the history, never into the history entry (see [Intention and note](#intention-and-note)) |
 | `ct_history_v1` | Finished sessions, sorted by start time (newest first), max. 5000: a new session over the limit removes the oldest one, an import never removes any |
 | `ct_custom_characters_v1` | Characters made in the editor: `{ v: 1, characters: [ { id, name, personality, createdAt, look: { gender, skin, hairColor, hairStyle, face, outfit, eyewear, earrings, necklace, facialHair, headwear, mask, earsHorns, costumeBeard, costumeOutfit, back, held, pet } } ] }`. The 8 costume fields are optional: characters saved before costumes don't have them, which means None. `id` is `custom-` plus 10 random letters/digits, never reused (a new id also avoids every id in the history). `personality` is the style its sessions run in. `createdAt`: `Date.now()` at the first Save, never changed by an edit; the look and personality can be changed for 10 minutes after it (see [The 10-minute rule](#the-10-minute-rule)), and 0 or a missing value means final. Reading never fails: a broken entry (one that fails `cleanCustomCharacter`, e.g. an unknown personality) is skipped (not the whole list) but stays saved where it is, an unknown look value gets the default. See [Custom characters](#custom-characters) and [Saved data that can't be read](#saved-data-that-cant-be-read) |
 | `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). `palette`: the id of the colour palette picked under **Settings → Colours** (`"sage"`, `"mono"`, …), only once one was picked; missing or unknown means Espresso, the default (see [Colour palettes](#colour-palettes)). Per device, like `theme`: not in the export file. A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 2; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. `awayQuestion`: the **Ask if I was distracted when I come back** checkbox (see **Time away** in [How it works](#how-it-works)); missing or damaged means `true`. `breathBeforeStart`: the **One breath before the start** checkbox (see [One breath before the start](#one-breath-before-the-start)); prefs saved before it existed get `false`. An `intentionOpen` value saved by an earlier version is no longer read or written (see [Intention and note](#intention-and-note)). A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
@@ -2509,7 +2541,7 @@ breaks a page or the end of a session. The rules are in `public/js/saved-data.js
   - The note follows other tabs (`storage` events for the rescue keys too).
 - **The running session and plan** (`ct_session_v1`, `ct_plan_v1`): at start-up and before another
   tab's Start, a saved session or plan with the wrong shape (e.g. no start time, an unknown mode or
-  character, broken distractions or breaks) is moved aside to its `<key>_unreadable` copy and removed,
+  character, broken distractions or breaks, or a finished copy that ends before it starts) is moved aside to its `<key>_unreadable` copy and removed,
   so the setup screen shows instead of a broken session (if the copy slot already holds a different
   text, it's left where it is and ignored). If resuming a saved session fails anyway, it's moved aside
   the same way and the setup screen shows: never a blank page.
@@ -3290,7 +3322,8 @@ the next session starts where the last one stopped.
 - **When the session itself couldn't be saved** (see [When a save fails](#when-a-save-fails)): the
   note can still be typed. It's held with the session: **Try again** writes the session, its intention
   and the note; **Download this session** (or a plan's **Download these blocks**) puts both in the
-  file's `notes` list; **Start anyway** drops them with the session.
+  file's `notes` list; **Start anyway** drops them with the session. After a reload the session and its
+  intention come back, a note that wasn't saved doesn't.
 - **Plans:** the note belongs to the plan's last block that is in the history (or the last held one).
 
 ### Storage
