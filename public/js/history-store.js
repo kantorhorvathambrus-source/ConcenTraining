@@ -44,7 +44,10 @@ const IMPORT_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const EXPORT_EXTRAS_VERSION = 9;
 // The first version with the "notes" list.
 const EXPORT_NOTES_VERSION = 10;
-const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
+// The biggest file Import reads. The history, notes and other lists together can't be more than the
+// roughly 5 million characters a browser stores for a site, which as a file is at most about 16 MB (up
+// to 3 bytes per character), so every export fits; Export still checks its file's size (history.js).
+const IMPORT_MAX_BYTES = 20 * 1024 * 1024;
 
 // How a session can end, and what that says about its times (see saveFinishedSession):
 // "timer" ran the full planned time, "manual" was ended early, "startOver" was
@@ -251,6 +254,19 @@ function sessionDay(entry) {
   return timeZone
     ? new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
     : new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+// A session's start date and time, as it counts (sessionClock): with a stored
+// offset, the clock the device showed then, whatever timezone it's in now. timeZone is left out
+// when it's undefined (the device's current timezone, for sessions without a stored offset).
+function formatSessionClock(entry, options) {
+  const { date, timeZone } = sessionClock(entry);
+  return I18N.formatDate(date, timeZone ? { ...options, timeZone } : options);
+}
+
+// The weekday's length is the language's (weekday in js/i18n/languages.js): "Mon" / "hétfő".
+function formatDay(entry) {
+  return formatSessionClock(entry, { weekday: I18N.language().weekday || "short", day: "numeric", month: "short" });
 }
 
 // The hour (0-23) on the device's clock when the session started: its time-of-day slot.
@@ -639,8 +655,10 @@ function buildHistoryExport(moods = new Map(), capsules = [], entries = loadHist
 
 // Saves an export (buildHistoryExport) as a .json file in the browser's downloads: History's Export
 // and the summary's "Download this session". Nothing is stored or sent: the file is made right here.
+// Written without line breaks and indentation, which would make a big file up to twice as large.
+// Returns the file's size in bytes (accented letters take more than one), for Export's self-test.
 function downloadJson(data, fileName) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -649,6 +667,7 @@ function downloadJson(data, fileName) {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return blob.size;
 }
 
 // Times are whole milliseconds that JavaScript can hold exactly.

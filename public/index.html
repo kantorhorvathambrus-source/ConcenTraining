@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Light / dark (see "Light and dark" in the README): sets the theme on <html> before anything is
-       drawn, so the page never shows in the wrong theme first. -->
+  <!-- Light / dark and the colour palette (see "Light and dark" and "Colour palettes" in the README):
+       js/palettes.js holds the palettes, js/theme.js sets the theme and the saved palette's colours on
+       <html> before anything is drawn, so the page never shows in the wrong colours first. -->
+  <script src="js/palettes.js"></script>
   <script src="js/theme.js"></script>
   <!-- Languages (see "Languages" in the README): the list of languages, the English texts, then the
        system that picks the language and translates the page while it's built, so the English below
@@ -63,7 +65,7 @@
   <link rel="preload" href="fonts/figtree/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/fraunces/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Home Screen / install support. Colors: the page background (--color-bg) of the light and the dark
-       theme in css/style.css. js/theme.js gives both the colour of the theme that is showing. -->
+       theme in css/style.css. js/theme.js gives both the page colour that is showing (theme and palette). -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#f5ede0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#12172b" media="(prefers-color-scheme: dark)">
@@ -151,7 +153,7 @@
           <li data-i18n="how.item1">Pick a character and set the timer, then start focusing.</li>
           <li data-i18n="how.item2">When you notice your mind has wandered, tap how much (Simple) or how long (Advanced). Your character reacts with a pose, never with words. Noticing and coming back is the skill you're training.</li>
           <li data-i18n="how.item3">Need to step away for a moment? Tap Stop, then Take a break. The timer waits for you, and the break doesn't count against your focus.</li>
-          <li data-i18n="how.item4">If you leave the app during a session, it asks when you're back whether you were distracted.</li>
+          <li data-i18n="how.item4">If you leave the app during a session, it asks when you're back whether you were distracted, unless you turn that off in Settings.</li>
           <li><span data-i18n="how.item5">Your history is saved automatically on this device. To move it to another phone, use</span> <a href="history.html#backup" data-i18n="how.item5Link">Export on the Progress page →</a></li>
         </ul>
         <button id="howItWorksButton" type="button" class="btn" data-i18n="common.gotIt">Got it</button>
@@ -279,10 +281,19 @@
            without scrolling; at the end of the page it sits in its own place. Sticky can only move it up
            from its place, so it never covers Settings or the footer after it. The top padding is a fade
            into the page colour: invisible while it sits in its place. See "Pages and navigation" in the README. -->
+      <!-- The note of the newest session that has one (renderLastNote in app.js; "Intention and note" in
+           the README). Two lines at most; the button only shows when the note is longer. Hidden without a
+           note or while NOTES_ON is false. -->
+      <div id="lastNote" class="last-note muted" hidden>
+        <p id="lastNoteLabel" class="last-note-label"></p>
+        <p id="lastNoteText" class="last-note-text"></p>
+        <button id="lastNoteToggle" type="button" class="text-btn last-note-toggle" aria-expanded="false" aria-controls="lastNoteText" hidden></button>
+      </div>
+
       <!-- "What are you working on?" (js/notes.js; "Intention and note" in the README): an optional
            one-line intention for this session. A link-style button that turns into the labelled field
-           (focus moves into it); once opened it stays open on later visits (intentionOpen in
-           ct_prefs_v1). The field is empty for every new session: Start reads it, and it's cleared once
+           (focus moves into it); it is closed again on every page load, so nothing is focused until
+           it is tapped. The field is empty for every new session: Start reads it, and it's cleared once
            the session has started. Hidden while NOTES_ON is false (initIntention in app.js). -->
       <div id="intentionBox" class="intention-box" hidden>
         <button id="intentionOpenButton" type="button" class="text-btn intention-open"><span aria-hidden="true">+ </span><span data-i18n="notes.open">What are you working on?</span></button>
@@ -353,6 +364,13 @@
             </label>
             <!-- Only after a tick was refused. Text is set when shown, so screen readers announce it. -->
             <p id="leaveReminderHint" class="setting-hint muted" role="status" hidden></p>
+            <!-- The time away card (see "time away" in app.js): on by default. The hint only shows while
+                 it's off; its text is set when shown (syncAwayQuestion). -->
+            <label class="check-row">
+              <input id="awayQuestionCheck" type="checkbox" data-pref="awayQuestion">
+              <span data-i18n="setup.awayQuestion">Ask if I was distracted when I come back</span>
+            </label>
+            <p id="awayQuestionHint" class="setting-hint muted" role="status" hidden></p>
             <!-- Inner weather (js/mood.js): the question on the summary. Hidden while MOOD_ON is false
                  (init in app.js). -->
             <label id="moodQuestionRow" class="check-row" hidden>
@@ -360,6 +378,20 @@
               <span data-i18n="mood.setupQuestion">Ask how it felt at the end</span>
             </label>
           </div>
+
+          <!-- Colours (js/palette-picker.js): the current colour palette, as three dots (page, accent,
+               text) and its name; a tap opens the palette sheet. Hidden while PALETTES_ENABLED is
+               false (js/palettes.js). -->
+          <button id="paletteButton" type="button" class="palette-button" aria-haspopup="dialog" hidden>
+            <span class="palette-button-label" data-i18n="palette.label">Colours</span>
+            <span class="palette-button-current">
+              <svg id="paletteButtonDots" class="palette-dots" viewBox="0 0 52 16" aria-hidden="true" focusable="false"></svg>
+              <span id="paletteButtonName" class="palette-button-name"></span>
+              <svg class="palette-button-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M9 6l6 6-6 6"/>
+              </svg>
+            </span>
+          </button>
         </div>
       </details>
 
@@ -548,7 +580,7 @@
         <div id="summaryNoteField" class="summary-note-field" hidden>
           <label for="summaryNoteInput" class="summary-note-label" data-i18n="notes.noteLabel">Note (optional)</label>
           <textarea id="summaryNoteInput" class="text-input summary-note-input" rows="3" maxlength="280"
-                    placeholder="How did it go?" data-i18n-attr="placeholder:notes.notePlaceholder"></textarea>
+                    placeholder="How did it go? Where did you stop?" data-i18n-attr="placeholder:notes.notePlaceholder"></textarea>
         </div>
         <p id="summaryNoteError" class="summary-text error" role="status" hidden></p>
       </div>
@@ -683,7 +715,8 @@
 
   <!-- Opens when the page was hidden for 15 s or more during a session (time away in app.js),
        also before a session that ran out meanwhile is saved (askAwayAtEnd, with its own title).
-       "Yes" logs the measured time away at once. -->
+       "Yes" logs the measured time away at once. Never opens while the setup checkbox
+       awayQuestionCheck is off. -->
   <dialog id="awayDialog" class="away-dialog" aria-labelledby="awayTitle" aria-describedby="awayQuestion">
     <h2 id="awayTitle"></h2>
     <p id="awayQuestion" data-i18n="away.question">Were you distracted?</p>
@@ -765,6 +798,7 @@
   <script src="js/notes.js"></script>
   <script src="js/breath.js"></script>
   <script src="js/language-picker.js"></script>
+  <script src="js/palette-picker.js"></script>
   <script src="js/focus-sound.js"></script>
   <script src="js/app.js"></script>
   <script src="js/sw-register.js"></script>

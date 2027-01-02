@@ -100,6 +100,7 @@ const SECTIONS = [
   ["buttons", "Language and dark mode buttons"],
   ["tabs", "Page tabs (Timer | Progress, at the top of the setup screen and the Progress page)"],
   ["setup", "Setup screen"],
+  ["palettes", "Colour palettes (the Colours row in Settings and its sheet)"],
   ["characters", "Characters and their groups"],
   ["poses", "Pose descriptions (screen readers only)"],
   ["session", "Session screen"],
@@ -141,6 +142,7 @@ function sectionOf(key, notes) {
   if (["common", "mode", "time"].includes(area)) return "shared";
   if (["language", "darkMode"].includes(area)) return "buttons";
   if (area === "tabs") return "tabs";
+  if (area === "palette") return "palettes";
   if (area === "storage") return { setupNote: "setup", sessionNote: "session", historyNote: "history" }[second] || "other";
   if (EDITOR_MESSAGES.includes(key)) return "editor";
   if (["setup", "how", "tip", "duration", "durationSheet", "custom", "plan", "ideas"].includes(area)) return "setup";

@@ -17,7 +17,7 @@
 
 // Bump CACHE_VERSION whenever PRECACHE changes (a startup file added, removed or renamed).
 // On activate every older "concentraining-" cache is deleted (not the audio cache, below).
-const CACHE_VERSION = 22;
+const CACHE_VERSION = 23;
 const CACHE_PREFIX = "concentraining-";
 const CACHE_NAME = `${CACHE_PREFIX}v${CACHE_VERSION}`;
 
@@ -64,6 +64,7 @@ const PRECACHE = [
   "fonts/figtree/figtree-latin-ext-wght-normal.woff2",
   "fonts/fraunces/fraunces-latin-600-normal.woff2",
   "fonts/fraunces/fraunces-latin-ext-600-normal.woff2",
+  "js/palettes.js",
   "js/theme.js",
   "js/i18n/languages.js",
   "js/i18n/en.js",
@@ -77,6 +78,7 @@ const PRECACHE = [
   "js/i18n/pl.js",
   "js/i18n.js",
   "js/language-picker.js",
+  "js/palette-picker.js",
   "js/focus-sound.js",
   "js/focus-sound-worklet.js",
   "js/data/characters.js",

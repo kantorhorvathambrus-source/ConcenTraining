@@ -126,7 +126,9 @@ function remove(key) {
 // endedAt): a whole-number startedAt, a finite durationMs, a known mode, a distractions list of
 // well-formed items, breaks missing or a list, pausedAt / leftAt / endedAt missing, null or numbers,
 // and a character the app knows (built-in, or any custom id: a deleted one runs as its ghost). Every
-// session an earlier version saved passes. Never throws.
+// session an earlier version saved passes. A finished copy must also be possible: it doesn't end before
+// it starts, and its breaks aren't longer than the whole session. (A missing or unknown personality is
+// repaired when it's read, see savedFinishedCopy.) Never throws.
 function isSavedSessionShape(s) {
   if (!isPlainObject(s) || !isTime(s.startedAt) || !Number.isFinite(s.durationMs)) return false;
   if (s.mode !== "simple" && s.mode !== "advanced") return false;
@@ -134,6 +136,7 @@ function isSavedSessionShape(s) {
   if (!isUsablePauses(s.pauses)) return false;
   const stamp = (value) => value === undefined || value === null || isLength(value);
   if (!stamp(s.pausedAt) || !stamp(s.leftAt) || !stamp(s.endedAt)) return false;
+  if (s.endedAt && (!isTime(s.endedAt) || pausedTotal(s.pauses) > s.endedAt - s.startedAt)) return false;
   return typeof s.characterId === "string" && Boolean(sessionCharacter(s));
 }
 
@@ -193,9 +196,11 @@ function countCharacterPick(character) {
 // (see confirmRagebait).
 // moodQuestion: the setup checkbox "Ask how it felt at the end" (see "inner weather"). Prefs saved
 // before it existed get true.
-// intentionOpen: "+ What are you working on?" was tapped once, so the field stays open on later
-// visits (see "intention and note"). breathBeforeStart: the setup checkbox "One breath before the
-// start" (see "one breath before the start"). Prefs saved before them get false for both.
+// awayQuestion: the setup checkbox "Ask if I was distracted when I come back" (see "time away").
+// Prefs saved before it existed, or with a damaged value, get true.
+// breathBeforeStart: the setup checkbox "One breath before the start" (see "one breath before the
+// start"). Prefs saved before it existed get false. (An intentionOpen value saved by an earlier
+// version is no longer read: "+ What are you working on?" is closed on every page load.)
 // focusNoise / focusNoiseVolume / focusMix / focusVolume: the Focus sound setting (see "focus sound"
 // and cleanFocusMix in js/focus-sound.js): the noise that's on ("off" or a noise) and its volume, the
 // Ambient mixer ({ rain: { on, volume } }, a sound is in it once it has been on) and the master volume,
@@ -205,12 +210,13 @@ const PREFS_DEFAULTS = {
   characterId: null, mode: "simple", minutes: 25, endSound: true, keepScreenOn: true, leaveReminder: false,
   homeScreenTipDismissed: false, persistRequested: false, howItWorksDismissed: false, usePlan: false,
   ragebaitAccepted: [], focusNoise: "off", focusNoiseVolume: FOCUS_LAYER_DEFAULT, focusMix: {},
-  focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true, intentionOpen: false, breathBeforeStart: false,
+  focusVolume: FOCUS_VOLUME_DEFAULT, moodQuestion: true, awayQuestion: true,
+  breathBeforeStart: false,
 };
 // The true/false settings: anything else saved under them gets the default.
 const PREFS_FLAGS = [
   "endSound", "keepScreenOn", "leaveReminder", "homeScreenTipDismissed", "persistRequested",
-  "howItWorksDismissed", "usePlan", "moodQuestion", "intentionOpen", "breathBeforeStart",
+  "howItWorksDismissed", "usePlan", "moodQuestion", "awayQuestion", "breathBeforeStart",
 ];
 
 // The saved prefs, or {} if what's saved isn't an object (a damaged value is never spread in).
@@ -327,6 +333,10 @@ function showScreen(id) {
   document.querySelectorAll(".screen").forEach((screen) => {
     screen.hidden = screen.id !== id;
   });
+  if (id === "setupScreen") {
+    lastNoteOpen = false; // closed on every visit
+    renderLastNote(); // once the screen shows: it measures the text
+  }
   window.scrollTo(0, 0);
   updateWakeLock();
   updateFocusSound();
@@ -609,8 +619,9 @@ function allowFocusSound() {
 }
 
 // Starts or stops the mix to match the state. Called on every screen change and wherever focus
-// starts, pauses or ends without one (Take a break, Resume, a block's end, Start now), so nothing
-// is missed. Calling it again changes nothing: a fade that's under way goes on.
+// starts, pauses or ends without one (Take a break, Resume, a block's end, Start now, a question about
+// a session that has just stopped: stopAtEnd, rescueFirstPart), so nothing is missed.
+// Calling it again changes nothing: a fade that's under way goes on.
 function updateFocusSound() {
   updateFocusSoundButton();
   if (!focusSound.player) return;
@@ -878,9 +889,12 @@ function resumeFocusSoundIfNeeded() {
 // shown again meanwhile), so the lock is checked once more when that request is done.
 const wakeLock = { sentinel: null, pending: false, recheck: false };
 
-// Also during a planned break that's still running, so its end sound can play. Not once it's over.
+// Also during a planned break that's still running, so its end sound can play (also while a question
+// about the block before it waits, see breakWatch). Not once it's over.
 function wakeLockWanted() {
-  if (!prefs.keepScreenOn || $("#sessionScreen").hidden || document.visibilityState !== "visible") return false;
+  if (!prefs.keepScreenOn || document.visibilityState !== "visible") return false;
+  if (breakWatch.end) return true;
+  if ($("#sessionScreen").hidden) return false;
   return Boolean((session && !session.endedAt && !session.pausedAt) || planBreakRunning());
 }
 
@@ -946,11 +960,13 @@ async function requestWakeLock() {
 function updateScreenNote() {
   const note = $("#screenNote");
   // A planned break counts as running until it's over (its end sound needs the screen on).
-  const running = !$("#sessionScreen").hidden && Boolean((session && !session.endedAt) || planBreakShown());
+  // So does a session that has stopped for a question (stopAtEnd), so nothing moves behind the card.
+  const running = !$("#sessionScreen").hidden && Boolean(session || planBreakShown());
   // During a break it doesn't apply (the screen may turn off then): invisible, but it keeps its
   // space, so the screen doesn't move when the break starts or ends. Resume brings it back as it was.
-  // The same once a planned break is over: the next block waits for a tap.
-  const paused = running && Boolean(session ? session.pausedAt : !planBreakRunning());
+  // The same once a planned break is over (the next block waits for a tap), and once a session has
+  // ended, unless its planned break is being watched (breakWatch).
+  const paused = running && Boolean(session ? session.pausedAt || (session.endedAt && !breakWatch.end) : !planBreakRunning());
   note.style.visibility = paused ? "hidden" : "";
   if (!running || !prefs.endSound) {
     note.hidden = true;
@@ -990,9 +1006,11 @@ function releaseWakeLock() {
   if (sentinel) sentinel.release().catch(() => {});
 }
 
-// Every tap or key press while a session (or a planned break) is running.
+// Every tap or key press while a session (or a planned break) is running, or while a planned break is
+// watched behind a question (after a reload, the tap that answers it allows the break's end sound).
 function onSessionInput() {
-  if ($("#sessionScreen").hidden || !((session && !session.endedAt) || planBreakShown())) return;
+  const running = !$("#sessionScreen").hidden && ((session && !session.endedAt) || planBreakShown());
+  if (!running && !breakWatch.end) return;
   // The focus sound too, once a tap allowed it: after a phone call or another app took the audio
   // over, any tap brings it back. Before that, other taps never start it (see "focus sound").
   if (prefs.endSound || (focusSoundOn() && focusSound.allowed)) unlockAudio();
@@ -1452,11 +1470,17 @@ function bringIntoView(element) {
 function onPageShow(event) {
   leaveReminder.unloading = false;
   if (!event.persisted) return;
+  if (heldCopyRemoved()) {
+    location.reload(); // like onPrefsRemoved: this page still has it in memory
+    return;
+  }
   checkStorage(); // site data may have been allowed or blocked meanwhile
+  syncAwayQuestion(); // may have been changed in another tab meanwhile
   if (!$("#setupScreen").hidden) {
     renderCustomList(); // characters made, edited or deleted on another page meanwhile
     updatePickedCharacter();
     refreshProgressTab();
+    renderLastNote(); // e.g. its session was deleted on the Progress page
   }
   checkSessionElsewhere();
   updateWakeLock(); // the browser dropped the screen lock while the page was away
@@ -1476,10 +1500,13 @@ function onPrefsRemoved(event) {
 }
 
 // The history changed in another tab (a session saved or deleted there): the streak on the
-// Progress tab follows. null: all storage was cleared.
+// Progress tab and the last note follow, the note also when only the notes changed. null: all
+// storage was cleared.
 function onHistoryStorage(event) {
-  if (event.key !== HISTORY_KEY && event.key !== null) return;
-  if (!$("#setupScreen").hidden) refreshProgressTab();
+  if ($("#setupScreen").hidden) return;
+  const history = event.key === HISTORY_KEY || event.key === null;
+  if (history) refreshProgressTab();
+  if (history || (notesOn() && event.key === NOTES_KEY)) renderLastNote();
 }
 
 function renderCharacterList() {
@@ -1760,8 +1787,10 @@ function bindSettingChecks() {
     check.checked = Boolean(prefs[key]);
     check.addEventListener("change", () => {
       savePrefs({ [key]: check.checked });
+      if (key === "awayQuestion") syncAwayQuestion();
     });
   });
+  syncAwayQuestion(); // its hint
   $("#testSoundButton").addEventListener("click", playChime);
 }
 
@@ -1800,8 +1829,9 @@ async function onStartClick() {
   stopPreview();
   focusSound.muted = false; // a new start is unmuted, whatever the last session did
   allowFocusSound(); // and the focus sound, which fades in once the session is on screen
-  // A finished session whose save failed is still held here: never dropped without a choice.
-  if (stillUnsaved() && !(await confirmDropUnsaved())) return;
+  // A finished session whose save failed is still held here, or its copy is still in ct_session_v1:
+  // never dropped without a choice.
+  if (!(await confirmDropAllUnsaved())) return;
   // The intention is read now, at the tap, and travels with the choice (also through the question
   // about an older session and pendingStart). The field is cleared once the session has started.
   const choice = {
@@ -1829,6 +1859,13 @@ async function onStartClick() {
     return;
   }
   if (session || plan) return; // a quick second tap: already started
+  // Another tab's session ended while a question was open here, and its save failed: asked about too.
+  // From here on the lock keeps other tabs from ending one.
+  if (stillUnsaved()) {
+    releaseControl();
+    onStartClick();
+    return;
+  }
   startChosen(choice);
 }
 
@@ -1975,6 +2012,8 @@ function fillOlderDialog(saved, savedPlan) {
 // normal way, then the chosen start follows (startPending).
 // - A running session ends when its tab went away (leftAt), or now if that isn't known; a paused one
 //   where its break started. It's saved if it counts (1 minute or more), as with End session.
+//   leftAt can be older than a break (a card waited when the break started): breaks after the end
+//   are dropped first (pausesUntil), or they'd be taken off the work done before them.
 // - One that ran out meanwhile gets the questions it gets today first ("Welcome back" after 30
 //   minutes, the time away card), then it's saved (or discarded) once, as always.
 // - A plan ends like End plan: its running block as above, then the plan is over (afterPlanBlock).
@@ -1995,31 +2034,45 @@ function endOlderThenStart(choice) {
   const now = Date.now();
   const left = session.leftAt;
   const endedAt = session.pausedAt || (Number.isFinite(left) && left >= session.startedAt && left < now ? left : now);
+  session.pauses = pausesUntil(session.pauses, endedAt);
   finishSession(endedAt, true, true);
+}
+
+// The breaks of a session that ends at moment: those that began later are dropped, and one that was
+// running then is cut there.
+function pausesUntil(pauses, moment) {
+  if (!Array.isArray(pauses)) return [];
+  return pauses.filter((p) => p.at < moment).map((p) => ({ ...p, ms: Math.min(p.ms, moment - p.at) }));
 }
 
 // The older one is over (saved, discarded, or its save failed), and this tab still holds the lock:
 // the new start takes it over, so no other tab can start in between. failed: it (or a block of the
-// plan) couldn't be saved: "Your last session isn't saved yet" comes first (confirmDropUnsaved), with
-// the lock freed, as on any setup screen; "Back to it" shows its summary with Try again and Download
-// instead of starting the new one.
+// plan) couldn't be saved: "Your last session isn't saved yet" comes first (confirmDropAllUnsaved),
+// with the lock freed, as on any setup screen; "Back to it" shows its summary with Try again and
+// Download instead of starting the new one. Also when the older one ended in another tab meanwhile and
+// its save failed there (stillUnsaved finds its copy).
 async function startPending(failed) {
   const choice = pendingStart;
   pendingStart = null;
   session = null; // a failed one is held in unsaved (or unsavedBlocks)
   plan = null;
-  if (failed || !choice) {
+  if (failed || !choice || stillUnsaved()) {
     releaseControl();
     if (!choice) return;
     renderCharacterList();
     showScreen("setupScreen");
-    if (!(await confirmDropUnsaved())) return;
+    if (!(await confirmDropAllUnsaved())) return;
   }
   if (!(await takeControl(false))) {
     showElsewhere();
     return;
   }
   if (session || plan) return;
+  if (stillUnsaved()) { // as in onStartClick
+    pendingStart = choice;
+    startPending(true);
+    return;
+  }
   startChosen(choice);
 }
 
@@ -2221,7 +2274,7 @@ function addDistraction(distraction, askRestart) {
   if (session.distractions.length >= distractionLimit(activeElapsed(session))) return false;
   const setRestart = askRestart && !session.restartPending;
   session.distractions.push(distraction);
-  loggedAt.set(distraction, Date.now()); // for Motivate me's state (distractionMoment)
+  loggedAt.set(distraction, Date.now()); // for Motivate me's state (distractionActiveAt)
   if (askRestart) session.restartPending = true;
   save(SESSION_KEY, session);
 
@@ -2895,6 +2948,10 @@ function enterBreak(fresh) {
   resetMotivation();
   planView.segments = buildTimeline($("#planTimeline"), plan.blocks);
   planView.watched = planBreakRunning();
+  // Still running: breakTick plays its end sound from here on. Over: the watch's last look, for an
+  // answer that came before its timer. Never both, so the sound can't play twice.
+  if (!planView.watched) checkBreakWatch();
+  stopBreakWatch();
   updatePausedView();
   updatePlanView();
   // Straight from the block, the screen stays where it is (nothing jumps, no scroll to the top).
@@ -3027,7 +3084,8 @@ function breakTick() {
     updatePlanTimeline(1 - (end - now) / planBreakMs(plan));
     return;
   }
-  if (!$("#sessionScreen").classList.contains("plan-ready")) {
+  // watched too: the break can end between enterBreak's check and its first tick.
+  if (planView.watched || !$("#sessionScreen").classList.contains("plan-ready")) {
     const watched = planView.watched;
     planView.watched = false;
     updatePlanView();
@@ -3038,6 +3096,38 @@ function breakTick() {
   $("#timer").textContent = formatClock(plan.blocks[plan.index].minutes * MIN); // dimmed (CSS)
   document.title = `${$("#timerLabel").textContent} · ${BASE_TITLE}`;
   updatePlanTimeline(1);
+}
+
+// A block ran out and a question about it waits (the time away card, "Welcome back"): its planned
+// break already counts from the block's end, but its screen only comes after the answer (enterBreak).
+// Until then this watches the break's end, for its sound only: nothing is shown or saved. In memory:
+// after a reload the question comes back, and stopAtEnd starts it again if the break isn't over.
+// end: when the break ends, or 0 when nothing is watched.
+const breakWatch = { end: 0, timer: 0 };
+
+// No break to watch: not in a plan, the last block, "No break", a plan that ends for a new start
+// (endOlderThenStart), or a break that's over already (seen late: no sound, as in enterBreak).
+function startBreakWatch(endedAt) {
+  stopBreakWatch();
+  if (!plan || pendingStart || plan.index >= plan.blocks.length - 1) return;
+  const breakMs = plan.blocks[plan.index].breakMinutes * MIN;
+  if (!breakMs || Date.now() >= endedAt + breakMs) return;
+  breakWatch.end = endedAt + breakMs;
+  breakWatch.timer = setInterval(checkBreakWatch, 500);
+}
+
+// The break is over: its sound once, under the same rule as in breakTick, and the screen may turn off.
+function checkBreakWatch() {
+  if (!breakWatch.end || Date.now() < breakWatch.end) return;
+  const late = Date.now() - breakWatch.end;
+  stopBreakWatch();
+  if (late <= (document.hidden ? END_SOUND_HIDDEN_MS : END_SOUND_VISIBLE_MS)) announceEnd();
+  updateWakeLock();
+}
+
+function stopBreakWatch() {
+  clearInterval(breakWatch.timer);
+  breakWatch.end = 0;
 }
 
 // Start now (during the break) or "Start: 60 min" (after it): the next block starts now.
@@ -3075,6 +3165,7 @@ async function endPlanFromBreak() {
 function finishPlan() {
   const done = plan;
   clearInterval(tickTimer);
+  stopBreakWatch();
   cancelLeaveReminder();
   stopStage();
   closePicker(false);
@@ -3300,6 +3391,21 @@ function savedRunningSession() {
   return saved.state === "ok" && !saved.data.endedAt ? saved.data : null;
 }
 
+// The finished copy in ct_session_v1 of a session whose save failed (keepFinishedCopy), or null. As in
+// loadSavedSession, a length outside the limits is corrected, and a missing or unknown personality
+// becomes the character's own; a known one stays, because it's the one the session ran with. Only the
+// returned object is corrected: nothing is written.
+function savedFinishedCopy() {
+  const saved = readSaved(SESSION_KEY, isSavedSessionShape);
+  if (saved.state !== "ok" || !saved.data.endedAt) return null;
+  const copy = saved.data;
+  copy.durationMs = savedDurationMs(copy);
+  if (typeof copy.style !== "string" || !Object.hasOwn(PERSONALITY_GROUPS, copy.style)) {
+    copy.style = personalityOf(sessionCharacter(copy));
+  }
+  return copy;
+}
+
 // The plan saved in ct_plan_v1, if it's running: its block is the saved session (same startedAt),
 // or it's in a break and no session is saved. Anything else (plans off, a block that isn't the
 // saved session) is no plan: the saved session then runs as a single block. A session left saved
@@ -3363,6 +3469,7 @@ function loseControl() {
   control.takeovers++;
   pendingStart = null; // a start that waited for an older session to end: the other tab has it now
   clearInterval(tickTimer);
+  stopBreakWatch(); // the other tab watches it
   cancelLeaveReminder();
   stopStage();
   closePicker(false);
@@ -3575,6 +3682,30 @@ function onStorage(event) {
 
 // ---------- time away ----------
 
+// The setup checkbox "Ask if I was distracted when I come back" (prefs.awayQuestion, on by default).
+// Off: no card, neither on return nor at a session's end, and nothing is logged. leftAt is saved and
+// cleared all the same (endOlderThenStart uses it). Read from the saved prefs at the moment the card
+// would open, so a change made in another tab during the session counts. Anything but false is on.
+function awayQuestionOn() {
+  const saved = savedPrefs();
+  return (Object.hasOwn(saved, "awayQuestion") ? saved.awayQuestion : prefs.awayQuestion) !== false;
+}
+
+// The checkbox as saved, and its hint, only while it's off. The text is set after showing it, so
+// screen readers announce it.
+function syncAwayQuestion() {
+  prefs.awayQuestion = awayQuestionOn();
+  $("#awayQuestionCheck").checked = prefs.awayQuestion;
+  const hint = $("#awayQuestionHint");
+  hint.hidden = prefs.awayQuestion;
+  hint.textContent = prefs.awayQuestion ? "" : t("setup.awayQuestionHint");
+}
+
+// Changed in another tab: this tab's checkbox follows.
+function onAwayQuestionStorage(event) {
+  if (event.key === PREFS_KEY && event.newValue !== null) syncAwayQuestion();
+}
+
 // The page was hidden or shown again. The browser can't tell another app or tab from a locked
 // screen, so the card only says "away". Nothing is ever logged without a tap. During a break
 // leaving is fine: no leave time is saved and there's no reminder or card.
@@ -3588,12 +3719,23 @@ function onVisibilityChange() {
 // Saved at once: on Android a background tab is often discarded and reloaded on return.
 // If a card is already open or waiting, leftAt keeps its start: the time away then runs from
 // the first leave to the last return, so after such a reload the card still covers all of it.
+// A break can come in between (Stop → Take a break while the card waits): timeAwayMs leaves it out.
 function noteLeave() {
   away.hiddenAt = Date.now();
   showLeaveReminder();
   if (session.leftAt) return;
   session.leftAt = away.ms ? away.from : away.hiddenAt;
   save(SESSION_KEY, session);
+}
+
+// The time away between leaving (from) and to, in whole seconds, without the breaks in between: a
+// break is never time away. The one calculation for the card on return (noteReturn) and the one at
+// the end (awayAtEndMs). Never longer than the session time until to, so a saved length always fits
+// its session, as imports check. 0 if from makes no sense: missing, not a number, before the session
+// started, or not before to (activeAt alone would count a from before the start as the whole session).
+function timeAwayMs(s, from, to) {
+  if (!Number.isFinite(from) || from < s.startedAt || from >= to) return 0;
+  return Math.floor((activeAt(s, to) - activeAt(s, from)) / 1000) * 1000;
 }
 
 // Also runs right after a reload, with the leftAt saved before it.
@@ -3605,23 +3747,31 @@ function noteReturn() {
   if (!session || session.endedAt) return;
   const now = Date.now();
   const from = session.leftAt;
+  const total = timeAwayMs(session, from, now); // without the breaks since then
   // With a card open or waiting, only this latest absence decides whether anything changes.
-  const absence = away.ms ? now - away.hiddenAt : now - from;
+  const absence = away.ms ? now - away.hiddenAt : total;
   delete session.leftAt;
   save(SESSION_KEY, session);
-  if (absence < AWAY_ASK_AFTER_MS) return; // short: nothing happens
+  if (absence < AWAY_ASK_AFTER_MS || !total) return; // short (or leftAt makes no sense): nothing happens
   away.from = from;
-  away.ms = Math.floor((now - from) / 1000) * 1000; // whole seconds, as shown and saved
+  away.ms = total; // whole seconds, as shown and saved
   closeUndo(false); // its 5 s are long over, but timers in a hidden page can run late
   if (away.open) showAwayQuestion(); // left again while the card was open: the new total
   else askPendingAway();
+  // No card (the question is off): a continue/restart question that waited for the Undo window closed
+  // above comes now. With a dialog open, closing that one asks it.
+  if (!document.querySelector("dialog[open]")) askPendingRestart();
 }
 
 // An open question (Stop, continue/restart) comes first: closing it calls this again. During a
-// break it waits for Resume.
+// break it waits for Resume. With the question off, the time away is dropped instead.
 function askPendingAway() {
   if (!away.ms || away.open || !session || session.endedAt || session.pausedAt) return;
   if (document.querySelector("dialog[open]")) return;
+  if (!awayQuestionOn()) {
+    Object.assign(away, { from: 0, ms: 0 });
+    return;
+  }
   away.open = true;
   away.yes = false;
   // The level1 pose, held still: no blinking and no "doing well" pose while the card is open.
@@ -3933,7 +4083,9 @@ function onTimerRanOut(running) {
 // The session stops before a question about its end ("Welcome back", the time away card at the end).
 // Only in memory: session.endedAt stops it, and a dialog closed below (continue/restart, End
 // session, a time away card that was open) sees it as ended. ct_session_v1 stays as it was until
-// the answer, so closing or reloading the page now asks again next time.
+// the answer, so closing or reloading the page now asks again next time. The focus sound fades out now
+// (the chime, if any, has just started and plays over it), not when the question is answered. In a plan
+// the block's break is watched for its end sound (startBreakWatch); without one the screen may turn off.
 function stopAtEnd(endedAt) {
   clearInterval(tickTimer);
   cancelLeaveReminder();
@@ -3941,6 +4093,9 @@ function stopAtEnd(endedAt) {
   closePicker(false);
   closeUndo(false);
   session.endedAt = endedAt;
+  updateFocusSound();
+  startBreakWatch(endedAt);
+  updateWakeLock();
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   document.title = PAGE_TITLE;
 }
@@ -3981,17 +4136,10 @@ async function askSaveLateSession(endedAt) {
 
 // The session ran out while the page was hidden: leftAt is still set (the return is handled after
 // the timer check, see noteReturn), or the page was closed and opened again. The session time
-// between leaving and the end, in whole seconds, or 0 if it's under AWAY_MIN_MS (or leftAt makes no
-// sense). A break that started after leftAt isn't counted: leftAt keeps the first leave while a
-// card waits, and a break can come before the card is answered. So the length always fits the
-// session (never longer than its time, and at is never inside a break), as imports check.
+// between leaving and the end (timeAwayMs: without the breaks after leaving), or 0 if it's under
+// AWAY_MIN_MS or leftAt makes no sense.
 function awayAtEndMs(s, endedAt) {
-  const from = s.leftAt;
-  if (!Number.isFinite(from) || from < s.startedAt || from >= endedAt) return 0;
-  const pauses = Array.isArray(s.pauses) ? s.pauses : [];
-  const breaks = pauses.filter((p) => p.at >= from).reduce((sum, p) => sum + p.ms, 0);
-  const sessionMs = endedAt - s.startedAt - pausedTotal(pauses);
-  const ms = Math.floor(Math.min(endedAt - from - breaks, sessionMs) / 1000) * 1000;
+  const ms = timeAwayMs(s, s.leftAt, endedAt);
   return ms >= AWAY_MIN_MS ? ms : 0;
 }
 
@@ -4001,13 +4149,14 @@ function awayAtEndMs(s, endedAt) {
 // from awayLevel, ms only in Advanced mode, "phone", source "away"), but straight into the session:
 // no reaction, no Undo and no continue/restart question (also at level 5: the session is over).
 // "No" or Esc saves it as it was. Then finishSession saves it and shows the summary (in a plan:
-// the block's break, the answer belongs to this block only). No card: saved at once, as before.
+// the block's break, the answer belongs to this block only). No card (also while the question is
+// off, see awayQuestionOn): saved at once.
 // afterLate: Save in "Welcome back", which already stopped the session and shows the setup screen:
 // the card comes right over it. Otherwise the card is shown over the session screen at its end
 // (0:00, full bar, the character's level1 pose held still, as for the card during a session),
 // also when the app was opened again after the end.
 async function askAwayAtEnd(endedAt, afterLate) {
-  const ms = awayAtEndMs(session, endedAt);
+  const ms = awayQuestionOn() ? awayAtEndMs(session, endedAt) : 0;
   if (!ms) {
     finishSession(endedAt);
     return;
@@ -4074,11 +4223,14 @@ function motivationPhase(elapsed, duration) {
 // distraction). For time away that's the return, not the moment the page was left.
 const loggedAt = new WeakMap();
 
-// When a distraction counts: the moment it was logged. After a reload (or from another tab) that
-// isn't known: a tap's own moment (at), and time away's return where its length is saved (Advanced:
-// at + ms). Simple mode doesn't save the length, so there it counts from the moment the page was left.
-function distractionMoment(d) {
-  return loggedAt.get(d) || (d.source === "away" ? d.at + (d.ms || 0) : d.at);
+// When a distraction counts, in session time: when it was logged. After a reload (or from another
+// tab) that isn't known: a tap's own moment (at), and time away's return where its length is saved
+// (Advanced: the session time at at, plus ms. ms has no breaks in it, so at + ms as a clock time would
+// be too early if a break came in between). Simple mode doesn't save the length, so there it counts
+// from the moment the page was left.
+function distractionActiveAt(s, d) {
+  if (loggedAt.has(d)) return activeAt(s, loggedAt.get(d));
+  return activeAt(s, d.at) + (d.source === "away" ? d.ms || 0 : 0);
 }
 
 // Session time at a moment, without the breaks before it (a moment inside a break: where it started).
@@ -4095,7 +4247,7 @@ function isBigDistraction(s, d) {
 
 // "rough", "steady" or null, at elapsed (session time so far, without breaks).
 function motivationState(s, elapsed) {
-  const ago = s.distractions.map((d) => ({ d, ms: elapsed - activeAt(s, distractionMoment(d)) }));
+  const ago = s.distractions.map((d) => ({ d, ms: elapsed - distractionActiveAt(s, d) }));
   const within = (item, ms) => item.ms <= ms;
   if (ago.filter((item) => within(item, 10 * MIN)).length >= 3) return "rough";
   if (ago.some((item) => within(item, 5 * MIN) && isBigDistraction(s, item.d))) return "rough";
@@ -4193,13 +4345,15 @@ function showMotivation(group) {
 // is dropped without a choice: a single session's summary offers Try again and Download this session
 // (onSummaryRetry, onSummaryDownload), Start over's first part gets the same choice in a dialog before
 // the new session starts (rescueFirstPart). No new stored state and no new key: the held session is in
-// memory, and ct_session_v1 keeps a copy marked finished (keepFinishedCopy). A plan's blocks that
+// memory, and ct_session_v1 keeps a copy marked finished (keepFinishedCopy). The next start-up tries to
+// save that copy once and shows its summary (restoreFinishedCopy), and Start in any tab asks before it
+// replaces it (stillUnsaved). A plan's blocks that
 // couldn't be saved are held the same way (unsavedBlocks, "a plan's blocks whose save failed" below).
 
 // The finished single session the browser refused to store, while this tab shows its summary, or the
-// setup screen after it: { session, endedBy }. In memory only: a reload or leaving the page drops it
-// (its finished copy stays in ct_session_v1 until the next Start overwrites it). Cleared once it's
-// saved (Try again) or dropped on purpose ("Start anyway").
+// setup screen after it: { session, endedBy }. In memory only: after a reload it comes back from its
+// finished copy in ct_session_v1. Cleared once it's saved (Try again, or at start-up) or dropped on
+// purpose ("Start anyway").
 let unsaved = null;
 
 // A finished session's copy without the fields that only mean something while it runs.
@@ -4210,7 +4364,8 @@ function compactFinished(s, endedAt) {
 
 // Keeps the session's copy in ct_session_v1, marked finished with endedAt (the field that already
 // exists): savedRunningSession ignores a finished copy, so the start-up restore, another tab's Start,
-// onStorage and canShowElsewhere all see no running session, and a reload never starts it again.
+// onStorage and canShowElsewhere all see no running session, and a reload never starts it again
+// (savedFinishedCopy is what reads it).
 // First the copy from memory. If that doesn't fit (storage full: endedAt makes it a few characters
 // longer), the copy already stored, marked finished: without pausedAt it's always shorter than what's
 // there, so it fits even at the limit (distractions logged after storage filled up are then only in
@@ -4261,6 +4416,62 @@ function setSaveLine(el, text) {
   else setStatus(el, text);
 }
 
+// The held session is in the history now ("saved" or "exists"): it's no longer held, and its copy goes.
+function settleUnsaved(saved) {
+  const done = unsaved.session;
+  unsaved = null;
+  removeSessionCopy(done);
+  requestPersistentStorage();
+  rememberIntention(done.startedAt, done.intention, saved);
+}
+
+// Start-up with a finished copy in ct_session_v1 and nothing running: it's held again (unsaved), and
+// one save is tried. "saved": its summary, as after a Try again that worked. "failed": its summary with
+// Try again and Download, as before the reload (nothing was written, so the copy stays as it was).
+// "exists" (e.g. its file was imported, or another tab saved it) or "short": the copy goes, and the
+// setup screen shows. The lock is held during the save, so two tabs opened at once never save together,
+// and freed before anything shows. Another tab holds it: the setup screen (or the notice, if a session
+// runs there); Start still asks about the copy.
+async function restoreFinishedCopy() {
+  if (!(await takeControl(false))) {
+    showScreen("setupScreen");
+    pickNewCharacter();
+    followSessionLockSoon();
+    return;
+  }
+  if (session || plan) return;
+  const copy = savedFinishedCopy(); // read again, now with the lock
+  if (!copy && resumeSavedSession()) return; // another tab started one meanwhile, and was closed
+  let saved = "";
+  if (copy) {
+    unsaved = { session: copy, endedBy: undefined };
+    saved = saveFinishedSession(copy);
+    if (saved === "short") {
+      unsaved = null;
+      removeSessionCopy(copy);
+    } else if (saved !== "failed") {
+      settleUnsaved(saved);
+    }
+  }
+  releaseControl();
+  if (saved !== "saved" && saved !== "failed") {
+    showScreen("setupScreen");
+    pickNewCharacter();
+    return;
+  }
+  pickNewCharacter(); // first: it moves focus
+  session = copy;
+  // A problem drawing the summary never leaves a blank page (as in finishSession).
+  try {
+    renderSummary(saved);
+  } catch (error) {
+    console.error(error);
+  }
+  showScreen("summaryScreen");
+  if (saved === "saved") setStatus($("#summaryRescueStatus"), t("summary.retrySaved"));
+  $("#summaryTitle").focus({ preventScroll: true });
+}
+
 // Try again on the summary: "saved" or "exists" (it's in the history now, e.g. imported meanwhile:
 // never twice) turns the summary into the normal saved one. "failed": it stays as it is, the line is
 // read out again.
@@ -4275,10 +4486,7 @@ function onSummaryRetry() {
     setSaveLine($("#summarySaveError"), t("summary.saveError"));
     return;
   }
-  unsaved = null;
-  removeSessionCopy(session);
-  requestPersistentStorage();
-  rememberIntention(session.startedAt, session.intention, saved);
+  settleUnsaved(saved);
   showSummarySaveState(saved); // the note typed meanwhile is written now (renderSummaryNote)
   setStatus($("#summaryRescueStatus"), t("summary.retrySaved"));
   // The tapped button is gone: focus goes to the next thing to do, without scrolling.
@@ -4299,22 +4507,59 @@ function onSummaryDownload() {
 }
 
 // Whether a session, or blocks of a plan, are still held unsaved. What got into the history meanwhile
-// (its downloaded file imported in another tab) no longer is.
+// (its downloaded file imported in another tab) no longer is. With nothing held here, a finished copy in
+// ct_session_v1 (its save failed in another tab, or before this page was loaded) is held from now on.
 function stillUnsaved() {
-  if (unsaved && loadHistory().some((entry) => entry.startedAt === unsaved.session.startedAt)) {
-    removeSessionCopy(unsaved.session);
-    rememberIntention(unsaved.session.startedAt, unsaved.session.intention, "exists");
-    writeHeldNote(unsaved.session.startedAt);
-    unsaved = null;
-  }
+  dropUnsavedInHistory();
   refreshUnsavedBlocks();
+  if (!unsaved && !unsavedBlocks) {
+    const copy = savedFinishedCopy();
+    if (copy && sessionFocus(copy).elapsedMs < HISTORY_MIN_MS) removeSessionCopy(copy); // "short": never saved
+    else if (copy) unsaved = { session: copy, endedBy: undefined };
+    dropUnsavedInHistory();
+  }
   return Boolean(unsaved || unsavedBlocks);
+}
+
+function dropUnsavedInHistory() {
+  if (!unsaved || !loadHistory().some((entry) => entry.startedAt === unsaved.session.startedAt)) return;
+  removeSessionCopy(unsaved.session);
+  rememberIntention(unsaved.session.startedAt, unsaved.session.intention, "exists");
+  writeHeldNote(unsaved.session.startedAt);
+  unsaved = null;
+}
+
+// The back/forward cache brings a page back with its memory, and it got no storage events meanwhile. If
+// it left with a held session whose copy was in ct_session_v1, and that copy is gone without being in the
+// history, it was deleted on purpose ("Delete all data", or "Start anyway" in another tab): it must not
+// come back from memory. Storage blocked: unknown, so the session stays held.
+let heldCopyOnLeave = null; // the held session's startedAt when the page was left, if its copy was there
+
+function noteHeldCopy() {
+  const copy = unsaved && savedFinishedCopy();
+  heldCopyOnLeave = copy && copy.startedAt === unsaved.session.startedAt ? copy.startedAt : null;
+}
+
+function heldCopyRemoved() {
+  if (!unsaved || unsaved.session.startedAt !== heldCopyOnLeave) return false;
+  const saved = readSaved(SESSION_KEY, isSavedSessionShape);
+  if (saved.state === "blocked" || (saved.data && saved.data.startedAt === heldCopyOnLeave)) return false;
+  return !loadHistory().some((entry) => entry.startedAt === heldCopyOnLeave);
+}
+
+// Before a new start: asks about everything that isn't saved yet, one question each (this tab can hold
+// one session while ct_session_v1 has the copy of another). Resolves true once nothing is left.
+async function confirmDropAllUnsaved() {
+  while (stillUnsaved()) {
+    if (!(await confirmDropUnsaved())) return false;
+  }
+  return true;
 }
 
 // Start (or a plan's Start) while a session is held unsaved: "Your last session isn't
 // saved yet" (or, for blocks of a plan, "Your last plan isn't fully saved yet"). "Start anyway" drops
-// it (the new session overwrites its copy in ct_session_v1) and resolves true. "Back to it" (or Esc):
-// its summary again (the plan's summary for blocks), with Try again and Download.
+// what the question was about, a session with its copy in ct_session_v1, and resolves true. "Back to
+// it" (or Esc): its summary again (the plan's summary for blocks), with Try again and Download.
 async function confirmDropUnsaved() {
   const dialog = $("#unsavedDialog");
   if (dialog.open) return false;
@@ -4322,8 +4567,12 @@ async function confirmDropUnsaved() {
   $("#unsavedTitle").textContent = t(blocks ? "unsaved.planTitle" : "unsaved.title");
   $("#unsavedText").textContent = t(blocks ? "unsaved.planText" : "unsaved.text");
   if ((await ask(dialog)) === "start") {
-    unsaved = null;
-    unsavedBlocks = null;
+    if (blocks) {
+      unsavedBlocks = null;
+    } else if (unsaved) {
+      removeSessionCopy(unsaved.session);
+      unsaved = null;
+    }
     summaryNote.startedAt = null; // its note goes with it: a choice, not a silent loss
     return true;
   }
@@ -4613,6 +4862,7 @@ function rescueFirstPart(part) {
   closePicker(false);
   closeUndo(false);
   owner.endedAt = part.endedAt; // in memory only: tick and the time away handling leave it alone
+  updateFocusSound(); // fades out; the new session starts it again
 
   const dialog = $("#firstPartDialog");
   const textEl = $("#firstPartText");
@@ -4885,18 +5135,62 @@ function notesOn() {
   return typeof NOTES_ON === "boolean" && NOTES_ON && typeof cleanNoteText === "function";
 }
 
+// The setup screen's last note: the note of the newest session that has one (latestNote in
+// js/notes.js), with that session's day. Read fresh every time the setup screen shows, when the page
+// is shown again, and when the history or the notes change in another tab. Two lines at most until
+// "Show more" (lastNoteOpen, never saved). Plain text (textContent). A problem only leaves it out.
+let lastNoteOpen = false;
+
+function renderLastNote() {
+  const box = $("#lastNote");
+  let latest = null;
+  try {
+    if (notesOn() && typeof latestNote === "function") latest = latestNote(loadHistory());
+    if (latest) $("#lastNoteLabel").textContent = t("notes.lastNote", { date: formatDay(latest.entry) });
+  } catch (error) {
+    console.error(error);
+    latest = null;
+  }
+  const text = latest ? latest.note : "";
+  if ($("#lastNoteText").textContent !== text) {
+    $("#lastNoteText").textContent = text;
+    lastNoteOpen = false; // another note
+  }
+  box.hidden = !text;
+  fitLastNote();
+}
+
+// Whether the note is longer than two lines decides if the button shows. Measured closed, on every
+// draw and whenever the text's size changes (rotation, larger text, the font arriving).
+function fitLastNote() {
+  const text = $("#lastNoteText");
+  if (text.offsetParent === null) return; // not on screen: measured when it shows
+  text.classList.remove("open");
+  const long = text.scrollHeight > text.clientHeight + 1;
+  text.classList.toggle("open", long && lastNoteOpen);
+  const toggle = $("#lastNoteToggle");
+  toggle.hidden = !long;
+  toggle.textContent = t(lastNoteOpen ? "notes.showLess" : "common.showMore");
+  toggle.setAttribute("aria-expanded", String(lastNoteOpen));
+}
+
+function initLastNote() {
+  $("#lastNoteToggle").addEventListener("click", () => {
+    lastNoteOpen = !lastNoteOpen;
+    fitLastNote();
+  });
+  if (typeof ResizeObserver === "function") new ResizeObserver(fitLastNote).observe($("#lastNoteText"));
+  if (document.fonts) document.fonts.ready.then(fitLastNote);
+}
+
 // The setup screen's "+ What are you working on?": a link-style button that turns into the labelled
-// field, with focus in it. Once opened it stays open on later visits (intentionOpen in ct_prefs_v1).
+// field, with focus in it. It is closed on every page load, so nothing is focused until it is tapped.
 // Enter only closes the keyboard: Start is a separate tap.
 function initIntention() {
   const box = $("#intentionBox");
   box.hidden = !notesOn();
   if (box.hidden) return;
-  showIntentionField(prefs.intentionOpen, false);
-  $("#intentionOpenButton").addEventListener("click", () => {
-    savePrefs({ intentionOpen: true });
-    showIntentionField(true, true);
-  });
+  $("#intentionOpenButton").addEventListener("click", () => showIntentionField(true, true));
   $("#intentionInput").addEventListener("keydown", (event) => {
     if (event.key !== "Enter") return;
     event.preventDefault();
@@ -5172,6 +5466,7 @@ function onLanguageChange() {
   setFocusSoundOpen(focusSoundOpen());
   updateSettingsMode();
   refreshProgressTab(); // "3 days" in the new language
+  if (!$("#setupScreen").hidden) renderLastNote(); // the label with its date, and the button
   // Notes that are showing get their text again (they're only set when they appear).
   const storageNote = $("#setupStorageNote");
   if (!storageNote.hidden) storageNote.textContent = t("storage.setupNote");
@@ -5179,6 +5474,7 @@ function onLanguageChange() {
   if (!characterError.hidden) characterError.textContent = t("setup.pickFirst");
   const hint = $("#leaveReminderHint");
   if (!hint.hidden) hint.textContent = t("setup.leaveReminderBlocked");
+  syncAwayQuestion(); // its hint
   if (focusSound.supported) syncFocusSoundSetting(); // tiles, rows, "Preview" / "Stop", "40 %"; the sound plays on
   updateFocusSoundButton();
   safeRenderHistoryBadges(); // the links' names for screen readers
@@ -5221,7 +5517,7 @@ function init() {
   $("#resumeButton").addEventListener("click", resumeFromBreak);
   $("#startNextButton").addEventListener("click", startNextBlock);
   $("#skipCategoryButton").addEventListener("click", () => closePicker(true));
-  // A finished session whose save failed stays held (unsaved): the next Start asks about it.
+  // A finished session whose save failed stays held (unsaved): Start asks about it.
   $("#newSessionButton").addEventListener("click", () => {
     if (!leaveSummaryNote()) return; // the note couldn't be saved: said once more before leaving
     session = null;
@@ -5253,7 +5549,9 @@ function init() {
   window.addEventListener("storage", onCapsuleStorage);
   window.addEventListener("storage", onMoodStorage);
   window.addEventListener("storage", onPrefsRemoved);
+  window.addEventListener("storage", onAwayQuestionStorage);
   $("#summaryMoodOptions").addEventListener("click", onMoodClick);
+  initLastNote();
   initIntention();
   initSummaryNote();
   $("#breathRow").hidden = !(typeof BREATH_ON === "boolean" && BREATH_ON); // the setup checkbox
@@ -5270,7 +5568,9 @@ function init() {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
     safeRenderHistoryBadges();
-    if (!$("#setupScreen").hidden) refreshProgressTab();
+    if ($("#setupScreen").hidden) return;
+    refreshProgressTab();
+    renderLastNote();
   });
   window.addEventListener("pageshow", safeRenderHistoryBadges);
   document.addEventListener("visibilitychange", () => {
@@ -5279,8 +5579,10 @@ function init() {
   bindRagebaitDialog();
   window.addEventListener("pageshow", onPageShow);
   window.addEventListener("pagehide", () => (leaveReminder.unloading = true)); // see "leave reminder"
+  window.addEventListener("pagehide", noteHeldCopy);
   document.addEventListener("ct:languagechange", onLanguageChange);
   initLanguagePicker();
+  initPalettePicker(); // the "Colours" row in Settings (js/palette-picker.js)
 
   checkStorage();
   migrateRagebaitAccepted();
@@ -5307,6 +5609,11 @@ function init() {
     return;
   }
   remove(PLAN_KEY);
+  // A finished session whose save failed before this page was loaded: saved now, or offered again.
+  if (savedFinishedCopy()) {
+    restoreFinishedCopy().catch(onResumeError);
+    return;
+  }
   showScreen("setupScreen");
   pickNewCharacter();
 }
@@ -5318,6 +5625,7 @@ function init() {
 function onResumeError(error) {
   console.error(error);
   clearInterval(tickTimer);
+  stopBreakWatch();
   session = null;
   plan = null;
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());

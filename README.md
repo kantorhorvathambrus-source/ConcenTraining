@@ -18,7 +18,7 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   (Simple) or how long (Advanced), the character reacts with a pose, never with words, and noticing
   and coming back is the skill being trained; to step away for a moment, tap **Stop**, then **Take a
   break** (the timer waits, and the break doesn't count against your focus); leaving the app during a
-  session brings a "were you distracted?" question; the history is saved automatically on this device, and Export on the
+  session brings a "were you distracted?" question, unless it's turned off in Settings; the history is saved automatically on this device, and Export on the
   Progress page (linked) moves it to another phone. It's shown on the setup screen until **Got it** is tapped (saved as `howItWorksDismissed` in
   `ct_prefs_v1`), then never again by itself. Prefs saved before this existed don't have the key, so
   existing users also see it once. The **How it works** button in the header (under the tagline)
@@ -32,8 +32,8 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   1. **Character**, 2. **How long?** (a focus duration, or, while plans are on, see [Plans](#plans),
   a plan of several blocks with planned breaks; its **Ideas** button suggests lengths for common
   study tasks, see [Ideas](#ideas)), 3. **Focus sound (optional)**, then **Start
-  session** and the **Settings** card (the mode, Simple / Advanced, and the checkboxes for the
-  session).
+  session** and the **Settings** card (the mode, Simple / Advanced, the checkboxes for the
+  session and **Colours**, the colour palette, see [Colour palettes](#colour-palettes)).
   The character decides the personality (see below). While custom characters are on
   (`CUSTOM_CHARACTERS_ENABLED`, now on in production, and always on on Netlify's test sites), the
   last card of step 1 is **Create your own**, and characters you made appear under the grid in
@@ -67,8 +67,9 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   On iPhone, silent mode can mute it.") and **Keep the screen on during the session**.
   See "Sound and screen" below. A third one, **Remind me if I leave the app**, is off by default and
   only shown where it can work (on iPhone and iPad only in the Home Screen app, never in a Safari
-  tab); see [Leave reminder](#leave-reminder). A fourth one, **Ask how it felt at the end**, on by
-  default, turns the summary's optional mood question on or off (see [Inner weather](#inner-weather)).
+  tab); see [Leave reminder](#leave-reminder). A fourth one, **Ask if I was
+  distracted when I come back**, on by default, turns the time away question on or off (see **Time
+  away** below). A fifth one, **Ask how it felt at the end**, on by default, turns the summary's optional mood question on or off (see [Inner weather](#inner-weather)).
   Above them, **One breath before the start**, off by default, adds a 10-second breath between Start
   and the timer (see [One breath before the start](#one-breath-before-the-start)). Right above **Start
   session**, **+ What are you working on?** opens an optional field for the session's intention (see
@@ -291,6 +292,18 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   15 s nothing happens. Nothing is ever logged without a tap. With **Remind me if I leave the app**
   on, a system notification also comes as soon as you leave; it doesn't change anything here (see
   [Leave reminder](#leave-reminder)). During a break nothing is measured (see **Take a break** above).
+  - **Turning it off:** the setup checkbox **Ask if I was distracted when I come back**, under **Remind
+    me if I leave the app** (shown also where that one is hidden). On by default, saved as
+    `awayQuestion` in `ct_prefs_v1`; missing or damaged means on. While it's off, a hint under it says
+    "Time away then counts as focused, unless you log it yourself.", and neither this card nor the one
+    at the session's end (see **Timer ran out while you were away** below) appears: nothing is logged,
+    and a session that ran out is saved at once. The buttons, the timer, "Welcome back" and the leave
+    reminder work as before, and `leftAt` is still saved and cleared (ending an older session at Start
+    uses it). A continue/restart question that was waiting comes on return.
+  - The setting is read from the saved prefs when the card would open (`awayQuestionOn` in
+    `public/js/app.js`), so a change made in another tab during the session counts, and a reload while
+    away changes nothing. A card already on screen stays until it's answered; one still waiting behind
+    another dialog is dropped. The checkbox in other open tabs follows (`syncAwayQuestion`).
   - While the card is open, the character holds its `level1` pose (no blinking, no "doing well"
     pose) and shows no text.
   - **No, it was for the task** (or Esc) closes it and logs nothing.
@@ -328,6 +341,11 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
   - Leaving again while the card is open: if the new absence is 15 s or more, the time away now runs
     from the first leave to this return (including the few seconds the card was on screen in
     between), and the card shows the new total. A shorter absence changes nothing.
+  - A break is never time away: if you took one between the first leave and this return (Stop's
+    question was open when you left, then **Take a break**), it's left out of the length. The card on
+    return and the one at the session's end use the same calculation (`timeAwayMs` in
+    `public/js/app.js`), and the length is never longer than the session time so far. A saved
+    `leftAt` that makes no sense (e.g. before the session's start) counts as no time away: no card.
   - The time you left is saved with the running session (`leftAt` in `ct_session_v1`) and cleared on
     return, so the card still comes after a reload, e.g. when Android discarded the tab in the
     background. If the card was open or waiting when you left, `leftAt` keeps the first leave, so the
@@ -380,9 +398,10 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
     - **Session time** leaves out breaks (Stop → Take a break), so a distraction just before a
       20-minute break still counts as recent after it. Time away counts, as for the timer. A
       distraction counts from the moment it was logged; for time away that's the return, not the
-      moment the page was left (Advanced: the saved start plus its length; Simple saves no length,
-      so the app keeps the moment in memory only, and after a reload counts from when the page was
-      left). Nothing new is saved.
+      moment the page was left (Advanced: after a reload, the session time when you left plus the
+      saved length, so a break in between doesn't matter; Simple saves no length, so the app keeps
+      the moment in memory only, and after a reload counts from when the page was left). Nothing new
+      is saved.
     - **Rotation:** every group (each phase, Rough patch and Steady) keeps its own place and starts
       at a random message the first time it's used in a session (every plan block starts afresh).
       Each later tap shows the group's next message. If the phase changes while the card shows a
@@ -458,7 +477,8 @@ there, see [Domain, redirect and security headers](#domain-redirect-and-security
 When `saveFinishedSession` returns `"failed"` (storage full, or site data blocked during the session),
 the session is never dropped without a choice (`app.js`, "a finished session whose save failed").
 No new stored data and no new storage key: the session is held in the tab's memory, and the copy in
-`ct_session_v1` is kept, marked finished.
+`ct_session_v1` is kept, marked finished. After a reload or a closed tab it's offered again from that
+copy.
 
 - **On the summary** (a single session): the "Couldn't save" line, then two buttons:
   - **Try again** calls `saveFinishedSession` again for the same session (you may have freed space or
@@ -489,22 +509,53 @@ No new stored data and no new storage key: the session is held in the tab's memo
   first: "Your last session isn't saved yet. Starting a new session drops it. Go back to try again or
   download it." (for a plan's blocks: "Your last plan isn't fully saved yet. Starting a new session
   drops the blocks that aren't saved. Go back to try again or download them.") **Back to it** (also
-  Esc) shows its summary again with both buttons; **Start anyway** drops it, and the new session
-  overwrites its copy in `ct_session_v1`. `stillUnsaved` checks the history first: what got in
+  Esc) shows its summary again with both buttons; **Start anyway** drops it, and its copy in
+  `ct_session_v1` is removed at once (so cancelling the ragebait warning afterwards doesn't bring the
+  question back). `stillUnsaved` checks the history first: what got in
   meanwhile (its file imported in another tab) is no longer held, and nothing is asked for it.
+  - **Also in a tab that doesn't hold it:** `stillUnsaved` reads the finished copy from
+    `ct_session_v1`, so a tab that was already open asks the same question. It's checked again once the
+    tab has the lock, in case another tab's save failed while a question was open here.
+  - **One question for each** (`confirmDropAllUnsaved`): if the tab holds one session (or a plan's
+    blocks) and storage has the copy of another, Start asks about each; one answer never drops both.
 - **The copy in `ct_session_v1`:** written with `endedAt` set and without `pausedAt`, `leftAt` and
   `restartPending`. If even that doesn't fit (storage full to the last byte: `endedAt` makes the
   copy a few characters longer), the copy that was already stored is marked finished the same way,
   which makes it shorter than before, so it fits (distractions logged after storage filled up are
   then only in the tab's memory and in the download). `savedRunningSession` ignores a copy with
-  `endedAt`, so the start-up restore, another tab's Start and "open in another tab" notice
+  `endedAt`, so the restore of a running session, another tab's Start and "open in another tab" notice
   (`onStorage`, `canShowElsewhere`) all see no running session: a reload never brings it back as a
   running session, and another tab never starts it again. While site data is blocked nothing can be
   written; if the browser kept the running copy from before the block, it can come back as a
   running session after site data is allowed again and the page is reloaded without Try again.
-- **Leaving or reloading without choosing:** the session held in memory and its buttons are gone.
-  The finished copy stays in `ct_session_v1` until the next Start overwrites it; nothing reads it
-  until then (an automatic retry at start-up may come later, audit C7 part 3).
+- **After a reload, or when the app is opened again** (`restoreFinishedCopy`): if `ct_session_v1` holds a
+  finished copy and no session or plan is running, the session is held again and saved once more:
+  - `"saved"`: its summary, as after a **Try again** that worked ("Saved to your history."); the copy goes.
+  - `"failed"`: its summary with the line, **Try again** and **Download this session**, as before. Nothing
+    is written, so the copy stays as it was, however many times the page is reloaded.
+  - `"exists"` (its file was imported, or another tab saved it) or `"short"`: the copy goes, and the
+    setup screen shows.
+  - The tab holds the session lock during the save (see [One tab at a time](#several-tabs-one-tab-at-a-time)), so two
+    tabs opened at once never save together. If another tab has the lock, the setup screen (or the
+    "open in another tab" notice) shows, and Start still asks about the copy.
+  - **What's repaired** (`savedFinishedCopy`): a missing or unknown personality becomes the character's
+    own, and a length outside the limits is corrected, as for a running session. **What's moved aside** to
+    `ct_session_v1_unreadable`: a copy with the wrong shape, or one that can't be true (it ends before it
+    starts, or its breaks are longer than the whole session).
+  - **After Delete all data** it doesn't come back: the copy is deleted, a tab showing its summary
+    reloads, and so does a page the browser brings back from memory with Back (`heldCopyRemoved`).
+- **Limits:**
+  - While saving keeps failing, the summary shows every time the Timer page loads, also when you come
+    back from the Progress page, until it's saved or you choose **Start anyway**.
+  - A note typed on the summary but not saved is not restored (the intention is: it's in the copy).
+  - Storage full to the last byte: distractions logged after that aren't in the copy, so after a reload
+    the session is saved without them, and its focus % can be too high.
+  - Site data blocked when the session ends: the copy can't be marked finished, so it can come back as a
+    running session (see above).
+  - If you import the downloaded file and then delete that session on the Progress page before the Timer
+    page loads again, the copy brings it back.
+  - A plan's blocks are not restored: the plan keeps no time or length for each distraction, so a correct
+    entry can't be built. They're gone after a reload, as before.
 - **A plan's blocks:** see [A block that couldn't be saved](#a-block-that-couldnt-be-saved) under
   Plans: the same Try again and Download, on the break screen and the plan's summary.
 - **Older unreadable data in the way:** when `ct_history_v1` can't be read and an earlier, different
@@ -565,7 +616,8 @@ are in `public/js/data/messages.js`.
     answering, the question comes back next time.
   - **The time away at the end:** the app knows when you left (`leftAt`), so if you left 15 s or more
     (`AWAY_MIN_MS`) before the end, the time away card asks about that part before the session is
-    saved: "You were away for the last 24 min of the session. Were you distracted?" The length is the
+    saved (unless **Ask if I was distracted when I come back** is off: then it's saved at once): "You
+    were away for the last 24 min of the session. Were you distracted?" The length is the
     session time from leaving to the end, in whole seconds (a break that started after leaving isn't
     counted). Without it the app would save time nobody measured as fully focused.
     - Back within 30 minutes: the card shows over the session screen at its end (0:00, full bar, the
@@ -583,6 +635,8 @@ are in `public/js/data/messages.js`.
     - Watching the timer end, or leaving less than 15 s before it, changes nothing: no card, and the
       end chime is never delayed (when the timer runs out in a background tab, the chime still plays
       at the end and the card waits for you).
+    - The sounds don't wait for the answer: the focus sound fades out when the session ends, and in a
+      plan the "break is over" sound plays on time behind the card (see [Plans](#plans)).
   - Both cases work the same in Simple and Advanced mode. A continue/restart question that was
     still waiting is dropped, as before, and so is a time away card from earlier in the session (the
     card at the end covers that time too, from the first leave).
@@ -623,8 +677,9 @@ are in `public/js/data/messages.js`.
   the page, so without this the chime would rarely play on a phone. The lock is released when the
   session ends, during a break (Resume takes it back), and on the setup and summary screens. During a
   plan's planned break it's kept (so the break's end sound can play) and released once the break is
-  over: the next block waits for a tap. The browser drops it whenever the
-  page is hidden (another tab or app), so it's asked for again when the page is visible, and when it
+  over: the next block waits for a tap. The same while the time away card (or "Welcome back") waits
+  during that break; with no break to wait for, it's released when the card opens. The browser drops
+  it whenever the page is hidden (another tab or app), so it's asked for again when the page is visible, and when it
   comes back from the back/forward cache. If the page is hidden and shown again while a request is
   still out, the lock is checked again when that request is done, and a lock that comes back already
   released is asked for once more, so a quick switch away and back ends with the lock held. After a reload
@@ -778,7 +833,9 @@ screen, and when the mix plays).
 - Only while a focus block is running on the session screen: a single session and every block of a
   plan. It fades out on **Take a break**, a planned break, the end of a session or block (the chime
   plays over the fade), giving up, the summary, the "Welcome back" question, and when another tab
-  takes the session over (**Continue here** there: the mix moves to that tab).
+  takes the session over (**Continue here** there: the mix moves to that tab). It fades at the end
+  itself, not when a question about it is answered: also behind the time away card at the end and the
+  "Couldn't save the first part" dialog.
 - **Taps first:** browsers only allow sound after a tap, and nothing ever plays on page load. These
   taps allow it: **Start session** (and **Bring it on** in the ragebait
   warning), **Resume**, **Start now** / "Start: 30 min" in a plan, **Continue here**, **Preview** and
@@ -888,7 +945,7 @@ An optional system notification that brings you back when you leave the app duri
 - **Coming back** (by tapping the notification or any other way) closes it if it's still there.
   It also closes when the session ends while you're away, and when the app starts (e.g. after the
   browser discarded the page and the tap reloaded it). The time away card then works exactly as
-  before (still only after 15 s or more away). The notification itself never logs anything.
+  before (still only after 15 s or more away, and only while its own setting is on). The notification itself never logs anything.
 - **Tapping it:** the service worker closes it and brings back **the window that runs the session**
   (`notificationclick` in `public/sw.js`), even when another app window (a second tab, or a Chrome
   tab next to the installed app) was looked at more recently. Every app tab and the installed app
@@ -979,7 +1036,8 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
 - **Time away across the switch:** on purpose, switching tabs counts as being away from the session.
   The tab you leave is hidden, so it saves `leftAt` as usual; Continue here reads it. 15 s or more
   between leaving that tab and tapping Continue here asks the time away card, in the tab that now runs
-  the session only (the tab that lost the lock never shows it). A shorter switch asks nothing.
+  the session only (the tab that lost the lock never shows it). A shorter switch asks nothing, and
+  neither does a longer one while **Ask if I was distracted when I come back** is off.
 - **Closing or reloading** the tab that runs the session frees the lock: a reload picks the session up
   directly, and another tab can take it with Continue here. No tab takes over by itself, so a tab in
   the background never suddenly starts the timer or the chime.
@@ -997,8 +1055,9 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
     continues it exactly like a reload would (time away card and all); the new choice isn't started.
     **End it and start the new one** ends it the normal way and saves it if it counts (1 minute or
     more): it ends when its tab went away (`leftAt`), or now if that isn't known; a paused one where
-    its break started. Then exactly the chosen session (or plan) starts, without the older one's
-    summary.
+    its break started. If `leftAt` is older than a break (a time away card was waiting when the break
+    started), the breaks after it are dropped, so they take nothing off the work done before. Then
+    exactly the chosen session (or plan) starts, without the older one's summary.
   - **Ran out meanwhile** (under or over 30 minutes ago): "Your last session ended while you were
     away", with "Grandma, 25 min, ended 40 min ago." **Show it** is what happened before this
     question existed: its time away card or "Welcome back", then its summary. **Start the new one**
@@ -1014,7 +1073,7 @@ a session at a time, so two tabs never overwrite each other's distractions or bo
     nothing starts. A reload while the question is open ends nothing and starts nothing either (the
     lock is freed, and the reload picks the older session up as always).
   - **Order of the questions:** a finished session (or plan blocks) whose save failed and that's still
-    held in this tab comes first ("isn't saved yet", see
+    held in this tab, or still has its copy in `ct_session_v1`, comes first ("isn't saved yet", see
     [When a save fails](#when-a-save-fails)); then this question;
     then, only after End it and start the new one, the ragebait warning for the new character
     (Continue it never shows it, and Pick someone else ends nothing).
@@ -1271,7 +1330,7 @@ change to `ct_plan_v1` or to the export format.
   and the summary is the normal saved one. A block can never be saved twice: one with the same start
   time already in the history is `"exists"`. Try again writes only the history (and a running plan),
   never `ct_session_v1`, so a session another tab started meanwhile is left alone.
-- **Download** writes one normal export file (as **Export**, version 9) with every held block, built
+- **Download** writes one normal export file (as **Export**, version 10) with every held block, built
   from memory, so it works while site data is blocked: `concentraining-plan-YYYY-MM-DD-HHMM.json` (the
   plan's start). **Import** adds them ("Imported 2 sessions").
 - **Start while blocks are held** (after the summary): the same "isn't saved yet" dialog as for a
@@ -1324,6 +1383,15 @@ change to `ct_plan_v1` or to the export format.
   If the page was left 15 s or more before the block's end, the time away card at the end comes first
   (after Save in "Welcome back"), as for a single session: its answer belongs to that block only (its
   history entry and its line in the plan's summary), and the break still started when the block ended.
+  - **The break ends while the card (or "Welcome back") still waits:** its chime and vibration play then,
+    once, under the same rule as on the break's screen (`breakWatch` in `app.js`). Nothing else happens
+    behind the card: the block is saved and the break (or break over) shows only after the answer.
+    Answered before the break ends, the break's screen plays the sound instead. No sound for the last
+    block or "No break". It's only in memory: after a reload the card comes back and the break is
+    watched again if it isn't over, but the browser may block the sound until the page is tapped.
+  - **What the browser can still delay or block:** with the focus sound faded out the page is silent, and
+    browsers slow down silent hidden pages: the sound can come up to about a minute late, or not at all
+    if a phone pauses the page while its screen is off or another app is in front.
 - **A plan left for a long time:** if a plan is in its break and that break ended more than 12 hours
   ago (`PLAN_STALE_MS`) when the app is opened again (start-up, reopening, a reload or Continue here),
   the plan is closed instead of showing "Break over": its summary shows (blocks that didn't run simply
@@ -1547,7 +1615,7 @@ While they're off:
   "Pick a character first." The saved choice isn't changed, so switching the feature on again
   brings it back.
 - **The editor** (`avatar.html`, also `avatar.html?id=custom-…`) goes straight back to the app.
-- **`/stats.html`** leaves out the "Custom characters (always paid)" table. The backend is
+- **`/stats.html`** leaves out the "Custom characters" table. The backend is
   unchanged: `POST /api/picks` still accepts `"custom"`, and `/api/stats` still returns
   `customPicks`.
 - **Saved data stays:** `ct_custom_characters_v1` is neither read for the picker nor deleted. The
@@ -1912,8 +1980,7 @@ becomes `true`, and then:
 - **characters made during the free launch stay usable**: they keep working (select, rename,
   delete, sessions) without paying;
 - [the 10-minute rule](#the-10-minute-rule) already applies to every custom character, so a paid
-  character is one look, not endless ones;
-- `/stats.html` already lists custom characters as "always paid", outside the top ~10% ranking.
+  character is one look, not endless ones.
 
 No payment code exists yet.
 
@@ -2082,7 +2149,8 @@ Then **Start session**, the **Settings** card and the footer.
 - **Settings** is a native `<details>` card, closed on every load. Its summary: a gear, "Settings",
   the current mode on the right (muted: Simple / Advanced) and a chevron. Inside: **Mode** (Simple /
   Advanced), then **During the session**: the end sound with **Test sound** and its hint, keep the
-  screen on, the leave reminder (and its hint), "Ask how it felt at the end".
+  screen on, the leave reminder (and its hint), "Ask how it felt at the end". Last, the **Colours**
+  row (the current colour palette; it opens the palette sheet, see [Colour palettes](#colour-palettes)).
 - **Open or closed** is never saved: the grid, the Focus sound panel and Settings may be closed again
   after a reload; a return from the session, the summary or the back/forward cache keeps what was open.
 - On wide and landscape screens the open grid uses the full width; everything else stays in the
@@ -2126,14 +2194,21 @@ every visit starts the same way. The page shows, top to bottom:
   The current streak stays alive until today is over, even if you haven't finished a session yet today.
 - **Inner weather:** how the last 7 days felt, as marked after each session (see
   [Inner weather](#inner-weather)). Only once at least one session has a mood.
-- **Recent sessions** (up to 30) with date, character, mode, length, distractions and focus %. Only
-  the **5 newest** show at first (`LIST_COLLAPSED` in `public/js/history.js`); a full-width button
-  under them, **Show all {count}** (the number listed, e.g. "Show all 12", at most "Show all 30"),
-  shows the rest and becomes **Show fewer**. It isn't saved: every load starts with 5. With 5 sessions
-  or fewer there's no button. The button keeps the focus after a tap (it's never rebuilt), says
-  whether the list is open (`aria-expanded`), and after **Show fewer** it's scrolled back into view.
-  **Edit** shows all first. Sessions saved by **Start over** have a small "restarted" label. The title
-  says "Last 30 sessions (of N)" once there are more than 30, otherwise "N sessions". A session with
+- **Sessions**, newest first, with date, character, mode, length, distractions and focus %. Only
+  the **5 newest** show at first (`LIST_COLLAPSED` in `public/js/history.js`). It isn't saved: every
+  load starts with 5. The full-width buttons under the list:
+  - **5 sessions or fewer:** none.
+  - **Up to 30** (`LIST_SIZE`): **Show all {count}** ("Show all 12") shows the rest and becomes **Show
+    fewer**.
+  - **More than 30:** **Show more** opens 30, then 30 more with every tap, until every saved session
+    shows (then the button goes away). **Show fewer**, under it, goes back to 5. The sessions are
+    never all drawn in one step, and **Show more** only draws the new rows.
+  - The buttons keep the focus after a tap (they're never rebuilt); when the focused one goes away,
+    the other one gets it. After **Show fewer** the button is scrolled back into view.
+
+  **Edit** opens the list first (at least 30). The title says "N sessions", or how many of them show
+  while there are more than 30: "Last 60 sessions (of 243)". Sessions saved by **Start over** have a
+  small "restarted" label. A session with
   a mood has a small weather icon at the end of its first line. See [Deleting a session](#deleting-a-session).
 - **Time capsule:** a message to your future self, sealed until a day or more session time (see
   [Time capsule](#time-capsule)). It shows with no sessions too, and ready messages show at the very
@@ -2169,7 +2244,8 @@ every visit starts the same way. The page shows, top to bottom:
   capsules (a capsule needs no sessions, so someone with only capsules can still back them up). The text names the history limit, written the way the
   language writes numbers ("5,000" in English, "5000" in Hungarian, "5.000" in German), so
   `history.js` fills it (`renderBackupText`) instead of `data-i18n`; `history.html` has the English
-  text for a page without script.
+  text for a page without script. A line under it, "Your own characters aren't in the export file."
+  (`history.backupCustom`), only shows while custom characters are on (`CUSTOM_CHARACTERS_ON`).
 
 The history keeps the **newest 5000 sessions** (`HISTORY_LIMIT` in `public/js/history-store.js`,
 about 1.5 MB with typical sessions). It's always sorted by start time, newest first:
@@ -2216,8 +2292,9 @@ on which it started, by the device's clock at that moment, and that day never ch
 
 For a session that shouldn't count (timer left running, a test, an accidental save):
 
-1. Tap **Edit** next to the list title. The list first shows all its sessions (as after **Show all**),
-   each gets a **Delete** button on a line of its own under it, and **Edit** becomes **Done**.
+1. Tap **Edit** next to the list title. The list opens first (up to 30 sessions, or more if more were
+   open; **Show more** reaches the older ones), each session gets a **Delete** button on a line of its
+   own under it, and **Edit** becomes **Done**.
 2. Tap **Delete** under the session. A dialog asks "Delete this session?", shows the session's
    summary line (character, mode, date and time, length) and says "It will be removed from your
    history and from every number on this page."
@@ -2225,13 +2302,13 @@ For a session that shouldn't count (timer left running, a test, an accidental sa
 
 After a delete every number on the page is drawn again from the saved history, the next older
 session moves up into the list, and a line under the list says "Session deleted." (12 px under the
-**Show all** / **Show fewer** button, or under the list when there's no button). The list stays open
+buttons, or under the list when there's no button). The same number of rows stays open
 or closed as it was (**Show fewer** can be tapped in edit mode too); **Done** leaves it as it is. Edit mode stays
 on, so you can delete several in a row; **Done** turns it off. Deleting the last session shows the
 empty state, as on a first visit (Export is disabled then, unless there are time capsules to back
 up).
 
-- **Only the newest 30 sessions** can be deleted, because only these are listed.
+- **Every saved session** can be deleted: **Show more** works in edit mode too.
 - **An export brings it back:** Import adds every session whose start time isn't in the history, so
   importing an export made before the delete adds the deleted session again. Delete it again, or
   export a new file after deleting.
@@ -2339,10 +2416,10 @@ page again after nothing happened draws nothing, and an Import only draws once (
 
 | Key | What's in it |
 |---|---|
-| `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save a single session to the history, kept marked finished with `endedAt` until the next Start, see [When a save fails](#when-a-save-fails); a plan's block is removed as usual). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it. `intention`: what the session is for, as typed on the setup screen (cleaned, at most 80 characters), only when there is one; copied to `ct_notes_v1` once the session is in the history, never into the history entry (see [Intention and note](#intention-and-note)) |
+| `ct_session_v1` | The session that's running right now (removed when it ends; if the browser refused to save a single session to the history, kept marked finished with `endedAt` until it's saved (tried again at start-up) or dropped with **Start anyway**, see [When a save fails](#when-a-save-fails); a plan's block is removed as usual). `characterName`: only with a custom character (its name when the session started). `restartPending: true` while the continue/restart question is unanswered; older saved sessions don't have it, which means `false`. `leftAt` (timestamp in ms): only while the page is hidden, for the time away card; missing means the page wasn't left. Never copied into the history. `pausedAt` (timestamp in ms, or `null`): when the current break started (see **Take a break**). `pauses` (`[{ at, ms }]`): the breaks that are over. Sessions saved before breaks existed have neither, which means never paused. `utcOffsetMin`: the device's offset from UTC in minutes when the session started (copied into the history, see [Which day a session counts on](#which-day-a-session-counts-on)); a session started before it existed doesn't have it. `intention`: what the session is for, as typed on the setup screen (cleaned, at most 80 characters), only when there is one; copied to `ct_notes_v1` once the session is in the history, never into the history entry (see [Intention and note](#intention-and-note)) |
 | `ct_history_v1` | Finished sessions, sorted by start time (newest first), max. 5000: a new session over the limit removes the oldest one, an import never removes any |
 | `ct_custom_characters_v1` | Characters made in the editor: `{ v: 1, characters: [ { id, name, personality, createdAt, look: { gender, skin, hairColor, hairStyle, face, outfit, eyewear, earrings, necklace, facialHair, headwear, mask, earsHorns, costumeBeard, costumeOutfit, back, held, pet } } ] }`. The 8 costume fields are optional: characters saved before costumes don't have them, which means None. `id` is `custom-` plus 10 random letters/digits, never reused (a new id also avoids every id in the history). `personality` is the style its sessions run in. `createdAt`: `Date.now()` at the first Save, never changed by an edit; the look and personality can be changed for 10 minutes after it (see [The 10-minute rule](#the-10-minute-rule)), and 0 or a missing value means final. Reading never fails: a broken entry (one that fails `cleanCustomCharacter`, e.g. an unknown personality) is skipped (not the whole list) but stays saved where it is, an unknown look value gets the default. See [Custom characters](#custom-characters) and [Saved data that can't be read](#saved-data-that-cant-be-read) |
-| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 2; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. `breathBeforeStart`: the **One breath before the start** checkbox (see [One breath before the start](#one-breath-before-the-start)); prefs saved before it existed get `false`. `intentionOpen`: `true` once **+ What are you working on?** was tapped, so the field stays open (see [Intention and note](#intention-and-note)); prefs saved before it existed get `false`. A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
+| `ct_prefs_v1` | Last chosen character, mode and duration, plus `endSound` and `keepScreenOn` (the two setup checkboxes, `true`/`false`). Prefs saved before these existed get `true` for both. `leaveReminder`: the **Remind me if I leave the app** checkbox (see [Leave reminder](#leave-reminder)); prefs saved before it existed get `false`. `homeScreenTipDismissed`: `true` once **Got it** was tapped on the iPhone Home Screen tip. `persistRequested`: `true` once persistent storage was asked for (or skipped in Firefox), see [iPhone storage and the Home Screen app](#iphone-storage-and-the-home-screen-app). Prefs saved before these two existed get `false` for both. `howItWorksDismissed`: `true` once **Got it** was tapped on the How it works card; prefs saved before it existed get `false`, so the card shows once. `language`: only once a language was picked in the language sheet (`"en"`, `"hu"`); without it the app follows the browser's language (see [Languages](#languages)). `theme`: `"light"` or `"dark"`, only once the light/dark switch was tapped; without it the app follows the phone's setting (see [Light and dark](#light-and-dark)). `palette`: the id of the colour palette picked under **Settings → Colours** (`"sage"`, `"mono"`, …), only once one was picked; missing or unknown means Espresso, the default (see [Colour palettes](#colour-palettes)). Per device, like `theme`: not in the export file. A `style` value saved by older versions is ignored and dropped. `ragebaitAccepted`: the ids of the characters whose ragebait warning was accepted on Start (see **Ragebait warning** in [How it works](#how-it-works)); prefs saved before it existed count the ragebait character chosen then as accepted. `usePlan` (`true` while **Plan** is picked in step 2; missing means `false`) and `plan` (`{ rows: [{ minutes, count, breakMinutes, breakPicked }] }`, the plan built there; `breakPicked`: that row's break was picked by hand): see [Plans](#plans); prefs saved before them have neither, which means Single block and, once Plan is picked, the first-time plan. `focusNoise` (`"off"`, `"brown"`, `"pink"`, `"white"` or `"green"`), `focusNoiseVolume` (5–100, in %), `focusMix` (`{ rain: { on: true, volume: 40 }, … }`: every Ambient sound that has ever been on, with its volume) and `focusVolume` (the master, 5–100): the **Focus sound** setting (see [Focus sound](#focus-sound)); missing or bad values mean Off, 70% per layer and 55% master, and unknown sounds are dropped. A `focusSound` value saved by an early test version is dropped. `moodQuestion`: the **Ask how it felt at the end** checkbox (see [Inner weather](#inner-weather)); prefs saved before it existed get `true`. `awayQuestion`: the **Ask if I was distracted when I come back** checkbox (see **Time away** in [How it works](#how-it-works)); missing or damaged means `true`. `breathBeforeStart`: the **One breath before the start** checkbox (see [One breath before the start](#one-breath-before-the-start)); prefs saved before it existed get `false`. An `intentionOpen` value saved by an earlier version is no longer read or written (see [Intention and note](#intention-and-note)). A saved field with the wrong type or an unknown value (`mode` other than `"simple"`/`"advanced"`, `minutes` that isn't a number, a true/false setting that isn't `true`/`false`, `characterId` that isn't text, `ragebaitAccepted` that isn't a list, `plan` without `rows`) gets its default when it's read (`cleanPrefs` in `app.js`), and the next save writes the clean value; a `minutes` number outside 1–240 is moved inside. Saved prefs that aren't an object at all count as none. Unknown fields are kept. Saved field by field (see [Several tabs](#several-tabs-one-tab-at-a-time)) |
 | `ct_plan_v1` | The running plan (see [Plans](#plans)), removed when its summary shows: `{ v: 1, startedAt, characterId, characterName?, style, mode, intention?, blocks: [{ minutes, breakMinutes }], index, phase, blockStartedAt, breakStartedAt, parts }`. `intention`: the plan's intention, the same for every block (see [Intention and note](#intention-and-note)). `index`: the block that runs (`phase: "block"`, whose session in `ct_session_v1` has `startedAt` = `blockStartedAt`) or the next one (`phase: "break"`, the break after block `index − 1`, started at `breakStartedAt`). `parts`: what each finished block measured, for the plan's summary (`{ block, startedAt, plannedMs, elapsedMs, distractedMs, focusPercent, distractions: [{ level, category }], pauses, status, startedOver? }`, `status` `"saved"`, `"exists"`, `"failed"`, `"short"`, `"unsaved"` (Save unticked, or a Start over first part that couldn't be saved and was left out) or `"discarded"`; a `"failed"` block saved later with Try again becomes `"saved"` or `"exists"`). Never copied into the history. Ignored and cleared while plans are off |
 | `ct_capsules_v1` | Time capsule messages (see [Time capsule](#time-capsule)): `{ v: 1, capsules: [ { id, createdAt, text, opensAt?, opensAfterMs?, readyAt?, announced?, openedAt? } ] }`. `id` is `cap-` plus 10 random letters/digits. `text`: the message, trimmed, 1 to 500 characters. Exactly one of `opensAt` (a timestamp in ms: the local day and time picked in the day and time sheet; ready when `Date.now() >= opensAt`) or `opensAfterMs` (counted session time in ms). Capsules from earlier test builds have `opensOn` (`"YYYY-MM-DD"`) instead: it's read as `opensAt` = local midnight of that day and saved as `opensAt` with the next change (if both are there, `opensAt` wins). `readyAt`: when it was first seen ready; from then on it stays ready. `announced: true` once the summary line was shown for it. `openedAt`: when **Open** was tapped (the first one is kept). Reading never fails: a broken entry is skipped (not the whole list) but stays saved where it is, unknown fields of a usable capsule are dropped. In the export file from version 9 (`capsules`). Ignored but kept while `CAPSULES_ON` is false |
 | `ct_moods_v1` | Inner weather (see [Inner weather](#inner-weather)): `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the history entry's `startedAt`; the id is `sunny`, `partly`, `cloudy`, `drizzle`, `rain` or `storm`. Reading never fails: unknown ids (such as `fog` from an earlier test build) and broken entries are skipped, but every write keeps them as they are. Every write reads the key fresh first and drops the moods whose session is no longer in the history (never when the history couldn't be read). The history entries themselves have no mood field. In the export file from version 9 (`moods`). Ignored but kept while `MOOD_ON` is false |
@@ -2464,7 +2541,7 @@ breaks a page or the end of a session. The rules are in `public/js/saved-data.js
   - The note follows other tabs (`storage` events for the rescue keys too).
 - **The running session and plan** (`ct_session_v1`, `ct_plan_v1`): at start-up and before another
   tab's Start, a saved session or plan with the wrong shape (e.g. no start time, an unknown mode or
-  character, broken distractions or breaks) is moved aside to its `<key>_unreadable` copy and removed,
+  character, broken distractions or breaks, or a finished copy that ends before it starts) is moved aside to its `<key>_unreadable` copy and removed,
   so the setup screen shows instead of a broken session (if the copy slot already holds a different
   text, it's left where it is and ignored). If resuming a saved session fails anyway, it's moved aside
   the same way and the setup screen shows: never a blank page.
@@ -2588,6 +2665,9 @@ doesn't do this.
     text is left out.
   - Custom characters and settings are **not** in the file. Custom characters will come later,
     server-side with accounts, so a hand-edited file can never create one.
+  - The file is written without line breaks and indentation (the example above has them only to be
+    readable), which would make a big file up to twice as large. Older, indented files import the same.
+    All the app's downloads are written this way (`downloadJson` in `public/js/history-store.js`).
   - Only the code switches (`MOOD_ON`, `CAPSULES_ON`, `NOTES_ON`) leave a list empty. The setup checkbox "Ask
     how it felt at the end" doesn't: marks are always exported and imported.
   - Export is enabled when there are sessions or time capsules. The status line also says what
@@ -2605,7 +2685,9 @@ doesn't do this.
   entry must pass the import's check, `cleanFileMood`, and belong to a session in the file) and the
   `capsules` list (each must pass `cleanCapsule`): "… 1 time capsule in the file wouldn't import."
   The `notes` list the same way (`cleanFileNote`, and a session in the file): "… 1 note in the file
-  wouldn't import."
+  wouldn't import." And the file's real size in bytes is compared with the import's limit
+  (`IMPORT_MAX_BYTES`, 20 MB): "… The file is too big to import." This is only a safety net: a browser
+  stores roughly 5 million characters for a site, which is at most about 16 MB as a file.
 - **Import** reads such a file and **adds** its sessions to the history. It **never removes a
   session you have.** A session whose start time is already in the history, or appears twice in the
   file, is skipped ("Skipped 2 duplicates or sessions you already had"). The new sessions are
@@ -2616,7 +2698,7 @@ doesn't do this.
   the saved history again in the same step as the write, so a session saved meanwhile in another
   tab is never lost, and if the browser refuses the write nothing changes ("Couldn't save the
   imported sessions: …").
-- **Moods and capsules (version 9)** are merged after the sessions:
+- **Moods and capsules (from version 9)** are merged after the sessions:
   - **Moods** (`importMoods` in `public/js/mood.js`): a mood is added only when its session is in
     the history now (so sessions that didn't fit get none) and this device has no mood for it yet:
     **a mood you have is never overwritten.** Broken entries and unknown mood ids are skipped
@@ -2629,7 +2711,7 @@ doesn't do this.
     opened). New ones are added as they are (`readyAt`, `announced`, `openedAt` included), even if
     that makes more than 3 sealed: the limit only blocks writing new ones. A sealed capsule whose
     opening time has already passed shows as ready on the next draw.
-  - **Notes (version 10)** (`importNotes` in `public/js/notes.js`): the same rules as the moods, per
+  - **Notes (from version 10)** (`importNotes` in `public/js/notes.js`): the same rules as the moods, per
     field: an intention or note is added only when its session is in the history now and this device
     has no text of that kind for it yet (**never overwritten**; the other field can still be added).
     Every text is cleaned first (`cleanFileNote`: only text counts, line breaks and tabs become a
@@ -2649,7 +2731,11 @@ doesn't do this.
     missing list (or one that isn't a list) is simply empty, not an error. Version 1–9 files have no
     `notes` list (one in such a file is ignored).
 - The file itself must have the right `app`, `type` and `version`, otherwise nothing is imported
-  and the page says what's wrong. Max. file size: 5 MB.
+  and the page says what's wrong. Max. file size: 20 MB (`IMPORT_MAX_BYTES`).
+- While an import runs, the status line says "Importing…" (a big file can keep a slow phone busy for a
+  second or more) and a second import can't start. However it ends, a result replaces that line and
+  Import works again, also with the same file. After an unexpected error the red line says what did get
+  in: "Imported 120 sessions." or "Nothing was imported."
 - Each session is checked on its own. An invalid session is skipped and the rest still import;
   one line says how many were skipped and why, for example
   "Skipped 3 invalid sessions (2 shorter than 1 minute, 1 bad planned length)".
@@ -2853,7 +2939,7 @@ local date-key helper (`capsuleDateKey`), because `history.js`'s `dayKey` isn't 
   change is never lost. A capsule sealed, opened or deleted in another tab shows up on the next
   redraw (see [Changes from other tabs](#changes-from-other-tabs)).
 - **Clearing site data** deletes the messages, like the history. They are in the history export
-  (version 9), so Export before and Import after brings them back, sealed or opened, exactly as they
+  (from version 9), so Export before and Import after brings them back, sealed or opened, exactly as they
   were. See **Import** in [Export and import](#export-and-import) for how they're merged.
 
 ### The ready badge
@@ -3030,7 +3116,7 @@ had `fog`: a saved `fog` is skipped as unknown.
 
 - **`ct_moods_v1`** = `{ v: 1, moods: { "<startedAt>": "<mood id>" } }`, keyed by the session's
   `startedAt`, the same id the history uses. The history entries themselves have no mood field; the
-  export file has a separate `moods` list (version 9).
+  export file has a separate `moods` list (from version 9).
 - **Reading never fails:** unknown ids, keys that aren't a start time, and a broken file are skipped.
   Every write keeps the skipped entries exactly as they were, and copies a broken file to
   `ct_moods_v1_unreadable` before replacing it (see [Saved data that can't be read](#saved-data-that-cant-be-read)).
@@ -3041,7 +3127,7 @@ had `fog`: a saved `fog` is skipped as unknown.
   the moods; no history saved at all drops them all.
 - **Deleting a session** on the Progress page also removes its mood (also when another tab already
   deleted the session). If that write fails nothing is shown: the next write drops it anyway.
-- **Export and import** (version 9 files): the moods of the exported sessions are in the file's
+- **Export and import** (files from version 9): the moods of the exported sessions are in the file's
   `moods` list. Import adds a mood only to a session that is in the history after the import, and
   never overwrites a mood this device already has (see `importMoods` and
   [Export and import](#export-and-import)). Export and Import ignore the setup checkbox "Ask how it
@@ -3160,17 +3246,36 @@ in `public/js/app.js` (the "intention and note" section); the Progress page's li
 `NOTES_ENABLED` at the top of `public/js/notes.js` is **`true`**. Like the other features it's also
 **always on** on Netlify's test sites (`deploy-preview-…`, `main--…`) and on `localhost` /
 `127.0.0.1` (`NOTES_TEST_SITE`); the code checks `NOTES_ON`, never the switch alone. Set to `false`:
-no "What are you working on?" on the setup screen, no line under the timer, nothing on the summary or
-the Progress page, and nothing in the export. `ct_notes_v1` is then ignored but kept (nothing reads or
+no last note and no "What are you working on?" on the setup screen, no line under the timer, nothing on
+the summary or the Progress page, and nothing in the export. `ct_notes_v1` is then ignored but kept (nothing reads or
 writes it), so switching it on again brings every note back.
+
+### The last note (setup)
+
+Above **+ What are you working on?**, small and muted: "Your last note (Mon 20 Oct)" and the note, so
+the next session starts where the last one stopped.
+
+- **Which note:** that of the **newest session in the history that has one** (`latestNote` in
+  `public/js/notes.js`), with that session's day, because newer sessions may have none. An intention
+  alone doesn't count. A note whose session isn't in the history (deleted, damaged) and a damaged note
+  are never shown: the next newest one is.
+- **Hidden** when there's no note, notes are off, or the history can't be read.
+- **Long notes** are cut after 2 lines, with **Show more** / **Show less** under them only when the text
+  doesn't fit (`fitLastNote` in `app.js`, measured again when the text's size changes: rotation, larger
+  text). It's closed on every visit to the setup screen; nothing about it is saved.
+- **Always up to date:** it's read again whenever the setup screen shows, when the page is shown again
+  (also with Back from the Progress page), when another tab changes the history or the notes, and on a
+  language switch. After **Delete all data** in another tab this page reloads, and it's gone.
+- Plain text only (`textContent`), and a very long word breaks instead of scrolling sideways.
 
 ### Before the session (setup)
 
 - Right above **Start session**, a small link-style button **+ What are you working on?** (44 px tall).
   Tapping it turns it into a labelled one-line field, **What are you working on? (optional)**, with
   the placeholder "e.g. 20 German words from lesson 3", and puts the cursor in it.
-- Once opened, the field **stays open on later visits** (`intentionOpen: true` in `ct_prefs_v1`); there
-  is no way to close it again, it's simply left empty.
+- The field is **closed on every page load** (the button shows again, nothing is focused), and only the tap
+  opens it and puts the cursor in it. Nothing about it is saved in `ct_prefs_v1`; once opened it stays open
+  for the rest of that visit, and there is no way to close it again, it's simply left empty.
 - The field is **empty for every new session**: it's cleared once a session (or plan) has started.
   At most 80 characters (`INTENTION_MAX`, the field's `maxlength`). Enter only closes the keyboard; it
   never starts the session.
@@ -3202,7 +3307,8 @@ writes it), so switching it on again brings every note back.
   session** unticked.
 - **With an intention:** "You planned: {intention}" under the title, and the note field already open.
   **Without one:** a small **+ Add a note** button opens the field (and puts the cursor in it).
-- **The field:** a textarea labelled **Note (optional)**, placeholder "How did it go?", at most 280
+- **The field:** a textarea labelled **Note (optional)**, placeholder "How did it go? Where did you
+  stop?" (it fits the field in every language at 320 px and at 200% text), at most 280
   characters (`NOTE_MAX`). A line break (typed or pasted) turns into a space at once, so what's in the
   field is what's saved.
 - **Saving:** automatic, 600 ms after the last keystroke (`NOTE_SAVE_DELAY_MS`), and right away when the
@@ -3216,7 +3322,8 @@ writes it), so switching it on again brings every note back.
 - **When the session itself couldn't be saved** (see [When a save fails](#when-a-save-fails)): the
   note can still be typed. It's held with the session: **Try again** writes the session, its intention
   and the note; **Download this session** (or a plan's **Download these blocks**) puts both in the
-  file's `notes` list; **Start anyway** drops them with the session.
+  file's `notes` list; **Start anyway** drops them with the session. After a reload the session and its
+  intention come back, a note that wasn't saved doesn't.
 - **Plans:** the note belongs to the plan's last block that is in the history (or the last held one).
 
 ### Storage
@@ -3230,7 +3337,8 @@ writes it), so switching it on again brings every note back.
   [Saved data that can't be read](#saved-data-that-cant-be-read)); every write (`writeNotes`) reads
   the key fresh first, so another tab's note is never lost, and drops the entries whose session is no
   longer in the history, never when the history couldn't be read.
-- **Deleting a session** on the Progress page also removes its intention and note.
+- **Deleting a session** on the Progress page also removes its intention and note (and the setup screen
+  then shows the next newest note, or none).
 - **Several tabs:** as with the moods, the Progress page draws itself again when `ct_notes_v1` changes
   in another tab.
 
@@ -3305,8 +3413,9 @@ part of `about.html`; not on `stats.html`,
 the session or summary screens, or in dialogs. "← Back to the timer" at the top and bottom goes to
 `./`, like on `history.html`; the phone's Back button returns to where you came from.
 
-- The page has **one script**, `js/theme.js` in `<head>`: it reads the saved light/dark choice, so the
-  page shows in the same theme as the app (see [Light and dark](#light-and-dark)). The page has no
+- The page has **two scripts**, `js/palettes.js` and `js/theme.js` in `<head>`: they read the saved
+  light/dark choice and colour palette, so the page shows in the same colours as the app (see
+  [Light and dark](#light-and-dark) and [Colour palettes](#colour-palettes)). The page has no
   switch, so opening it saves nothing; it takes no session lock and registers nothing (it doesn't
   load `sw-register.js`).
 - **Keep it true:** whenever data handling changes (a new request to a server, new data stored on
@@ -3330,7 +3439,7 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   block or plan, Ideas for how long, Focus sound and its CC0 credit), **Your progress** (tabs and streak, the summary,
   recent sessions with today's and total time, Time per week, What distracts you, focus trends, Inner weather, When it goes
   easiest, Time capsule, notes, Export and Import, Delete all data), **Reliability** (failed saves, unreadable data, one tab
-  at a time) and **Languages and devices** (languages, light/dark, offline, Home Screen, no account).
+  at a time) and **Languages and devices** (languages, light/dark and colour palettes, offline, Home Screen, no account).
   Then **Your data**. Short sentences, informal "you", no hype or emoji. A new feature goes as one
   item into the group where a user would look for it.
 
@@ -3339,14 +3448,14 @@ app. It's built like `privacy.html` (same layout and CSS classes, "← Back to t
   thing translated is the link to it, **About**, next to **Privacy** under **Start session**
   (`common.about` in every language file: "Az appról", "Über die App", …). The two links share one
   line, small and grey, each a 44px tap target, with a dot between them.
-- **One script**, `js/theme.js` in `<head>` (same theme as the app); nothing is saved from the page,
+- **Two scripts**, `js/palettes.js` and `js/theme.js` in `<head>` (same theme and colours as the app); nothing is saved from the page,
   it takes no session lock and registers nothing. **Not in the precache list** (not needed at
   startup); the service worker keeps a copy after the first online visit, like `privacy.html`.
 - **Indexed:** it has a canonical address (`https://concentraining.com/about`), link preview tags,
   no `noindex`, and it's in `sitemap.xml` (see [Search engines (SEO)](#search-engines-seo)).
   Netlify serves it as `/about` and `/about.html`; the canonical is always `/about`.
 - **Keep it true:** it only lists features that are on in production (the switches in `plans.js`,
-  `ideas.js`, `custom-characters.js`, `capsules.js`, `mood.js`, `notes.js` and `breath.js`, and
+  `ideas.js`, `custom-characters.js`, `capsules.js`, `mood.js`, `notes.js`, `breath.js` and `palettes.js`, and
   `MOTIVATION_STATES_ENABLED` / `BREAK_IDEAS_ENABLED` in `js/data/messages.js`), never anything behind a switch that's off, prices, "free" or future
   plans. Characters never speak, so it never describes them talking. Whenever a user-visible
   feature is added, changed or removed, update the English text of `about.html` (and the meta
@@ -3753,7 +3862,9 @@ once with a decent connection fixes it, because every online start refreshes all
 The app has one look, **Night Lamp**: parchment paper by day, midnight blue with amber lamp light by
 night. Soft cards without outlines (a shadow instead of a border), pill buttons, 22px corners, and
 in the dark theme a warm glow behind the character and around the timer. All of it is in
-`public/css/style.css`; there is no second stylesheet and no design switch.
+`public/css/style.css`; there is no second stylesheet. Only the colours can change: the user can
+pick one of 41 colour palettes in Settings (see [Colour palettes](#colour-palettes)). The table
+below is the default palette, **Espresso**, exactly as the stylesheet has it.
 
 | | Light | Dark |
 |---|---|---|
@@ -3827,7 +3938,9 @@ outline with no fill. The section sits on the page background:
 Neighbouring levels differ by 1.64 / 2.12 / 1.72 / 1.64 (light) and 1.76 / 2.39 / 1.43 / 1.49
 (dark). The dark level 3 is a little dimmer than the lamp amber, so levels 4 and 5 can stand out
 above it. The hour inside a square of part A is `--color-ease-on-low` on levels 1–2 (espresso / cream)
-and `--color-ease-on-high` on 3–5 (white / dark ink), at least 4.5:1 everywhere.
+and `--color-ease-on-high` on 3–5 (white / dark ink), at least 4.5:1 everywhere. The rules read them
+through one token per level (`--color-ease-on-1` … `--color-ease-on-5`), so a colour palette can
+set each level's text on its own.
 
 **Cues that don't rely on colour:** a picked character, mode or editor option gets a ring, a tint and
 a check mark. The five distraction buttons are tinted from yellow to red and also have a band under
@@ -3929,6 +4042,125 @@ summary's focus %); see [Large text](#large-text).
   fixed file, so that one screen can't follow the switch.
 - `privacy.html`, `about.html` and `stats.html` load `js/theme.js` too, so they show in the same
   theme; they have no switch.
+- **Colour palettes:** `theme.js` also applies the colour palette picked in Settings, for whichever
+  theme is showing (see [Colour palettes](#colour-palettes)).
+
+### Colour palettes
+
+The user picks the app's colours under **Settings → Colours** on the Timer page: 41 palettes in one
+flat list (no groups). Only colours change: buttons, fonts, shapes
+and layout stay the same. Every palette has a light and a dark version, so the light/dark switch
+works with each of them. The default is **Espresso**, today's look, so nothing changes until
+another palette is picked.
+
+- **The switch:** `PALETTES_ENABLED` at the top of `public/js/palettes.js` is **`true`**. `false`:
+  no **Colours** row in Settings, and every page shows Espresso whatever is saved (the saved choice
+  is kept for when it's switched on again).
+- **Five colours per theme.** Each palette in `palettes.js` gives `bg` (the page), `surface`
+  (cards, panels, dialogs, fields), `control` (secondary buttons, chips, inputs, segmented controls,
+  quiet panels), `accent` (Start, picked chips, active tabs, links, focus rings, rings, progress
+  bars, the "When it goes easiest" map) and `text`. Never change these values without running the
+  contrast check below again.
+- **Worked out from those five, the same way for every palette** (`Palettes.tokens`; "A mixed N%
+  toward B" means N% of the way from colour A to colour B):
+
+  | Token | Value |
+  |---|---|
+  | `--color-surface-sunken` | `control` |
+  | `--color-text-muted` (also `--color-field-border`) | `text` mixed 38% toward `bg`; less if that's under 4.5:1 on `bg`, until it reaches 4.5:1 |
+  | `--color-divider` | `text` mixed 80% toward `bg` |
+  | `--color-on-accent` | `#ffffff` or `#1a1a1a`, whichever has more contrast on `accent` |
+  | `--color-accent-text`, `--color-focus` | `accent`, or `text` if `accent` is under 3:1 on `bg` (yellow accents): the active tab and links then use the text colour, and the accent stays only on the underline / indicator |
+  | `--color-accent-hover` | `accent` mixed 15% toward `text` |
+  | `--color-accent-soft` (the tint of what's picked) | `accent` mixed 88% toward `surface` |
+  | `--color-control-hover` | `control` mixed 8% toward `text` |
+  | `--color-track` | `control` |
+  | `--color-paused` | `text` mixed 60% toward `bg` |
+  | `--color-lamp` (the dark theme's glow behind the character and around the timer) | `accent` |
+  | `--color-ease-1` … `-5` | 1: `accent` mixed 70% toward `bg`, 2: 40% toward `bg`, 3: `accent`, 4: 35% toward `text`, 5: 65% toward `text`. Stronger = easier in both themes (darker by day, brighter by night). When `accent` is under 2:1 against `text` (Black & white, Cobalt & lemon by night), 4–5 would look like 3, so the five go from the page to the accent instead (`accent` mixed 85 / 66 / 46 / 24 / 0% toward `bg`) |
+  | `--color-ease-on-1` … `-5` (the hour inside a square) | `text` or `bg`, whichever has more contrast on that level |
+  | The check-mark images (`--img-check-on-accent`, `--img-check-on-text`) | drawn in `--color-on-accent` and `bg` |
+  | Light theme only: `--color-shadow`, `--color-overlay`, `--color-overlay-soft`, `--shadow-dialog` | tinted with `text` (the dark theme keeps its near-black ones) |
+
+- **Espresso is the stylesheet itself:** `Palettes.tokens("espresso")` sets nothing, so the
+  hand-tuned values stay exactly as they are (muted text `#66584A`, amber text `#9A4410`, the
+  ease map's own ambers, dark ink on the dark theme's Start button). They differ a little from
+  what the formulas would give; this keeps the default pixel-identical to the look before palettes.
+- **Not affected by any palette** (they carry meaning, or are artwork): character art, the logo and
+  favicon, the mood-weather sun and bolt (`--color-mood-sun`, always the Espresso amber) and rain
+  (the "Brain fact" blue), the personality colours and badges, the five distraction levels
+  (yellow to red), the danger and success colours. The sound icons have no colour of their own
+  (they're drawn in the text colour). The installed app's splash screen uses the manifest's fixed
+  parchment.
+- **How it's applied:** `js/palettes.js` and `js/theme.js` are ordinary script files in `<head>` of
+  every page, before the stylesheet, so they run before the first paint (no flash of the wrong
+  colours, and no inline script, which the CSP forbids). `theme.js` sets the palette's tokens for the
+  theme that's showing on `<html>` with `element.style.setProperty` (changing styles from a script
+  file, which the CSP allows: it only forbids style attributes written in the HTML and `<style>`
+  blocks), and removes them again for Espresso. It does this again whenever the theme changes (the
+  switch, the phone's setting), when another tab picks a palette (the `storage` event, also during a
+  running session: no reload, the timer keeps going) and on Back. The browser bar gets the palette's
+  page colour. `data-palette` on `<html>` says which one is showing (nothing depends on it).
+- **Saved** as `palette` in `ct_prefs_v1`, read-merge-write like `theme` (see
+  [Browser storage keys](#browser-storage-keys)). Per device, like the theme: it's not in the export
+  file. Missing or unknown ids mean Espresso.
+- **The Colours row** (last in Settings): "Colours", then the current palette's three dots (page,
+  accent and text of the theme that's showing), its name (in the text colour: muted text is only sure
+  to reach 4.5:1 on the page, not on the row's control colour) and a chevron. A tap opens the
+  **palette sheet**, a bottom sheet in the language sheet's style (the same width, `min(440px,
+  100vw)`), titled "Colours" (hu "Színek"), with **Done** (accent-coloured, so it previews the
+  accent too). Title and Done stay at the top while the tiles scroll.
+- **The sheet doesn't hide the app (live preview).** It covers only the bottom 45% of the screen
+  (`max-height: 45svh`; on a landscape phone that is a short panel, about one row of tiles) and the
+  page behind it isn't dimmed (its backdrop is transparent), so the app above recolours at every
+  tap and the user sees how it looks. The page behind a modal dialog can't be tapped; a tap on it
+  (the transparent backdrop) closes the sheet, like Esc, Android Back and Done; focus goes back to
+  the row. On open, the picked tile is scrolled to the middle of the visible part of the sheet (the
+  sheet's own `scrollTop`: `scrollIntoView` would also scroll the page behind it).
+- **Each palette is a mini preview, not dots.** A tile is a small picture of the app in that palette
+  for the theme that's showing: the palette's `bg` as the background, a short bar in `text` (a
+  title), a rectangle in `surface` (a card) and a bar in `accent` (the Start button), with the name
+  under it (it wraps to 2 lines, never cut). Drawn as an inline `<svg>` with fill attributes (the
+  CSP forbids style attributes). Calm styling: 6px corner radius, a 1px border in the divider
+  colour, no shadows, bars with 2px corners. A card in the page's own colour (only light Poppy:
+  white on white) gets a hairline in the palette's line colour so it still shows. The tiles redraw
+  when the theme changes with the sheet open, and when another tab picks a palette.
+- **Picked tile:** a 2px outline in the text colour with a 2px gap, a check mark in the tile's top
+  right corner (in the tile's own text colour) and a bold name, so it isn't shown by colour alone.
+  Keyboard focus adds a ring around the whole tile and name, outside the picked outline; it shows
+  only for the keyboard (`:focus-visible`), never after a tap. When the sheet opens, focus goes to
+  its title (not to the picked tile, which the browser would draw with the ring too); Tab reaches
+  Done and then the picked tile, and the arrow keys move from there.
+- **Radio group.** The tiles are native radio buttons (`<input type="radio" name="palette">` in a
+  `role="radiogroup"` named by the title), so screen readers say "radio button, checked, 5 of 41"
+  and the arrow keys move between them. A tap or an arrow key applies the palette at once, with no
+  save button, and the sheet stays open so palettes can be compared.
+- **Columns** (a container query on the sheet's width, in em of its own text, so large text counts
+  too): 4 per row; **3** when the sheet is narrower than 22.5em (320–360px at the normal text size,
+  and 370px and wider at 125%); **2** when it is narrower than 18.5em, because not even 3 tiles can
+  then hold the longest name (German "Sonnenblume", Polish "Mandarynka", Hungarian "Pecsétviasz") in
+  one piece (a 320px phone is 20em at 100%, 16em at 125%, 13.3em at 150%, 10em at 200%; the sheet is
+  at most 440px wide: 22em at 125%, 18.3em at 150%, 13.75em at 200%). No name is ever split: the name's font size is also capped by the width of its tile, which only matters in the few
+  pixels around a switch (4 columns on a 361–390px phone: 11.7–12.8px instead of 13px) and with 200%
+  text on a 320px phone (21.7px instead of 26px). Checked for all 9 languages at widths 320–600px
+  and text sizes 100–250%: no name overflows its tile and none takes more than 2 lines.
+- **The names** (display names only; the ids and colours are unchanged, so saved choices keep
+  working) are in `palette.name.<id>`, one short word in each language, no "X & Y" except Black &
+  white. The order of `PALETTES` in `palettes.js` is the order in the sheet: Espresso, then reds
+  and pinks (Tomato, Poppy, Scarlet, Brick, Ruby, Coral, Raspberry, Flamingo, Peony, Sour cherry,
+  Mahogany, Sealing wax), oranges and yellows (Tangerine, Amber, Peach, Sand, Mustard, Sunflower,
+  Lemon), greens (Moss, Sage, Forest, Pine, Jade, Emerald, Mint, Sea green), blues (Slate, Fjord,
+  Cornflower, Graphite, Sapphire, Cobalt, Navy, Ink, Fountain pen), purples (Lavender, Plum),
+  Concrete and Black & white.
+- **Contrast check:** for each of the 41 palettes × 2 themes, these pairs are measured (WCAG
+  contrast): text on bg, text on surface, muted text on bg, on-accent on accent (4.5:1 each) and
+  accent on bg (3:1). With the values as they are, every pair passes except seven, kept on purpose:
+  accent on bg in light Riso (2.74), Tomato (2.83), Device grey (2.26), Platform yellow (1.47),
+  Highlighter (1.29) and Boarding pass (2.58) (their links and the active tab use the text colour),
+  and white on Coral & navy's light accent (4.36). Muted text was moved less than 38% toward the page
+  in 28 light palettes (30–37%) to reach 4.5:1; every dark palette uses 38%. A new palette or changed
+  value needs the check again (a few lines of Node that load `palettes.js` and call
+  `Palettes.derived` and `Palettes.contrast`; not kept in the repository).
 
 ## Layout (screen sizes)
 
@@ -4053,7 +4285,10 @@ these rules and keep the normal layout; nothing else depends on them.
   other, each the whole width, with 8px side padding (was 12px), so "Heruntergeladen" fits even at
   200% page zoom on a 320px phone. Outside the query the row wraps when the two don't fit side by side
   (each button at least as wide as its longest word), so it's safe without container queries too.
-- Step 1's and step 3's rows: **Change** / **Done** under the text, full width. The tabs: the label
+- Step 1's and step 3's rows: **Change** / **Done** under the text, full width. (At any text size
+  below 360 px, step 3's text column never gets narrower than its longest word, e.g. Hungarian
+  "természethangok": if that doesn't fit beside the button, the button goes under the text, and with
+  large text the text goes under the icon. See `.sound-row` in `style.css`.) The tabs: the label
   and the streak pill wrap inside their half (a word wider than the half is hyphenated where the
   language allows). The Settings summary: the mode and chevron move under "Settings". Test sound
   under its checkbox text. The hints
@@ -4108,8 +4343,8 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/index.html` | All screens (setup, session, summary, "open in another tab" notice) and dialogs |
 | `public/history.html` | Your finished sessions, streaks, time per week and focus trends, Inner weather, and the time capsule |
 | `public/avatar.html` | The character editor (see [Custom characters](#custom-characters)) |
-| `public/privacy.html` | Privacy page: what stays on the device, what is sent to the server, hosting, your rights (its only script is `js/theme.js`) |
-| `public/about.html` | The public About page: what the app does today, English only (its only script is `js/theme.js`; see [About page](#about-page-abouthtml)) |
+| `public/privacy.html` | Privacy page: what stays on the device, what is sent to the server, hosting, your rights (its only scripts are `js/palettes.js` and `js/theme.js`) |
+| `public/about.html` | The public About page: what the app does today, English only (its only scripts are `js/palettes.js` and `js/theme.js`; see [About page](#about-page-abouthtml)) |
 | `public/robots.txt`, `public/sitemap.xml` | For search engines: crawling allowed everywhere, and the list of pages to index (see [Search engines (SEO)](#search-engines-seo)) |
 | `public/stats.html` | Popularity table (not indexed by search engines) |
 | `public/js/stats.js` | Loads `/api/stats` and fills in the tables on `stats.html` (a file of its own because the CSP allows no inline scripts) |
@@ -4117,7 +4352,9 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/sw-register.js` | Registers `sw.js` from `index.html`, `history.html` and `avatar.html`; does nothing without service worker support |
 | `public/css/style.css` | The one stylesheet: fonts, design tokens (primitives, semantic, component) for the light and the dark theme, the type scale (see [Design system](#design-system)), breathing and reaction animations, the wide and landscape layout (see [Layout](#layout-screen-sizes)) |
 | `public/fonts/` | Fraunces 600 and Figtree (woff2, Latin and Latin Extended) with their licence files (`OFL.txt`) |
-| `public/js/theme.js` | Light and dark: sets the theme on `<html>` before the first paint, the light/dark switch, the browser bar colour (see [Light and dark](#light-and-dark)) |
+| `public/js/palettes.js` | Colour palettes: the switch `PALETTES_ENABLED`, the 41 palettes (five colours per theme) in one flat list, and how every other colour token is worked out from them (`Palettes.tokens`). Loaded in `<head>` of every page, before `theme.js` (see [Colour palettes](#colour-palettes)) |
+| `public/js/theme.js` | Light and dark, and the colour palette: sets the theme and the saved palette's colours on `<html>` before the first paint, the light/dark switch, saving a picked palette (`Theme.setPalette`), the browser bar colour (see [Light and dark](#light-and-dark)) |
+| `public/js/palette-picker.js` | The **Colours** row in Settings and its bottom sheet of palette tiles, a live preview of the app above (setup screen; see [Colour palettes](#colour-palettes)) |
 | `public/js/data/characters.js` | Character list, groups and the personality each group gives (`personalityOf`), art paths, pose descriptions for screen readers (`POSE_DESCRIPTIONS`) |
 | `public/js/data/messages.js` | Motivation messages (each with a fixed `id`; the phases, Rough patch and Steady), the break ideas, their two switches (`MOTIVATION_STATES_ENABLED`, `BREAK_IDEAS_ENABLED`) and Simple-mode summary messages per result, in English; their translations are in the language files (also loaded by `history.html`) |
 | `public/js/i18n/languages.js` | The languages (code, names, speakers, beta flag, file, Intl settings) and the sheet's order rule (see [Languages](#languages)) |
@@ -4147,7 +4384,7 @@ block. Check it at 200% text on a 320px screen in German, Hungarian and Polish (
 | `public/js/history-store.js` | Saving/loading history, the day helpers and the streak calculation (`calcStreaks`, shared by the Progress page and the Timer page's Progress tab, which `renderStreakPill` draws), focus % and summary result (with their thresholds; `resultOf` also judges a plan's totals), break totals and the "Paused …" line, distraction categories, export/import checks, `historyStartTimes` (the start times in the history, used by the moods and the notes to drop entries of deleted sessions), iPhone/iPad and iPhone Safari checks, the "can this browser save?" test (`storageWorks`) (used by both pages) |
 | `public/js/history.js` | The streak cards, weekly time and focus charts, time of day, distraction categories, session list and backup buttons on `history.html`, the time capsule's drawing (ready messages at the top, the section, the form, Open and Delete), Inner weather's 7-day strip and list icons (`renderMoods`), the intention and note lines in the session list, and the "When it goes easiest" map (`renderEase`) |
 | `netlify/functions/picks.mjs` | `POST /api/picks`: counts one session started with a character |
-| `netlify/functions/stats.mjs` | `GET /api/stats`: popularity + which characters are paid |
+| `netlify/functions/stats.mjs` | `GET /api/stats`: popularity of every character |
 | `netlify/lib/characters.mjs` | The characters whose picks are counted (id + name); a new character must be added here |
 | `netlify/lib/picks-store.mjs` | Which Blobs store the counts are in (live or test) and the UTC day helper |
 | `test-data/` | Small export files for testing Import (not deployed, see `test-data/README.md`) |
@@ -4186,16 +4423,14 @@ warning, **Start over** (same character, not a new choice) and a reload that res
 session don't count.
 Counts are stored per character per day (UTC) in **Netlify Blobs** (a simple key–value storage
 on Netlify: the functions save and read named pieces of data, with no database server running), so
-popularity can be measured over the **last 30 days** and the paid selection rotates as tastes change.
+popularity can be measured over the **last 30 days**.
 
-- `GET /api/stats` returns every built-in character's recent and all-time picks, plus
-  `paidCharacterIds`: empty until there are at least 10 built-in characters, then the top ~10% by
-  recent picks.
+- `GET /api/stats` returns every built-in character's recent and all-time picks, most recent picks first.
 - **Custom characters** all count under one id, `"custom"` (in `netlify/lib/characters.mjs` with
-  `custom: true`): the app never sends the user's own ids or names. They're always paid, so
-  `"custom"` is left out of the ranking and of the character count, and comes separately as
+  `custom: true`): the app never sends the user's own ids or names. `"custom"` is
+  left out of the ranking and comes separately as
   `customPicks: { recentPicks, totalPicks }`. `/stats.html` shows it in its own table, "Custom
-  characters (always paid)", but only while custom characters are on (`CUSTOM_CHARACTERS_ON`; it
+  characters", but only while custom characters are on (`CUSTOM_CHARACTERS_ON`; it
   loads `js/custom-characters.js` for that), so on Deploy Previews and the main branch deploy too.
   It also returns `store`: `"live"` or `"test"` (see below). The numbers are at `/stats.html`,
   which says which store it's reading.
@@ -4222,11 +4457,7 @@ popularity can be measured over the **last 30 days** and the paid selection rota
 - **Adding a character:** besides `public/js/data/characters.js`, add it with the same id to
   `CHARACTERS` in `netlify/lib/characters.mjs`, e.g. `{ id: "robot", name: "Robot" }`. Without that
   its picks are refused and it doesn't appear on `/stats.html`.
-- With 19 built-in characters the paid selection is active: the top 2 by recent picks (**Start
-  session** presses) are marked "(paid)" on `/stats.html` (19 × 10% = 1.9, rounded to 2; it becomes
-  3 at 25 built-in characters). New characters start with 0 picks. `"custom"` doesn't count here
-  (see above).
-- Settings (30 days, 10 characters, 10%) are constants at the top of `netlify/functions/stats.mjs`.
+- The 30 days are a constant (`RECENT_DAYS`) at the top of `netlify/functions/stats.mjs`.
 - **Cost:** every pick and every stats load is one function call (web request + a short compute
   time, billed in Netlify credits). Blobs has no server that wakes up and no separate copy per
   Deploy Preview. Netlify's credit table doesn't list Blobs as its own meter; check the **Usage**
